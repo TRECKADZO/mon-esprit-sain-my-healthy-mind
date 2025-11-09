@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { createPageUrl } from "@/utils";
 import { 
   BookOpen, 
   Video, 
@@ -19,8 +20,8 @@ import {
   Smile,
   Users,
   Briefcase,
-  Home,
-  Star
+  Star,
+  ArrowRight
 } from "lucide-react";
 import { motion } from "framer-motion";
 
@@ -198,7 +199,7 @@ export default function Resources() {
             </div>
           </CardHeader>
           <CardContent className="flex-1 flex flex-col">
-            <p className="text-gray-600 mb-4 flex-1">
+            <p className="text-gray-600 mb-4 flex-1 line-clamp-3">
               {description}
             </p>
             {resource.tags && resource.tags.length > 0 && (
@@ -212,10 +213,12 @@ export default function Resources() {
             )}
             <Button
               className="w-full bg-gradient-to-r from-blue-500 to-indigo-500 hover:opacity-90 text-white"
-              onClick={() => window.open(resource.url, '_blank')}
+              onClick={() => {
+                window.location.href = `${createPageUrl("ResourceDetail")}?id=${resource.id}`;
+              }}
             >
-              {resource.type === "article" || resource.type === "pdf" ? t.readMore : t.visit}
-              <ExternalLink className="w-4 h-4 ml-2" />
+              {t.readMore}
+              <ArrowRight className="w-4 h-4 ml-2" />
             </Button>
           </CardContent>
         </Card>

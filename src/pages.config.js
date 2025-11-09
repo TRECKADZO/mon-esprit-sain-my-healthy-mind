@@ -10,6 +10,7 @@ import Pricing from './pages/Pricing';
 import Legal from './pages/Legal';
 import Privacy from './pages/Privacy';
 import Terms from './pages/Terms';
+import ResourceDetail from './pages/ResourceDetail';
 import Layout from './Layout.jsx';
 
 
@@ -26,6 +27,7 @@ export const PAGES = {
     "Legal": Legal,
     "Privacy": Privacy,
     "Terms": Terms,
+    "ResourceDetail": ResourceDetail,
 }
 
 export const pagesConfig = {
