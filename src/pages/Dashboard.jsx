@@ -13,6 +13,9 @@ import OnboardingTour from "../components/onboarding/OnboardingTour";
 import ProgressTracking from "../components/dashboard/ProgressTracking";
 import GamificationWidget from "../components/gamification/GamificationWidget";
 import CurrentPlan from "../components/treatment/CurrentPlan";
+import ProfileTypeSelector from "../components/onboarding/ProfileTypeSelector";
+import PatientProfileSetup from "../components/onboarding/PatientProfileSetup";
+import SpecialistProfileSetup from "../components/onboarding/SpecialistProfileSetup";
 
 const translations = {
   fr: {
@@ -36,6 +39,8 @@ const translations = {
 export default function Dashboard() {
   const [language, setLanguage] = useState("fr");
   const [user, setUser] = useState(null);
+  const [showProfileSelector, setShowProfileSelector] = useState(false);
+  const [showProfileSetup, setShowProfileSetup] = useState(false);
   const t = translations[language];
 
   const { data: settings } = useQuery({
@@ -81,6 +86,22 @@ export default function Dashboard() {
   }, []);
 
   useEffect(() => {
+    const checkOnboarding = async () => {
+      if (user) {
+        // Check if profile type is selected
+        if (!user.profile_type) {
+          setShowProfileSelector(true);
+        }
+        // Check if profile is completed
+        else if (!user.profile_completed) {
+          setShowProfileSetup(true);
+        }
+      }
+    };
+    checkOnboarding();
+  }, [user]);
+
+  useEffect(() => {
     if (settings && settings[0]?.language) {
       setLanguage(settings[0].language);
     }
@@ -97,6 +118,20 @@ export default function Dashboard() {
     const avg = recentAssessments.reduce((sum, a) => sum + (100 - a.total_score), 0) / recentAssessments.length;
     return Math.round(avg);
   };
+
+  // Show profile selector if not set
+  if (showProfileSelector && user) {
+    return <ProfileTypeSelector open={showProfileSelector} language={language} />;
+  }
+
+  // Show profile setup if not completed
+  if (showProfileSetup && user) {
+    if (user.profile_type === "patient") {
+      return <PatientProfileSetup open={showProfileSetup} language={language} />;
+    } else if (user.profile_type === "specialist") {
+      return <SpecialistProfileSetup open={showProfileSetup} language={language} country={user.country} />;
+    }
+  }
 
   const todayMood = getTodayMood();
   const wellnessScore = getAverageWellnessScore();
