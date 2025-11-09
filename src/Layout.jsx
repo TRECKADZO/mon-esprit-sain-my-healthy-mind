@@ -1,7 +1,7 @@
-
 import React, { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { createPageUrl } from "@/utils";
+import { base44 } from "@/api/base44Client";
 import {
   LayoutDashboard,
   Heart,
@@ -15,8 +15,8 @@ import {
   LogOut,
   Target,
   MessageCircle,
-  Home,         // Added: Home icon for Home
-  DollarSign    // Added: DollarSign icon for Pricing
+  Home,
+  DollarSign
 } from "lucide-react";
 import {
   Sidebar,
@@ -33,7 +33,7 @@ import {
   SidebarTrigger,
 } from "@/components/ui/sidebar";
 import { Button } from "@/components/ui/button";
-import { base44 } from "@/api/base44Client";
+import ChatBot from "@/components/chatbot/ChatBot";
 
 const translations = {
   fr: {
@@ -266,6 +266,8 @@ export default function Layout({ children, currentPageName }) {
           </div>
         </main>
       </div>
+
+      <ChatBot language={language} />
     </SidebarProvider>
   );
 }
