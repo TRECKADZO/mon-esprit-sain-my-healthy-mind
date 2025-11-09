@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
@@ -11,6 +12,7 @@ import RecentActivity from "../components/dashboard/RecentActivity";
 import OnboardingTour from "../components/onboarding/OnboardingTour";
 import ProgressTracking from "../components/dashboard/ProgressTracking";
 import GamificationWidget from "../components/gamification/GamificationWidget";
+import CurrentPlan from "../components/treatment/CurrentPlan";
 
 const translations = {
   fr: {
@@ -60,6 +62,12 @@ export default function Dashboard() {
     initialData: [],
   });
 
+  const { data: treatmentPlans } = useQuery({
+    queryKey: ['treatmentPlans'],
+    queryFn: () => base44.entities.TreatmentPlan.list('-created_date'),
+    initialData: [],
+  });
+
   useEffect(() => {
     const loadUser = async () => {
       try {
@@ -92,6 +100,7 @@ export default function Dashboard() {
 
   const todayMood = getTodayMood();
   const wellnessScore = getAverageWellnessScore();
+  const activePlan = treatmentPlans.find(plan => plan.status === 'active');
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-teal-50 to-purple-50 p-4 md:p-8">
@@ -153,6 +162,13 @@ export default function Dashboard() {
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
           <div className="lg:col-span-2 space-y-6">
+            {activePlan && (
+              <CurrentPlan 
+                plan={activePlan}
+                language={language}
+                onNoPlan={() => window.location.href = '/TreatmentPlans'}
+              />
+            )}
             <ProgressTracking 
               assessments={assessments} 
               sessions={sessions}

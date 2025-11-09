@@ -11,6 +11,7 @@ import Legal from './pages/Legal';
 import Privacy from './pages/Privacy';
 import Terms from './pages/Terms';
 import ResourceDetail from './pages/ResourceDetail';
+import TreatmentPlans from './pages/TreatmentPlans';
 import Layout from './Layout.jsx';
 
 
@@ -28,6 +29,7 @@ export const PAGES = {
     "Privacy": Privacy,
     "Terms": Terms,
     "ResourceDetail": ResourceDetail,
+    "TreatmentPlans": TreatmentPlans,
 }
 
 export const pagesConfig = {

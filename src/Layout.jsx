@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { createPageUrl } from "@/utils";
@@ -16,7 +17,8 @@ import {
   Target,
   MessageCircle,
   Home,
-  DollarSign
+  DollarSign,
+  Sparkles // Added Sparkles icon
 } from "lucide-react";
 import {
   Sidebar,
@@ -48,6 +50,7 @@ const translations = {
     emergency: "Urgence",
     goals: "Objectifs",
     community: "Communauté",
+    treatmentPlans: "Plans de traitement", // New translation key
     settings: "Paramètres",
     logout: "Déconnexion",
     home: "Accueil",
@@ -65,6 +68,7 @@ const translations = {
     emergency: "Emergency",
     goals: "Goals",
     community: "Community",
+    treatmentPlans: "Treatment Plans", // New translation key
     settings: "Settings",
     logout: "Logout",
     home: "Home",
@@ -132,6 +136,11 @@ export default function Layout({ children, currentPageName }) {
       title: t.goals,
       url: createPageUrl("Goals"),
       icon: Target,
+    },
+    {
+      title: t.treatmentPlans, // New navigation item
+      url: createPageUrl("TreatmentPlans"), // New navigation item
+      icon: Sparkles, // New navigation item
     },
     {
       title: t.resources,
