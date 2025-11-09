@@ -12,6 +12,8 @@ import Privacy from './pages/Privacy';
 import Terms from './pages/Terms';
 import ResourceDetail from './pages/ResourceDetail';
 import TreatmentPlans from './pages/TreatmentPlans';
+import MoodAnalytics from './pages/MoodAnalytics';
+import SpecialistDashboard from './pages/SpecialistDashboard';
 import Layout from './Layout.jsx';
 
 
@@ -30,6 +32,8 @@ export const PAGES = {
     "Terms": Terms,
     "ResourceDetail": ResourceDetail,
     "TreatmentPlans": TreatmentPlans,
+    "MoodAnalytics": MoodAnalytics,
+    "SpecialistDashboard": SpecialistDashboard,
 }
 
 export const pagesConfig = {

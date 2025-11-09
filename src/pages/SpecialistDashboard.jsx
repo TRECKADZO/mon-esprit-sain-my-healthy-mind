@@ -1,0 +1,218 @@
+import React, { useState, useEffect } from "react";
+import { base44 } from "@/api/base44Client";
+import { useQuery } from "@tanstack/react-query";
+import { Card, CardContent } from "@/components/ui/card";
+import { Calendar, MessageSquare, Users, TrendingUp, AlertCircle } from "lucide-react";
+import UpcomingAppointments from "../components/specialist/UpcomingAppointments";
+import PatientMessages from "../components/specialist/PatientMessages";
+import PatientInvitations from "../components/specialist/PatientInvitations";
+import PracticeStats from "../components/specialist/PracticeStats";
+import AvailabilityCalendar from "../components/specialist/AvailabilityCalendar";
+
+const translations = {
+  fr: {
+    welcome: "Bienvenue",
+    subtitle: "Gérez votre pratique professionnelle",
+    appointments: "Rendez-vous",
+    messages: "Messages",
+    patients: "Patients",
+    stats: "Statistiques",
+    accessDenied: "Accès restreint",
+    specialistsOnly: "Ce tableau de bord est réservé aux spécialistes."
+  },
+  en: {
+    welcome: "Welcome",
+    subtitle: "Manage your professional practice",
+    appointments: "Appointments",
+    messages: "Messages",
+    patients: "Patients",
+    stats: "Statistics",
+    accessDenied: "Access Restricted",
+    specialistsOnly: "This dashboard is reserved for specialists."
+  }
+};
+
+export default function SpecialistDashboard() {
+  const [language, setLanguage] = useState("fr");
+  const [user, setUser] = useState(null);
+
+  const { data: settings } = useQuery({
+    queryKey: ['userSettings'],
+    queryFn: () => base44.entities.UserSettings.list(),
+    initialData: [],
+  });
+
+  const { data: therapistProfile } = useQuery({
+    queryKey: ['therapistProfile', user?.email],
+    queryFn: () => base44.entities.Therapist.filter({ created_by: user?.email }),
+    enabled: !!user?.email,
+    initialData: [],
+  });
+
+  const { data: appointments } = useQuery({
+    queryKey: ['myAppointments', user?.email],
+    queryFn: () => base44.entities.TherapySession.filter({ therapist_email: user?.email }),
+    enabled: !!user?.email,
+    initialData: [],
+  });
+
+  const { data: patientLinks } = useQuery({
+    queryKey: ['patientLinks', user?.email],
+    queryFn: () => base44.entities.PatientTherapistLink.filter({ therapist_email: user?.email }),
+    enabled: !!user?.email,
+    initialData: [],
+  });
+
+  const { data: invitations } = useQuery({
+    queryKey: ['invitations', user?.email],
+    queryFn: () => base44.entities.PatientInvitation.filter({ therapist_email: user?.email }),
+    enabled: !!user?.email,
+    initialData: [],
+  });
+
+  useEffect(() => {
+    const loadUser = async () => {
+      try {
+        const currentUser = await base44.auth.me();
+        setUser(currentUser);
+      } catch (error) {
+        console.error("Error loading user:", error);
+      }
+    };
+    loadUser();
+  }, []);
+
+  useEffect(() => {
+    if (settings && settings[0]?.language) {
+      setLanguage(settings[0].language);
+    }
+  }, [settings]);
+
+  const t = translations[language];
+  const isSpecialist = user?.profile_type === 'specialist';
+
+  if (user && !isSpecialist) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-red-50 via-orange-50 to-yellow-50 p-4 md:p-8">
+        <div className="max-w-2xl mx-auto">
+          <Card className="border-none shadow-2xl">
+            <CardContent className="p-12 text-center">
+              <div className="w-20 h-20 bg-gradient-to-br from-red-100 to-orange-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                <AlertCircle className="w-10 h-10 text-red-500" />
+              </div>
+              <h2 className="text-3xl font-bold text-gray-900 mb-4">{t.accessDenied}</h2>
+              <p className="text-gray-600 text-lg">{t.specialistsOnly}</p>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    );
+  }
+
+  const upcomingAppointments = appointments.filter(
+    apt => apt.status === 'scheduled' && new Date(apt.session_date) >= new Date()
+  ).sort((a, b) => new Date(a.session_date) - new Date(b.session_date));
+
+  const completedAppointments = appointments.filter(apt => apt.status === 'completed');
+  
+  const pendingInvitations = invitations.filter(inv => inv.status === 'pending');
+  const activePatients = patientLinks.filter(link => link.status === 'active');
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50 p-4 md:p-8">
+      <div className="max-w-7xl mx-auto">
+        <div className="mb-8">
+          <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-2">
+            {t.welcome} {user?.full_name ? `, Dr. ${user.full_name.split(' ')[0]}` : ''} 👨‍⚕️
+          </h1>
+          <p className="text-lg text-gray-600">{t.subtitle}</p>
+        </div>
+
+        {/* Quick Stats */}
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+          <Card className="border-none shadow-xl bg-gradient-to-br from-blue-50 to-cyan-50">
+            <CardContent className="p-6">
+              <div className="flex items-center gap-4">
+                <div className="w-14 h-14 bg-gradient-to-br from-blue-400 to-cyan-500 rounded-2xl flex items-center justify-center shadow-lg">
+                  <Calendar className="w-7 h-7 text-white" />
+                </div>
+                <div>
+                  <p className="text-3xl font-bold text-gray-900">{upcomingAppointments.length}</p>
+                  <p className="text-sm text-gray-600">{t.appointments}</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="border-none shadow-xl bg-gradient-to-br from-purple-50 to-pink-50">
+            <CardContent className="p-6">
+              <div className="flex items-center gap-4">
+                <div className="w-14 h-14 bg-gradient-to-br from-purple-400 to-pink-500 rounded-2xl flex items-center justify-center shadow-lg">
+                  <MessageSquare className="w-7 h-7 text-white" />
+                </div>
+                <div>
+                  <p className="text-3xl font-bold text-gray-900">0</p>
+                  <p className="text-sm text-gray-600">{t.messages}</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="border-none shadow-xl bg-gradient-to-br from-green-50 to-emerald-50">
+            <CardContent className="p-6">
+              <div className="flex items-center gap-4">
+                <div className="w-14 h-14 bg-gradient-to-br from-green-400 to-emerald-500 rounded-2xl flex items-center justify-center shadow-lg">
+                  <Users className="w-7 h-7 text-white" />
+                </div>
+                <div>
+                  <p className="text-3xl font-bold text-gray-900">{activePatients.length}</p>
+                  <p className="text-sm text-gray-600">{t.patients}</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="border-none shadow-xl bg-gradient-to-br from-orange-50 to-red-50">
+            <CardContent className="p-6">
+              <div className="flex items-center gap-4">
+                <div className="w-14 h-14 bg-gradient-to-br from-orange-400 to-red-500 rounded-2xl flex items-center justify-center shadow-lg">
+                  <TrendingUp className="w-7 h-7 text-white" />
+                </div>
+                <div>
+                  <p className="text-3xl font-bold text-gray-900">{completedAppointments.length}</p>
+                  <p className="text-sm text-gray-600">Consultations</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="lg:col-span-2 space-y-6">
+            <UpcomingAppointments 
+              appointments={upcomingAppointments}
+              language={language}
+            />
+            <AvailabilityCalendar 
+              therapistProfile={therapistProfile[0]}
+              language={language}
+            />
+          </div>
+
+          <div className="space-y-6">
+            <PatientInvitations 
+              invitations={pendingInvitations}
+              language={language}
+            />
+            <PracticeStats 
+              appointments={appointments}
+              patients={activePatients}
+              therapistProfile={therapistProfile[0]}
+              language={language}
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

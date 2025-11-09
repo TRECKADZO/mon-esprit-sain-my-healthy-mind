@@ -18,7 +18,9 @@ import {
   MessageCircle,
   Home,
   DollarSign,
-  Sparkles // Added Sparkles icon
+  Sparkles,
+  BarChart3, // Added BarChart3 icon
+  Briefcase // Added Briefcase icon
 } from "lucide-react";
 import {
   Sidebar,
@@ -50,7 +52,9 @@ const translations = {
     emergency: "Urgence",
     goals: "Objectifs",
     community: "Communauté",
-    treatmentPlans: "Plans de traitement", // New translation key
+    treatmentPlans: "Plans de traitement",
+    analytics: "Analyse", // New translation key
+    specialistDash: "Mon cabinet", // New translation key
     settings: "Paramètres",
     logout: "Déconnexion",
     home: "Accueil",
@@ -68,7 +72,9 @@ const translations = {
     emergency: "Emergency",
     goals: "Goals",
     community: "Community",
-    treatmentPlans: "Treatment Plans", // New translation key
+    treatmentPlans: "Treatment Plans",
+    analytics: "Analytics", // New translation key
+    specialistDash: "My Practice", // New translation key
     settings: "Settings",
     logout: "Logout",
     home: "Home",
@@ -79,7 +85,22 @@ const translations = {
 export default function Layout({ children, currentPageName }) {
   const location = useLocation();
   const [language, setLanguage] = useState("fr");
+  const [user, setUser] = useState(null); // Added user state
   const t = translations[language];
+
+  useEffect(() => {
+    const loadUser = async () => {
+      try {
+        const currentUser = await base44.auth.me();
+        setUser(currentUser);
+      } catch (error) {
+        console.error("Error loading user:", error);
+        // Optionally handle cases where user is not logged in or cannot be fetched
+        setUser(null); // Ensure user is null if error occurs
+      }
+    };
+    loadUser();
+  }, []); // Empty dependency array means this runs once on mount
 
   useEffect(() => {
     const loadLanguage = async () => {
@@ -111,63 +132,89 @@ export default function Layout({ children, currentPageName }) {
     }
   };
 
+  const isPatient = user?.profile_type === 'patient';
+  const isSpecialist = user?.profile_type === 'specialist';
+
   const navigationItems = [
     {
       title: t.home,
       url: createPageUrl("Home"),
       icon: Home,
+      show: true
     },
     {
       title: t.dashboard,
       url: createPageUrl("Dashboard"),
       icon: LayoutDashboard,
+      show: !isSpecialist // Show for patients and general users
+    },
+    {
+      title: t.specialistDash,
+      url: createPageUrl("SpecialistDashboard"),
+      icon: Briefcase,
+      show: isSpecialist
     },
     {
       title: t.moodJournal,
       url: createPageUrl("MoodJournal"),
       icon: Heart,
+      show: isPatient
     },
     {
       title: t.assessments,
       url: createPageUrl("Assessments"),
       icon: ClipboardCheck,
+      show: isPatient
     },
     {
       title: t.goals,
       url: createPageUrl("Goals"),
       icon: Target,
+      show: isPatient
     },
     {
-      title: t.treatmentPlans, // New navigation item
-      url: createPageUrl("TreatmentPlans"), // New navigation item
-      icon: Sparkles, // New navigation item
+      title: t.treatmentPlans,
+      url: createPageUrl("TreatmentPlans"),
+      icon: Sparkles,
+      show: isPatient
+    },
+    {
+      title: t.analytics,
+      url: createPageUrl("MoodAnalytics"),
+      icon: BarChart3,
+      show: isPatient
     },
     {
       title: t.resources,
       url: createPageUrl("Resources"),
       icon: BookOpen,
+      show: true
     },
     {
       title: t.therapy,
       url: createPageUrl("Therapy"),
       icon: Stethoscope,
+      show: true
     },
     {
       title: t.community,
       url: createPageUrl("Community"),
       icon: MessageCircle,
+      show: true
     },
     {
       title: t.emergency,
       url: createPageUrl("Emergency"),
       icon: Phone,
+      show: true
     },
     {
       title: t.pricing,
       url: createPageUrl("Pricing"),
       icon: DollarSign,
+      show: true
     },
-  ];
+  ].filter(item => item.show); // Filter out items that should not be shown
 
   return (
     <SidebarProvider>
