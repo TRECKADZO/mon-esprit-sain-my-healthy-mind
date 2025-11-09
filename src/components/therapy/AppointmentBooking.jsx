@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -9,7 +8,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { ArrowLeft, Video, Phone, MessageCircle, MapPin, Clock, CheckCircle } from "lucide-react";
-import { format, addDays, setHours, setMinutes } from "date-fns";
+import { format, setHours, setMinutes } from "date-fns";
 import { fr, enUS } from "date-fns/locale";
 import { motion } from "framer-motion";
 
@@ -41,7 +40,7 @@ const translations = {
     },
     price: "Tarif",
     duration: "Durée : 50 minutes",
-    selectSlot: "Choisir ce créneau"
+    summary: "Récapitulatif"
   },
   en: {
     back: "Back",
@@ -63,7 +62,7 @@ const translations = {
     },
     price: "Price",
     duration: "Duration: 50 minutes",
-    selectSlot: "Select this slot"
+    summary: "Summary"
   }
 };
 
@@ -79,7 +78,6 @@ export default function AppointmentBooking({ therapist, onBack, language, presel
   const locale = language === "fr" ? fr : enUS;
   const title = language === "fr" ? therapist.title_fr : therapist.title_en;
 
-  // Generate available time slots
   const generateTimeSlots = () => {
     const slots = [];
     const dayOfWeek = format(selectedDate, "EEEE", { locale: enUS }).toLowerCase();
@@ -89,7 +87,6 @@ export default function AppointmentBooking({ therapist, onBack, language, presel
       return availability.slots;
     }
     
-    // Default slots if no specific availability
     for (let hour = 9; hour <= 17; hour++) {
       slots.push(`${hour.toString().padStart(2, '0')}:00`);
       if (hour < 17) {
@@ -254,7 +251,7 @@ export default function AppointmentBooking({ therapist, onBack, language, presel
           <div>
             <Card className="border-none shadow-xl sticky top-8">
               <CardHeader>
-                <CardTitle className="text-lg">Récapitulatif</CardTitle>
+                <CardTitle className="text-lg">{t.summary}</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="p-4 bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl">
@@ -293,6 +290,6 @@ export default function AppointmentBooking({ therapist, onBack, language, presel
           </div>
         </div>
       </div>
-    );
-  }
+    </div>
+  );
 }
