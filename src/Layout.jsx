@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { createPageUrl } from "@/utils";
@@ -11,7 +12,9 @@ import {
   Settings,
   Menu,
   Globe,
-  LogOut
+  LogOut,
+  Target,       // Added: Target icon for Goals
+  MessageCircle // Added: MessageCircle icon for Community
 } from "lucide-react";
 import {
   Sidebar,
@@ -41,6 +44,8 @@ const translations = {
     resources: "Ressources",
     therapy: "Consultations",
     emergency: "Urgence",
+    goals: "Objectifs",       // Added: Goals translation
+    community: "Communauté", // Added: Community translation
     settings: "Paramètres",
     logout: "Déconnexion"
   },
@@ -54,6 +59,8 @@ const translations = {
     resources: "Resources",
     therapy: "Therapy",
     emergency: "Emergency",
+    goals: "Goals",           // Added: Goals translation
+    community: "Community",   // Added: Community translation
     settings: "Settings",
     logout: "Logout"
   }
@@ -111,6 +118,11 @@ export default function Layout({ children, currentPageName }) {
       icon: ClipboardCheck,
     },
     {
+      title: t.goals, // Added: Goals navigation item
+      url: createPageUrl("Goals"),
+      icon: Target,
+    },
+    {
       title: t.resources,
       url: createPageUrl("Resources"),
       icon: BookOpen,
@@ -119,6 +131,11 @@ export default function Layout({ children, currentPageName }) {
       title: t.therapy,
       url: createPageUrl("Therapy"),
       icon: Stethoscope,
+    },
+    {
+      title: t.community, // Added: Community navigation item
+      url: createPageUrl("Community"),
+      icon: MessageCircle,
     },
     {
       title: t.emergency,
