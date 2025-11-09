@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Sparkles, Calendar, Target, TrendingUp, History } from "lucide-react";
+import { Sparkles, Calendar, Target, TrendingUp, History, AlertCircle } from "lucide-react";
 import PlanGenerator from "../components/treatment/PlanGenerator";
 import CurrentPlan from "../components/treatment/CurrentPlan";
 import { motion } from "framer-motion";
@@ -26,7 +26,9 @@ const translations = {
       cancelled: "Annulé"
     },
     viewPlan: "Voir le plan",
-    completion: "Progression"
+    completion: "Progression",
+    accessDenied: "Accès restreint",
+    patientsOnly: "Les plans de traitement sont disponibles uniquement pour les patients."
   },
   en: {
     title: "Treatment Plans",
@@ -42,7 +44,9 @@ const translations = {
       cancelled: "Cancelled"
     },
     viewPlan: "View plan",
-    completion: "Progress"
+    completion: "Progress",
+    accessDenied: "Access Restricted",
+    patientsOnly: "Treatment plans are only available for patients."
   }
 };
 
@@ -56,6 +60,7 @@ const statusColors = {
 export default function TreatmentPlans() {
   const [language, setLanguage] = useState("fr");
   const [showGenerator, setShowGenerator] = useState(false);
+  const [user, setUser] = useState(null);
 
   const { data: settings } = useQuery({
     queryKey: ['userSettings'],
@@ -88,6 +93,18 @@ export default function TreatmentPlans() {
   });
 
   useEffect(() => {
+    const loadUser = async () => {
+      try {
+        const currentUser = await base44.auth.me();
+        setUser(currentUser);
+      } catch (error) {
+        console.error("Error loading user:", error);
+      }
+    };
+    loadUser();
+  }, []);
+
+  useEffect(() => {
     if (settings && settings[0]?.language) {
       setLanguage(settings[0].language);
     }
@@ -95,6 +112,34 @@ export default function TreatmentPlans() {
 
   const t = translations[language];
   const locale = language === "fr" ? fr : enUS;
+
+  // Check if user is a patient
+  const isPatient = user?.profile_type === 'patient';
+
+  // Show access denied for non-patients
+  if (user && !isPatient) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-red-50 via-orange-50 to-yellow-50 p-4 md:p-8">
+        <div className="max-w-2xl mx-auto">
+          <Card className="border-none shadow-2xl">
+            <CardContent className="p-12 text-center">
+              <div className="w-20 h-20 bg-gradient-to-br from-red-100 to-orange-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                <AlertCircle className="w-10 h-10 text-red-500" />
+              </div>
+              <h2 className="text-3xl font-bold text-gray-900 mb-4">{t.accessDenied}</h2>
+              <p className="text-gray-600 text-lg">{t.patientsOnly}</p>
+              <Button 
+                onClick={() => window.location.href = '/Dashboard'}
+                className="mt-6 bg-gradient-to-r from-blue-500 to-cyan-500 hover:opacity-90 text-white"
+              >
+                Retour au tableau de bord
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    );
+  }
 
   const activePlan = treatmentPlans.find(plan => plan.status === 'active');
   const previousPlans = treatmentPlans.filter(plan => plan.status !== 'active');

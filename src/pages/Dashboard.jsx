@@ -136,6 +136,7 @@ export default function Dashboard() {
   const todayMood = getTodayMood();
   const wellnessScore = getAverageWellnessScore();
   const activePlan = treatmentPlans.find(plan => plan.status === 'active');
+  const isPatient = user?.profile_type === 'patient';
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-teal-50 to-purple-50 p-4 md:p-8">
@@ -197,7 +198,7 @@ export default function Dashboard() {
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
           <div className="lg:col-span-2 space-y-6">
-            {activePlan && (
+            {isPatient && activePlan && (
               <CurrentPlan 
                 plan={activePlan}
                 language={language}
