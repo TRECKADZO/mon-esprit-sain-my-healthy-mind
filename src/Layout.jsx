@@ -1,0 +1,238 @@
+import React, { useState, useEffect } from "react";
+import { Link, useLocation } from "react-router-dom";
+import { createPageUrl } from "@/utils";
+import { 
+  LayoutDashboard, 
+  Heart, 
+  ClipboardCheck, 
+  BookOpen, 
+  Stethoscope, 
+  Phone,
+  Settings,
+  Menu,
+  Globe,
+  LogOut
+} from "lucide-react";
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarHeader,
+  SidebarFooter,
+  SidebarProvider,
+  SidebarTrigger,
+} from "@/components/ui/sidebar";
+import { Button } from "@/components/ui/button";
+import { base44 } from "@/api/base44Client";
+
+const translations = {
+  fr: {
+    appTitle: "Mon Esprit Sain",
+    appSubtitle: "Votre bien-être mental",
+    navigation: "Navigation",
+    dashboard: "Tableau de bord",
+    moodJournal: "Journal d'humeur",
+    assessments: "Auto-évaluation",
+    resources: "Ressources",
+    therapy: "Consultations",
+    emergency: "Urgence",
+    settings: "Paramètres",
+    logout: "Déconnexion"
+  },
+  en: {
+    appTitle: "My Healthy Mind",
+    appSubtitle: "Your mental wellness",
+    navigation: "Navigation",
+    dashboard: "Dashboard",
+    moodJournal: "Mood Journal",
+    assessments: "Self-Assessment",
+    resources: "Resources",
+    therapy: "Therapy",
+    emergency: "Emergency",
+    settings: "Settings",
+    logout: "Logout"
+  }
+};
+
+export default function Layout({ children, currentPageName }) {
+  const location = useLocation();
+  const [language, setLanguage] = useState("fr");
+  const t = translations[language];
+
+  useEffect(() => {
+    const loadLanguage = async () => {
+      try {
+        const settings = await base44.entities.UserSettings.list();
+        if (settings && settings[0]?.language) {
+          setLanguage(settings[0].language);
+        }
+      } catch (error) {
+        console.error("Error loading language:", error);
+      }
+    };
+    loadLanguage();
+  }, []);
+
+  const toggleLanguage = async () => {
+    const newLang = language === "fr" ? "en" : "fr";
+    setLanguage(newLang);
+    
+    try {
+      const settings = await base44.entities.UserSettings.list();
+      if (settings && settings[0]) {
+        await base44.entities.UserSettings.update(settings[0].id, { language: newLang });
+      } else {
+        await base44.entities.UserSettings.create({ language: newLang });
+      }
+    } catch (error) {
+      console.error("Error saving language:", error);
+    }
+  };
+
+  const navigationItems = [
+    {
+      title: t.dashboard,
+      url: createPageUrl("Dashboard"),
+      icon: LayoutDashboard,
+    },
+    {
+      title: t.moodJournal,
+      url: createPageUrl("MoodJournal"),
+      icon: Heart,
+    },
+    {
+      title: t.assessments,
+      url: createPageUrl("Assessments"),
+      icon: ClipboardCheck,
+    },
+    {
+      title: t.resources,
+      url: createPageUrl("Resources"),
+      icon: BookOpen,
+    },
+    {
+      title: t.therapy,
+      url: createPageUrl("Therapy"),
+      icon: Stethoscope,
+    },
+    {
+      title: t.emergency,
+      url: createPageUrl("Emergency"),
+      icon: Phone,
+    },
+  ];
+
+  return (
+    <SidebarProvider>
+      <style>{`
+        :root {
+          --primary-blue: #6B9BD1;
+          --primary-teal: #7DD3C0;
+          --primary-lavender: #A78BFA;
+          --soft-bg: #F8FAFB;
+          --card-bg: #FFFFFF;
+          --text-primary: #1E293B;
+          --text-secondary: #64748B;
+          --border-color: #E2E8F0;
+        }
+        
+        body {
+          font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+        
+        .gradient-bg {
+          background: linear-gradient(135deg, var(--primary-blue) 0%, var(--primary-teal) 100%);
+        }
+        
+        .glass-effect {
+          background: rgba(255, 255, 255, 0.9);
+          backdrop-filter: blur(10px);
+        }
+      `}</style>
+      
+      <div className="min-h-screen flex w-full bg-gray-50">
+        <Sidebar className="border-r border-gray-200">
+          <SidebarHeader className="border-b border-gray-200 p-6">
+            <div className="flex items-center gap-3">
+              <div className="w-12 h-12 gradient-bg rounded-2xl flex items-center justify-center shadow-lg">
+                <Heart className="w-6 h-6 text-white" />
+              </div>
+              <div>
+                <h2 className="font-bold text-lg text-gray-900">{t.appTitle}</h2>
+                <p className="text-xs text-gray-500">{t.appSubtitle}</p>
+              </div>
+            </div>
+          </SidebarHeader>
+          
+          <SidebarContent className="p-3">
+            <SidebarGroup>
+              <SidebarGroupLabel className="text-xs font-semibold text-gray-500 uppercase tracking-wider px-3 py-2 mb-1">
+                {t.navigation}
+              </SidebarGroupLabel>
+              <SidebarGroupContent>
+                <SidebarMenu>
+                  {navigationItems.map((item) => (
+                    <SidebarMenuItem key={item.title}>
+                      <SidebarMenuButton 
+                        asChild 
+                        className={`hover:bg-gradient-to-r hover:from-blue-50 hover:to-teal-50 hover:text-blue-700 transition-all duration-200 rounded-xl mb-1 ${
+                          location.pathname === item.url ? 'bg-gradient-to-r from-blue-50 to-teal-50 text-blue-700 shadow-sm' : ''
+                        }`}
+                      >
+                        <Link to={item.url} className="flex items-center gap-3 px-4 py-3">
+                          <item.icon className="w-5 h-5" />
+                          <span className="font-medium">{item.title}</span>
+                        </Link>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  ))}
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+          </SidebarContent>
+
+          <SidebarFooter className="border-t border-gray-200 p-4 space-y-3">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={toggleLanguage}
+              className="w-full justify-start gap-2"
+            >
+              <Globe className="w-4 h-4" />
+              {language === "fr" ? "English" : "Français"}
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => base44.auth.logout()}
+              className="w-full justify-start gap-2 text-gray-600 hover:text-red-600"
+            >
+              <LogOut className="w-4 h-4" />
+              {t.logout}
+            </Button>
+          </SidebarFooter>
+        </Sidebar>
+
+        <main className="flex-1 flex flex-col overflow-hidden">
+          <header className="bg-white border-b border-gray-200 px-6 py-4 md:hidden glass-effect">
+            <div className="flex items-center gap-4">
+              <SidebarTrigger className="hover:bg-gray-100 p-2 rounded-lg transition-colors duration-200">
+                <Menu className="w-5 h-5" />
+              </SidebarTrigger>
+              <h1 className="text-xl font-bold">{t.appTitle}</h1>
+            </div>
+          </header>
+
+          <div className="flex-1 overflow-auto bg-gray-50">
+            {children}
+          </div>
+        </main>
+      </div>
+    </SidebarProvider>
+  );
+}
