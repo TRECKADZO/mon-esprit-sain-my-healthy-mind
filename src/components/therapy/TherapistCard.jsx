@@ -2,7 +2,7 @@ import React from "react";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Star, Video, Phone, MessageCircle, MapPin, Calendar } from "lucide-react";
+import { Star, Video, Phone, MessageCircle, MapPin, Calendar, Brain, Stethoscope, Heart, Users } from "lucide-react";
 import { motion } from "framer-motion";
 
 const sessionIcons = {
@@ -10,6 +10,20 @@ const sessionIcons = {
   phone: Phone,
   chat: MessageCircle,
   in_person: MapPin
+};
+
+const professionIcons = {
+  "Psychologue": Brain,
+  "Psychiatre": Stethoscope,
+  "Thérapeute": Heart,
+  "Conseiller": Users
+};
+
+const professionColors = {
+  "Psychologue": "from-blue-400 to-blue-500",
+  "Psychiatre": "from-purple-400 to-purple-500",
+  "Thérapeute": "from-pink-400 to-pink-500",
+  "Conseiller": "from-green-400 to-green-500"
 };
 
 const translations = {
@@ -31,6 +45,8 @@ export default function TherapistCard({ therapist, onSelect, language }) {
   const t = translations[language];
   const bio = language === "fr" ? therapist.bio_fr : therapist.bio_en;
   const title = language === "fr" ? therapist.title_fr : therapist.title_en;
+  const ProfessionIcon = professionIcons[therapist.profession_type] || Brain;
+  const professionColor = professionColors[therapist.profession_type] || "from-blue-400 to-indigo-500";
 
   return (
     <motion.div
@@ -40,7 +56,7 @@ export default function TherapistCard({ therapist, onSelect, language }) {
       <Card className="border-none shadow-xl hover:shadow-2xl transition-shadow h-full flex flex-col">
         <CardContent className="p-6 flex-1">
           <div className="flex items-start gap-4 mb-4">
-            <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-blue-400 to-indigo-500 flex items-center justify-center text-white text-2xl font-bold flex-shrink-0">
+            <div className={`w-20 h-20 rounded-2xl bg-gradient-to-br ${professionColor} flex items-center justify-center text-white flex-shrink-0 shadow-lg`}>
               {therapist.photo_url ? (
                 <img 
                   src={therapist.photo_url} 
@@ -48,13 +64,16 @@ export default function TherapistCard({ therapist, onSelect, language }) {
                   className="w-full h-full object-cover rounded-2xl"
                 />
               ) : (
-                therapist.full_name.charAt(0)
+                <ProfessionIcon className="w-10 h-10" />
               )}
             </div>
             <div className="flex-1 min-w-0">
               <h3 className="font-bold text-lg text-gray-900 mb-1 truncate">
                 {therapist.full_name}
               </h3>
+              <Badge variant="secondary" className="mb-2 bg-indigo-100 text-indigo-800">
+                {therapist.profession_type}
+              </Badge>
               <p className="text-sm text-gray-600 mb-2">{title}</p>
               {therapist.rating && (
                 <div className="flex items-center gap-1">
@@ -68,7 +87,7 @@ export default function TherapistCard({ therapist, onSelect, language }) {
           {therapist.specialties && therapist.specialties.length > 0 && (
             <div className="flex flex-wrap gap-2 mb-3">
               {therapist.specialties.slice(0, 3).map((specialty, index) => (
-                <Badge key={index} variant="secondary" className="bg-blue-100 text-blue-800">
+                <Badge key={index} variant="outline" className="text-xs">
                   {specialty}
                 </Badge>
               ))}
@@ -121,7 +140,7 @@ export default function TherapistCard({ therapist, onSelect, language }) {
             )}
             <Button
               onClick={onSelect}
-              className="w-full bg-gradient-to-r from-blue-500 to-indigo-500 hover:opacity-90 text-white"
+              className={`w-full bg-gradient-to-r ${professionColor} hover:opacity-90 text-white shadow-lg`}
               size="lg"
             >
               <Calendar className="w-4 h-4 mr-2" />

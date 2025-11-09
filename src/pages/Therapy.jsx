@@ -3,16 +3,23 @@ import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Video, Phone, MessageCircle, MapPin, Calendar } from "lucide-react";
+import { Video, Phone, MessageCircle, MapPin, Calendar, Brain, Stethoscope, Heart, Users } from "lucide-react";
 import TherapistCard from "../components/therapy/TherapistCard";
 import AppointmentBooking from "../components/therapy/AppointmentBooking";
 import MyAppointments from "../components/therapy/MyAppointments";
+
+const professionIcons = {
+  "Psychologue": Brain,
+  "Psychiatre": Stethoscope,
+  "Thérapeute": Heart,
+  "Conseiller": Users
+};
 
 const translations = {
   fr: {
     title: "Consultations avec des professionnels",
     subtitle: "Prenez rendez-vous avec des psychologues et thérapeutes qualifiés",
-    findTherapist: "Trouver un thérapeute",
+    findTherapist: "Trouver un spécialiste",
     myAppointments: "Mes rendez-vous",
     sessionTypes: {
       video: "Visio",
@@ -21,16 +28,21 @@ const translations = {
       in_person: "En personne"
     },
     filterBy: "Filtrer par",
+    professionType: "Type de professionnel",
+    allProfessions: "Tous les professionnels",
+    specialty: "Spécialité",
     allSpecialties: "Toutes les spécialités",
+    sessionType: "Type de session",
     allTypes: "Tous les types",
-    noTherapists: "Aucun thérapeute disponible",
+    noTherapists: "Aucun spécialiste disponible",
     available: "Disponible",
-    yearsExp: "ans d'expérience"
+    yearsExp: "ans d'expérience",
+    professionals: "professionnels disponibles"
   },
   en: {
     title: "Consultations with Professionals",
     subtitle: "Book appointments with qualified psychologists and therapists",
-    findTherapist: "Find a Therapist",
+    findTherapist: "Find a Specialist",
     myAppointments: "My Appointments",
     sessionTypes: {
       video: "Video",
@@ -39,17 +51,23 @@ const translations = {
       in_person: "In Person"
     },
     filterBy: "Filter by",
+    professionType: "Professional Type",
+    allProfessions: "All Professionals",
+    specialty: "Specialty",
     allSpecialties: "All Specialties",
+    sessionType: "Session Type",
     allTypes: "All Types",
-    noTherapists: "No therapists available",
+    noTherapists: "No specialists available",
     available: "Available",
-    yearsExp: "years of experience"
+    yearsExp: "years of experience",
+    professionals: "professionals available"
   }
 };
 
 export default function Therapy() {
   const [language, setLanguage] = useState("fr");
   const [selectedTherapist, setSelectedTherapist] = useState(null);
+  const [professionFilter, setProfessionFilter] = useState("all");
   const [specialtyFilter, setSpecialtyFilter] = useState("all");
   const [typeFilter, setTypeFilter] = useState("all");
 
@@ -83,10 +101,18 @@ export default function Therapy() {
   
   const filteredTherapists = therapists.filter(therapist => {
     if (!therapist.is_available) return false;
+    if (professionFilter !== "all" && therapist.profession_type !== professionFilter) return false;
     if (specialtyFilter !== "all" && !therapist.specialties?.includes(specialtyFilter)) return false;
     if (typeFilter !== "all" && !therapist.session_types?.includes(typeFilter)) return false;
     return true;
   });
+
+  const professionCounts = {
+    "Psychologue": therapists.filter(t => t.profession_type === "Psychologue" && t.is_available).length,
+    "Psychiatre": therapists.filter(t => t.profession_type === "Psychiatre" && t.is_available).length,
+    "Thérapeute": therapists.filter(t => t.profession_type === "Thérapeute" && t.is_available).length,
+    "Conseiller": therapists.filter(t => t.profession_type === "Conseiller" && t.is_available).length
+  };
 
   if (selectedTherapist) {
     return (
@@ -108,6 +134,24 @@ export default function Therapy() {
           <p className="text-lg text-gray-600">{t.subtitle}</p>
         </div>
 
+        {/* Quick Stats */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+          {Object.entries(professionCounts).map(([profession, count]) => {
+            const Icon = professionIcons[profession];
+            return (
+              <Card key={profession} className="border-none shadow-lg hover:shadow-xl transition-shadow cursor-pointer" onClick={() => setProfessionFilter(profession)}>
+                <CardContent className="p-6 text-center">
+                  <div className="w-12 h-12 bg-gradient-to-br from-blue-400 to-indigo-500 rounded-xl flex items-center justify-center mx-auto mb-3">
+                    <Icon className="w-6 h-6 text-white" />
+                  </div>
+                  <p className="font-bold text-2xl text-gray-900 mb-1">{count}</p>
+                  <p className="text-sm text-gray-600">{profession}s</p>
+                </CardContent>
+              </Card>
+            );
+          })}
+        </div>
+
         <Tabs defaultValue="find" className="space-y-6">
           <TabsList className="grid w-full max-w-md grid-cols-2 bg-white shadow-lg">
             <TabsTrigger value="find" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-500 data-[state=active]:to-indigo-500 data-[state=active]:text-white">
@@ -124,9 +168,23 @@ export default function Therapy() {
                 <CardTitle className="text-lg">{t.filterBy}</CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div>
-                    <label className="text-sm font-medium text-gray-700 mb-2 block">Spécialité</label>
+                    <label className="text-sm font-medium text-gray-700 mb-2 block">{t.professionType}</label>
+                    <select
+                      value={professionFilter}
+                      onChange={(e) => setProfessionFilter(e.target.value)}
+                      className="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    >
+                      <option value="all">{t.allProfessions}</option>
+                      <option value="Psychologue">Psychologue</option>
+                      <option value="Psychiatre">Psychiatre</option>
+                      <option value="Thérapeute">Thérapeute</option>
+                      <option value="Conseiller">Conseiller</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="text-sm font-medium text-gray-700 mb-2 block">{t.specialty}</label>
                     <select
                       value={specialtyFilter}
                       onChange={(e) => setSpecialtyFilter(e.target.value)}
@@ -139,7 +197,7 @@ export default function Therapy() {
                     </select>
                   </div>
                   <div>
-                    <label className="text-sm font-medium text-gray-700 mb-2 block">Type de session</label>
+                    <label className="text-sm font-medium text-gray-700 mb-2 block">{t.sessionType}</label>
                     <select
                       value={typeFilter}
                       onChange={(e) => setTypeFilter(e.target.value)}
@@ -153,6 +211,9 @@ export default function Therapy() {
                     </select>
                   </div>
                 </div>
+                <p className="text-sm text-gray-500 mt-4">
+                  {filteredTherapists.length} {t.professionals}
+                </p>
               </CardContent>
             </Card>
 
