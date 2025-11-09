@@ -3,10 +3,12 @@ import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Video, Phone, MessageCircle, MapPin, Calendar, Brain, Stethoscope, Heart, Users } from "lucide-react";
+import { Video, Phone, MessageCircle, MapPin, Calendar, Brain, Stethoscope, Heart, Users, Sparkles } from "lucide-react";
 import TherapistCard from "../components/therapy/TherapistCard";
 import AppointmentBooking from "../components/therapy/AppointmentBooking";
 import MyAppointments from "../components/therapy/MyAppointments";
+import SmartMatching from "../components/therapy/SmartMatching";
+import TherapistAvailability from "../components/therapy/TherapistAvailability";
 
 const professionIcons = {
   "Psychologue": Brain,
@@ -19,7 +21,8 @@ const translations = {
   fr: {
     title: "Consultations avec des professionnels",
     subtitle: "Prenez rendez-vous avec des psychologues et thérapeutes qualifiés",
-    findTherapist: "Trouver un spécialiste",
+    smartMatch: "Recommandations IA",
+    findTherapist: "Parcourir",
     myAppointments: "Mes rendez-vous",
     sessionTypes: {
       video: "Visio",
@@ -37,12 +40,14 @@ const translations = {
     noTherapists: "Aucun spécialiste disponible",
     available: "Disponible",
     yearsExp: "ans d'expérience",
-    professionals: "professionnels disponibles"
+    professionals: "professionnels disponibles",
+    quickBooking: "Réservation rapide"
   },
   en: {
     title: "Consultations with Professionals",
     subtitle: "Book appointments with qualified psychologists and therapists",
-    findTherapist: "Find a Specialist",
+    smartMatch: "AI Recommendations",
+    findTherapist: "Browse",
     myAppointments: "My Appointments",
     sessionTypes: {
       video: "Video",
@@ -60,7 +65,8 @@ const translations = {
     noTherapists: "No specialists available",
     available: "Available",
     yearsExp: "years of experience",
-    professionals: "professionals available"
+    professionals: "professionals available",
+    quickBooking: "Quick Booking"
   }
 };
 
@@ -70,6 +76,8 @@ export default function Therapy() {
   const [professionFilter, setProfessionFilter] = useState("all");
   const [specialtyFilter, setSpecialtyFilter] = useState("all");
   const [typeFilter, setTypeFilter] = useState("all");
+  const [preselectedDate, setPreselectedDate] = useState(null);
+  const [preselectedTime, setPreselectedTime] = useState(null);
 
   const { data: settings } = useQuery({
     queryKey: ['userSettings'],
@@ -114,12 +122,24 @@ export default function Therapy() {
     "Conseiller": therapists.filter(t => t.profession_type === "Conseiller" && t.is_available).length
   };
 
+  const handleQuickBooking = (therapist, date, time) => {
+    setPreselectedDate(date);
+    setPreselectedTime(time);
+    setSelectedTherapist(therapist);
+  };
+
   if (selectedTherapist) {
     return (
       <AppointmentBooking
         therapist={selectedTherapist}
-        onBack={() => setSelectedTherapist(null)}
+        onBack={() => {
+          setSelectedTherapist(null);
+          setPreselectedDate(null);
+          setPreselectedTime(null);
+        }}
         language={language}
+        preselectedDate={preselectedDate}
+        preselectedTime={preselectedTime}
       />
     );
   }
@@ -152,17 +172,30 @@ export default function Therapy() {
           })}
         </div>
 
-        <Tabs defaultValue="find" className="space-y-6">
-          <TabsList className="grid w-full max-w-md grid-cols-2 bg-white shadow-lg">
-            <TabsTrigger value="find" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-500 data-[state=active]:to-indigo-500 data-[state=active]:text-white">
+        <Tabs defaultValue="smart" className="space-y-6">
+          <TabsList className="grid w-full max-w-2xl grid-cols-3 bg-white shadow-lg">
+            <TabsTrigger value="smart" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-purple-500 data-[state=active]:to-pink-500 data-[state=active]:text-white">
+              <Sparkles className="w-4 h-4 mr-2" />
+              {t.smartMatch}
+            </TabsTrigger>
+            <TabsTrigger value="browse" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-500 data-[state=active]:to-indigo-500 data-[state=active]:text-white">
               {t.findTherapist}
             </TabsTrigger>
-            <TabsTrigger value="appointments" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-500 data-[state=active]:to-indigo-500 data-[state=active]:text-white">
+            <TabsTrigger value="appointments" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-green-500 data-[state=active]:to-emerald-500 data-[state=active]:text-white">
+              <Calendar className="w-4 h-4 mr-2" />
               {t.myAppointments}
             </TabsTrigger>
           </TabsList>
 
-          <TabsContent value="find" className="space-y-6">
+          <TabsContent value="smart" className="space-y-6">
+            <SmartMatching 
+              therapists={filteredTherapists} 
+              onSelectTherapist={setSelectedTherapist}
+              language={language}
+            />
+          </TabsContent>
+
+          <TabsContent value="browse" className="space-y-6">
             <Card className="border-none shadow-xl">
               <CardHeader>
                 <CardTitle className="text-lg">{t.filterBy}</CardTitle>
@@ -217,15 +250,21 @@ export default function Therapy() {
               </CardContent>
             </Card>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {filteredTherapists.length > 0 ? (
                 filteredTherapists.map((therapist) => (
-                  <TherapistCard
-                    key={therapist.id}
-                    therapist={therapist}
-                    onSelect={() => setSelectedTherapist(therapist)}
-                    language={language}
-                  />
+                  <div key={therapist.id} className="space-y-4">
+                    <TherapistCard
+                      therapist={therapist}
+                      onSelect={() => setSelectedTherapist(therapist)}
+                      language={language}
+                    />
+                    <TherapistAvailability
+                      therapist={therapist}
+                      onSelectSlot={(date, time) => handleQuickBooking(therapist, date, time)}
+                      language={language}
+                    />
+                  </div>
                 ))
               ) : (
                 <div className="col-span-full text-center py-12">

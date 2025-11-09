@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -66,9 +67,9 @@ const translations = {
   }
 };
 
-export default function AppointmentBooking({ therapist, onBack, language }) {
-  const [selectedDate, setSelectedDate] = useState(new Date());
-  const [selectedTime, setSelectedTime] = useState(null);
+export default function AppointmentBooking({ therapist, onBack, language, preselectedDate, preselectedTime }) {
+  const [selectedDate, setSelectedDate] = useState(preselectedDate || new Date());
+  const [selectedTime, setSelectedTime] = useState(preselectedTime || null);
   const [sessionType, setSessionType] = useState(therapist.session_types?.[0] || "video");
   const [notes, setNotes] = useState("");
   const [showSuccess, setShowSuccess] = useState(false);
@@ -292,6 +293,6 @@ export default function AppointmentBooking({ therapist, onBack, language }) {
           </div>
         </div>
       </div>
-    </div>
-  );
+    );
+  }
 }
