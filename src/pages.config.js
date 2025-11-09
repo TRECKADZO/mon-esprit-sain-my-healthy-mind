@@ -4,6 +4,7 @@ import Assessments from './pages/Assessments';
 import Therapy from './pages/Therapy';
 import Community from './pages/Community';
 import Goals from './pages/Goals';
+import Resources from './pages/Resources';
 import Layout from './Layout.jsx';
 
 
@@ -14,6 +15,7 @@ export const PAGES = {
     "Therapy": Therapy,
     "Community": Community,
     "Goals": Goals,
+    "Resources": Resources,
 }
 
 export const pagesConfig = {
