@@ -2,19 +2,21 @@
 import React, { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { createPageUrl } from "@/utils";
-import { 
-  LayoutDashboard, 
-  Heart, 
-  ClipboardCheck, 
-  BookOpen, 
-  Stethoscope, 
+import {
+  LayoutDashboard,
+  Heart,
+  ClipboardCheck,
+  BookOpen,
+  Stethoscope,
   Phone,
   Settings,
   Menu,
   Globe,
   LogOut,
-  Target,       // Added: Target icon for Goals
-  MessageCircle // Added: MessageCircle icon for Community
+  Target,
+  MessageCircle,
+  Home,         // Added: Home icon for Home
+  DollarSign    // Added: DollarSign icon for Pricing
 } from "lucide-react";
 import {
   Sidebar,
@@ -44,10 +46,12 @@ const translations = {
     resources: "Ressources",
     therapy: "Consultations",
     emergency: "Urgence",
-    goals: "Objectifs",       // Added: Goals translation
-    community: "Communauté", // Added: Community translation
+    goals: "Objectifs",
+    community: "Communauté",
     settings: "Paramètres",
-    logout: "Déconnexion"
+    logout: "Déconnexion",
+    home: "Accueil",
+    pricing: "Tarifs"
   },
   en: {
     appTitle: "My Healthy Mind",
@@ -59,10 +63,12 @@ const translations = {
     resources: "Resources",
     therapy: "Therapy",
     emergency: "Emergency",
-    goals: "Goals",           // Added: Goals translation
-    community: "Community",   // Added: Community translation
+    goals: "Goals",
+    community: "Community",
     settings: "Settings",
-    logout: "Logout"
+    logout: "Logout",
+    home: "Home",
+    pricing: "Pricing"
   }
 };
 
@@ -88,7 +94,7 @@ export default function Layout({ children, currentPageName }) {
   const toggleLanguage = async () => {
     const newLang = language === "fr" ? "en" : "fr";
     setLanguage(newLang);
-    
+
     try {
       const settings = await base44.entities.UserSettings.list();
       if (settings && settings[0]) {
@@ -102,6 +108,11 @@ export default function Layout({ children, currentPageName }) {
   };
 
   const navigationItems = [
+    {
+      title: t.home,
+      url: createPageUrl("Home"),
+      icon: Home,
+    },
     {
       title: t.dashboard,
       url: createPageUrl("Dashboard"),
@@ -118,7 +129,7 @@ export default function Layout({ children, currentPageName }) {
       icon: ClipboardCheck,
     },
     {
-      title: t.goals, // Added: Goals navigation item
+      title: t.goals,
       url: createPageUrl("Goals"),
       icon: Target,
     },
@@ -133,7 +144,7 @@ export default function Layout({ children, currentPageName }) {
       icon: Stethoscope,
     },
     {
-      title: t.community, // Added: Community navigation item
+      title: t.community,
       url: createPageUrl("Community"),
       icon: MessageCircle,
     },
@@ -141,6 +152,11 @@ export default function Layout({ children, currentPageName }) {
       title: t.emergency,
       url: createPageUrl("Emergency"),
       icon: Phone,
+    },
+    {
+      title: t.pricing,
+      url: createPageUrl("Pricing"),
+      icon: DollarSign,
     },
   ];
 
@@ -157,21 +173,21 @@ export default function Layout({ children, currentPageName }) {
           --text-secondary: #64748B;
           --border-color: #E2E8F0;
         }
-        
+
         body {
           font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
         }
-        
+
         .gradient-bg {
           background: linear-gradient(135deg, var(--primary-blue) 0%, var(--primary-teal) 100%);
         }
-        
+
         .glass-effect {
           background: rgba(255, 255, 255, 0.9);
           backdrop-filter: blur(10px);
         }
       `}</style>
-      
+
       <div className="min-h-screen flex w-full bg-gray-50">
         <Sidebar className="border-r border-gray-200">
           <SidebarHeader className="border-b border-gray-200 p-6">
@@ -185,7 +201,7 @@ export default function Layout({ children, currentPageName }) {
               </div>
             </div>
           </SidebarHeader>
-          
+
           <SidebarContent className="p-3">
             <SidebarGroup>
               <SidebarGroupLabel className="text-xs font-semibold text-gray-500 uppercase tracking-wider px-3 py-2 mb-1">
@@ -195,8 +211,8 @@ export default function Layout({ children, currentPageName }) {
                 <SidebarMenu>
                   {navigationItems.map((item) => (
                     <SidebarMenuItem key={item.title}>
-                      <SidebarMenuButton 
-                        asChild 
+                      <SidebarMenuButton
+                        asChild
                         className={`hover:bg-gradient-to-r hover:from-blue-50 hover:to-teal-50 hover:text-blue-700 transition-all duration-200 rounded-xl mb-1 ${
                           location.pathname === item.url ? 'bg-gradient-to-r from-blue-50 to-teal-50 text-blue-700 shadow-sm' : ''
                         }`}

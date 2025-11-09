@@ -10,7 +10,8 @@ import AppointmentBooking from "../components/therapy/AppointmentBooking";
 import MyAppointments from "../components/therapy/MyAppointments";
 import SmartMatching from "../components/therapy/SmartMatching";
 import TherapistAvailability from "../components/therapy/TherapistAvailability";
-import TherapistProfile from "../components/therapy/TherapistProfile"; // New import
+import TherapistProfile from "../components/therapy/TherapistProfile";
+import CountrySelector from "../components/onboarding/CountrySelector"; // New import
 
 const professionIcons = {
   "Psychologue": Brain,
@@ -75,12 +76,14 @@ const translations = {
 export default function Therapy() {
   const [language, setLanguage] = useState("fr");
   const [selectedTherapist, setSelectedTherapist] = useState(null);
-  const [viewingProfile, setViewingProfile] = useState(null); // New state variable
+  const [viewingProfile, setViewingProfile] = useState(null);
   const [professionFilter, setProfessionFilter] = useState("all");
   const [specialtyFilter, setSpecialtyFilter] = useState("all");
   const [typeFilter, setTypeFilter] = useState("all");
   const [preselectedDate, setPreselectedDate] = useState(null);
   const [preselectedTime, setPreselectedTime] = useState(null);
+  const [user, setUser] = useState(null); // New state variable
+  const [showCountrySelector, setShowCountrySelector] = useState(false); // New state variable
 
   const { data: settings } = useQuery({
     queryKey: ['userSettings'],
@@ -101,6 +104,23 @@ export default function Therapy() {
   });
 
   useEffect(() => {
+    const loadUser = async () => {
+      try {
+        const currentUser = await base44.auth.me();
+        setUser(currentUser);
+        
+        // Show country selector if user hasn't selected a country
+        if (!currentUser.country) {
+          setShowCountrySelector(true);
+        }
+      } catch (error) {
+        console.error("Error loading user:", error);
+      }
+    };
+    loadUser();
+  }, []); // Empty dependency array means this runs once on mount
+
+  useEffect(() => {
     if (settings && settings[0]?.language) {
       setLanguage(settings[0].language);
     }
@@ -112,6 +132,10 @@ export default function Therapy() {
   
   const filteredTherapists = therapists.filter(therapist => {
     if (!therapist.is_available) return false;
+    
+    // Filter by user's country
+    if (user?.country && therapist.country !== user.country) return false; // New filter condition
+    
     if (professionFilter !== "all" && therapist.profession_type !== professionFilter) return false;
     if (specialtyFilter !== "all" && !therapist.specialties?.includes(specialtyFilter)) return false;
     if (typeFilter !== "all" && !therapist.session_types?.includes(typeFilter)) return false;
@@ -131,7 +155,20 @@ export default function Therapy() {
     setSelectedTherapist(therapist);
   };
 
-  if (viewingProfile) { // Conditional render for TherapistProfile
+  if (showCountrySelector) { // Conditional render for CountrySelector
+    return (
+      <CountrySelector
+        open={showCountrySelector}
+        onComplete={() => {
+          setShowCountrySelector(false);
+          window.location.reload(); // Reload the page to refetch user with country
+        }}
+        language={language}
+      />
+    );
+  }
+
+  if (viewingProfile) {
     return (
       <TherapistProfile
         therapist={viewingProfile}
@@ -274,7 +311,7 @@ export default function Therapy() {
                     <TherapistCard
                       therapist={therapist}
                       onSelect={() => setSelectedTherapist(therapist)}
-                      onViewProfile={() => setViewingProfile(therapist)} // New prop for viewing profile
+                      onViewProfile={() => setViewingProfile(therapist)}
                       language={language}
                     />
                     <TherapistAvailability

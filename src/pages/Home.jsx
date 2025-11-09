@@ -1,10 +1,519 @@
-// Placeholder file, this should be overridden by the generated code
+import React, { useState, useEffect } from "react";
+import { base44 } from "@/api/base44Client";
+import { createPageUrl } from "@/utils";
+import { Link } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { 
+  Brain, 
+  Heart, 
+  Users, 
+  Shield, 
+  MessageCircle, 
+  Calendar,
+  CheckCircle,
+  ArrowRight,
+  Star,
+  Globe,
+  Phone,
+  Video,
+  Target,
+  TrendingUp,
+  Award,
+  ChevronRight,
+  Menu,
+  X
+} from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 
+const translations = {
+  fr: {
+    tagline: "Votre bien-être mental, notre priorité",
+    subtitle: "Une plateforme complète pour prendre soin de votre santé mentale en Côte d'Ivoire et en Afrique",
+    cta: "Commencer maintenant",
+    login: "Se connecter",
+    features: "Fonctionnalités",
+    pricing: "Tarifs",
+    about: "À propos",
+    contact: "Contact",
+    slide1: {
+      title: "Prenez soin de votre santé mentale",
+      description: "Accédez à des outils professionnels et des thérapeutes qualifiés près de chez vous"
+    },
+    slide2: {
+      title: "Des spécialistes à votre écoute",
+      description: "Trouvez le thérapeute qui vous correspond parmi nos professionnels certifiés"
+    },
+    slide3: {
+      title: "Un suivi personnalisé",
+      description: "Suivez votre évolution avec des outils d'auto-évaluation et de suivi d'humeur"
+    },
+    slide4: {
+      title: "Une communauté bienveillante",
+      description: "Partagez votre expérience dans un espace sécurisé et bienveillant"
+    },
+    featuresTitle: "Tout ce dont vous avez besoin",
+    feature1: {
+      title: "Consultations en ligne",
+      description: "Consultez nos thérapeutes par vidéo, téléphone ou chat"
+    },
+    feature2: {
+      title: "Suivi d'humeur",
+      description: "Enregistrez votre humeur quotidienne et suivez votre évolution"
+    },
+    feature3: {
+      title: "Auto-évaluations",
+      description: "Tests validés scientifiquement pour évaluer votre bien-être"
+    },
+    feature4: {
+      title: "Ressources éducatives",
+      description: "Accédez à des articles, vidéos et outils pratiques"
+    },
+    feature5: {
+      title: "Communauté de soutien",
+      description: "Partagez et échangez avec d'autres personnes"
+    },
+    feature6: {
+      title: "Objectifs personnalisés",
+      description: "Définissez et suivez vos objectifs de bien-être"
+    },
+    stats: {
+      specialists: "Spécialistes",
+      consultations: "Consultations",
+      users: "Utilisateurs",
+      satisfaction: "Satisfaction"
+    },
+    testimonials: "Témoignages",
+    testimonial1: {
+      text: "Mon Esprit Sain m'a aidé à trouver un excellent thérapeute. Je me sens beaucoup mieux aujourd'hui.",
+      author: "Marie K.",
+      role: "Utilisatrice"
+    },
+    testimonial2: {
+      text: "La plateforme est intuitive et les outils de suivi sont très utiles pour mon parcours.",
+      author: "Jean-Paul D.",
+      role: "Utilisateur"
+    },
+    testimonial3: {
+      text: "J'apprécie la qualité des ressources et la communauté bienveillante.",
+      author: "Aminata S.",
+      role: "Utilisatrice"
+    },
+    ctaSection: "Prêt à prendre soin de vous ?",
+    ctaText: "Rejoignez des milliers de personnes qui ont choisi de prendre leur santé mentale en main",
+    footer: {
+      legal: "Mentions légales",
+      privacy: "Confidentialité",
+      terms: "Conditions d'utilisation",
+      copyright: "© 2024 Mon Esprit Sain. Tous droits réservés."
+    }
+  },
+  en: {
+    tagline: "Your mental wellness, our priority",
+    subtitle: "A comprehensive platform to take care of your mental health in Côte d'Ivoire and Africa",
+    cta: "Get Started",
+    login: "Login",
+    features: "Features",
+    pricing: "Pricing",
+    about: "About",
+    contact: "Contact",
+    slide1: {
+      title: "Take care of your mental health",
+      description: "Access professional tools and qualified therapists near you"
+    },
+    slide2: {
+      title: "Specialists listening to you",
+      description: "Find the therapist that suits you among our certified professionals"
+    },
+    slide3: {
+      title: "Personalized follow-up",
+      description: "Track your progress with self-assessment and mood tracking tools"
+    },
+    slide4: {
+      title: "A caring community",
+      description: "Share your experience in a safe and caring space"
+    },
+    featuresTitle: "Everything you need",
+    feature1: {
+      title: "Online consultations",
+      description: "Consult our therapists by video, phone or chat"
+    },
+    feature2: {
+      title: "Mood tracking",
+      description: "Record your daily mood and track your progress"
+    },
+    feature3: {
+      title: "Self-assessments",
+      description: "Scientifically validated tests to assess your wellbeing"
+    },
+    feature4: {
+      title: "Educational resources",
+      description: "Access articles, videos and practical tools"
+    },
+    feature5: {
+      title: "Support community",
+      description: "Share and exchange with others"
+    },
+    feature6: {
+      title: "Personalized goals",
+      description: "Set and track your wellness goals"
+    },
+    stats: {
+      specialists: "Specialists",
+      consultations: "Consultations",
+      users: "Users",
+      satisfaction: "Satisfaction"
+    },
+    testimonials: "Testimonials",
+    testimonial1: {
+      text: "My Healthy Mind helped me find an excellent therapist. I feel much better today.",
+      author: "Marie K.",
+      role: "User"
+    },
+    testimonial2: {
+      text: "The platform is intuitive and the tracking tools are very useful for my journey.",
+      author: "Jean-Paul D.",
+      role: "User"
+    },
+    testimonial3: {
+      text: "I appreciate the quality of resources and the caring community.",
+      author: "Aminata S.",
+      role: "User"
+    },
+    ctaSection: "Ready to take care of yourself?",
+    ctaText: "Join thousands of people who have chosen to take control of their mental health",
+    footer: {
+      legal: "Legal Notice",
+      privacy: "Privacy Policy",
+      terms: "Terms of Use",
+      copyright: "© 2024 My Healthy Mind. All rights reserved."
+    }
+  }
+};
 
 export default function Home() {
+  const [language, setLanguage] = useState("fr");
+  const [currentSlide, setCurrentSlide] = useState(0);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const t = translations[language];
+
+  const slides = [
+    {
+      title: t.slide1.title,
+      description: t.slide1.description,
+      icon: Brain,
+      gradient: "from-blue-500 to-cyan-500"
+    },
+    {
+      title: t.slide2.title,
+      description: t.slide2.description,
+      icon: Users,
+      gradient: "from-purple-500 to-pink-500"
+    },
+    {
+      title: t.slide3.title,
+      description: t.slide3.description,
+      icon: TrendingUp,
+      gradient: "from-green-500 to-emerald-500"
+    },
+    {
+      title: t.slide4.title,
+      description: t.slide4.description,
+      icon: MessageCircle,
+      gradient: "from-orange-500 to-red-500"
+    }
+  ];
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCurrentSlide((prev) => (prev + 1) % slides.length);
+    }, 5000);
+    return () => clearInterval(interval);
+  }, []);
+
+  const features = [
+    { icon: Video, title: t.feature1.title, description: t.feature1.description, color: "blue" },
+    { icon: Heart, title: t.feature2.title, description: t.feature2.description, color: "pink" },
+    { icon: Shield, title: t.feature3.title, description: t.feature3.description, color: "purple" },
+    { icon: Brain, title: t.feature4.title, description: t.feature4.description, color: "indigo" },
+    { icon: MessageCircle, title: t.feature5.title, description: t.feature5.description, color: "green" },
+    { icon: Target, title: t.feature6.title, description: t.feature6.description, color: "orange" }
+  ];
 
   return (
-    <div>
+    <div className="min-h-screen bg-white">
+      {/* Navigation */}
+      <nav className="fixed top-0 w-full bg-white/95 backdrop-blur-sm shadow-sm z-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center h-16">
+            <div className="flex items-center gap-2">
+              <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-2xl flex items-center justify-center shadow-lg">
+                <Brain className="w-6 h-6 text-white" />
+              </div>
+              <span className="text-xl font-bold text-gray-900">Mon Esprit Sain</span>
+            </div>
+
+            {/* Desktop Menu */}
+            <div className="hidden md:flex items-center gap-6">
+              <button onClick={() => setLanguage(language === "fr" ? "en" : "fr")} className="text-gray-600 hover:text-gray-900">
+                <Globe className="w-5 h-5" />
+              </button>
+              <Link to={createPageUrl("Pricing")} className="text-gray-700 hover:text-blue-600 font-medium">
+                {t.pricing}
+              </Link>
+              <Button onClick={() => base44.auth.redirectToLogin()} variant="outline">
+                {t.login}
+              </Button>
+              <Button onClick={() => base44.auth.redirectToLogin()} className="bg-gradient-to-r from-blue-500 to-cyan-500 hover:opacity-90 text-white">
+                {t.cta}
+              </Button>
+            </div>
+
+            {/* Mobile Menu Button */}
+            <button onClick={() => setIsMenuOpen(!isMenuOpen)} className="md:hidden">
+              {isMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+            </button>
+          </div>
+        </div>
+
+        {/* Mobile Menu */}
+        <AnimatePresence>
+          {isMenuOpen && (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: "auto" }}
+              exit={{ opacity: 0, height: 0 }}
+              className="md:hidden bg-white border-t"
+            >
+              <div className="px-4 py-4 space-y-3">
+                <Link to={createPageUrl("Pricing")} className="block py-2 text-gray-700">
+                  {t.pricing}
+                </Link>
+                <Button onClick={() => base44.auth.redirectToLogin()} variant="outline" className="w-full">
+                  {t.login}
+                </Button>
+                <Button onClick={() => base44.auth.redirectToLogin()} className="w-full bg-gradient-to-r from-blue-500 to-cyan-500 text-white">
+                  {t.cta}
+                </Button>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </nav>
+
+      {/* Hero Section with Slides */}
+      <section className="pt-24 pb-20 px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-blue-50 via-cyan-50 to-purple-50">
+        <div className="max-w-7xl mx-auto">
+          <div className="text-center mb-12">
+            <h1 className="text-4xl md:text-6xl font-bold text-gray-900 mb-6">
+              {t.tagline}
+            </h1>
+            <p className="text-xl text-gray-600 max-w-3xl mx-auto mb-8">
+              {t.subtitle}
+            </p>
+          </div>
+
+          <div className="relative h-[400px] md:h-[500px] mb-8">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={currentSlide}
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.95 }}
+                transition={{ duration: 0.5 }}
+                className="absolute inset-0"
+              >
+                <Card className="h-full border-none shadow-2xl">
+                  <CardContent className="h-full flex flex-col items-center justify-center p-8 md:p-12">
+                    <div className={`w-20 h-20 md:w-32 md:h-32 bg-gradient-to-br ${slides[currentSlide].gradient} rounded-3xl flex items-center justify-center shadow-2xl mb-8`}>
+                      {React.createElement(slides[currentSlide].icon, { className: "w-10 h-10 md:w-16 md:h-16 text-white" })}
+                    </div>
+                    <h2 className="text-3xl md:text-5xl font-bold text-gray-900 text-center mb-4">
+                      {slides[currentSlide].title}
+                    </h2>
+                    <p className="text-lg md:text-xl text-gray-600 text-center max-w-2xl">
+                      {slides[currentSlide].description}
+                    </p>
+                  </CardContent>
+                </Card>
+              </motion.div>
+            </AnimatePresence>
+          </div>
+
+          <div className="flex justify-center gap-2">
+            {slides.map((_, index) => (
+              <button
+                key={index}
+                onClick={() => setCurrentSlide(index)}
+                className={`w-3 h-3 rounded-full transition-all ${
+                  index === currentSlide ? 'bg-blue-500 w-8' : 'bg-gray-300'
+                }`}
+              />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Stats Section */}
+      <section className="py-16 bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+            {[
+              { label: t.stats.specialists, value: "50+", icon: Users },
+              { label: t.stats.consultations, value: "2000+", icon: Calendar },
+              { label: t.stats.users, value: "1500+", icon: Heart },
+              { label: t.stats.satisfaction, value: "98%", icon: Star }
+            ].map((stat, index) => (
+              <motion.div
+                key={index}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                transition={{ delay: index * 0.1 }}
+                className="text-center"
+              >
+                <div className="inline-flex items-center justify-center w-12 h-12 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-xl mb-4">
+                  {React.createElement(stat.icon, { className: "w-6 h-6 text-white" })}
+                </div>
+                <p className="text-4xl font-bold text-gray-900 mb-2">{stat.value}</p>
+                <p className="text-gray-600">{stat.label}</p>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Features Section */}
+      <section className="py-20 bg-gradient-to-br from-gray-50 to-blue-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h2 className="text-4xl font-bold text-center text-gray-900 mb-16">
+            {t.featuresTitle}
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {features.map((feature, index) => (
+              <motion.div
+                key={index}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                transition={{ delay: index * 0.1 }}
+              >
+                <Card className="border-none shadow-lg hover:shadow-2xl transition-all h-full">
+                  <CardContent className="p-8">
+                    <div className={`w-14 h-14 bg-gradient-to-br from-${feature.color}-400 to-${feature.color}-500 rounded-2xl flex items-center justify-center mb-6 shadow-lg`}>
+                      {React.createElement(feature.icon, { className: "w-7 h-7 text-white" })}
+                    </div>
+                    <h3 className="text-xl font-bold text-gray-900 mb-3">
+                      {feature.title}
+                    </h3>
+                    <p className="text-gray-600">
+                      {feature.description}
+                    </p>
+                  </CardContent>
+                </Card>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Testimonials */}
+      <section className="py-20 bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h2 className="text-4xl font-bold text-center text-gray-900 mb-16">
+            {t.testimonials}
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {[t.testimonial1, t.testimonial2, t.testimonial3].map((testimonial, index) => (
+              <Card key={index} className="border-none shadow-lg">
+                <CardContent className="p-8">
+                  <div className="flex mb-4">
+                    {[...Array(5)].map((_, i) => (
+                      <Star key={i} className="w-5 h-5 text-yellow-400 fill-current" />
+                    ))}
+                  </div>
+                  <p className="text-gray-700 mb-6 italic">"{testimonial.text}"</p>
+                  <div>
+                    <p className="font-bold text-gray-900">{testimonial.author}</p>
+                    <p className="text-sm text-gray-500">{testimonial.role}</p>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* CTA Section */}
+      <section className="py-20 bg-gradient-to-br from-blue-500 via-cyan-500 to-purple-500">
+        <div className="max-w-4xl mx-auto text-center px-4 sm:px-6 lg:px-8">
+          <h2 className="text-4xl md:text-5xl font-bold text-white mb-6">
+            {t.ctaSection}
+          </h2>
+          <p className="text-xl text-white/90 mb-8">
+            {t.ctaText}
+          </p>
+          <Button 
+            onClick={() => base44.auth.redirectToLogin()}
+            size="lg" 
+            className="bg-white text-blue-600 hover:bg-gray-100 text-lg px-8 py-6 shadow-2xl"
+          >
+            {t.cta}
+            <ArrowRight className="w-5 h-5 ml-2" />
+          </Button>
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="bg-gray-900 text-white py-12">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
+            <div>
+              <div className="flex items-center gap-2 mb-4">
+                <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-2xl flex items-center justify-center">
+                  <Brain className="w-6 h-6 text-white" />
+                </div>
+                <span className="text-xl font-bold">Mon Esprit Sain</span>
+              </div>
+              <p className="text-gray-400">
+                {t.subtitle}
+              </p>
+            </div>
+            <div>
+              <h4 className="font-bold mb-4">Liens rapides</h4>
+              <div className="space-y-2">
+                <Link to={createPageUrl("Pricing")} className="block text-gray-400 hover:text-white">
+                  {t.pricing}
+                </Link>
+              </div>
+            </div>
+            <div>
+              <h4 className="font-bold mb-4">Contact</h4>
+              <p className="text-gray-400 mb-2">
+                <Phone className="w-4 h-4 inline mr-2" />
+                +225 XX XX XX XX XX
+              </p>
+              <p className="text-gray-400">
+                Abidjan, Côte d'Ivoire
+              </p>
+            </div>
+          </div>
+          <div className="border-t border-gray-800 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
+            <p className="text-gray-400 text-sm">
+              {t.footer.copyright}
+            </p>
+            <div className="flex gap-6 text-sm">
+              <Link to={createPageUrl("Legal")} className="text-gray-400 hover:text-white">
+                {t.footer.legal}
+              </Link>
+              <Link to={createPageUrl("Privacy")} className="text-gray-400 hover:text-white">
+                {t.footer.privacy}
+              </Link>
+              <Link to={createPageUrl("Terms")} className="text-gray-400 hover:text-white">
+                {t.footer.terms}
+              </Link>
+            </div>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }

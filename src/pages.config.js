@@ -5,6 +5,11 @@ import Therapy from './pages/Therapy';
 import Community from './pages/Community';
 import Goals from './pages/Goals';
 import Resources from './pages/Resources';
+import Home from './pages/Home';
+import Pricing from './pages/Pricing';
+import Legal from './pages/Legal';
+import Privacy from './pages/Privacy';
+import Terms from './pages/Terms';
 import Layout from './Layout.jsx';
 
 
@@ -16,6 +21,11 @@ export const PAGES = {
     "Community": Community,
     "Goals": Goals,
     "Resources": Resources,
+    "Home": Home,
+    "Pricing": Pricing,
+    "Legal": Legal,
+    "Privacy": Privacy,
+    "Terms": Terms,
 }
 
 export const pagesConfig = {
