@@ -1,12 +1,13 @@
+
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
-import { 
-  Heart, 
-  TrendingUp, 
-  Calendar, 
+import {
+  Heart,
+  TrendingUp,
+  Calendar,
   Sparkles,
   ArrowRight,
   Brain,
@@ -19,6 +20,8 @@ import MoodOverview from "../components/dashboard/MoodOverview";
 import RecentActivity from "../components/dashboard/RecentActivity";
 import QuickActions from "../components/dashboard/QuickActions";
 import WellnessTip from "../components/dashboard/WellnessTip";
+import OnboardingTour from "../components/onboarding/OnboardingTour";
+import ProgressTracking from "../components/dashboard/ProgressTracking";
 
 const translations = {
   fr: {
@@ -76,6 +79,12 @@ export default function Dashboard() {
     initialData: [],
   });
 
+  const { data: sessions } = useQuery({
+    queryKey: ['sessions'],
+    queryFn: () => base44.entities.TherapySession.list('-session_date'),
+    initialData: [],
+  });
+
   useEffect(() => {
     const loadUser = async () => {
       try {
@@ -103,6 +112,8 @@ export default function Dashboard() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-teal-50 to-purple-50 p-4 md:p-8">
+      <OnboardingTour language={language} />
+
       <div className="max-w-7xl mx-auto">
         {/* Welcome Header */}
         <div className="mb-8">
@@ -182,8 +193,13 @@ export default function Dashboard() {
         </div>
 
         {/* Main Content Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
           <div className="lg:col-span-2 space-y-6">
+            <ProgressTracking
+              assessments={assessments}
+              sessions={sessions}
+              language={language}
+            />
             <WellnessChart moodEntries={moodEntries} language={language} />
             <MoodOverview moodEntries={moodEntries} language={language} />
           </div>

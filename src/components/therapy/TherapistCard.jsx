@@ -1,3 +1,4 @@
+
 import React from "react";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -29,19 +30,23 @@ const professionColors = {
 const translations = {
   fr: {
     bookAppointment: "Prendre RDV",
+    viewProfile: "Voir le profil",
     yearsExp: "ans d'expérience",
     languages: "Langues",
-    from: "À partir de"
+    from: "À partir de",
+    testimonials: "témoignages"
   },
   en: {
     bookAppointment: "Book Appointment",
+    viewProfile: "View Profile",
     yearsExp: "years experience",
     languages: "Languages",
-    from: "From"
+    from: "From",
+    testimonials: "testimonials"
   }
 };
 
-export default function TherapistCard({ therapist, onSelect, language }) {
+export default function TherapistCard({ therapist, onSelect, onViewProfile, language }) {
   const t = translations[language];
   const bio = language === "fr" ? therapist.bio_fr : therapist.bio_en;
   const title = language === "fr" ? therapist.title_fr : therapist.title_en;
@@ -75,12 +80,19 @@ export default function TherapistCard({ therapist, onSelect, language }) {
                 {therapist.profession_type}
               </Badge>
               <p className="text-sm text-gray-600 mb-2">{title}</p>
-              {therapist.rating && (
-                <div className="flex items-center gap-1">
-                  <Star className="w-4 h-4 text-yellow-500 fill-current" />
-                  <span className="text-sm font-semibold text-gray-900">{therapist.rating.toFixed(1)}</span>
-                </div>
-              )}
+              <div className="flex items-center gap-3">
+                {therapist.rating && (
+                  <div className="flex items-center gap-1">
+                    <Star className="w-4 h-4 text-yellow-500 fill-current" />
+                    <span className="text-sm font-semibold text-gray-900">{therapist.rating.toFixed(1)}</span>
+                  </div>
+                )}
+                {therapist.testimonials && therapist.testimonials.length > 0 && (
+                  <span className="text-xs text-gray-500">
+                    ({therapist.testimonials.length} {t.testimonials})
+                  </span>
+                )}
+              </div>
             </div>
           </div>
 
@@ -91,11 +103,16 @@ export default function TherapistCard({ therapist, onSelect, language }) {
                   {specialty}
                 </Badge>
               ))}
+              {therapist.specialties.length > 3 && (
+                <Badge variant="outline" className="text-xs">
+                  +{therapist.specialties.length - 3}
+                </Badge>
+              )}
             </div>
           )}
 
           {bio && (
-            <p className="text-sm text-gray-600 mb-4 line-clamp-3">
+            <p className="text-sm text-gray-600 mb-4 line-clamp-2">
               {bio}
             </p>
           )}
@@ -138,14 +155,22 @@ export default function TherapistCard({ therapist, onSelect, language }) {
                 <span className="text-2xl font-bold text-gray-900">${therapist.price_per_session}</span>
               </div>
             )}
-            <Button
-              onClick={onSelect}
-              className={`w-full bg-gradient-to-r ${professionColor} hover:opacity-90 text-white shadow-lg`}
-              size="lg"
-            >
-              <Calendar className="w-4 h-4 mr-2" />
-              {t.bookAppointment}
-            </Button>
+            <div className="grid grid-cols-2 gap-2">
+              <Button
+                onClick={onViewProfile}
+                variant="outline"
+                className="w-full"
+              >
+                {t.viewProfile}
+              </Button>
+              <Button
+                onClick={onSelect}
+                className={`w-full bg-gradient-to-r ${professionColor} hover:opacity-90 text-white shadow-lg`}
+              >
+                <Calendar className="w-4 h-4 mr-2" />
+                {t.bookAppointment}
+              </Button>
+            </div>
           </div>
         </CardFooter>
       </Card>

@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
@@ -9,6 +10,7 @@ import AppointmentBooking from "../components/therapy/AppointmentBooking";
 import MyAppointments from "../components/therapy/MyAppointments";
 import SmartMatching from "../components/therapy/SmartMatching";
 import TherapistAvailability from "../components/therapy/TherapistAvailability";
+import TherapistProfile from "../components/therapy/TherapistProfile"; // New import
 
 const professionIcons = {
   "Psychologue": Brain,
@@ -73,6 +75,7 @@ const translations = {
 export default function Therapy() {
   const [language, setLanguage] = useState("fr");
   const [selectedTherapist, setSelectedTherapist] = useState(null);
+  const [viewingProfile, setViewingProfile] = useState(null); // New state variable
   const [professionFilter, setProfessionFilter] = useState("all");
   const [specialtyFilter, setSpecialtyFilter] = useState("all");
   const [typeFilter, setTypeFilter] = useState("all");
@@ -127,6 +130,20 @@ export default function Therapy() {
     setPreselectedTime(time);
     setSelectedTherapist(therapist);
   };
+
+  if (viewingProfile) { // Conditional render for TherapistProfile
+    return (
+      <TherapistProfile
+        therapist={viewingProfile}
+        onBack={() => setViewingProfile(null)}
+        onBook={() => {
+          setSelectedTherapist(viewingProfile);
+          setViewingProfile(null);
+        }}
+        language={language}
+      />
+    );
+  }
 
   if (selectedTherapist) {
     return (
@@ -257,6 +274,7 @@ export default function Therapy() {
                     <TherapistCard
                       therapist={therapist}
                       onSelect={() => setSelectedTherapist(therapist)}
+                      onViewProfile={() => setViewingProfile(therapist)} // New prop for viewing profile
                       language={language}
                     />
                     <TherapistAvailability
