@@ -10,9 +10,15 @@ const translations = {
     title: "Historique",
     noHistory: "Aucune évaluation",
     types: {
-      "PHQ-9": "Dépression",
-      "GAD-7": "Anxiété",
-      "PSS": "Stress"
+      "PHQ-9": "PHQ-9",
+      "PHQ-2": "PHQ-2",
+      "GAD-7": "GAD-7",
+      "DASS": "DASS",
+      "PCL-5": "PCL-5",
+      "WHO-5": "WHO-5",
+      "K10": "K10",
+      "COPSOQ": "COPSOQ",
+      "AUDIT": "AUDIT"
     },
     severity: {
       minimal: "Minimal",
@@ -26,9 +32,15 @@ const translations = {
     title: "History",
     noHistory: "No assessments",
     types: {
-      "PHQ-9": "Depression",
-      "GAD-7": "Anxiety",
-      "PSS": "Stress"
+      "PHQ-9": "PHQ-9",
+      "PHQ-2": "PHQ-2",
+      "GAD-7": "GAD-7",
+      "DASS": "DASS",
+      "PCL-5": "PCL-5",
+      "WHO-5": "WHO-5",
+      "K10": "K10",
+      "COPSOQ": "COPSOQ",
+      "AUDIT": "AUDIT"
     },
     severity: {
       minimal: "Minimal",
