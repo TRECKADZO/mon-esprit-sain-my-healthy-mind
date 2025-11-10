@@ -17,6 +17,7 @@ import SpecialistDashboard from './pages/SpecialistDashboard';
 import Messages from './pages/Messages';
 import Appointments from './pages/Appointments';
 import AcceptInvitation from './pages/AcceptInvitation';
+import PatientPortal from './pages/PatientPortal';
 import Layout from './Layout.jsx';
 
 
@@ -40,6 +41,7 @@ export const PAGES = {
     "Messages": Messages,
     "Appointments": Appointments,
     "AcceptInvitation": AcceptInvitation,
+    "PatientPortal": PatientPortal,
 }
 
 export const pagesConfig = {

@@ -22,7 +22,8 @@ import {
   BarChart3,
   Briefcase,
   Calendar, // Added Calendar icon
-  Bell // Added Bell icon
+  Bell, // Added Bell icon
+  User // Added User icon for Portal
 } from "lucide-react";
 import {
   Sidebar,
@@ -48,6 +49,7 @@ const translations = {
     appSubtitle: "Votre bien-être mental",
     navigation: "Navigation",
     dashboard: "Tableau de bord",
+    portal: "Mon Portail", // New translation key
     moodJournal: "Journal d'humeur",
     assessments: "Auto-évaluation",
     resources: "Ressources",
@@ -58,8 +60,8 @@ const translations = {
     treatmentPlans: "Plans de traitement",
     analytics: "Analyse",
     specialistDash: "Mon cabinet",
-    messages: "Messages", // New translation key
-    appointments: "Rendez-vous", // New translation key
+    messages: "Messages",
+    appointments: "Rendez-vous",
     settings: "Paramètres",
     logout: "Déconnexion",
     home: "Accueil",
@@ -70,6 +72,7 @@ const translations = {
     appSubtitle: "Your mental wellness",
     navigation: "Navigation",
     dashboard: "Dashboard",
+    portal: "My Portal", // New translation key
     moodJournal: "Mood Journal",
     assessments: "Self-Assessment",
     resources: "Resources",
@@ -80,8 +83,8 @@ const translations = {
     treatmentPlans: "Treatment Plans",
     analytics: "Analytics",
     specialistDash: "My Practice",
-    messages: "Messages", // New translation key
-    appointments: "Appointments", // New translation key
+    messages: "Messages",
+    appointments: "Appointments",
     settings: "Settings",
     logout: "Logout",
     home: "Home",
@@ -185,6 +188,12 @@ export default function Layout({ children, currentPageName }) {
       url: createPageUrl("Dashboard"),
       icon: LayoutDashboard,
       show: isPatient || !user?.profile_type // Show for patients and users without profile type
+    },
+    {
+      title: t.portal,
+      url: createPageUrl("PatientPortal"),
+      icon: User,
+      show: isPatient
     },
     {
       title: t.specialistDash,

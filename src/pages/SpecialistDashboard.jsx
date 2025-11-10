@@ -13,6 +13,7 @@ import PatientManagement from "../components/specialist/PatientManagement";
 import PerformanceAnalytics from "../components/specialist/PerformanceAnalytics";
 import ReminderSettings from "../components/specialist/ReminderSettings";
 import PatientInvitationGenerator from "../components/specialist/PatientInvitationGenerator"; // New import
+import AdvancedAnalytics from "../components/specialist/AdvancedAnalytics";
 
 const translations = {
   fr: {
@@ -246,6 +247,15 @@ export default function SpecialistDashboard() {
             </div>
           </CardContent>
         </Card>
+
+        {/* Advanced Analytics */}
+        <div className="mb-8">
+          <AdvancedAnalytics
+            appointments={appointments}
+            patients={activePatients}
+            language={language}
+          />
+        </div>
 
         {/* Performance Analytics */}
         <div className="mb-8">
