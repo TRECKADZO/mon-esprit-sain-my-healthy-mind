@@ -4,7 +4,7 @@ import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Calendar, MessageSquare, Users, TrendingUp, AlertCircle, Settings } from "lucide-react";
+import { Calendar, MessageSquare, Users, TrendingUp, AlertCircle, Settings, MessageCircle } from "lucide-react"; // Added MessageCircle
 import UpcomingAppointments from "../components/specialist/UpcomingAppointments";
 import PatientInvitations from "../components/specialist/PatientInvitations";
 import PracticeStats from "../components/specialist/PracticeStats";
@@ -12,13 +12,14 @@ import AvailabilityCalendar from "../components/specialist/AvailabilityCalendar"
 import PatientManagement from "../components/specialist/PatientManagement";
 import PerformanceAnalytics from "../components/specialist/PerformanceAnalytics";
 import ReminderSettings from "../components/specialist/ReminderSettings";
+import PatientInvitationGenerator from "../components/specialist/PatientInvitationGenerator"; // New import
 
 const translations = {
   fr: {
     welcome: "Bienvenue",
     subtitle: "Gérez votre pratique professionnelle",
     appointments: "Rendez-vous",
-    messages: "Messages",
+    messages: "Messages", // Updated text
     patients: "Patients",
     consultations: "Consultations",
     accessDenied: "Accès restreint",
@@ -26,13 +27,14 @@ const translations = {
     quickActions: "Actions rapides",
     viewMessages: "Voir les messages",
     viewCommunity: "Voir la communauté",
-    manageProfile: "Gérer mon profil"
+    manageProfile: "Gérer mon profil",
+    community: "Communauté" // New translation
   },
   en: {
     welcome: "Welcome",
     subtitle: "Manage your professional practice",
     appointments: "Appointments",
-    messages: "Messages",
+    messages: "Messages", // Updated text
     patients: "Patients",
     consultations: "Consultations",
     accessDenied: "Access Restricted",
@@ -40,7 +42,8 @@ const translations = {
     quickActions: "Quick Actions",
     viewMessages: "View messages",
     viewCommunity: "View community",
-    manageProfile: "Manage my profile"
+    manageProfile: "Manage my profile",
+    community: "Community" // New translation
   }
 };
 
@@ -220,28 +223,26 @@ export default function SpecialistDashboard() {
             <CardTitle className="text-xl font-bold">{t.quickActions}</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="flex flex-wrap gap-3">
               <Button
                 onClick={() => window.location.href = '/Messages'}
-                className="h-20 bg-gradient-to-r from-purple-500 to-pink-500 hover:opacity-90 text-white text-lg"
+                className="flex-1 bg-gradient-to-r from-purple-500 to-pink-500 hover:opacity-90 text-white min-w-[150px]"
               >
-                <MessageSquare className="w-6 h-6 mr-3" />
-                {t.viewMessages}
+                <MessageCircle className="w-5 h-5 mr-2" />
+                {t.messages}
               </Button>
               <Button
                 onClick={() => window.location.href = '/Community'}
-                className="h-20 bg-gradient-to-r from-blue-500 to-cyan-500 hover:opacity-90 text-white text-lg"
+                className="flex-1 bg-gradient-to-r from-blue-500 to-cyan-500 hover:opacity-90 text-white min-w-[150px]"
               >
-                <Users className="w-6 h-6 mr-3" />
-                {t.viewCommunity}
+                <Users className="w-5 h-5 mr-2" />
+                {t.community}
               </Button>
-              <Button
-                onClick={() => window.location.href = '/Appointments'}
-                className="h-20 bg-gradient-to-r from-green-500 to-emerald-500 hover:opacity-90 text-white text-lg"
-              >
-                <Calendar className="w-6 h-6 mr-3" />
-                {t.appointments}
-              </Button>
+              <PatientInvitationGenerator
+                language={language}
+                user={user}
+                therapistProfile={therapistProfile[0]}
+              />
             </div>
           </CardContent>
         </Card>

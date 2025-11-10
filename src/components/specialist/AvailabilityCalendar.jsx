@@ -4,20 +4,22 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Calendar, Clock, Plus, X, Edit2, Save } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Calendar, Plus, X, Save, Video, Phone, MessageCircle, MapPin } from "lucide-react";
+import { motion } from "framer-motion";
 
 const translations = {
   fr: {
-    title: "Mes Disponibilités",
-    subtitle: "Gérez vos créneaux horaires",
-    addSlots: "Ajouter des créneaux",
-    edit: "Modifier",
+    title: "Gérer mes disponibilités",
+    addSlot: "Ajouter un créneau",
     save: "Enregistrer",
-    cancel: "Annuler",
-    delete: "Supprimer",
+    saved: "Enregistré",
+    selectDay: "Sélectionner un jour",
+    selectTime: "Heure de début",
+    selectEndTime: "Heure de fin",
+    selectType: "Type de consultation",
     noAvailability: "Aucune disponibilité configurée",
-    setupNow: "Configurer maintenant",
+    setupAvailability: "Configurer vos horaires",
     days: {
       monday: "Lundi",
       tuesday: "Mardi",
@@ -27,22 +29,24 @@ const translations = {
       saturday: "Samedi",
       sunday: "Dimanche"
     },
-    timeSlots: "Créneaux horaires",
-    selectDay: "Sélectionner un jour",
-    startTime: "Heure de début",
-    endTime: "Heure de fin",
-    add: "Ajouter"
+    sessionTypes: {
+      video: "Visioconférence",
+      phone: "Téléphone",
+      chat: "Chat/Messages",
+      in_person: "Présentiel"
+    }
   },
   en: {
-    title: "My Availability",
-    subtitle: "Manage your time slots",
-    addSlots: "Add slots",
-    edit: "Edit",
+    title: "Manage my availability",
+    addSlot: "Add slot",
     save: "Save",
-    cancel: "Cancel",
-    delete: "Delete",
+    saved: "Saved",
+    selectDay: "Select a day",
+    selectTime: "Start time",
+    selectEndTime: "End time",
+    selectType: "Session type",
     noAvailability: "No availability configured",
-    setupNow: "Set up now",
+    setupAvailability: "Set up your schedule",
     days: {
       monday: "Monday",
       tuesday: "Tuesday",
@@ -52,35 +56,53 @@ const translations = {
       saturday: "Saturday",
       sunday: "Sunday"
     },
-    timeSlots: "Time slots",
-    selectDay: "Select a day",
-    startTime: "Start time",
-    endTime: "End time",
-    add: "Add"
+    sessionTypes: {
+      video: "Video call",
+      phone: "Phone",
+      chat: "Chat/Messages",
+      in_person: "In-person"
+    }
   }
 };
 
-const daysOrder = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
+const sessionTypeIcons = {
+  video: Video,
+  phone: Phone,
+  chat: MessageCircle,
+  in_person: MapPin
+};
+
+const sessionTypeColors = {
+  video: "bg-blue-100 text-blue-700 border-blue-300",
+  phone: "bg-green-100 text-green-700 border-green-300",
+  chat: "bg-purple-100 text-purple-700 border-purple-300",
+  in_person: "bg-orange-100 text-orange-700 border-orange-300"
+};
 
 const generateTimeOptions = () => {
   const times = [];
   for (let hour = 6; hour < 22; hour++) {
     for (let minute of [0, 30]) {
-      const timeStr = `${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}`;
-      times.push(timeStr);
+      const time = `${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}`;
+      times.push(time);
     }
   }
   return times;
 };
 
 export default function AvailabilityCalendar({ therapistProfile, language }) {
-  const [isEditing, setIsEditing] = useState(false);
-  const [editedAvailability, setEditedAvailability] = useState([]);
-  const [selectedDay, setSelectedDay] = useState('monday');
-  const [startTime, setStartTime] = useState('09:00');
-  const [endTime, setEndTime] = useState('17:00');
+  const [availability, setAvailability] = useState(therapistProfile?.availability || []);
+  const [isEditing, setIsEditing] = useState(!therapistProfile?.availability || therapistProfile.availability.length === 0);
+  const [newSlot, setNewSlot] = useState({
+    day: "monday",
+    startTime: "09:00",
+    endTime: "10:00",
+    type: "video"
+  });
+  
   const queryClient = useQueryClient();
   const t = translations[language];
+  const timeOptions = generateTimeOptions();
 
   const updateAvailabilityMutation = useMutation({
     mutationFn: (data) => base44.entities.Therapist.update(therapistProfile.id, data),
@@ -90,232 +112,198 @@ export default function AvailabilityCalendar({ therapistProfile, language }) {
     },
   });
 
-  const handleStartEdit = () => {
-    setEditedAvailability(therapistProfile?.availability || []);
-    setIsEditing(true);
-  };
-
   const handleAddSlot = () => {
-    const dayData = editedAvailability.find(d => d.day === selectedDay);
-    
-    if (dayData) {
-      // Add to existing day
-      const updatedAvailability = editedAvailability.map(d => 
-        d.day === selectedDay 
-          ? { ...d, slots: [...d.slots, `${startTime}-${endTime}`] }
-          : d
-      );
-      setEditedAvailability(updatedAvailability);
+    const dayAvailability = availability.find(a => a.day === newSlot.day);
+    const slotString = `${newSlot.startTime}-${newSlot.endTime}`;
+    const slotWithType = {
+      time: slotString,
+      type: newSlot.type
+    };
+
+    if (dayAvailability) {
+      setAvailability(availability.map(a =>
+        a.day === newSlot.day
+          ? { ...a, slots: [...(a.slots || []), slotWithType] }
+          : a
+      ));
     } else {
-      // Create new day entry
-      setEditedAvailability([
-        ...editedAvailability,
-        { day: selectedDay, slots: [`${startTime}-${endTime}`] }
-      ]);
+      setAvailability([...availability, {
+        day: newSlot.day,
+        slots: [slotWithType]
+      }]);
     }
   };
 
   const handleRemoveSlot = (day, slotIndex) => {
-    const updatedAvailability = editedAvailability.map(d => {
-      if (d.day === day) {
-        const newSlots = d.slots.filter((_, idx) => idx !== slotIndex);
-        return { ...d, slots: newSlots };
-      }
-      return d;
-    }).filter(d => d.slots.length > 0); // Remove days with no slots
-    
-    setEditedAvailability(updatedAvailability);
+    setAvailability(availability.map(a =>
+      a.day === day
+        ? { ...a, slots: a.slots.filter((_, i) => i !== slotIndex) }
+        : a
+    ).filter(a => a.slots.length > 0));
   };
 
   const handleSave = () => {
     updateAvailabilityMutation.mutate({
-      availability: editedAvailability
+      availability
     });
   };
 
-  const currentAvailability = isEditing ? editedAvailability : (therapistProfile?.availability || []);
-  const hasAvailability = currentAvailability.length > 0;
-
-  if (!therapistProfile) {
-    return (
-      <Card className="border-none shadow-xl">
-        <CardContent className="p-12 text-center">
-          <Calendar className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-          <p className="text-gray-400">{t.noAvailability}</p>
-        </CardContent>
-      </Card>
-    );
-  }
+  const daysOrder = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
+  const sortedAvailability = daysOrder.map(day => 
+    availability.find(a => a.day === day) || { day, slots: [] }
+  ).filter(a => a.slots && a.slots.length > 0);
 
   return (
     <Card className="border-none shadow-xl">
       <CardHeader>
         <div className="flex items-center justify-between">
-          <div>
-            <CardTitle className="text-xl font-bold flex items-center gap-2">
-              <Calendar className="w-6 h-6 text-blue-500" />
-              {t.title}
-            </CardTitle>
-            <p className="text-sm text-gray-600 mt-1">{t.subtitle}</p>
-          </div>
+          <CardTitle className="text-xl font-bold flex items-center gap-2">
+            <Calendar className="w-6 h-6 text-purple-500" />
+            {t.title}
+          </CardTitle>
           <div className="flex gap-2">
-            {!isEditing ? (
+            {!isEditing && (
               <Button
-                onClick={handleStartEdit}
+                onClick={() => setIsEditing(true)}
                 variant="outline"
-                className="flex items-center gap-2"
               >
-                <Edit2 className="w-4 h-4" />
-                {t.edit}
+                Modifier
               </Button>
-            ) : (
-              <>
-                <Button
-                  onClick={() => setIsEditing(false)}
-                  variant="outline"
-                >
-                  {t.cancel}
-                </Button>
-                <Button
-                  onClick={handleSave}
-                  disabled={updateAvailabilityMutation.isPending}
-                  className="bg-gradient-to-r from-green-500 to-emerald-500 hover:opacity-90 text-white"
-                >
-                  <Save className="w-4 h-4 mr-2" />
-                  {t.save}
-                </Button>
-              </>
+            )}
+            {isEditing && (
+              <Button
+                onClick={handleSave}
+                disabled={updateAvailabilityMutation.isPending}
+                className="bg-gradient-to-r from-green-500 to-emerald-500 hover:opacity-90 text-white"
+              >
+                <Save className="w-4 h-4 mr-2" />
+                {updateAvailabilityMutation.isPending ? t.saved : t.save}
+              </Button>
             )}
           </div>
         </div>
       </CardHeader>
-
       <CardContent>
-        {!hasAvailability && !isEditing ? (
-          <div className="text-center py-12">
-            <Clock className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-            <p className="text-gray-400 mb-4">{t.noAvailability}</p>
+        {isEditing && (
+          <div className="mb-6 p-4 bg-gradient-to-r from-blue-50 to-cyan-50 rounded-xl space-y-3">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <Select value={newSlot.day} onValueChange={(value) => setNewSlot({ ...newSlot, day: value })}>
+                <SelectTrigger>
+                  <SelectValue placeholder={t.selectDay} />
+                </SelectTrigger>
+                <SelectContent>
+                  {daysOrder.map(day => (
+                    <SelectItem key={day} value={day}>{t.days[day]}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+
+              <Select value={newSlot.type} onValueChange={(value) => setNewSlot({ ...newSlot, type: value })}>
+                <SelectTrigger>
+                  <SelectValue placeholder={t.selectType} />
+                </SelectTrigger>
+                <SelectContent>
+                  {Object.keys(t.sessionTypes).map(type => {
+                    const Icon = sessionTypeIcons[type];
+                    return (
+                      <SelectItem key={type} value={type}>
+                        <div className="flex items-center gap-2">
+                          <Icon className="w-4 h-4" />
+                          {t.sessionTypes[type]}
+                        </div>
+                      </SelectItem>
+                    );
+                  })}
+                </SelectContent>
+              </Select>
+
+              <Select value={newSlot.startTime} onValueChange={(value) => setNewSlot({ ...newSlot, startTime: value })}>
+                <SelectTrigger>
+                  <SelectValue placeholder={t.selectTime} />
+                </SelectTrigger>
+                <SelectContent>
+                  {timeOptions.map(time => (
+                    <SelectItem key={time} value={time}>{time}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+
+              <Select value={newSlot.endTime} onValueChange={(value) => setNewSlot({ ...newSlot, endTime: value })}>
+                <SelectTrigger>
+                  <SelectValue placeholder={t.selectEndTime} />
+                </SelectTrigger>
+                <SelectContent>
+                  {timeOptions.map(time => (
+                    <SelectItem key={time} value={time}>{time}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
             <Button
-              onClick={handleStartEdit}
-              className="bg-gradient-to-r from-blue-500 to-cyan-500 hover:opacity-90 text-white"
+              onClick={handleAddSlot}
+              className="w-full bg-gradient-to-r from-purple-500 to-pink-500 hover:opacity-90 text-white"
             >
-              <Plus className="w-5 h-5 mr-2" />
-              {t.setupNow}
+              <Plus className="w-4 h-4 mr-2" />
+              {t.addSlot}
             </Button>
           </div>
-        ) : (
-          <div className="space-y-6">
-            {/* Add New Slot Form */}
-            {isEditing && (
-              <motion.div
-                initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: "auto" }}
-                className="p-4 bg-gradient-to-r from-blue-50 to-cyan-50 rounded-xl"
+        )}
+
+        {sortedAvailability.length === 0 ? (
+          <div className="text-center py-12">
+            <Calendar className="w-16 h-16 text-gray-300 mx-auto mb-4" />
+            <p className="text-gray-400 mb-4">{t.noAvailability}</p>
+            {!isEditing && (
+              <Button
+                onClick={() => setIsEditing(true)}
+                className="bg-gradient-to-r from-purple-500 to-pink-500 hover:opacity-90 text-white"
               >
-                <h4 className="font-bold text-gray-900 mb-4 flex items-center gap-2">
-                  <Plus className="w-5 h-5 text-blue-600" />
-                  {t.addSlots}
-                </h4>
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-                  <div>
-                    <label className="text-xs font-medium text-gray-700 mb-1 block">
-                      {t.selectDay}
-                    </label>
-                    <select
-                      value={selectedDay}
-                      onChange={(e) => setSelectedDay(e.target.value)}
-                      className="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                    >
-                      {daysOrder.map(day => (
-                        <option key={day} value={day}>
-                          {t.days[day]}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  <div>
-                    <label className="text-xs font-medium text-gray-700 mb-1 block">
-                      {t.startTime}
-                    </label>
-                    <select
-                      value={startTime}
-                      onChange={(e) => setStartTime(e.target.value)}
-                      className="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                    >
-                      {generateTimeOptions().map(time => (
-                        <option key={time} value={time}>{time}</option>
-                      ))}
-                    </select>
-                  </div>
-                  <div>
-                    <label className="text-xs font-medium text-gray-700 mb-1 block">
-                      {t.endTime}
-                    </label>
-                    <select
-                      value={endTime}
-                      onChange={(e) => setEndTime(e.target.value)}
-                      className="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                    >
-                      {generateTimeOptions().map(time => (
-                        <option key={time} value={time}>{time}</option>
-                      ))}
-                    </select>
-                  </div>
-                  <div className="flex items-end">
-                    <Button
-                      onClick={handleAddSlot}
-                      className="w-full bg-gradient-to-r from-blue-500 to-cyan-500 hover:opacity-90 text-white"
-                    >
-                      <Plus className="w-4 h-4 mr-2" />
-                      {t.add}
-                    </Button>
-                  </div>
+                {t.setupAvailability}
+              </Button>
+            )}
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {sortedAvailability.map((dayAvail, index) => (
+              <motion.div
+                key={dayAvail.day}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: index * 0.05 }}
+                className="p-4 bg-gray-50 rounded-xl"
+              >
+                <div className="flex items-center justify-between mb-3">
+                  <p className="font-bold text-gray-900">{t.days[dayAvail.day]}</p>
+                  <Badge variant="outline">{dayAvail.slots.length} créneaux</Badge>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {dayAvail.slots.map((slot, slotIndex) => {
+                    const slotTime = typeof slot === 'string' ? slot : slot.time;
+                    const slotType = typeof slot === 'string' ? 'video' : (slot.type || 'video');
+                    const Icon = sessionTypeIcons[slotType];
+                    
+                    return (
+                      <Badge
+                        key={slotIndex}
+                        className={`${sessionTypeColors[slotType]} border flex items-center gap-2 pr-1`}
+                      >
+                        <Icon className="w-3 h-3" />
+                        {slotTime}
+                        {isEditing && (
+                          <button
+                            onClick={() => handleRemoveSlot(dayAvail.day, slotIndex)}
+                            className="ml-1 hover:bg-red-200 rounded-full p-0.5"
+                          >
+                            <X className="w-3 h-3" />
+                          </button>
+                        )}
+                      </Badge>
+                    );
+                  })}
                 </div>
               </motion.div>
-            )}
-
-            {/* Display Current Availability */}
-            <div className="space-y-4">
-              {daysOrder.map((day) => {
-                const dayData = currentAvailability.find(d => d.day === day);
-                if (!dayData || dayData.slots.length === 0) return null;
-
-                return (
-                  <motion.div
-                    key={day}
-                    initial={{ opacity: 0, x: -20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    className="p-4 bg-gray-50 rounded-xl"
-                  >
-                    <div className="flex items-center justify-between mb-3">
-                      <h4 className="font-bold text-gray-900">{t.days[day]}</h4>
-                      <Badge variant="outline" className="text-xs">
-                        {dayData.slots.length} {t.timeSlots.toLowerCase()}
-                      </Badge>
-                    </div>
-                    <div className="flex flex-wrap gap-2">
-                      {dayData.slots.map((slot, index) => (
-                        <div
-                          key={index}
-                          className="flex items-center gap-2 px-3 py-2 bg-white rounded-lg border border-gray-200"
-                        >
-                          <Clock className="w-4 h-4 text-blue-600" />
-                          <span className="text-sm font-medium text-gray-900">{slot}</span>
-                          {isEditing && (
-                            <button
-                              onClick={() => handleRemoveSlot(day, index)}
-                              className="ml-2 text-red-500 hover:text-red-700"
-                            >
-                              <X className="w-4 h-4" />
-                            </button>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  </motion.div>
-                );
-              })}
-            </div>
+            ))}
           </div>
         )}
       </CardContent>
