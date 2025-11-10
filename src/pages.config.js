@@ -15,6 +15,7 @@ import TreatmentPlans from './pages/TreatmentPlans';
 import MoodAnalytics from './pages/MoodAnalytics';
 import SpecialistDashboard from './pages/SpecialistDashboard';
 import Messages from './pages/Messages';
+import Appointments from './pages/Appointments';
 import Layout from './Layout.jsx';
 
 
@@ -36,6 +37,7 @@ export const PAGES = {
     "MoodAnalytics": MoodAnalytics,
     "SpecialistDashboard": SpecialistDashboard,
     "Messages": Messages,
+    "Appointments": Appointments,
 }
 
 export const pagesConfig = {

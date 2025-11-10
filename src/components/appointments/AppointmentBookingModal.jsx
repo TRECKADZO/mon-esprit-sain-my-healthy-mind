@@ -1,0 +1,241 @@
+import React, { useState } from "react";
+import { base44 } from "@/api/base44Client";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Calendar } from "@/components/ui/calendar";
+import { Badge } from "@/components/ui/badge";
+import { Video, Phone, MessageCircle, MapPin } from "lucide-react";
+import { format, addDays, setHours, setMinutes } from "date-fns";
+import { fr, enUS } from "date-fns/locale";
+
+const translations = {
+  fr: {
+    title: "Réserver un rendez-vous",
+    selectSpecialist: "Choisir un spécialiste",
+    selectDate: "Choisir une date",
+    selectTime: "Choisir une heure",
+    selectType: "Type de consultation",
+    notes: "Notes (optionnel)",
+    notesPlaceholder: "Indiquez la raison de votre consultation...",
+    book: "Réserver",
+    cancel: "Annuler",
+    booking: "Réservation...",
+    sessionTypes: {
+      video: "Visio",
+      phone: "Téléphone",
+      chat: "Chat",
+      in_person: "En personne"
+    },
+    noSpecialists: "Aucun spécialiste disponible",
+    availableSlots: "Créneaux disponibles"
+  },
+  en: {
+    title: "Book an Appointment",
+    selectSpecialist: "Choose a specialist",
+    selectDate: "Choose a date",
+    selectTime: "Choose a time",
+    selectType: "Consultation type",
+    notes: "Notes (optional)",
+    notesPlaceholder: "Indicate the reason for your consultation...",
+    book: "Book",
+    cancel: "Cancel",
+    booking: "Booking...",
+    sessionTypes: {
+      video: "Video",
+      phone: "Phone",
+      chat: "Chat",
+      in_person: "In Person"
+    },
+    noSpecialists: "No specialists available",
+    availableSlots: "Available slots"
+  }
+};
+
+const sessionTypeIcons = {
+  video: Video,
+  phone: Phone,
+  chat: MessageCircle,
+  in_person: MapPin
+};
+
+export default function AppointmentBookingModal({ open, onClose, language, user }) {
+  const [selectedSpecialist, setSelectedSpecialist] = useState(null);
+  const [selectedDate, setSelectedDate] = useState(new Date());
+  const [selectedTime, setSelectedTime] = useState(null);
+  const [sessionType, setSessionType] = useState("video");
+  const [notes, setNotes] = useState("");
+  const queryClient = useQueryClient();
+  const t = translations[language];
+  const locale = language === "fr" ? fr : enUS;
+
+  const { data: specialists } = useQuery({
+    queryKey: ['therapists'],
+    queryFn: () => base44.entities.Therapist.list(),
+    initialData: [],
+  });
+
+  const createAppointmentMutation = useMutation({
+    mutationFn: (data) => base44.entities.Appointment.create(data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['appointments'] });
+      onClose();
+    },
+  });
+
+  const generateTimeSlots = () => {
+    const slots = [];
+    for (let hour = 8; hour < 18; hour++) {
+      for (let minute of [0, 30]) {
+        const time = setMinutes(setHours(new Date(), hour), minute);
+        slots.push(format(time, "HH:mm"));
+      }
+    }
+    return slots;
+  };
+
+  const handleBook = () => {
+    if (!selectedSpecialist || !selectedDate || !selectedTime) return;
+
+    const [hours, minutes] = selectedTime.split(':');
+    const appointmentDate = new Date(selectedDate);
+    appointmentDate.setHours(parseInt(hours), parseInt(minutes), 0, 0);
+
+    createAppointmentMutation.mutate({
+      patient_email: user.email,
+      patient_name: user.full_name,
+      specialist_email: selectedSpecialist.created_by,
+      specialist_name: selectedSpecialist.full_name,
+      appointment_date: appointmentDate.toISOString(),
+      duration_minutes: 60,
+      session_type: sessionType,
+      status: 'pending',
+      notes: notes,
+      meeting_link: sessionType === 'video' ? `https://meet.example.com/${Math.random().toString(36).substr(2, 9)}` : null
+    });
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onClose}>
+      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle className="text-2xl">{t.title}</DialogTitle>
+        </DialogHeader>
+
+        <div className="space-y-6">
+          {/* Specialist Selection */}
+          <div>
+            <h3 className="font-bold text-gray-900 mb-3">{t.selectSpecialist}</h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {specialists.map((specialist) => (
+                <div
+                  key={specialist.id}
+                  onClick={() => setSelectedSpecialist(specialist)}
+                  className={`p-4 border-2 rounded-xl cursor-pointer transition-all ${
+                    selectedSpecialist?.id === specialist.id
+                      ? 'border-blue-500 bg-blue-50'
+                      : 'border-gray-200 hover:border-gray-300'
+                  }`}
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="w-12 h-12 bg-gradient-to-br from-purple-400 to-pink-500 rounded-full flex items-center justify-center">
+                      <span className="text-white font-bold">
+                        {specialist.full_name?.[0]?.toUpperCase()}
+                      </span>
+                    </div>
+                    <div>
+                      <p className="font-bold text-gray-900">{specialist.full_name}</p>
+                      <p className="text-sm text-gray-600">{specialist.profession_type}</p>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Date Selection */}
+          <div>
+            <h3 className="font-bold text-gray-900 mb-3">{t.selectDate}</h3>
+            <Calendar
+              mode="single"
+              selected={selectedDate}
+              onSelect={setSelectedDate}
+              locale={locale}
+              disabled={(date) => date < new Date()}
+              className="rounded-xl border"
+            />
+          </div>
+
+          {/* Time Selection */}
+          <div>
+            <h3 className="font-bold text-gray-900 mb-3">{t.selectTime}</h3>
+            <div className="grid grid-cols-4 md:grid-cols-6 gap-2">
+              {generateTimeSlots().map((time) => (
+                <Button
+                  key={time}
+                  onClick={() => setSelectedTime(time)}
+                  variant={selectedTime === time ? "default" : "outline"}
+                  className={selectedTime === time ? "bg-blue-500 text-white" : ""}
+                >
+                  {time}
+                </Button>
+              ))}
+            </div>
+          </div>
+
+          {/* Session Type */}
+          <div>
+            <h3 className="font-bold text-gray-900 mb-3">{t.selectType}</h3>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+              {Object.entries(t.sessionTypes).map(([type, label]) => {
+                const Icon = sessionTypeIcons[type];
+                return (
+                  <Button
+                    key={type}
+                    onClick={() => setSessionType(type)}
+                    variant={sessionType === type ? "default" : "outline"}
+                    className={`h-20 flex flex-col ${sessionType === type ? "bg-blue-500 text-white" : ""}`}
+                  >
+                    <Icon className="w-6 h-6 mb-2" />
+                    {label}
+                  </Button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Notes */}
+          <div>
+            <h3 className="font-bold text-gray-900 mb-3">{t.notes}</h3>
+            <Textarea
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              placeholder={t.notesPlaceholder}
+              className="h-24"
+            />
+          </div>
+
+          {/* Actions */}
+          <div className="flex gap-3">
+            <Button
+              onClick={onClose}
+              variant="outline"
+              className="flex-1"
+            >
+              {t.cancel}
+            </Button>
+            <Button
+              onClick={handleBook}
+              disabled={!selectedSpecialist || !selectedDate || !selectedTime || createAppointmentMutation.isPending}
+              className="flex-1 bg-gradient-to-r from-blue-500 to-cyan-500 hover:opacity-90 text-white"
+            >
+              {createAppointmentMutation.isPending ? t.booking : t.book}
+            </Button>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
