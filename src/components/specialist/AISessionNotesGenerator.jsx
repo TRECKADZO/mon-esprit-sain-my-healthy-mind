@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { base44 } from "@/api/base44Client";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -150,13 +150,9 @@ Format JSON exact:
 
   const saveNotesMutation = useMutation({
     mutationFn: async () => {
-      const appointment = recentAppointments.find(a => a.id === selectedAppointment);
-      
-      // Update appointment with notes
       await base44.entities.Appointment.update(selectedAppointment, {
         specialist_notes: JSON.stringify(editedNotes)
       });
-
       return true;
     },
     onSuccess: () => {
@@ -205,7 +201,6 @@ Format JSON exact:
       </CardHeader>
 
       <CardContent className="space-y-6">
-        {/* Appointment Selection */}
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-2">
             {t.selectAppointment}
@@ -225,7 +220,6 @@ Format JSON exact:
           </select>
         </div>
 
-        {/* Transcript Input */}
         {!generatedNotes && (
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -257,7 +251,6 @@ Format JSON exact:
           </div>
         )}
 
-        {/* Generated Notes */}
         <AnimatePresence>
           {generatedNotes && (
             <motion.div
@@ -290,7 +283,6 @@ Format JSON exact:
                 </div>
               </div>
 
-              {/* Session Summary */}
               <div className="p-4 bg-blue-50 rounded-xl border border-blue-200">
                 <h4 className="font-bold text-gray-900 mb-2">{t.sessionSummary}</h4>
                 {isEditing ? (
@@ -304,7 +296,6 @@ Format JSON exact:
                 )}
               </div>
 
-              {/* Key Themes */}
               <div className="p-4 bg-purple-50 rounded-xl border border-purple-200">
                 <h4 className="font-bold text-gray-900 mb-2">{t.keyThemes}</h4>
                 <div className="flex flex-wrap gap-2">
@@ -316,7 +307,6 @@ Format JSON exact:
                 </div>
               </div>
 
-              {/* Clinical Observations */}
               <div className="p-4 bg-green-50 rounded-xl border border-green-200">
                 <h4 className="font-bold text-gray-900 mb-2">{t.clinicalObservations}</h4>
                 <ul className="space-y-1">
@@ -329,7 +319,6 @@ Format JSON exact:
                 </ul>
               </div>
 
-              {/* Treatment Progress */}
               <div className="p-4 bg-yellow-50 rounded-xl border border-yellow-200">
                 <h4 className="font-bold text-gray-900 mb-2">{t.treatmentProgress}</h4>
                 {isEditing ? (
@@ -343,7 +332,6 @@ Format JSON exact:
                 )}
               </div>
 
-              {/* Next Steps */}
               <div className="p-4 bg-cyan-50 rounded-xl border border-cyan-200">
                 <h4 className="font-bold text-gray-900 mb-2">{t.nextSteps}</h4>
                 <ul className="space-y-1">
@@ -356,7 +344,6 @@ Format JSON exact:
                 </ul>
               </div>
 
-              {/* Risk Assessment */}
               {editedNotes.risk_assessment && (
                 <div className="p-4 bg-red-50 rounded-xl border border-red-200">
                   <h4 className="font-bold text-gray-900 mb-2">{t.riskAssessment}</h4>
@@ -372,7 +359,6 @@ Format JSON exact:
                 </div>
               )}
 
-              {/* Suggested Codes */}
               <div className="p-4 bg-gray-50 rounded-xl border border-gray-200">
                 <h4 className="font-bold text-gray-900 mb-2 flex items-center gap-2">
                   <Tag className="w-4 h-4" />
@@ -387,7 +373,6 @@ Format JSON exact:
                 </div>
               </div>
 
-              {/* Action Buttons */}
               <div className="flex gap-3 pt-4">
                 <Button
                   onClick={resetForm}
@@ -414,7 +399,6 @@ Format JSON exact:
           )}
         </AnimatePresence>
 
-        {/* Success Message */}
         <AnimatePresence>
           {showSuccess && (
             <motion.div
