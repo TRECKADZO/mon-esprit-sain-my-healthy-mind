@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { createPageUrl } from "@/utils";
@@ -301,19 +302,87 @@ export default function Home() {
         </AnimatePresence>
       </nav>
 
-      {/* Hero Section with Slides */}
+      {/* Hero Section with Image */}
       <section className="pt-24 pb-20 px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-blue-50 via-cyan-50 to-purple-50">
         <div className="max-w-7xl mx-auto">
-          <div className="text-center mb-12">
-            <h1 className="text-4xl md:text-6xl font-bold text-gray-900 mb-6">
-              {t.tagline}
-            </h1>
-            <p className="text-xl text-gray-600 max-w-3xl mx-auto mb-8">
-              {t.subtitle}
-            </p>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center mb-12">
+            <div>
+              <h1 className="text-4xl md:text-6xl font-bold text-gray-900 mb-6">
+                {t.tagline}
+              </h1>
+              <p className="text-xl text-gray-600 mb-8">
+                {t.subtitle}
+              </p>
+              <div className="flex flex-col sm:flex-row gap-4">
+                <Button 
+                  onClick={() => base44.auth.redirectToLogin()}
+                  size="lg"
+                  className="bg-gradient-to-r from-blue-500 to-cyan-500 hover:opacity-90 text-white text-lg px-8 py-6"
+                >
+                  {t.cta}
+                  <ArrowRight className="w-5 h-5 ml-2" />
+                </Button>
+                <Button 
+                  onClick={() => base44.auth.redirectToLogin()}
+                  variant="outline"
+                  size="lg"
+                  className="text-lg px-8 py-6"
+                >
+                  {t.login}
+                </Button>
+              </div>
+            </div>
+            
+            {/* Hero Image */}
+            <div className="relative">
+              <div className="relative rounded-3xl overflow-hidden shadow-2xl">
+                <img 
+                  src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/69111aa5f800dc723a275a26/865fb195d_Capture.PNG"
+                  alt="Consultation thérapie"
+                  className="w-full h-auto"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-blue-500/20 to-transparent" />
+              </div>
+              
+              {/* Floating badges */}
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.5 }}
+                className="absolute -bottom-6 -left-6 bg-white rounded-2xl shadow-xl p-4"
+              >
+                <div className="flex items-center gap-3">
+                  <div className="w-12 h-12 bg-gradient-to-br from-green-400 to-emerald-500 rounded-xl flex items-center justify-center">
+                    <CheckCircle className="w-6 h-6 text-white" />
+                  </div>
+                  <div>
+                    <p className="font-bold text-gray-900">2000+</p>
+                    <p className="text-sm text-gray-600">Consultations</p>
+                  </div>
+                </div>
+              </motion.div>
+              
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.7 }}
+                className="absolute -top-6 -right-6 bg-white rounded-2xl shadow-xl p-4"
+              >
+                <div className="flex items-center gap-3">
+                  <div className="w-12 h-12 bg-gradient-to-br from-purple-400 to-pink-500 rounded-xl flex items-center justify-center">
+                    <Star className="w-6 h-6 text-white" />
+                  </div>
+                  <div>
+                    <p className="font-bold text-gray-900">98%</p>
+                    <p className="text-sm text-gray-600">Satisfaction</p>
+                  </div>
+                </div>
+              </motion.div>
+            </div>
           </div>
 
-          <div className="relative h-[400px] md:h-[500px] mb-8">
+          {/* Slides Section */}
+          <div className="relative h-[350px] md:h-[400px] mt-16">
             <AnimatePresence mode="wait">
               <motion.div
                 key={currentSlide}
@@ -325,10 +394,10 @@ export default function Home() {
               >
                 <Card className="h-full border-none shadow-2xl">
                   <CardContent className="h-full flex flex-col items-center justify-center p-8 md:p-12">
-                    <div className={`w-20 h-20 md:w-32 md:h-32 bg-gradient-to-br ${slides[currentSlide].gradient} rounded-3xl flex items-center justify-center shadow-2xl mb-8`}>
-                      {React.createElement(slides[currentSlide].icon, { className: "w-10 h-10 md:w-16 md:h-16 text-white" })}
+                    <div className={`w-20 h-20 md:w-24 md:h-24 bg-gradient-to-br ${slides[currentSlide].gradient} rounded-3xl flex items-center justify-center shadow-2xl mb-6`}>
+                      {React.createElement(slides[currentSlide].icon, { className: "w-10 h-10 md:w-12 md:h-12 text-white" })}
                     </div>
-                    <h2 className="text-3xl md:text-5xl font-bold text-gray-900 text-center mb-4">
+                    <h2 className="text-2xl md:text-4xl font-bold text-gray-900 text-center mb-4">
                       {slides[currentSlide].title}
                     </h2>
                     <p className="text-lg md:text-xl text-gray-600 text-center max-w-2xl">
@@ -340,7 +409,7 @@ export default function Home() {
             </AnimatePresence>
           </div>
 
-          <div className="flex justify-center gap-2">
+          <div className="flex justify-center gap-2 mt-6">
             {slides.map((_, index) => (
               <button
                 key={index}
