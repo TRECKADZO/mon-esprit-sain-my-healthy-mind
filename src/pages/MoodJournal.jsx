@@ -3,62 +3,59 @@ import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Calendar } from "@/components/ui/calendar";
-import { fr, enUS } from "date-fns/locale";
+import { Calendar, Heart, TrendingUp, ArrowLeft } from "lucide-react";
 import { format } from "date-fns";
+import { fr, enUS } from "date-fns/locale";
+import { motion } from "framer-motion";
 import MoodSelector from "../components/mood/MoodSelector";
 import IntensitySlider from "../components/mood/IntensitySlider";
 import MoodNotes from "../components/mood/MoodNotes";
 import MoodHistory from "../components/mood/MoodHistory";
-import { Sparkles, Save, Calendar as CalendarIcon } from "lucide-react";
 
 const translations = {
   fr: {
     title: "Journal d'humeur",
-    subtitle: "Comment vous sentez-vous aujourd'hui ?",
-    selectDate: "Sélectionner une date",
-    intensity: "Intensité",
-    energy: "Niveau d'énergie",
-    sleep: "Heures de sommeil",
-    activities: "Activités",
-    triggers: "Déclencheurs",
-    notes: "Notes personnelles",
-    save: "Enregistrer",
-    saved: "Enregistré !",
+    subtitle: "Suivez votre état émotionnel",
+    today: "Aujourd'hui",
+    saveEntry: "Enregistrer",
+    cancel: "Annuler",
     history: "Historique",
-    selectMood: "Choisissez votre humeur"
+    analytics: "Analyses",
+    newEntry: "Nouvelle entrée",
+    editEntry: "Modifier l'entrée",
+    entrySaved: "Entrée enregistrée avec succès",
+    viewAnalytics: "Voir les analyses"
   },
   en: {
     title: "Mood Journal",
-    subtitle: "How are you feeling today?",
-    selectDate: "Select a date",
-    intensity: "Intensity",
-    energy: "Energy Level",
-    sleep: "Hours of sleep",
-    activities: "Activities",
-    triggers: "Triggers",
-    notes: "Personal notes",
-    save: "Save",
-    saved: "Saved!",
+    subtitle: "Track your emotional state",
+    today: "Today",
+    saveEntry: "Save",
+    cancel: "Cancel",
     history: "History",
-    selectMood: "Choose your mood"
+    analytics: "Analytics",
+    newEntry: "New entry",
+    editEntry: "Edit entry",
+    entrySaved: "Entry saved successfully",
+    viewAnalytics: "View analytics"
   }
 };
 
 export default function MoodJournal() {
   const [language, setLanguage] = useState("fr");
-  const [selectedDate, setSelectedDate] = useState(new Date());
-  const [moodData, setMoodData] = useState({
-    mood: "",
+  const [currentEntry, setCurrentEntry] = useState({
+    date: new Date().toISOString().split('T')[0],
+    mood: "neutral",
     intensity: 5,
-    energy_level: 5,
-    sleep_hours: 7,
     activities: [],
     triggers: [],
-    notes: ""
+    notes: "",
+    sleep_hours: null,
+    energy_level: 5
   });
-  const [isSaved, setIsSaved] = useState(false);
-
+  const [showForm, setShowForm] = useState(false);
+  const [editingEntry, setEditingEntry] = useState(null);
+  
   const queryClient = useQueryClient();
   const t = translations[language];
   const locale = language === "fr" ? fr : enUS;
@@ -81,154 +78,201 @@ export default function MoodJournal() {
     }
   }, [settings]);
 
-  useEffect(() => {
-    const dateStr = format(selectedDate, "yyyy-MM-dd");
-    const existingEntry = moodEntries.find(entry => entry.date === dateStr);
-    
-    if (existingEntry) {
-      setMoodData({
-        mood: existingEntry.mood,
-        intensity: existingEntry.intensity,
-        energy_level: existingEntry.energy_level || 5,
-        sleep_hours: existingEntry.sleep_hours || 7,
-        activities: existingEntry.activities || [],
-        triggers: existingEntry.triggers || [],
-        notes: existingEntry.notes || ""
-      });
-    } else {
-      setMoodData({
-        mood: "",
-        intensity: 5,
-        energy_level: 5,
-        sleep_hours: 7,
-        activities: [],
-        triggers: [],
-        notes: ""
-      });
-    }
-    setIsSaved(false);
-  }, [selectedDate, moodEntries]);
-
   const saveMoodMutation = useMutation({
-    mutationFn: async (data) => {
-      const dateStr = format(selectedDate, "yyyy-MM-dd");
-      const existingEntry = moodEntries.find(entry => entry.date === dateStr);
-      
-      if (existingEntry) {
-        return base44.entities.MoodEntry.update(existingEntry.id, { ...data, date: dateStr });
+    mutationFn: async (entry) => {
+      if (editingEntry) {
+        return await base44.entities.MoodEntry.update(editingEntry.id, entry);
       } else {
-        return base44.entities.MoodEntry.create({ ...data, date: dateStr });
+        return await base44.entities.MoodEntry.create(entry);
       }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['moodEntries'] });
-      setIsSaved(true);
-      setTimeout(() => setIsSaved(false), 2000);
+      setShowForm(false);
+      setEditingEntry(null);
+      resetEntry();
     },
   });
 
-  const handleSave = () => {
-    if (moodData.mood) {
-      saveMoodMutation.mutate(moodData);
-    }
+  const resetEntry = () => {
+    setCurrentEntry({
+      date: new Date().toISOString().split('T')[0],
+      mood: "neutral",
+      intensity: 5,
+      activities: [],
+      triggers: [],
+      notes: "",
+      sleep_hours: null,
+      energy_level: 5
+    });
   };
 
+  const handleSave = () => {
+    saveMoodMutation.mutate(currentEntry);
+  };
+
+  const handleEdit = (entry) => {
+    setEditingEntry(entry);
+    setCurrentEntry(entry);
+    setShowForm(true);
+  };
+
+  const handleCancel = () => {
+    setShowForm(false);
+    setEditingEntry(null);
+    resetEntry();
+  };
+
+  const handleFieldChange = (field, value) => {
+    setCurrentEntry(prev => ({ ...prev, [field]: value }));
+  };
+
+  const todayEntry = moodEntries.find(entry => entry.date === new Date().toISOString().split('T')[0]);
+
+  if (showForm) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-pink-50 via-purple-50 to-blue-50 p-4 md:p-8">
+        <div className="max-w-3xl mx-auto">
+          <Button
+            variant="ghost"
+            onClick={handleCancel}
+            className="mb-6"
+          >
+            <ArrowLeft className="w-4 h-4 mr-2" />
+            {t.cancel}
+          </Button>
+
+          <Card className="border-none shadow-2xl">
+            <CardHeader>
+              <CardTitle className="text-2xl">
+                {editingEntry ? t.editEntry : t.newEntry}
+              </CardTitle>
+              <p className="text-gray-600">
+                {format(new Date(currentEntry.date), "EEEE d MMMM yyyy", { locale })}
+              </p>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <MoodSelector
+                selectedMood={currentEntry.mood}
+                onSelect={(mood) => handleFieldChange('mood', mood)}
+                language={language}
+              />
+
+              <IntensitySlider
+                value={currentEntry.intensity}
+                onChange={(value) => handleFieldChange('intensity', value)}
+                language={language}
+              />
+
+              <MoodNotes
+                notes={currentEntry.notes}
+                activities={currentEntry.activities}
+                triggers={currentEntry.triggers}
+                onChange={handleFieldChange}
+                language={language}
+              />
+
+              <div className="flex gap-3">
+                <Button
+                  variant="outline"
+                  onClick={handleCancel}
+                  className="flex-1"
+                >
+                  {t.cancel}
+                </Button>
+                <Button
+                  onClick={handleSave}
+                  disabled={saveMoodMutation.isPending}
+                  className="flex-1 bg-gradient-to-r from-pink-500 to-purple-500 hover:opacity-90 text-white"
+                >
+                  {t.saveEntry}
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-rose-50 p-4 md:p-8">
+    <div className="min-h-screen bg-gradient-to-br from-pink-50 via-purple-50 to-blue-50 p-4 md:p-8">
       <div className="max-w-7xl mx-auto">
         <div className="mb-8">
           <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-2 flex items-center gap-3">
-            <Sparkles className="w-10 h-10 text-purple-500" />
+            <Heart className="w-10 h-10 text-pink-500" />
             {t.title}
           </h1>
           <p className="text-lg text-gray-600">{t.subtitle}</p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div className="lg:col-span-2 space-y-6">
-            <Card className="border-none shadow-xl">
-              <CardHeader>
-                <CardTitle className="flex items-center justify-between">
-                  <span>{format(selectedDate, "EEEE d MMMM yyyy", { locale })}</span>
-                  <CalendarIcon className="w-5 h-5 text-gray-400" />
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-6">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+          <Card className="border-none shadow-xl bg-gradient-to-br from-pink-50 to-red-50">
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="text-sm font-semibold text-gray-700 mb-3">{t.selectMood}</h3>
-                  <MoodSelector 
-                    selectedMood={moodData.mood}
-                    onSelect={(mood) => setMoodData({ ...moodData, mood })}
-                    language={language}
-                  />
+                  <p className="text-sm text-gray-600 mb-1">{t.today}</p>
+                  <p className="text-2xl font-bold text-gray-900">
+                    {todayEntry ? todayEntry.mood : "Non enregistré"}
+                  </p>
                 </div>
+                <Heart className="w-12 h-12 text-pink-500" />
+              </div>
+            </CardContent>
+          </Card>
 
-                <IntensitySlider
-                  label={t.intensity}
-                  value={moodData.intensity}
-                  onChange={(value) => setMoodData({ ...moodData, intensity: value })}
-                />
+          <Card className="border-none shadow-xl bg-gradient-to-br from-purple-50 to-pink-50">
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm text-gray-600 mb-1">Entrées totales</p>
+                  <p className="text-2xl font-bold text-gray-900">{moodEntries.length}</p>
+                </div>
+                <Calendar className="w-12 h-12 text-purple-500" />
+              </div>
+            </CardContent>
+          </Card>
 
-                <IntensitySlider
-                  label={t.energy}
-                  value={moodData.energy_level}
-                  onChange={(value) => setMoodData({ ...moodData, energy_level: value })}
-                  color="emerald"
-                />
+          <Card className="border-none shadow-xl bg-gradient-to-br from-blue-50 to-cyan-50">
+            <CardContent className="p-6">
+              <Button
+                onClick={() => window.location.href = '/MoodAnalytics'}
+                className="w-full h-full bg-gradient-to-r from-blue-500 to-cyan-500 hover:opacity-90 text-white"
+              >
+                <TrendingUp className="w-6 h-6 mr-2" />
+                {t.viewAnalytics}
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
 
-                <IntensitySlider
-                  label={t.sleep}
-                  value={moodData.sleep_hours}
-                  onChange={(value) => setMoodData({ ...moodData, sleep_hours: value })}
-                  max={12}
-                  color="indigo"
-                />
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="lg:col-span-2">
+            <MoodHistory
+              entries={moodEntries}
+              onEdit={handleEdit}
+              language={language}
+            />
+          </div>
 
-                <MoodNotes
-                  activities={moodData.activities}
-                  triggers={moodData.triggers}
-                  notes={moodData.notes}
-                  onActivitiesChange={(activities) => setMoodData({ ...moodData, activities })}
-                  onTriggersChange={(triggers) => setMoodData({ ...moodData, triggers })}
-                  onNotesChange={(notes) => setMoodData({ ...moodData, notes })}
-                  language={language}
-                />
-
+          <div>
+            <Card className="border-none shadow-xl sticky top-8">
+              <CardContent className="p-6 text-center">
+                <Heart className="w-16 h-16 text-pink-500 mx-auto mb-4" />
+                <h3 className="text-xl font-bold text-gray-900 mb-2">
+                  Comment vous sentez-vous ?
+                </h3>
+                <p className="text-gray-600 mb-6">
+                  Enregistrez votre humeur quotidienne pour suivre votre bien-être
+                </p>
                 <Button
-                  onClick={handleSave}
-                  disabled={!moodData.mood || saveMoodMutation.isPending}
-                  className="w-full bg-gradient-to-r from-purple-500 to-pink-500 hover:opacity-90 text-white text-lg py-6 shadow-lg"
+                  onClick={() => setShowForm(true)}
+                  className="w-full bg-gradient-to-r from-pink-500 to-purple-500 hover:opacity-90 text-white"
                 >
-                  {isSaved ? (
-                    <>✓ {t.saved}</>
-                  ) : (
-                    <>
-                      <Save className="w-5 h-5 mr-2" />
-                      {t.save}
-                    </>
-                  )}
+                  {todayEntry ? "Modifier aujourd'hui" : "Enregistrer maintenant"}
                 </Button>
               </CardContent>
             </Card>
-          </div>
-
-          <div className="space-y-6">
-            <Card className="border-none shadow-xl">
-              <CardHeader>
-                <CardTitle className="text-lg">{t.selectDate}</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <Calendar
-                  mode="single"
-                  selected={selectedDate}
-                  onSelect={setSelectedDate}
-                  locale={locale}
-                  className="rounded-md border-0"
-                />
-              </CardContent>
-            </Card>
-
-            <MoodHistory moodEntries={moodEntries} language={language} />
           </div>
         </div>
       </div>

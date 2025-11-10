@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
@@ -10,6 +11,8 @@ import { format } from "date-fns";
 import { fr, enUS } from "date-fns/locale";
 import { motion } from "framer-motion";
 import { LineChart, Line, AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
+import GamificationWidget from "../components/gamification/GamificationWidget";
+import AIWellnessCoach from "../components/wellness/AIWellnessCoach";
 
 const translations = {
   fr: {
@@ -280,211 +283,223 @@ export default function PatientPortal() {
 
           {/* Overview Tab */}
           <TabsContent value="overview" className="space-y-6">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              {/* Upcoming Appointments */}
-              <Card className="border-none shadow-xl">
-                <CardHeader>
-                  <div className="flex items-center justify-between">
-                    <CardTitle className="flex items-center gap-2">
-                      <Calendar className="w-5 h-5 text-blue-500" />
-                      {t.upcomingAppointments}
-                    </CardTitle>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => window.location.href = '/Appointments'}
-                    >
-                      {t.viewAll}
-                    </Button>
-                  </div>
-                </CardHeader>
-                <CardContent>
-                  {upcomingAppointments.length === 0 ? (
-                    <div className="text-center py-8">
-                      <Calendar className="w-12 h-12 text-gray-300 mx-auto mb-3" />
-                      <p className="text-gray-400 mb-4">{t.noAppointments}</p>
-                      <Button
-                        size="sm"
-                        onClick={() => window.location.href = '/Appointments'}
-                        className="bg-gradient-to-r from-blue-500 to-cyan-500 hover:opacity-90 text-white"
-                      >
-                        {t.bookAppointment}
-                      </Button>
-                    </div>
-                  ) : (
-                    <div className="space-y-3">
-                      {upcomingAppointments.slice(0, 3).map((apt, index) => {
-                        const Icon = sessionIcons[apt.session_type];
-                        return (
-                          <motion.div
-                            key={apt.id}
-                            initial={{ opacity: 0, y: 10 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: index * 0.05 }}
-                            className="p-4 bg-gradient-to-r from-blue-50 to-cyan-50 rounded-xl"
-                          >
-                            <div className="flex items-center justify-between mb-2">
-                              <p className="font-bold text-gray-900">{apt.specialist_name}</p>
-                              <Badge className="bg-blue-500 text-white">
-                                <Icon className="w-3 h-3 mr-1" />
-                                {t.sessionTypes[apt.session_type]}
-                              </Badge>
-                            </div>
-                            <p className="text-sm text-gray-600">
-                              {format(new Date(apt.appointment_date), "EEEE d MMMM 'à' HH:mm", { locale })}
-                            </p>
-                          </motion.div>
-                        );
-                      })}
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
+            {/* AI Wellness Coach - Full Width */}
+            <AIWellnessCoach language={language} />
 
-              {/* Recent Messages */}
-              <Card className="border-none shadow-xl">
-                <CardHeader>
-                  <div className="flex items-center justify-between">
-                    <CardTitle className="flex items-center gap-2">
-                      <MessageCircle className="w-5 h-5 text-purple-500" />
-                      {t.recentMessages}
-                    </CardTitle>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => window.location.href = '/Messages'}
-                    >
-                      {t.viewAll}
-                    </Button>
-                  </div>
-                </CardHeader>
-                <CardContent>
-                  {recentConversations.length === 0 ? (
-                    <div className="text-center py-8">
-                      <MessageCircle className="w-12 h-12 text-gray-300 mx-auto mb-3" />
-                      <p className="text-gray-400 mb-4">{t.noMessages}</p>
-                      <Button
-                        size="sm"
-                        onClick={() => window.location.href = '/Messages'}
-                        className="bg-gradient-to-r from-purple-500 to-pink-500 hover:opacity-90 text-white"
-                      >
-                        {t.sendMessage}
-                      </Button>
-                    </div>
-                  ) : (
-                    <div className="space-y-3">
-                      {recentConversations.map((conv, index) => (
-                        <motion.div
-                          key={conv.id}
-                          initial={{ opacity: 0, y: 10 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          transition={{ delay: index * 0.05 }}
-                          className="p-4 bg-gradient-to-r from-purple-50 to-pink-50 rounded-xl cursor-pointer hover:opacity-80"
-                          onClick={() => window.location.href = '/Messages'}
-                        >
-                          <div className="flex items-center justify-between mb-2">
-                            <p className="font-bold text-gray-900">{conv.specialist_name}</p>
-                            {conv.unread_count_patient > 0 && (
-                              <Badge className="bg-red-500">{conv.unread_count_patient}</Badge>
-                            )}
-                          </div>
-                          <p className="text-sm text-gray-600 line-clamp-2">{conv.last_message}</p>
-                        </motion.div>
-                      ))}
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
-
-              {/* Mood Trend */}
-              <Card className="border-none shadow-xl">
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Heart className="w-5 h-5 text-green-500" />
-                    {t.moodTrend}
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  {moodTrendData.length === 0 ? (
-                    <div className="text-center py-8">
-                      <Heart className="w-12 h-12 text-gray-300 mx-auto mb-3" />
-                      <p className="text-gray-400 mb-4">{t.noMoodEntries}</p>
-                      <Button
-                        size="sm"
-                        onClick={() => window.location.href = '/MoodJournal'}
-                        className="bg-gradient-to-r from-green-500 to-emerald-500 hover:opacity-90 text-white"
-                      >
-                        {t.logMood}
-                      </Button>
-                    </div>
-                  ) : (
-                    <ResponsiveContainer width="100%" height={200}>
-                      <AreaChart data={moodTrendData}>
-                        <defs>
-                          <linearGradient id="moodGradient" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="5%" stopColor="#10B981" stopOpacity={0.8}/>
-                            <stop offset="95%" stopColor="#10B981" stopOpacity={0}/>
-                          </linearGradient>
-                        </defs>
-                        <CartesianGrid strokeDasharray="3 3" />
-                        <XAxis dataKey="date" />
-                        <YAxis domain={[0, 10]} />
-                        <Tooltip />
-                        <Area type="monotone" dataKey="intensity" stroke="#10B981" fillOpacity={1} fill="url(#moodGradient)" />
-                      </AreaChart>
-                    </ResponsiveContainer>
-                  )}
-                </CardContent>
-              </Card>
-
-              {/* Active Treatment Plan */}
-              <Card className="border-none shadow-xl">
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Sparkles className="w-5 h-5 text-yellow-500" />
-                    {t.activePlan}
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  {!activePlan ? (
-                    <div className="text-center py-8">
-                      <Sparkles className="w-12 h-12 text-gray-300 mx-auto mb-3" />
-                      <p className="text-gray-400 mb-4">{t.noPlan}</p>
-                      <Button
-                        size="sm"
-                        onClick={() => window.location.href = '/TreatmentPlans'}
-                        className="bg-gradient-to-r from-yellow-500 to-orange-500 hover:opacity-90 text-white"
-                      >
-                        {t.generatePlan}
-                      </Button>
-                    </div>
-                  ) : (
-                    <div className="space-y-4">
-                      <div className="p-4 bg-gradient-to-r from-yellow-50 to-orange-50 rounded-xl">
-                        <p className="font-bold text-gray-900 mb-2">{activePlan.title}</p>
-                        <div className="flex items-center justify-between">
-                          <span className="text-sm text-gray-600">Progression</span>
-                          <Badge className="bg-yellow-500">{activePlan.completion_percentage}%</Badge>
-                        </div>
-                        <div className="w-full bg-gray-200 rounded-full h-2 mt-2">
-                          <div 
-                            className="bg-gradient-to-r from-yellow-400 to-orange-500 h-2 rounded-full"
-                            style={{ width: `${activePlan.completion_percentage}%` }}
-                          />
-                        </div>
-                      </div>
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              {/* Left Column - Larger Content */}
+              <div className="lg:col-span-2 space-y-6">
+                {/* Upcoming Appointments */}
+                <Card className="border-none shadow-xl">
+                  <CardHeader>
+                    <div className="flex items-center justify-between">
+                      <CardTitle className="flex items-center gap-2">
+                        <Calendar className="w-5 h-5 text-blue-500" />
+                        {t.upcomingAppointments}
+                      </CardTitle>
                       <Button
                         size="sm"
                         variant="outline"
-                        onClick={() => window.location.href = '/TreatmentPlans'}
-                        className="w-full"
+                        onClick={() => window.location.href = '/Appointments'}
                       >
                         {t.viewAll}
                       </Button>
                     </div>
-                  )}
-                </CardContent>
-              </Card>
+                  </CardHeader>
+                  <CardContent>
+                    {upcomingAppointments.length === 0 ? (
+                      <div className="text-center py-8">
+                        <Calendar className="w-12 h-12 text-gray-300 mx-auto mb-3" />
+                        <p className="text-gray-400 mb-4">{t.noAppointments}</p>
+                        <Button
+                          size="sm"
+                          onClick={() => window.location.href = '/Appointments'}
+                          className="bg-gradient-to-r from-blue-500 to-cyan-500 hover:opacity-90 text-white"
+                        >
+                          {t.bookAppointment}
+                        </Button>
+                      </div>
+                    ) : (
+                      <div className="space-y-3">
+                        {upcomingAppointments.slice(0, 3).map((apt, index) => {
+                          const Icon = sessionIcons[apt.session_type];
+                          return (
+                            <motion.div
+                              key={apt.id}
+                              initial={{ opacity: 0, y: 10 }}
+                              animate={{ opacity: 1, y: 0 }}
+                              transition={{ delay: index * 0.05 }}
+                              className="p-4 bg-gradient-to-r from-blue-50 to-cyan-50 rounded-xl"
+                            >
+                              <div className="flex items-center justify-between mb-2">
+                                <p className="font-bold text-gray-900">{apt.specialist_name}</p>
+                                <Badge className="bg-blue-500 text-white">
+                                  <Icon className="w-3 h-3 mr-1" />
+                                  {t.sessionTypes[apt.session_type]}
+                                </Badge>
+                              </div>
+                              <p className="text-sm text-gray-600">
+                                {format(new Date(apt.appointment_date), "EEEE d MMMM 'à' HH:mm", { locale })}
+                              </p>
+                            </motion.div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+
+                {/* Recent Messages */}
+                <Card className="border-none shadow-xl">
+                  <CardHeader>
+                    <div className="flex items-center justify-between">
+                      <CardTitle className="flex items-center gap-2">
+                        <MessageCircle className="w-5 h-5 text-purple-500" />
+                        {t.recentMessages}
+                      </CardTitle>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => window.location.href = '/Messages'}
+                      >
+                        {t.viewAll}
+                      </Button>
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    {recentConversations.length === 0 ? (
+                      <div className="text-center py-8">
+                        <MessageCircle className="w-12 h-12 text-gray-300 mx-auto mb-3" />
+                        <p className="text-gray-400 mb-4">{t.noMessages}</p>
+                        <Button
+                          size="sm"
+                          onClick={() => window.location.href = '/Messages'}
+                          className="bg-gradient-to-r from-purple-500 to-pink-500 hover:opacity-90 text-white"
+                        >
+                          {t.sendMessage}
+                        </Button>
+                      </div>
+                    ) : (
+                      <div className="space-y-3">
+                        {recentConversations.map((conv, index) => (
+                          <motion.div
+                            key={conv.id}
+                            initial={{ opacity: 0, y: 10 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ delay: index * 0.05 }}
+                            className="p-4 bg-gradient-to-r from-purple-50 to-pink-50 rounded-xl cursor-pointer hover:opacity-80"
+                            onClick={() => window.location.href = '/Messages'}
+                          >
+                            <div className="flex items-center justify-between mb-2">
+                              <p className="font-bold text-gray-900">{conv.specialist_name}</p>
+                              {conv.unread_count_patient > 0 && (
+                                <Badge className="bg-red-500">{conv.unread_count_patient}</Badge>
+                              )}
+                            </div>
+                            <p className="text-sm text-gray-600 line-clamp-2">{conv.last_message}</p>
+                          </motion.div>
+                        ))}
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              </div>
+
+              {/* Right Column - Widgets */}
+              <div className="space-y-6">
+                {/* Gamification Widget */}
+                <GamificationWidget language={language} />
+
+                {/* Mood Trend */}
+                <Card className="border-none shadow-xl">
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <Heart className="w-5 h-5 text-green-500" />
+                      {t.moodTrend}
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    {moodTrendData.length === 0 ? (
+                      <div className="text-center py-8">
+                        <Heart className="w-12 h-12 text-gray-300 mx-auto mb-3" />
+                        <p className="text-gray-400 mb-4">{t.noMoodEntries}</p>
+                        <Button
+                          size="sm"
+                          onClick={() => window.location.href = '/MoodJournal'}
+                          className="bg-gradient-to-r from-green-500 to-emerald-500 hover:opacity-90 text-white"
+                        >
+                          {t.logMood}
+                        </Button>
+                      </div>
+                    ) : (
+                      <ResponsiveContainer width="100%" height={200}>
+                        <AreaChart data={moodTrendData}>
+                          <defs>
+                            <linearGradient id="moodGradient" x1="0" y1="0" x2="0" y2="1">
+                              <stop offset="5%" stopColor="#10B981" stopOpacity={0.8}/>
+                              <stop offset="95%" stopColor="#10B981" stopOpacity={0}/>
+                            </linearGradient>
+                          </defs>
+                          <CartesianGrid strokeDasharray="3 3" />
+                          <XAxis dataKey="date" />
+                          <YAxis domain={[0, 10]} />
+                          <Tooltip />
+                          <Area type="monotone" dataKey="intensity" stroke="#10B981" fillOpacity={1} fill="url(#moodGradient)" />
+                        </AreaChart>
+                      </ResponsiveContainer>
+                    )}
+                  </CardContent>
+                </Card>
+
+                {/* Active Treatment Plan */}
+                <Card className="border-none shadow-xl">
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <Sparkles className="w-5 h-5 text-yellow-500" />
+                      {t.activePlan}
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    {!activePlan ? (
+                      <div className="text-center py-8">
+                        <Sparkles className="w-12 h-12 text-gray-300 mx-auto mb-3" />
+                        <p className="text-gray-400 mb-4">{t.noPlan}</p>
+                        <Button
+                          size="sm"
+                          onClick={() => window.location.href = '/TreatmentPlans'}
+                          className="bg-gradient-to-r from-yellow-500 to-orange-500 hover:opacity-90 text-white"
+                        >
+                          {t.generatePlan}
+                        </Button>
+                      </div>
+                    ) : (
+                      <div className="space-y-4">
+                        <div className="p-4 bg-gradient-to-r from-yellow-50 to-orange-50 rounded-xl">
+                          <p className="font-bold text-gray-900 mb-2">{activePlan.title}</p>
+                          <div className="flex items-center justify-between">
+                            <span className="text-sm text-gray-600">Progression</span>
+                            <Badge className="bg-yellow-500">{activePlan.completion_percentage}%</Badge>
+                          </div>
+                          <div className="w-full bg-gray-200 rounded-full h-2 mt-2">
+                            <div 
+                              className="bg-gradient-to-r from-yellow-400 to-orange-500 h-2 rounded-full"
+                              style={{ width: `${activePlan.completion_percentage}%` }}
+                            />
+                          </div>
+                        </div>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => window.location.href = '/TreatmentPlans'}
+                          className="w-full"
+                        >
+                          {t.viewAll}
+                        </Button>
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              </div>
             </div>
 
             {/* My Therapists */}
