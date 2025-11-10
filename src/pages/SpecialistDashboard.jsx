@@ -16,6 +16,7 @@ import PatientInvitationGenerator from "../components/specialist/PatientInvitati
 import AdvancedAnalytics from "../components/specialist/AdvancedAnalytics";
 import PatientProgressOverview from "../components/specialist/PatientProgressOverview";
 import AISessionNotesGenerator from "../components/specialist/AISessionNotesGenerator";
+import SpecialistCollaboration from "../components/specialist/SpecialistCollaboration";
 
 const translations = {
   fr: {
@@ -249,6 +250,14 @@ export default function SpecialistDashboard() {
             </div>
           </CardContent>
         </Card>
+
+        {/* Specialist Collaboration */}
+        <div className="mb-8">
+          <SpecialistCollaboration
+            specialistEmail={user?.email}
+            language={language}
+          />
+        </div>
 
         {/* Patient Progress Overview */}
         <div className="mb-8">

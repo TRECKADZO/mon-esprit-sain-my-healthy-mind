@@ -23,7 +23,8 @@ import {
   Briefcase,
   Calendar, // Added Calendar icon
   Bell, // Added Bell icon
-  User // Added User icon for Portal
+  User, // Added User icon for Portal
+  Users // Added Users icon for Collaboration
 } from "lucide-react";
 import {
   Sidebar,
@@ -65,7 +66,9 @@ const translations = {
     settings: "Paramètres",
     logout: "Déconnexion",
     home: "Accueil",
-    pricing: "Tarifs"
+    pricing: "Tarifs",
+    pathways: "Parcours",
+    collaboration: "Collaboration"
   },
   en: {
     appTitle: "My Healthy Mind",
@@ -88,7 +91,9 @@ const translations = {
     settings: "Settings",
     logout: "Logout",
     home: "Home",
-    pricing: "Pricing"
+    pricing: "Pricing",
+    pathways: "Pathways",
+    collaboration: "Collaboration"
   }
 };
 
@@ -202,6 +207,12 @@ export default function Layout({ children, currentPageName }) {
       show: isSpecialist
     },
     {
+      title: t.collaboration,
+      url: createPageUrl("SpecialistDashboard"),
+      icon: Users,
+      show: isSpecialist
+    },
+    {
       title: t.messages,
       url: createPageUrl("Messages"),
       icon: MessageCircle,
@@ -235,6 +246,12 @@ export default function Layout({ children, currentPageName }) {
     {
       title: t.treatmentPlans,
       url: createPageUrl("TreatmentPlans"),
+      icon: Sparkles,
+      show: isPatient
+    },
+    {
+      title: t.pathways,
+      url: createPageUrl("TherapeuticPathways"),
       icon: Sparkles,
       show: isPatient
     },
