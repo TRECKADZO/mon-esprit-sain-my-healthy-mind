@@ -2,17 +2,23 @@ import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent } from "@/components/ui/card";
-import { AlertCircle } from "lucide-react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { AlertCircle, Users, MessageSquare, BookOpen, Shield } from "lucide-react";
 import SpecialistCollaboration from "../components/specialist/SpecialistCollaboration";
+import PeerReviewSystem from "../components/specialist/PeerReviewSystem";
 
 const translations = {
   fr: {
     accessDenied: "Accès restreint",
-    specialistsOnly: "Cette section est réservée aux spécialistes."
+    specialistsOnly: "Cette section est réservée aux spécialistes.",
+    collaboration: "Collaboration",
+    peerReview: "Revue par Pairs"
   },
   en: {
     accessDenied: "Access Restricted",
-    specialistsOnly: "This section is reserved for specialists."
+    specialistsOnly: "This section is reserved for specialists.",
+    collaboration: "Collaboration",
+    peerReview: "Peer Review"
   }
 };
 
@@ -68,10 +74,32 @@ export default function Collaboration() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50 p-4 md:p-8">
       <div className="max-w-7xl mx-auto">
-        <SpecialistCollaboration
-          specialistEmail={user?.email}
-          language={language}
-        />
+        <Tabs defaultValue="collab" className="space-y-6">
+          <TabsList className="grid w-full grid-cols-2 bg-white shadow-lg max-w-md mx-auto">
+            <TabsTrigger value="collab" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-indigo-500 data-[state=active]:to-purple-500 data-[state=active]:text-white">
+              <Users className="w-4 h-4 mr-2" />
+              {t.collaboration}
+            </TabsTrigger>
+            <TabsTrigger value="peer" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-500 data-[state=active]:to-cyan-500 data-[state=active]:text-white">
+              <Shield className="w-4 h-4 mr-2" />
+              {t.peerReview}
+            </TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="collab">
+            <SpecialistCollaboration
+              specialistEmail={user?.email}
+              language={language}
+            />
+          </TabsContent>
+
+          <TabsContent value="peer">
+            <PeerReviewSystem
+              specialistEmail={user?.email}
+              language={language}
+            />
+          </TabsContent>
+        </Tabs>
       </div>
     </div>
   );
