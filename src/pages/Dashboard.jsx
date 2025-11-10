@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
@@ -16,6 +17,8 @@ import CurrentPlan from "../components/treatment/CurrentPlan";
 import ProfileTypeSelector from "../components/onboarding/ProfileTypeSelector";
 import PatientProfileSetup from "../components/onboarding/PatientProfileSetup";
 import SpecialistProfileSetup from "../components/onboarding/SpecialistProfileSetup";
+import { useEncryption } from "../components/security/useEncryption";
+import EncryptionIndicator from "../components/security/EncryptionIndicator";
 
 const translations = {
   fr: {
@@ -42,6 +45,8 @@ export default function Dashboard() {
   const [showProfileSelector, setShowProfileSelector] = useState(false);
   const [showProfileSetup, setShowProfileSetup] = useState(false);
   const t = translations[language];
+
+  const { isInitialized: isEncryptionInitialized, isLoading: isEncryptionLoading } = useEncryption(user?.email);
 
   const { data: settings } = useQuery({
     queryKey: ['userSettings'],
@@ -146,9 +151,16 @@ export default function Dashboard() {
       
       <div className="max-w-7xl mx-auto">
         <div className="mb-8">
-          <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-2">
-            {t.welcome} {user?.full_name ? `, ${user.full_name.split(' ')[0]}` : ''} 👋
-          </h1>
+          <div className="flex items-center justify-between mb-2">
+            <h1 className="text-4xl md:text-5xl font-bold text-gray-900">
+              {t.welcome} {user?.full_name ? `, ${user.full_name.split(' ')[0]}` : ''} 👋
+            </h1>
+            <EncryptionIndicator 
+              isEncrypted={isEncryptionInitialized} 
+              isLoading={isEncryptionLoading}
+              language={language}
+            />
+          </div>
           <p className="text-lg text-gray-600">{t.subtitle}</p>
         </div>
 
