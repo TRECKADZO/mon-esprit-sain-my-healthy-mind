@@ -4,7 +4,7 @@ import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Calendar, MessageSquare, Users, TrendingUp, AlertCircle, Settings, MessageCircle } from "lucide-react"; // Added MessageCircle
+import { Calendar, MessageSquare, Users, TrendingUp, AlertCircle, Settings, MessageCircle } from "lucide-react";
 import UpcomingAppointments from "../components/specialist/UpcomingAppointments";
 import PatientInvitations from "../components/specialist/PatientInvitations";
 import PracticeStats from "../components/specialist/PracticeStats";
@@ -12,7 +12,7 @@ import AvailabilityCalendar from "../components/specialist/AvailabilityCalendar"
 import PatientManagement from "../components/specialist/PatientManagement";
 import PerformanceAnalytics from "../components/specialist/PerformanceAnalytics";
 import ReminderSettings from "../components/specialist/ReminderSettings";
-import PatientInvitationGenerator from "../components/specialist/PatientInvitationGenerator"; // New import
+import PatientInvitationGenerator from "../components/specialist/PatientInvitationGenerator";
 import AdvancedAnalytics from "../components/specialist/AdvancedAnalytics";
 import PatientProgressOverview from "../components/specialist/PatientProgressOverview";
 import AISessionNotesGenerator from "../components/specialist/AISessionNotesGenerator";
@@ -23,7 +23,7 @@ const translations = {
     welcome: "Bienvenue",
     subtitle: "Gérez votre pratique professionnelle",
     appointments: "Rendez-vous",
-    messages: "Messages", // Updated text
+    messages: "Messages",
     patients: "Patients",
     consultations: "Consultations",
     accessDenied: "Accès restreint",
@@ -32,13 +32,13 @@ const translations = {
     viewMessages: "Voir les messages",
     viewCommunity: "Voir la communauté",
     manageProfile: "Gérer mon profil",
-    community: "Communauté" // New translation
+    community: "Communauté"
   },
   en: {
     welcome: "Welcome",
     subtitle: "Manage your professional practice",
     appointments: "Appointments",
-    messages: "Messages", // Updated text
+    messages: "Messages",
     patients: "Patients",
     consultations: "Consultations",
     accessDenied: "Access Restricted",
@@ -47,7 +47,7 @@ const translations = {
     viewMessages: "View messages",
     viewCommunity: "View community",
     manageProfile: "Manage my profile",
-    community: "Community" // New translation
+    community: "Community"
   }
 };
 
@@ -250,14 +250,6 @@ export default function SpecialistDashboard() {
             </div>
           </CardContent>
         </Card>
-
-        {/* Specialist Collaboration */}
-        <div className="mb-8">
-          <SpecialistCollaboration
-            specialistEmail={user?.email}
-            language={language}
-          />
-        </div>
 
         {/* Patient Progress Overview */}
         <div className="mb-8">

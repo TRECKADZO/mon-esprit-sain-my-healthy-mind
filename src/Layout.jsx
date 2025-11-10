@@ -50,7 +50,7 @@ const translations = {
     appSubtitle: "Votre bien-être mental",
     navigation: "Navigation",
     dashboard: "Tableau de bord",
-    portal: "Mon Portail", // New translation key
+    portal: "Mon Portail",
     moodJournal: "Journal d'humeur",
     assessments: "Auto-évaluation",
     resources: "Ressources",
@@ -75,7 +75,7 @@ const translations = {
     appSubtitle: "Your mental wellness",
     navigation: "Navigation",
     dashboard: "Dashboard",
-    portal: "My Portal", // New translation key
+    portal: "My Portal",
     moodJournal: "Mood Journal",
     assessments: "Self-Assessment",
     resources: "Resources",
@@ -208,7 +208,7 @@ export default function Layout({ children, currentPageName }) {
     },
     {
       title: t.collaboration,
-      url: createPageUrl("SpecialistDashboard"),
+      url: createPageUrl("Collaboration"), // Changed from createPageUrl("SpecialistDashboard")
       icon: Users,
       show: isSpecialist
     },
