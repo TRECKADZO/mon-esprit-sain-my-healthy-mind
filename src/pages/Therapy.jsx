@@ -11,7 +11,8 @@ import MyAppointments from "../components/therapy/MyAppointments";
 import SmartMatching from "../components/therapy/SmartMatching";
 import TherapistAvailability from "../components/therapy/TherapistAvailability";
 import TherapistProfile from "../components/therapy/TherapistProfile";
-import CountrySelector from "../components/onboarding/CountrySelector"; // New import
+import CountrySelector from "../components/onboarding/CountrySelector";
+import { fr, enUS } from "date-fns/locale"; // New import
 
 const professionIcons = {
   "Psychologue": Brain,
@@ -24,8 +25,8 @@ const translations = {
   fr: {
     title: "Consultations avec des professionnels",
     subtitle: "Prenez rendez-vous avec des psychologues et thérapeutes qualifiés",
-    smartMatch: "Recommandations IA",
-    findTherapist: "Parcourir",
+    aiRecommendations: "Recommandations IA", // Changed from smartMatch
+    browse: "Parcourir", // Changed from findTherapist
     myAppointments: "Mes rendez-vous",
     sessionTypes: {
       video: "Visio",
@@ -49,8 +50,8 @@ const translations = {
   en: {
     title: "Consultations with Professionals",
     subtitle: "Book appointments with qualified psychologists and therapists",
-    smartMatch: "AI Recommendations",
-    findTherapist: "Browse",
+    aiRecommendations: "AI Recommendations", // Changed from smartMatch
+    browse: "Browse", // Changed from findTherapist
     myAppointments: "My Appointments",
     sessionTypes: {
       video: "Video",
@@ -76,14 +77,16 @@ const translations = {
 export default function Therapy() {
   const [language, setLanguage] = useState("fr");
   const [selectedTherapist, setSelectedTherapist] = useState(null);
-  const [viewingProfile, setViewingProfile] = useState(null);
-  const [professionFilter, setProfessionFilter] = useState("all");
-  const [specialtyFilter, setSpecialtyFilter] = useState("all");
-  const [typeFilter, setTypeFilter] = useState("all");
+  const [showProfile, setShowProfile] = useState(false); // New state variable
+  const [showCountrySelector, setShowCountrySelector] = useState(false);
+  const [filters, setFilters] = useState({ // New state object
+    profession: "all",
+    specialty: "all",
+    sessionType: "all"
+  });
   const [preselectedDate, setPreselectedDate] = useState(null);
   const [preselectedTime, setPreselectedTime] = useState(null);
-  const [user, setUser] = useState(null); // New state variable
-  const [showCountrySelector, setShowCountrySelector] = useState(false); // New state variable
+  const [user, setUser] = useState(null);
 
   const { data: settings } = useQuery({
     queryKey: ['userSettings'],
@@ -118,7 +121,7 @@ export default function Therapy() {
       }
     };
     loadUser();
-  }, []); // Empty dependency array means this runs once on mount
+  }, []);
 
   useEffect(() => {
     if (settings && settings[0]?.language) {
@@ -127,6 +130,7 @@ export default function Therapy() {
   }, [settings]);
 
   const t = translations[language];
+  const locale = language === "fr" ? fr : enUS; // New
 
   const allSpecialties = [...new Set(therapists.flatMap(th => th.specialties || []))];
   
@@ -134,11 +138,11 @@ export default function Therapy() {
     if (!therapist.is_available) return false;
     
     // Filter by user's country
-    if (user?.country && therapist.country !== user.country) return false; // New filter condition
+    if (user?.country && therapist.country !== user.country) return false;
     
-    if (professionFilter !== "all" && therapist.profession_type !== professionFilter) return false;
-    if (specialtyFilter !== "all" && !therapist.specialties?.includes(specialtyFilter)) return false;
-    if (typeFilter !== "all" && !therapist.session_types?.includes(typeFilter)) return false;
+    if (filters.profession !== "all" && therapist.profession_type !== filters.profession) return false;
+    if (filters.specialty !== "all" && !therapist.specialties?.includes(filters.specialty)) return false;
+    if (filters.sessionType !== "all" && !therapist.session_types?.includes(filters.sessionType)) return false;
     return true;
   });
 
@@ -155,51 +159,54 @@ export default function Therapy() {
     setSelectedTherapist(therapist);
   };
 
-  if (showCountrySelector) { // Conditional render for CountrySelector
+  if (showCountrySelector) {
     return (
       <CountrySelector
         open={showCountrySelector}
         onComplete={() => {
           setShowCountrySelector(false);
-          window.location.reload(); // Reload the page to refetch user with country
+          window.location.reload();
         }}
         language={language}
       />
     );
   }
 
-  if (viewingProfile) {
-    return (
-      <TherapistProfile
-        therapist={viewingProfile}
-        onBack={() => setViewingProfile(null)}
-        onBook={() => {
-          setSelectedTherapist(viewingProfile);
-          setViewingProfile(null);
-        }}
-        language={language}
-      />
-    );
-  }
-
+  // Handle TherapistProfile and AppointmentBooking based on selectedTherapist and showProfile
   if (selectedTherapist) {
-    return (
-      <AppointmentBooking
-        therapist={selectedTherapist}
-        onBack={() => {
-          setSelectedTherapist(null);
-          setPreselectedDate(null);
-          setPreselectedTime(null);
-        }}
-        language={language}
-        preselectedDate={preselectedDate}
-        preselectedTime={preselectedTime}
-      />
-    );
+    if (showProfile) {
+      return (
+        <TherapistProfile
+          therapist={selectedTherapist}
+          onBack={() => {
+            setSelectedTherapist(null);
+            setShowProfile(false);
+          }}
+          onBook={() => {
+            setShowProfile(false); // Hide profile, proceed to booking
+          }}
+          language={language}
+        />
+      );
+    } else {
+      return (
+        <AppointmentBooking
+          therapist={selectedTherapist}
+          onBack={() => {
+            setSelectedTherapist(null);
+            setPreselectedDate(null);
+            setPreselectedTime(null);
+          }}
+          language={language}
+          preselectedDate={preselectedDate}
+          preselectedTime={preselectedTime}
+        />
+      );
+    }
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 p-4 md:p-8">
+    <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50 p-4 md:p-8">
       <div className="max-w-7xl mx-auto">
         <div className="mb-8">
           <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-2">
@@ -213,7 +220,8 @@ export default function Therapy() {
           {Object.entries(professionCounts).map(([profession, count]) => {
             const Icon = professionIcons[profession];
             return (
-              <Card key={profession} className="border-none shadow-lg hover:shadow-xl transition-shadow cursor-pointer" onClick={() => setProfessionFilter(profession)}>
+              <Card key={profession} className="border-none shadow-lg hover:shadow-xl transition-shadow cursor-pointer"
+                onClick={() => setFilters(prev => ({ ...prev, profession }))}>
                 <CardContent className="p-6 text-center">
                   <div className="w-12 h-12 bg-gradient-to-br from-blue-400 to-indigo-500 rounded-xl flex items-center justify-center mx-auto mb-3">
                     <Icon className="w-6 h-6 text-white" />
@@ -226,29 +234,43 @@ export default function Therapy() {
           })}
         </div>
 
-        <Tabs defaultValue="smart" className="space-y-6">
+        <Tabs defaultValue="ai" className="space-y-6">
           <TabsList className="grid w-full max-w-2xl grid-cols-3 bg-white shadow-lg">
-            <TabsTrigger value="smart" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-purple-500 data-[state=active]:to-pink-500 data-[state=active]:text-white">
+            <TabsTrigger 
+              value="ai"
+              className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-purple-500 data-[state=active]:to-pink-500 data-[state=active]:text-white"
+            >
               <Sparkles className="w-4 h-4 mr-2" />
-              {t.smartMatch}
+              {t.aiRecommendations}
             </TabsTrigger>
-            <TabsTrigger value="browse" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-500 data-[state=active]:to-indigo-500 data-[state=active]:text-white">
-              {t.findTherapist}
+            <TabsTrigger 
+              value="browse"
+              className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-500 data-[state=active]:to-cyan-500 data-[state=active]:text-white"
+            >
+              {t.browse}
             </TabsTrigger>
-            <TabsTrigger value="appointments" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-green-500 data-[state=active]:to-emerald-500 data-[state=active]:text-white">
+            <TabsTrigger 
+              value="appointments"
+              className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-green-500 data-[state=active]:to-emerald-500 data-[state=active]:text-white"
+            >
               <Calendar className="w-4 h-4 mr-2" />
               {t.myAppointments}
             </TabsTrigger>
           </TabsList>
 
-          <TabsContent value="smart" className="space-y-6">
-            <SmartMatching 
-              therapists={filteredTherapists} 
-              onSelectTherapist={setSelectedTherapist}
+          {/* AI Recommendations Tab */}
+          <TabsContent value="ai">
+            <SmartMatching
               language={language}
+              user={user}
+              onSelectTherapist={(therapist) => {
+                setSelectedTherapist(therapist);
+                setShowProfile(true);
+              }}
             />
           </TabsContent>
 
+          {/* Browse Tab */}
           <TabsContent value="browse" className="space-y-6">
             <Card className="border-none shadow-xl">
               <CardHeader>
@@ -259,8 +281,8 @@ export default function Therapy() {
                   <div>
                     <label className="text-sm font-medium text-gray-700 mb-2 block">{t.professionType}</label>
                     <select
-                      value={professionFilter}
-                      onChange={(e) => setProfessionFilter(e.target.value)}
+                      value={filters.profession}
+                      onChange={(e) => setFilters(prev => ({ ...prev, profession: e.target.value }))}
                       className="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                     >
                       <option value="all">{t.allProfessions}</option>
@@ -273,8 +295,8 @@ export default function Therapy() {
                   <div>
                     <label className="text-sm font-medium text-gray-700 mb-2 block">{t.specialty}</label>
                     <select
-                      value={specialtyFilter}
-                      onChange={(e) => setSpecialtyFilter(e.target.value)}
+                      value={filters.specialty}
+                      onChange={(e) => setFilters(prev => ({ ...prev, specialty: e.target.value }))}
                       className="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                     >
                       <option value="all">{t.allSpecialties}</option>
@@ -286,8 +308,8 @@ export default function Therapy() {
                   <div>
                     <label className="text-sm font-medium text-gray-700 mb-2 block">{t.sessionType}</label>
                     <select
-                      value={typeFilter}
-                      onChange={(e) => setTypeFilter(e.target.value)}
+                      value={filters.sessionType}
+                      onChange={(e) => setFilters(prev => ({ ...prev, sessionType: e.target.value }))}
                       className="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                     >
                       <option value="all">{t.allTypes}</option>
@@ -311,13 +333,17 @@ export default function Therapy() {
                     <TherapistCard
                       therapist={therapist}
                       onSelect={() => setSelectedTherapist(therapist)}
-                      onViewProfile={() => setViewingProfile(therapist)}
+                      onViewProfile={() => {
+                        setSelectedTherapist(therapist);
+                        setShowProfile(true);
+                      }}
                       language={language}
                     />
                     <TherapistAvailability
                       therapist={therapist}
                       onSelectSlot={(date, time) => handleQuickBooking(therapist, date, time)}
                       language={language}
+                      locale={locale} // Pass locale to availability component
                     />
                   </div>
                 ))
@@ -329,6 +355,7 @@ export default function Therapy() {
             </div>
           </TabsContent>
 
+          {/* Appointments Tab */}
           <TabsContent value="appointments">
             <MyAppointments sessions={sessions} language={language} />
           </TabsContent>

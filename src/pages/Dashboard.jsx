@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
@@ -12,7 +11,7 @@ import RecentActivity from "../components/dashboard/RecentActivity";
 import OnboardingTour from "../components/onboarding/OnboardingTour";
 import ProgressTracking from "../components/dashboard/ProgressTracking";
 import GamificationWidget from "../components/gamification/GamificationWidget";
-import BadgeShowcase from "../components/gamification/BadgeShowcase"; // Added import
+import BadgeShowcase from "../components/gamification/BadgeShowcase";
 import CurrentPlan from "../components/treatment/CurrentPlan";
 import ProfileTypeSelector from "../components/onboarding/ProfileTypeSelector";
 import PatientProfileSetup from "../components/onboarding/PatientProfileSetup";
@@ -74,7 +73,7 @@ export default function Dashboard() {
     initialData: [],
   });
 
-  const { data: userProgress } = useQuery({ // Added new useQuery
+  const { data: userProgress } = useQuery({
     queryKey: ['userProgress'],
     queryFn: () => base44.entities.UserProgress.list(),
     initialData: [],
@@ -95,12 +94,9 @@ export default function Dashboard() {
   useEffect(() => {
     const checkOnboarding = async () => {
       if (user) {
-        // Check if profile type is selected
         if (!user.profile_type) {
           setShowProfileSelector(true);
-        }
-        // Check if profile is completed
-        else if (!user.profile_completed) {
+        } else if (!user.profile_completed) {
           setShowProfileSetup(true);
         }
       }
@@ -126,12 +122,10 @@ export default function Dashboard() {
     return Math.round(avg);
   };
 
-  // Show profile selector if not set
   if (showProfileSelector && user) {
     return <ProfileTypeSelector open={showProfileSelector} language={language} />;
   }
 
-  // Show profile setup if not completed
   if (showProfileSetup && user) {
     if (user.profile_type === "patient") {
       return <PatientProfileSetup open={showProfileSetup} language={language} />;
@@ -144,7 +138,7 @@ export default function Dashboard() {
   const wellnessScore = getAverageWellnessScore();
   const activePlan = treatmentPlans.find(plan => plan.status === 'active');
   const isPatient = user?.profile_type === 'patient';
-  const currentProgress = userProgress[0]; // Added new variable
+  const currentProgress = userProgress[0];
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-teal-50 to-purple-50 p-4 md:p-8">
@@ -218,7 +212,7 @@ export default function Dashboard() {
               sessions={sessions}
               language={language} 
             />
-            {isPatient && ( // Conditional rendering for BadgeShowcase
+            {isPatient && (
               <BadgeShowcase 
                 language={language}
                 userProgress={currentProgress}

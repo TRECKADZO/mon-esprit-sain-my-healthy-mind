@@ -1,330 +1,315 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import {
-  MessageCircle,
-  Send,
-  X,
-  Minimize2,
-  Heart,
-  Brain,
-  HelpCircle,
-  Sparkles,
-  User,
-  Bot
-} from "lucide-react";
+import { Textarea } from "@/components/ui/textarea";
+import { MessageCircle, X, Send, Minimize2, Maximize2, Sparkles, Loader2 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
 const translations = {
   fr: {
     title: "Assistant IA",
-    subtitle: "Je suis là pour vous aider",
-    placeholder: "Tapez votre message...",
+    subtitle: "Comment puis-je vous aider ?",
+    placeholder: "Posez-moi une question...",
     send: "Envoyer",
-    typing: "En train d'écrire...",
-    quickActions: "Questions rapides",
+    close: "Fermer",
     suggestions: [
-      "Comment gérer mon anxiété ?",
-      "Quelles sont les fonctionnalités de l'app ?",
-      "Comment réserver une consultation ?",
-      "Des conseils pour mieux dormir ?",
-      "Comment utiliser le journal d'humeur ?"
+      "Comment enregistrer mon humeur ?",
+      "Comment trouver un thérapeute ?",
+      "Comment fonctionne l'auto-évaluation ?",
+      "Quels sont les plans de traitement ?"
     ],
-    welcome: "Bonjour ! 👋 Je suis votre assistant virtuel. Comment puis-je vous aider aujourd'hui ?",
-    error: "Désolé, une erreur s'est produite. Réessayez s'il vous plaît."
+    greeting: "Bonjour ! Je suis votre assistant IA pour Mon Esprit Sain. Je peux vous aider avec :\n\n• Navigation dans l'application\n• Comprendre les fonctionnalités\n• Conseils de bien-être mental\n• Trouver un spécialiste\n• Gérer vos rendez-vous\n\nComment puis-je vous aider aujourd'hui ?"
   },
   en: {
     title: "AI Assistant",
-    subtitle: "I'm here to help you",
-    placeholder: "Type your message...",
+    subtitle: "How can I help you?",
+    placeholder: "Ask me a question...",
     send: "Send",
-    typing: "Typing...",
-    quickActions: "Quick questions",
+    close: "Close",
     suggestions: [
-      "How to manage my anxiety?",
-      "What are the app features?",
-      "How to book a consultation?",
-      "Tips for better sleep?",
-      "How to use the mood journal?"
+      "How do I log my mood?",
+      "How do I find a therapist?",
+      "How does self-assessment work?",
+      "What are treatment plans?"
     ],
-    welcome: "Hello! 👋 I'm your virtual assistant. How can I help you today?",
-    error: "Sorry, an error occurred. Please try again."
+    greeting: "Hello! I'm your AI assistant for My Healthy Mind. I can help you with:\n\n• App navigation\n• Understanding features\n• Mental wellness tips\n• Finding a specialist\n• Managing appointments\n\nHow can I assist you today?"
   }
 };
 
-export default function ChatBot({ language = "fr" }) {
+export default function ChatBot({ language }) {
   const [isOpen, setIsOpen] = useState(false);
   const [isMinimized, setIsMinimized] = useState(false);
   const [messages, setMessages] = useState([]);
-  const [inputMessage, setInputMessage] = useState("");
-  const messagesEndRef = useRef(null);
+  const [inputValue, setInputValue] = useState("");
+  const [user, setUser] = useState(null);
   const t = translations[language];
+
+  useEffect(() => {
+    const loadUser = async () => {
+      try {
+        const currentUser = await base44.auth.me();
+        setUser(currentUser);
+      } catch (error) {
+        console.error("Error loading user:", error);
+      }
+    };
+    loadUser();
+  }, []);
 
   useEffect(() => {
     if (isOpen && messages.length === 0) {
       setMessages([
         {
-          id: Date.now(),
-          text: t.welcome,
-          sender: "bot",
+          role: "assistant",
+          content: t.greeting,
           timestamp: new Date()
         }
       ]);
     }
-  }, [isOpen, messages.length, t.welcome]);
+  }, [isOpen]);
 
-  useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages]);
-
-  const chatMutation = useMutation({
+  const sendMessageMutation = useMutation({
     mutationFn: async (userMessage) => {
-      const context = `Tu es un assistant virtuel bienveillant pour Mon Esprit Sain, une plateforme de bien-être mental en Côte d'Ivoire et en Afrique. Tu aides les utilisateurs avec:
+      // Get user context
+      const context = await buildUserContext();
+      
+      // Build conversation history
+      const conversationHistory = messages.map(msg => ({
+        role: msg.role,
+        content: msg.content
+      }));
 
-1. Des conseils sur la santé mentale (anxiété, dépression, stress, sommeil)
-2. L'utilisation des fonctionnalités de l'app (journal d'humeur, auto-évaluations, consultations, ressources, communauté, objectifs)
-3. Comment réserver une consultation avec un thérapeute
-4. Des check-ins émotionnels bienveillants
-5. Des informations sur les tarifs et services
+      // Create enhanced prompt
+      const systemPrompt = `Tu es un assistant virtuel bienveillant pour Mon Esprit Sain, une application de santé mentale. 
 
-IMPORTANT: 
-- Sois chaleureux, empathique et professionnel
-- Si quelqu'un exprime des pensées suicidaires ou une détresse grave, recommande immédiatement de contacter les services d'urgence ou un professionnel
-- Tu n'es pas un thérapeute, tu fournis uniquement des informations et du soutien général
-- Réponds en français si le message est en français, en anglais si en anglais
-- Sois concis (2-3 paragraphes max)
-- Utilise des emojis avec modération
+CONTEXTE UTILISATEUR:
+${context}
 
-Message de l'utilisateur: ${userMessage}`;
+CAPACITÉS:
+- Aide à la navigation dans l'app
+- Explique les fonctionnalités (journal d'humeur, auto-évaluations, plans de traitement, etc.)
+- Donne des conseils de bien-être mental généraux
+- Guide pour trouver et réserver des thérapeutes
+- Aide à la gestion des rendez-vous
+- Support émotionnel de base (mais rappelle toujours de consulter un professionnel)
+
+INSTRUCTIONS:
+- Réponds en français
+- Sois empathique et bienveillant
+- Garde les réponses concises (2-3 paragraphes max)
+- Si question médicale sérieuse, recommande de consulter un spécialiste
+- Utilise des emojis appropriés pour l'empathie
+- Propose des actions concrètes dans l'app quand pertinent
+
+Question de l'utilisateur: ${userMessage}`;
 
       const response = await base44.integrations.Core.InvokeLLM({
-        prompt: context,
+        prompt: systemPrompt,
         add_context_from_internet: false
       });
 
       return response;
     },
-    onSuccess: (data) => {
+    onSuccess: (response) => {
       setMessages(prev => [...prev, {
-        id: Date.now(),
-        text: data,
-        sender: "bot",
+        role: "assistant",
+        content: response,
         timestamp: new Date()
       }]);
     },
-    onError: () => {
-      setMessages(prev => [...prev, {
-        id: Date.now(),
-        text: t.error,
-        sender: "bot",
-        timestamp: new Date(),
-        isError: true
-      }]);
-    }
   });
 
-  const handleSendMessage = (message = inputMessage) => {
-    if (!message.trim()) return;
+  const buildUserContext = async () => {
+    let context = `Type de profil: ${user?.profile_type || 'non défini'}\n`;
+    
+    try {
+      // Get mood entries
+      const moodEntries = await base44.entities.MoodEntry.list('-date', 7);
+      if (moodEntries.length > 0) {
+        const avgMood = moodEntries.reduce((sum, entry) => sum + entry.intensity, 0) / moodEntries.length;
+        context += `Humeur moyenne (7 derniers jours): ${avgMood.toFixed(1)}/10\n`;
+      }
 
-    const userMessage = {
-      id: Date.now(),
-      text: message,
-      sender: "user",
+      // Get appointments
+      const appointments = await base44.entities.Appointment.filter({ patient_email: user?.email });
+      const upcoming = appointments.filter(apt => new Date(apt.appointment_date) > new Date()).length;
+      context += `Rendez-vous à venir: ${upcoming}\n`;
+
+      // Get treatment plans
+      const plans = await base44.entities.TreatmentPlan.list();
+      const activePlan = plans.find(p => p.status === 'active');
+      if (activePlan) {
+        context += `Plan de traitement actif: ${activePlan.title} (${activePlan.completion_percentage}% complété)\n`;
+      }
+    } catch (error) {
+      console.error("Error building context:", error);
+    }
+
+    return context;
+  };
+
+  const handleSend = () => {
+    if (!inputValue.trim()) return;
+
+    const userMessage = inputValue.trim();
+    setMessages(prev => [...prev, {
+      role: "user",
+      content: userMessage,
       timestamp: new Date()
-    };
+    }]);
+    setInputValue("");
 
-    setMessages(prev => [...prev, userMessage]);
-    setInputMessage("");
-    chatMutation.mutate(message);
+    sendMessageMutation.mutate(userMessage);
   };
 
   const handleSuggestionClick = (suggestion) => {
-    handleSendMessage(suggestion);
+    setInputValue(suggestion);
   };
 
-  if (!isOpen) {
-    return (
-      <motion.div
-        initial={{ scale: 0 }}
-        animate={{ scale: 1 }}
-        className="fixed bottom-6 right-6 z-50"
-      >
-        <Button
-          onClick={() => setIsOpen(true)}
-          className="w-16 h-16 rounded-full bg-gradient-to-r from-blue-500 to-purple-500 hover:opacity-90 shadow-2xl"
-          size="icon"
-        >
-          <MessageCircle className="w-8 h-8 text-white" />
-          <span className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 rounded-full animate-pulse"></span>
-        </Button>
-      </motion.div>
-    );
-  }
-
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20, scale: 0.95 }}
-      animate={{ 
-        opacity: 1, 
-        y: 0, 
-        scale: 1,
-        height: isMinimized ? "auto" : "600px"
-      }}
-      exit={{ opacity: 0, y: 20, scale: 0.95 }}
-      className="fixed bottom-6 right-6 z-50 w-full max-w-md"
-    >
-      <Card className="border-none shadow-2xl h-full flex flex-col">
-        <CardHeader className="bg-gradient-to-r from-blue-500 to-purple-500 text-white p-4 rounded-t-xl">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center">
-                <Sparkles className="w-5 h-5" />
-              </div>
-              <div>
-                <CardTitle className="text-lg font-bold">{t.title}</CardTitle>
-                <p className="text-xs text-white/80">{t.subtitle}</p>
-              </div>
-            </div>
-            <div className="flex gap-2">
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => setIsMinimized(!isMinimized)}
-                className="text-white hover:bg-white/20"
-              >
-                <Minimize2 className="w-4 h-4" />
-              </Button>
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => setIsOpen(false)}
-                className="text-white hover:bg-white/20"
-              >
-                <X className="w-4 h-4" />
-              </Button>
-            </div>
-          </div>
-        </CardHeader>
+    <>
+      {/* Floating Button */}
+      {!isOpen && (
+        <motion.div
+          initial={{ scale: 0 }}
+          animate={{ scale: 1 }}
+          className="fixed bottom-6 right-6 z-50"
+        >
+          <Button
+            onClick={() => setIsOpen(true)}
+            className="w-16 h-16 rounded-full bg-gradient-to-r from-blue-500 to-purple-500 hover:opacity-90 text-white shadow-2xl"
+          >
+            <MessageCircle className="w-8 h-8" />
+          </Button>
+        </motion.div>
+      )}
 
-        {!isMinimized && (
-          <>
-            <CardContent className="flex-1 overflow-y-auto p-4 space-y-4 bg-gray-50">
-              <AnimatePresence>
-                {messages.map((message) => (
-                  <motion.div
-                    key={message.id}
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className={`flex gap-2 ${message.sender === "user" ? "justify-end" : "justify-start"}`}
-                  >
-                    {message.sender === "bot" && (
-                      <div className="w-8 h-8 bg-gradient-to-br from-blue-400 to-purple-500 rounded-full flex items-center justify-center flex-shrink-0">
-                        <Bot className="w-4 h-4 text-white" />
-                      </div>
-                    )}
-                    <div
-                      className={`max-w-[80%] rounded-2xl px-4 py-3 ${
-                        message.sender === "user"
-                          ? "bg-gradient-to-r from-blue-500 to-purple-500 text-white"
-                          : message.isError
-                          ? "bg-red-50 text-red-900 border border-red-200"
-                          : "bg-white text-gray-900 shadow-md"
-                      }`}
-                    >
-                      <p className="text-sm whitespace-pre-wrap leading-relaxed">
-                        {message.text}
-                      </p>
-                      <p className={`text-xs mt-1 ${
-                        message.sender === "user" ? "text-white/70" : "text-gray-400"
-                      }`}>
-                        {message.timestamp.toLocaleTimeString(language === "fr" ? "fr-FR" : "en-US", { 
-                          hour: '2-digit', 
-                          minute: '2-digit' 
-                        })}
-                      </p>
-                    </div>
-                    {message.sender === "user" && (
-                      <div className="w-8 h-8 bg-gradient-to-br from-gray-400 to-gray-500 rounded-full flex items-center justify-center flex-shrink-0">
-                        <User className="w-4 h-4 text-white" />
-                      </div>
-                    )}
-                  </motion.div>
-                ))}
-              </AnimatePresence>
-
-              {chatMutation.isPending && (
-                <motion.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  className="flex gap-2 items-center"
-                >
-                  <div className="w-8 h-8 bg-gradient-to-br from-blue-400 to-purple-500 rounded-full flex items-center justify-center">
-                    <Bot className="w-4 h-4 text-white" />
-                  </div>
-                  <div className="bg-white rounded-2xl px-4 py-3 shadow-md">
-                    <div className="flex gap-1">
-                      <span className="w-2 h-2 bg-gray-400 rounded-full animate-bounce"></span>
-                      <span className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: "0.1s" }}></span>
-                      <span className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: "0.2s" }}></span>
-                    </div>
-                  </div>
-                </motion.div>
-              )}
-
-              <div ref={messagesEndRef} />
-            </CardContent>
-
-            {messages.length <= 1 && (
-              <div className="p-4 bg-gray-50 border-t">
-                <p className="text-xs font-semibold text-gray-600 mb-2">{t.quickActions}</p>
-                <div className="flex flex-wrap gap-2">
-                  {t.suggestions.slice(0, 3).map((suggestion, index) => (
-                    <Button
-                      key={index}
-                      variant="outline"
-                      size="sm"
-                      onClick={() => handleSuggestionClick(suggestion)}
-                      className="text-xs hover:bg-blue-50 hover:text-blue-600 hover:border-blue-300"
-                      disabled={chatMutation.isPending}
-                    >
-                      {suggestion}
-                    </Button>
-                  ))}
+      {/* Chat Window */}
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.8, y: 20 }}
+            animate={{ 
+              opacity: 1, 
+              scale: 1, 
+              y: 0,
+              height: isMinimized ? "60px" : "600px"
+            }}
+            exit={{ opacity: 0, scale: 0.8, y: 20 }}
+            className="fixed bottom-6 right-6 w-[400px] bg-white rounded-2xl shadow-2xl z-50 flex flex-col overflow-hidden"
+          >
+            {/* Header */}
+            <div className="bg-gradient-to-r from-blue-500 to-purple-500 p-4 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <div className="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center">
+                  <Sparkles className="w-6 h-6 text-white" />
+                </div>
+                <div>
+                  <h3 className="font-bold text-white">{t.title}</h3>
+                  <p className="text-xs text-white/80">{t.subtitle}</p>
                 </div>
               </div>
-            )}
-
-            <div className="p-4 bg-white border-t">
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  handleSendMessage();
-                }}
-                className="flex gap-2"
-              >
-                <Input
-                  value={inputMessage}
-                  onChange={(e) => setInputMessage(e.target.value)}
-                  placeholder={t.placeholder}
-                  disabled={chatMutation.isPending}
-                  className="flex-1"
-                />
+              <div className="flex gap-2">
                 <Button
-                  type="submit"
-                  disabled={!inputMessage.trim() || chatMutation.isPending}
-                  className="bg-gradient-to-r from-blue-500 to-purple-500 hover:opacity-90 text-white"
+                  size="icon"
+                  variant="ghost"
+                  onClick={() => setIsMinimized(!isMinimized)}
+                  className="text-white hover:bg-white/20"
                 >
-                  <Send className="w-4 h-4" />
+                  {isMinimized ? <Maximize2 className="w-4 h-4" /> : <Minimize2 className="w-4 h-4" />}
                 </Button>
-              </form>
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  onClick={() => setIsOpen(false)}
+                  className="text-white hover:bg-white/20"
+                >
+                  <X className="w-4 h-4" />
+                </Button>
+              </div>
             </div>
-          </>
+
+            {/* Messages */}
+            {!isMinimized && (
+              <>
+                <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-gray-50">
+                  {messages.map((message, index) => (
+                    <motion.div
+                      key={index}
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
+                    >
+                      <div
+                        className={`max-w-[80%] p-3 rounded-2xl ${
+                          message.role === 'user'
+                            ? 'bg-gradient-to-r from-blue-500 to-purple-500 text-white'
+                            : 'bg-white text-gray-900 shadow-md'
+                        }`}
+                      >
+                        <p className="text-sm whitespace-pre-wrap">{message.content}</p>
+                      </div>
+                    </motion.div>
+                  ))}
+                  
+                  {sendMessageMutation.isPending && (
+                    <div className="flex justify-start">
+                      <div className="bg-white p-3 rounded-2xl shadow-md">
+                        <Loader2 className="w-5 h-5 animate-spin text-blue-500" />
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Suggestions */}
+                  {messages.length === 1 && (
+                    <div className="space-y-2">
+                      <p className="text-xs text-gray-500 text-center">Suggestions:</p>
+                      {t.suggestions.map((suggestion, index) => (
+                        <motion.button
+                          key={index}
+                          initial={{ opacity: 0, y: 10 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ delay: index * 0.1 }}
+                          onClick={() => handleSuggestionClick(suggestion)}
+                          className="w-full p-3 bg-white rounded-xl shadow-sm hover:shadow-md transition-shadow text-sm text-left text-gray-700"
+                        >
+                          {suggestion}
+                        </motion.button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {/* Input */}
+                <div className="p-4 bg-white border-t">
+                  <div className="flex gap-2">
+                    <Textarea
+                      value={inputValue}
+                      onChange={(e) => setInputValue(e.target.value)}
+                      placeholder={t.placeholder}
+                      className="flex-1 min-h-[50px] max-h-[100px]"
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' && !e.shiftKey) {
+                          e.preventDefault();
+                          handleSend();
+                        }
+                      }}
+                    />
+                    <Button
+                      onClick={handleSend}
+                      disabled={!inputValue.trim() || sendMessageMutation.isPending}
+                      className="bg-gradient-to-r from-blue-500 to-purple-500 hover:opacity-90 text-white"
+                    >
+                      <Send className="w-4 h-4" />
+                    </Button>
+                  </div>
+                </div>
+              </>
+            )}
+          </motion.div>
         )}
-      </Card>
-    </motion.div>
+      </AnimatePresence>
+    </>
   );
 }
