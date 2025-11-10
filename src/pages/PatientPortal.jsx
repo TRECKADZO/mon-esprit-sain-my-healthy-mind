@@ -13,6 +13,7 @@ import { motion } from "framer-motion";
 import { LineChart, Line, AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import GamificationWidget from "../components/gamification/GamificationWidget";
 import AIWellnessCoach from "../components/wellness/AIWellnessCoach";
+import PatientProgressTracker from "../components/progress/PatientProgressTracker";
 
 const translations = {
   fr: {
@@ -143,20 +144,37 @@ export default function PatientPortal() {
   });
 
   const { data: moodEntries } = useQuery({
-    queryKey: ['moodEntries'],
-    queryFn: () => base44.entities.MoodEntry.list('-date', 30),
+    queryKey: ['moodEntries', user?.email],
+    queryFn: () => base44.entities.MoodEntry.filter({ patient_email: user?.email }, '-date', 30),
+    enabled: !!user?.email,
     initialData: [],
   });
 
   const { data: treatmentPlans } = useQuery({
-    queryKey: ['treatmentPlans'],
-    queryFn: () => base44.entities.TreatmentPlan.list('-created_date'),
+    queryKey: ['treatmentPlans', user?.email],
+    queryFn: () => base44.entities.TreatmentPlan.filter({ patient_email: user?.email }, '-created_date'),
+    enabled: !!user?.email,
     initialData: [],
   });
 
   const { data: therapistLinks } = useQuery({
     queryKey: ['therapistLinks', user?.email],
     queryFn: () => base44.entities.PatientTherapistLink.filter({ patient_email: user?.email, status: 'active' }),
+    enabled: !!user?.email,
+    initialData: [],
+  });
+
+  // New queries for PatientProgressTracker
+  const { data: assessments } = useQuery({
+    queryKey: ['assessments', user?.email],
+    queryFn: () => base44.entities.Assessment.filter({ patient_email: user?.email }),
+    enabled: !!user?.email,
+    initialData: [],
+  });
+
+  const { data: goals } = useQuery({
+    queryKey: ['goals', user?.email],
+    queryFn: () => base44.entities.Goal.filter({ patient_email: user?.email }),
     enabled: !!user?.email,
     initialData: [],
   });
@@ -200,19 +218,25 @@ export default function PatientPortal() {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
     
-    for (let i = 0; i < entries.length; i++) {
-      const entryDate = new Date(entries[i].date);
+    // Sort entries by date descending to ensure recent entries are first
+    const sortedEntries = [...entries].sort((a, b) => new Date(b.date) - new Date(a.date));
+
+    for (let i = 0; i < sortedEntries.length; i++) {
+      const entryDate = new Date(sortedEntries[i].date);
       entryDate.setHours(0, 0, 0, 0);
+      
       const diffDays = Math.floor((today - entryDate) / (1000 * 60 * 60 * 24));
       
-      if (diffDays === streak) {
+      if (diffDays === streak) { // If entry is from today or (today - streak) day
         streak++;
-      } else {
+      } else if (diffDays > streak) { // If there's a gap, streak is broken
         break;
       }
+      // If diffDays < streak, it means there are multiple entries on the same day or a past day, ignore
     }
     return streak;
   }
+
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 p-4 md:p-8">
@@ -273,9 +297,10 @@ export default function PatientPortal() {
 
         {/* Main Content */}
         <Tabs defaultValue="overview" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-5 bg-white shadow-lg">
+          <TabsList className="grid w-full grid-cols-6 bg-white shadow-lg">
             <TabsTrigger value="overview">{t.overview}</TabsTrigger>
             <TabsTrigger value="profile">{t.profile}</TabsTrigger>
+            <TabsTrigger value="progress">📊 Progression</TabsTrigger>
             <TabsTrigger value="appointments">{t.appointments}</TabsTrigger>
             <TabsTrigger value="messages">{t.messages}</TabsTrigger>
             <TabsTrigger value="mood">{t.moodJournal}</TabsTrigger>
@@ -334,7 +359,7 @@ export default function PatientPortal() {
                               <div className="flex items-center justify-between mb-2">
                                 <p className="font-bold text-gray-900">{apt.specialist_name}</p>
                                 <Badge className="bg-blue-500 text-white">
-                                  <Icon className="w-3 h-3 mr-1" />
+                                  {Icon && <Icon className="w-3 h-3 mr-1" />}
                                   {t.sessionTypes[apt.session_type]}
                                 </Badge>
                               </div>
@@ -615,6 +640,16 @@ export default function PatientPortal() {
                 </div>
               </CardContent>
             </Card>
+          </TabsContent>
+
+          {/* Progress Tab */}
+          <TabsContent value="progress">
+            <PatientProgressTracker
+              moodEntries={moodEntries}
+              assessments={assessments}
+              goals={goals}
+              language={language}
+            />
           </TabsContent>
 
           {/* Other tabs redirect to respective pages */}
