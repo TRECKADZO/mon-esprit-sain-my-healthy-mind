@@ -4,7 +4,6 @@ import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent } from "@/components/ui/card";
 import { Calendar, MessageSquare, Users, TrendingUp, AlertCircle } from "lucide-react";
 import UpcomingAppointments from "../components/specialist/UpcomingAppointments";
-import PatientMessages from "../components/specialist/PatientMessages";
 import PatientInvitations from "../components/specialist/PatientInvitations";
 import PracticeStats from "../components/specialist/PracticeStats";
 import AvailabilityCalendar from "../components/specialist/AvailabilityCalendar";
