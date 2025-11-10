@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { ArrowLeft, CheckCircle, Lock, Play, Sparkles } from "lucide-react";
 import { motion } from "framer-motion";
-import PathwayStepCard from "./PathwayStepCard";
+import PathwayStepCard from "./PathwayStepCard.jsx";
 
 const translations = {
   fr: {
@@ -56,7 +56,6 @@ export default function PathwayDetail({ pathway, language, onBack }) {
         status: newPercentage === 100 ? 'completed' : 'in_progress'
       });
 
-      // Check if AI adjustment is needed
       if (newCompletedCount % 3 === 0) {
         await checkAndAdjustPathway(newCompletedCount);
       }
@@ -70,7 +69,6 @@ export default function PathwayDetail({ pathway, language, onBack }) {
   });
 
   const checkAndAdjustPathway = async (currentStep) => {
-    // Get recent user responses
     const recentSteps = sortedSteps.slice(Math.max(0, currentStep - 3), currentStep);
     const responses = recentSteps.map(s => ({
       step: s.title,
@@ -164,7 +162,6 @@ Sinon:
           </CardContent>
         </Card>
 
-        {/* AI Adjustments */}
         {pathway.ai_adjustments && pathway.ai_adjustments.length > 0 && (
           <Card className="border-none shadow-xl mb-6 bg-gradient-to-r from-blue-50 to-cyan-50">
             <CardHeader>
@@ -187,7 +184,6 @@ Sinon:
           </Card>
         )}
 
-        {/* Steps */}
         <div className="space-y-4">
           {sortedSteps.map((step, index) => (
             <PathwayStepCard

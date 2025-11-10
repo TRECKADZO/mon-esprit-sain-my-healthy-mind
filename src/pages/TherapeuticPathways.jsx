@@ -7,8 +7,8 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Sparkles, Target, Play, CheckCircle, Lock, Clock, TrendingUp } from "lucide-react";
 import { motion } from "framer-motion";
-import PathwayDetail from "../components/pathways/PathwayDetail";
-import AIPathwayRecommendation from "../components/pathways/AIPathwayRecommendation";
+import PathwayDetail from "../components/pathways/PathwayDetail.jsx";
+import AIPathwayRecommendation from "../components/pathways/AIPathwayRecommendation.jsx";
 
 const translations = {
   fr: {
@@ -121,12 +121,10 @@ export default function TherapeuticPathways() {
           <p className="text-lg text-gray-600">{t.subtitle}</p>
         </div>
 
-        {/* AI Recommendations */}
         <div className="mb-8">
           <AIPathwayRecommendation language={language} user={user} />
         </div>
 
-        {/* My Pathways */}
         <Card className="border-none shadow-xl">
           <CardHeader>
             <CardTitle className="text-2xl">{t.myPathways}</CardTitle>
