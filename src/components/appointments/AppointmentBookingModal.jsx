@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -73,7 +74,15 @@ export default function AppointmentBookingModal({ open, onClose, language, user 
 
   const { data: specialists } = useQuery({
     queryKey: ['therapists'],
-    queryFn: () => base44.entities.Therapist.list(),
+    queryFn: () => base44.entities.Therapist.filter({ country: user?.country }),
+    enabled: !!user?.country,
+    initialData: [],
+  });
+
+  const { data: patientLinks } = useQuery({
+    queryKey: ['patientLinks', user?.email],
+    queryFn: () => base44.entities.PatientTherapistLink.filter({ patient_email: user?.email }),
+    enabled: !!user?.email,
     initialData: [],
   });
 
@@ -117,6 +126,16 @@ export default function AppointmentBookingModal({ open, onClose, language, user 
     });
   };
 
+  // Sort specialists - linked ones first
+  const linkedSpecialistEmails = patientLinks.map(link => link.therapist_email);
+  const sortedSpecialists = [...specialists].sort((a, b) => {
+    const aLinked = linkedSpecialistEmails.includes(a.created_by);
+    const bLinked = linkedSpecialistEmails.includes(b.created_by);
+    if (aLinked && !bLinked) return -1;
+    if (!aLinked && bLinked) return 1;
+    return 0;
+  });
+
   return (
     <Dialog open={open} onOpenChange={onClose}>
       <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
@@ -128,30 +147,41 @@ export default function AppointmentBookingModal({ open, onClose, language, user 
           {/* Specialist Selection */}
           <div>
             <h3 className="font-bold text-gray-900 mb-3">{t.selectSpecialist}</h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {specialists.map((specialist) => (
-                <div
-                  key={specialist.id}
-                  onClick={() => setSelectedSpecialist(specialist)}
-                  className={`p-4 border-2 rounded-xl cursor-pointer transition-all ${
-                    selectedSpecialist?.id === specialist.id
-                      ? 'border-blue-500 bg-blue-50'
-                      : 'border-gray-200 hover:border-gray-300'
-                  }`}
-                >
-                  <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 bg-gradient-to-br from-purple-400 to-pink-500 rounded-full flex items-center justify-center">
-                      <span className="text-white font-bold">
-                        {specialist.full_name?.[0]?.toUpperCase()}
-                      </span>
-                    </div>
-                    <div>
-                      <p className="font-bold text-gray-900">{specialist.full_name}</p>
-                      <p className="text-sm text-gray-600">{specialist.profession_type}</p>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-[300px] overflow-y-auto">
+              {sortedSpecialists.map((specialist) => {
+                const isLinked = linkedSpecialistEmails.includes(specialist.created_by);
+                
+                return (
+                  <div
+                    key={specialist.id}
+                    onClick={() => setSelectedSpecialist(specialist)}
+                    className={`p-4 border-2 rounded-xl cursor-pointer transition-all ${
+                      selectedSpecialist?.id === specialist.id
+                        ? 'border-blue-500 bg-blue-50'
+                        : 'border-gray-200 hover:border-gray-300'
+                    }`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className="w-12 h-12 bg-gradient-to-br from-purple-400 to-pink-500 rounded-full flex items-center justify-center">
+                        <span className="text-white font-bold">
+                          {specialist.full_name?.[0]?.toUpperCase()}
+                        </span>
+                      </div>
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2">
+                          <p className="font-bold text-gray-900">{specialist.full_name}</p>
+                          {isLinked && (
+                            <span className="text-xs px-2 py-1 bg-green-100 text-green-700 rounded-full">
+                              ✓
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-sm text-gray-600">{specialist.profession_type}</p>
+                      </div>
                     </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
 

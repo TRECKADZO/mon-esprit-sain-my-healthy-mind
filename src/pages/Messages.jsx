@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -10,6 +11,7 @@ import { MessageCircle, Send, ArrowLeft, Search, Paperclip, MoreVertical } from 
 import { format, formatDistanceToNow } from "date-fns";
 import { fr, enUS } from "date-fns/locale";
 import { motion, AnimatePresence } from "framer-motion";
+import StartConversationModal from "../components/messages/StartConversationModal";
 
 const translations = {
   fr: {
@@ -50,6 +52,7 @@ export default function Messages() {
   const [selectedConversation, setSelectedConversation] = useState(null);
   const [messageText, setMessageText] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
+  const [showNewConversation, setShowNewConversation] = useState(false);
   const queryClient = useQueryClient();
   const t = translations[language];
   const locale = language === "fr" ? fr : enUS;
@@ -153,7 +156,7 @@ export default function Messages() {
         markAsReadMutation.mutate();
       }
     }
-  }, [selectedConversation, messages]);
+  }, [selectedConversation, messages, user?.email]);
 
   const handleSendMessage = (e) => {
     e.preventDefault();
@@ -191,15 +194,28 @@ export default function Messages() {
     return isPatient ? conv.specialist_name : conv.patient_name;
   };
 
+  const isPatient = user?.profile_type === 'patient';
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50 p-4 md:p-8">
       <div className="max-w-7xl mx-auto">
-        <div className="mb-8">
-          <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-2 flex items-center gap-3">
-            <MessageCircle className="w-10 h-10 text-purple-500" />
-            {t.title}
-          </h1>
-          <p className="text-lg text-gray-600">{t.subtitle}</p>
+        <div className="mb-8 flex items-center justify-between">
+          <div>
+            <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-2 flex items-center gap-3">
+              <MessageCircle className="w-10 h-10 text-purple-500" />
+              {t.title}
+            </h1>
+            <p className="text-lg text-gray-600">{t.subtitle}</p>
+          </div>
+          {isPatient && (
+            <Button
+              onClick={() => setShowNewConversation(true)}
+              className="bg-gradient-to-r from-purple-500 to-pink-500 hover:opacity-90 text-white"
+            >
+              <MessageCircle className="w-5 h-5 mr-2" />
+              {t.startConversation}
+            </Button>
+          )}
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 h-[calc(100vh-250px)]">
@@ -367,6 +383,15 @@ export default function Messages() {
           </Card>
         </div>
       </div>
+
+      {showNewConversation && (
+        <StartConversationModal
+          open={showNewConversation}
+          onClose={() => setShowNewConversation(false)}
+          language={language}
+          user={user}
+        />
+      )}
     </div>
   );
 }
