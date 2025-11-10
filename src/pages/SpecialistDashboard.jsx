@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
-import { Card, CardContent } from "@/components/ui/card";
-import { Calendar, MessageSquare, Users, TrendingUp, AlertCircle } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Calendar, MessageSquare, Users, TrendingUp, AlertCircle, Settings } from "lucide-react";
 import UpcomingAppointments from "../components/specialist/UpcomingAppointments";
 import PatientInvitations from "../components/specialist/PatientInvitations";
 import PracticeStats from "../components/specialist/PracticeStats";
@@ -15,9 +16,13 @@ const translations = {
     appointments: "Rendez-vous",
     messages: "Messages",
     patients: "Patients",
-    stats: "Statistiques",
+    consultations: "Consultations",
     accessDenied: "Accès restreint",
-    specialistsOnly: "Ce tableau de bord est réservé aux spécialistes."
+    specialistsOnly: "Ce tableau de bord est réservé aux spécialistes.",
+    quickActions: "Actions rapides",
+    viewMessages: "Voir les messages",
+    viewCommunity: "Voir la communauté",
+    manageProfile: "Gérer mon profil"
   },
   en: {
     welcome: "Welcome",
@@ -25,9 +30,13 @@ const translations = {
     appointments: "Appointments",
     messages: "Messages",
     patients: "Patients",
-    stats: "Statistics",
+    consultations: "Consultations",
     accessDenied: "Access Restricted",
-    specialistsOnly: "This dashboard is reserved for specialists."
+    specialistsOnly: "This dashboard is reserved for specialists.",
+    quickActions: "Quick Actions",
+    viewMessages: "View messages",
+    viewCommunity: "View community",
+    manageProfile: "Manage my profile"
   }
 };
 
@@ -50,7 +59,7 @@ export default function SpecialistDashboard() {
 
   const { data: appointments } = useQuery({
     queryKey: ['myAppointments', user?.email],
-    queryFn: () => base44.entities.TherapySession.filter({ therapist_email: user?.email }),
+    queryFn: () => base44.entities.Appointment.filter({ specialist_email: user?.email }),
     enabled: !!user?.email,
     initialData: [],
   });
@@ -65,6 +74,17 @@ export default function SpecialistDashboard() {
   const { data: invitations } = useQuery({
     queryKey: ['invitations', user?.email],
     queryFn: () => base44.entities.PatientInvitation.filter({ therapist_email: user?.email }),
+    enabled: !!user?.email,
+    initialData: [],
+  });
+
+  const { data: conversations } = useQuery({
+    queryKey: ['conversations', user?.email],
+    queryFn: async () => {
+      if (!user?.email) return [];
+      const convs = await base44.entities.Conversation.list('-last_message_date');
+      return convs.filter(c => c.specialist_email === user.email);
+    },
     enabled: !!user?.email,
     initialData: [],
   });
@@ -109,13 +129,17 @@ export default function SpecialistDashboard() {
   }
 
   const upcomingAppointments = appointments.filter(
-    apt => apt.status === 'scheduled' && new Date(apt.session_date) >= new Date()
-  ).sort((a, b) => new Date(a.session_date) - new Date(b.session_date));
+    apt => apt.status === 'confirmed' || apt.status === 'pending'
+  ).filter(
+    apt => new Date(apt.appointment_date) >= new Date()
+  ).sort((a, b) => new Date(a.appointment_date) - new Date(b.appointment_date));
 
   const completedAppointments = appointments.filter(apt => apt.status === 'completed');
   
   const pendingInvitations = invitations.filter(inv => inv.status === 'pending');
   const activePatients = patientLinks.filter(link => link.status === 'active');
+
+  const unreadMessages = conversations.reduce((sum, conv) => sum + (conv.unread_count_specialist || 0), 0);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50 p-4 md:p-8">
@@ -150,7 +174,7 @@ export default function SpecialistDashboard() {
                   <MessageSquare className="w-7 h-7 text-white" />
                 </div>
                 <div>
-                  <p className="text-3xl font-bold text-gray-900">0</p>
+                  <p className="text-3xl font-bold text-gray-900">{unreadMessages}</p>
                   <p className="text-sm text-gray-600">{t.messages}</p>
                 </div>
               </div>
@@ -179,12 +203,44 @@ export default function SpecialistDashboard() {
                 </div>
                 <div>
                   <p className="text-3xl font-bold text-gray-900">{completedAppointments.length}</p>
-                  <p className="text-sm text-gray-600">Consultations</p>
+                  <p className="text-sm text-gray-600">{t.consultations}</p>
                 </div>
               </div>
             </CardContent>
           </Card>
         </div>
+
+        {/* Quick Actions */}
+        <Card className="border-none shadow-xl mb-8">
+          <CardHeader>
+            <CardTitle className="text-xl font-bold">{t.quickActions}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <Button
+                onClick={() => window.location.href = '/Messages'}
+                className="h-20 bg-gradient-to-r from-purple-500 to-pink-500 hover:opacity-90 text-white text-lg"
+              >
+                <MessageSquare className="w-6 h-6 mr-3" />
+                {t.viewMessages}
+              </Button>
+              <Button
+                onClick={() => window.location.href = '/Community'}
+                className="h-20 bg-gradient-to-r from-blue-500 to-cyan-500 hover:opacity-90 text-white text-lg"
+              >
+                <Users className="w-6 h-6 mr-3" />
+                {t.viewCommunity}
+              </Button>
+              <Button
+                onClick={() => window.location.href = '/Appointments'}
+                className="h-20 bg-gradient-to-r from-green-500 to-emerald-500 hover:opacity-90 text-white text-lg"
+              >
+                <Calendar className="w-6 h-6 mr-3" />
+                {t.appointments}
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2 space-y-6">

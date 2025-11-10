@@ -178,13 +178,13 @@ export default function Layout({ children, currentPageName }) {
       title: t.home,
       url: createPageUrl("Home"),
       icon: Home,
-      show: true
+      show: !isSpecialist // Hide home for specialists
     },
     {
       title: t.dashboard,
       url: createPageUrl("Dashboard"),
       icon: LayoutDashboard,
-      show: true // Changed from !isSpecialist to true
+      show: isPatient || !user?.profile_type // Show for patients and users without profile type
     },
     {
       title: t.specialistDash,
@@ -197,7 +197,7 @@ export default function Layout({ children, currentPageName }) {
       url: createPageUrl("Messages"),
       icon: MessageCircle,
       show: true,
-      badge: unreadCount // Added badge with unreadCount
+      badge: unreadCount
     },
     {
       title: t.appointments,
@@ -239,31 +239,31 @@ export default function Layout({ children, currentPageName }) {
       title: t.resources,
       url: createPageUrl("Resources"),
       icon: BookOpen,
-      show: true
+      show: !isSpecialist // Hide resources for specialists
     },
     {
       title: t.therapy,
       url: createPageUrl("Therapy"),
       icon: Stethoscope,
-      show: true
+      show: !isSpecialist // Hide therapy for specialists
     },
     {
       title: t.community,
       url: createPageUrl("Community"),
       icon: MessageCircle,
-      show: true
+      show: true // Show for everyone including specialists
     },
     {
       title: t.emergency,
       url: createPageUrl("Emergency"),
       icon: Phone,
-      show: true
+      show: !isSpecialist // Hide emergency for specialists
     },
     {
       title: t.pricing,
       url: createPageUrl("Pricing"),
       icon: DollarSign,
-      show: true
+      show: !isSpecialist // Hide pricing for specialists
     },
   ].filter(item => item.show); // Filter out items that should not be shown
 
