@@ -1,5 +1,4 @@
-
-import React, { useState, useEffect, useMemo } from "react"; // Added useMemo
+import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -7,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { MessageCircle, Send, ArrowLeft, Search, Paperclip, MoreVertical, ShieldCheck } from "lucide-react"; // Added ShieldCheck
+import { MessageCircle, Send, ArrowLeft, Search, Paperclip, MoreVertical, ShieldCheck } from "lucide-react";
 import { format, formatDistanceToNow } from "date-fns";
 import { fr, enUS } from "date-fns/locale";
 import { motion, AnimatePresence } from "framer-motion";
@@ -29,8 +28,7 @@ const translations = {
     offline: "Hors ligne",
     unread: "non lu(s)",
     you: "Vous",
-    attachment: "Pièce jointe",
-    encryptedMessage: "[Message crypté - impossible de déchiffrer]"
+    attachment: "Pièce jointe"
   },
   en: {
     title: "Messages",
@@ -45,8 +43,7 @@ const translations = {
     offline: "Offline",
     unread: "unread",
     you: "You",
-    attachment: "Attachment",
-    encryptedMessage: "[Encrypted message - unable to decrypt]"
+    attachment: "Attachment"
   }
 };
 
@@ -86,7 +83,7 @@ export default function Messages() {
     queryFn: async () => {
       if (!user?.email) return [];
       const convs = await base44.entities.Conversation.list('-last_message_date');
-      return convs.filter(c =>
+      return convs.filter(c => 
         c.patient_email === user.email || c.specialist_email === user.email
       );
     },
@@ -99,7 +96,7 @@ export default function Messages() {
     queryFn: () => base44.entities.Message.filter({ conversation_id: selectedConversation.id }),
     enabled: !!selectedConversation,
     initialData: [],
-    refetchInterval: 3000, // Refresh every 3 seconds
+    refetchInterval: 3000,
   });
 
   useEffect(() => {
@@ -111,15 +108,14 @@ export default function Messages() {
   const sendMessageMutation = useMutation({
     mutationFn: async (messageData) => {
       let finalMessageData = { ...messageData };
-
-      // Encrypt message content if encryption is initialized
+      
       if (isInitialized) {
         try {
           const encryptedPayload = await encryptMessage(
             { content: messageData.content },
             messageData.recipient_email
           );
-
+          
           finalMessageData.content = JSON.stringify(encryptedPayload);
           finalMessageData.is_encrypted = true;
         } catch (error) {
@@ -131,17 +127,16 @@ export default function Messages() {
       }
 
       const message = await base44.entities.Message.create(finalMessageData);
-
-      // Update conversation
+      
       const isPatient = user.profile_type === 'patient';
       const unreadField = isPatient ? 'unread_count_specialist' : 'unread_count_patient';
-
+      
       await base44.entities.Conversation.update(selectedConversation.id, {
-        last_message: messageData.content.substring(0, 100), // Use original message for last_message display
+        last_message: messageData.content.substring(0, 100),
         last_message_date: new Date().toISOString(),
         [unreadField]: (selectedConversation[unreadField] || 0) + 1
       });
-
+      
       return message;
     },
     onSuccess: () => {
@@ -155,16 +150,14 @@ export default function Messages() {
     mutationFn: async () => {
       const isPatient = user.profile_type === 'patient';
       const unreadField = isPatient ? 'unread_count_patient' : 'unread_count_specialist';
-
-      // Mark all messages as read
-      const unreadMessages = messages.filter(m => !m.is_read && m.recipient_email === user?.email);
+      
+      const unreadMessages = messages.filter(m => !m.is_read && m.recipient_email === user.email);
       await Promise.all(
-        unreadMessages.map(msg =>
+        unreadMessages.map(msg => 
           base44.entities.Message.update(msg.id, { is_read: true, read_at: new Date().toISOString() })
         )
       );
-
-      // Reset unread count
+      
       await base44.entities.Conversation.update(selectedConversation.id, {
         [unreadField]: 0
       });
@@ -182,7 +175,7 @@ export default function Messages() {
         markAsReadMutation.mutate();
       }
     }
-  }, [selectedConversation, messages, user?.email, markAsReadMutation]);
+  }, [selectedConversation, messages, user?.email]);
 
   const handleSendMessage = (e) => {
     e.preventDefault();
@@ -204,6 +197,24 @@ export default function Messages() {
     });
   };
 
+  const decryptedMessages = React.useMemo(() => {
+    if (!messages || messages.length === 0) return [];
+    
+    return messages.map(msg => {
+      if (msg.is_encrypted && isInitialized) {
+        try {
+          const encryptedPayload = JSON.parse(msg.content);
+          const decrypted = decryptMessage(encryptedPayload);
+          return { ...msg, content: decrypted.content || msg.content };
+        } catch (error) {
+          console.error("Decryption failed:", error);
+          return { ...msg, content: "[Message crypté - impossible de déchiffrer]" };
+        }
+      }
+      return msg;
+    });
+  }, [messages, isInitialized, decryptMessage]);
+
   const filteredConversations = conversations.filter(conv => {
     const isPatient = user?.profile_type === 'patient';
     const otherName = isPatient ? conv.specialist_name : conv.patient_name;
@@ -220,26 +231,6 @@ export default function Messages() {
     return isPatient ? conv.specialist_name : conv.patient_name;
   };
 
-  // Decrypt messages for display
-  const decryptedMessages = useMemo(() => {
-    if (!messages || messages.length === 0) return [];
-
-    return messages.map(msg => {
-      if (msg.is_encrypted && isInitialized) {
-        try {
-          const encryptedPayload = JSON.parse(msg.content);
-          const decrypted = decryptMessage(encryptedPayload);
-          return { ...msg, content: decrypted?.content || t.encryptedMessage };
-        } catch (error) {
-          console.error("Decryption failed for message ID", msg.id, ":", error);
-          return { ...msg, content: t.encryptedMessage };
-        }
-      }
-      return msg;
-    });
-  }, [messages, isInitialized, decryptMessage, t.encryptedMessage]);
-
-
   const isPatient = user?.profile_type === 'patient';
 
   if (selectedConversation) {
@@ -248,19 +239,19 @@ export default function Messages() {
         <div className="max-w-4xl mx-auto">
           <Button
             variant="ghost"
-            className="mb-4 lg:hidden"
             onClick={() => setSelectedConversation(null)}
+            className="mb-6"
           >
-            <ArrowLeft className="w-5 h-5 mr-2" />
-            {t.title}
+            <ArrowLeft className="w-4 h-4 mr-2" />
+            {t.cancel || "Retour"}
           </Button>
 
           <EncryptionBanner language={language} />
 
-          <Card className={`border-none shadow-xl mb-6 ${selectedConversation.is_pinned ? 'ring-2 ring-yellow-400' : ''}`}>
+          <Card className="border-none shadow-xl">
             <CardHeader className="border-b">
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-4 flex-1">
+                <div className="flex items-center gap-4">
                   <Button
                     variant="ghost"
                     size="icon"
@@ -274,14 +265,14 @@ export default function Messages() {
                       {getOtherPersonName(selectedConversation)?.[0]?.toUpperCase()}
                     </span>
                   </div>
-                  <div className="flex-1">
+                  <div>
                     <div className="flex items-center gap-2">
                       <p className="font-bold text-gray-900">
                         {getOtherPersonName(selectedConversation)}
                       </p>
-                      <EncryptionIndicator
-                        isEncrypted={isInitialized}
-                        isLoading={false} // Assuming isInitialized implies not loading for this context
+                      <EncryptionIndicator 
+                        isEncrypted={isInitialized} 
+                        isLoading={false}
                         language={language}
                       />
                     </div>
@@ -294,11 +285,11 @@ export default function Messages() {
               </div>
             </CardHeader>
 
-            <CardContent className="flex-1 overflow-y-auto p-6 max-h-[calc(100vh-350px)]"> {/* Added max-h for scrolling */}
+            <CardContent className="flex-1 overflow-y-auto p-6">
               <div className="space-y-4">
                 {decryptedMessages.map((message, index) => {
                   const isOwn = message.sender_email === user?.email;
-
+                  
                   return (
                     <motion.div
                       key={message.id}
@@ -341,8 +332,8 @@ export default function Messages() {
                     }
                   }}
                 />
-                <Button
-                  type="submit"
+                <Button 
+                  type="submit" 
                   disabled={!messageText.trim() || sendMessageMutation.isPending}
                   className="bg-gradient-to-r from-purple-500 to-pink-500 hover:opacity-90 text-white flex-shrink-0"
                 >
@@ -356,7 +347,6 @@ export default function Messages() {
     );
   }
 
-  // Original full layout when no conversation is selected
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50 p-4 md:p-8">
       <div className="max-w-7xl mx-auto">
@@ -380,7 +370,6 @@ export default function Messages() {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 h-[calc(100vh-250px)]">
-          {/* Conversations List */}
           <Card className="border-none shadow-xl lg:col-span-1 flex flex-col">
             <CardHeader className="pb-4">
               <div className="relative">
@@ -405,7 +394,7 @@ export default function Messages() {
                   {filteredConversations.map((conv) => {
                     const unreadCount = getUnreadCount(conv);
                     const otherName = getOtherPersonName(conv);
-
+                    
                     return (
                       <motion.div
                         key={conv.id}
@@ -448,7 +437,6 @@ export default function Messages() {
             </CardContent>
           </Card>
 
-          {/* Messages Area */}
           <Card className="border-none shadow-xl lg:col-span-2 flex flex-col">
             <CardContent className="flex-1 flex items-center justify-center">
               <div className="text-center">
