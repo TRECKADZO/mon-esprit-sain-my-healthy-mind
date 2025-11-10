@@ -18,6 +18,7 @@ import Messages from './pages/Messages';
 import Appointments from './pages/Appointments';
 import AcceptInvitation from './pages/AcceptInvitation';
 import PatientPortal from './pages/PatientPortal';
+import TherapeuticPathways from './pages/TherapeuticPathways';
 import Layout from './Layout.jsx';
 
 
@@ -42,6 +43,7 @@ export const PAGES = {
     "Appointments": Appointments,
     "AcceptInvitation": AcceptInvitation,
     "PatientPortal": PatientPortal,
+    "TherapeuticPathways": TherapeuticPathways,
 }
 
 export const pagesConfig = {
