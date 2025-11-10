@@ -4,9 +4,10 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Sparkles, Calendar, Clock, TrendingUp, Bell, Loader2, CheckCircle } from "lucide-react";
-import { motion } from "framer-motion";
-import { format, addDays, addHours, parseISO } from "date-fns";
+import { Input } from "@/components/ui/input";
+import { Sparkles, Calendar, Clock, TrendingUp, Bell, Loader2, CheckCircle, AlertCircle, Edit2 } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { format, addDays, addHours, parseISO, addMinutes } from "date-fns";
 import { fr, enUS } from "date-fns/locale";
 
 const translations = {
@@ -30,7 +31,18 @@ const translations = {
     expires: "Expire",
     specialist: "Spécialiste",
     patient: "Patient",
-    historical: "Historique"
+    historical: "Historique",
+    predictive: "Prédictif",
+    followUpNeeded: "Suivi recommandé",
+    daysUntilFollowUp: "jours avant suivi",
+    suggestedDuration: "Durée suggérée",
+    minutes: "min",
+    proposeAlternative: "Proposer alternative",
+    alternativeTime: "Heure alternative",
+    proposeTime: "Proposer",
+    cancel: "Annuler",
+    timeProposed: "Heure proposée",
+    awaitingConfirmation: "En attente de confirmation"
   },
   en: {
     title: "AI Scheduling Assistant",
@@ -52,7 +64,18 @@ const translations = {
     expires: "Expires",
     specialist: "Specialist",
     patient: "Patient",
-    historical: "Historical"
+    historical: "Historical",
+    predictive: "Predictive",
+    followUpNeeded: "Follow-up recommended",
+    daysUntilFollowUp: "days until follow-up",
+    suggestedDuration: "Suggested duration",
+    minutes: "min",
+    proposeAlternative: "Propose alternative",
+    alternativeTime: "Alternative time",
+    proposeTime: "Propose",
+    cancel: "Cancel",
+    timeProposed: "Time proposed",
+    awaitingConfirmation: "Awaiting confirmation"
   }
 };
 
@@ -63,6 +86,8 @@ export default function AISchedulingAssistant({ specialistEmail, patientEmail, l
     enable1h: true,
     enableFollowUp: false
   });
+  const [showAlternativeForm, setShowAlternativeForm] = useState(null);
+  const [alternativeTime, setAlternativeTime] = useState("");
   const queryClient = useQueryClient();
   const t = translations[language];
   const locale = language === "fr" ? fr : enUS;
@@ -86,6 +111,20 @@ export default function AISchedulingAssistant({ specialistEmail, patientEmail, l
     initialData: [],
   });
 
+  const { data: patientProgress } = useQuery({
+    queryKey: ['patientProgress', patientEmail],
+    queryFn: async () => {
+      const [moods, assessments, goals] = await Promise.all([
+        base44.entities.MoodEntry.list('-date', 30),
+        base44.entities.WellnessAssessment.list('-date', 10),
+        base44.entities.MentalHealthGoal.list()
+      ]);
+      return { moods, assessments, goals };
+    },
+    enabled: !!patientEmail,
+    initialData: { moods: [], assessments: [], goals: [] }
+  });
+
   const generateRecommendationsMutation = useMutation({
     mutationFn: async () => {
       const now = new Date();
@@ -94,39 +133,64 @@ export default function AISchedulingAssistant({ specialistEmail, patientEmail, l
       const historicalData = pastAppointments.map(apt => ({
         date: apt.appointment_date,
         status: apt.status,
-        session_type: apt.session_type
+        session_type: apt.session_type,
+        duration: apt.duration_minutes,
+        notes: apt.specialist_notes
       }));
 
-      const prompt = `Tu es un expert en optimisation de planification de rendez-vous thérapeutiques.
+      const progressData = {
+        recent_moods: patientProgress.moods.slice(0, 7),
+        recent_assessments: patientProgress.assessments.slice(0, 3),
+        active_goals: patientProgress.goals.filter(g => g.status === 'active')
+      };
 
-DONNÉES:
-Disponibilités du spécialiste: ${JSON.stringify(availabilityData)}
-Historique des rendez-vous: ${JSON.stringify(historicalData)}
-Date actuelle: ${now.toISOString()}
+      const prompt = `Tu es un expert en optimisation de planification thérapeutique avec capacité d'analyse prédictive.
 
-GÉNÈRE 5 recommandations de créneaux optimaux pour les 2 prochaines semaines.
-Pour chaque créneau, fournis:
-1. recommended_date: Date/heure ISO
-2. recommendation_score: Score 0-100
-3. reasoning: Objet avec specialist_factors, patient_factors, historical_factors (arrays de strings)
+DONNÉES COMPLÈTES:
+1. Disponibilités spécialiste: ${JSON.stringify(availabilityData)}
+2. Historique complet: ${JSON.stringify(historicalData)}
+3. Progrès patient: ${JSON.stringify(progressData)}
+4. Date actuelle: ${now.toISOString()}
 
-Considère:
-- Disponibilités du spécialiste
-- Patterns historiques (jour/heure préférés)
-- Équilibre charge de travail
-- Espacement optimal entre séances
+ANALYSE AVANCÉE REQUISE:
+1. ANALYSE PRÉDICTIVE:
+   - Évalue si un suivi est nécessaire basé sur:
+     * Patterns d'amélioration ou détérioration dans les humeurs
+     * Scores d'évaluation en évolution
+     * Progression des objectifs
+     * Outcomes des séances passées
+   - Si suivi nécessaire, calcule délai optimal (jours)
 
-Format JSON:
+2. DURÉE OPTIMALE:
+   - Analyse durées passées vs outcomes
+   - Considère complexité cas (basé sur notes)
+   - Type de session (première vs suivi vs crise)
+   - Suggère durée: 30min, 45min, 60min, ou 90min
+
+3. CRÉNEAUX OPTIMAUX (5 recommandations):
+   - Intègre tous les facteurs ci-dessus
+   - Inclus flexibilité (patient peut proposer alternatives)
+
+FORMAT JSON STRICT:
 {
+  "predictive_analysis": {
+    "follow_up_needed": boolean,
+    "days_until_follow_up": number,
+    "urgency_level": "low" | "medium" | "high",
+    "reasoning": ["raison1", "raison2"]
+  },
   "recommendations": [
     {
-      "recommended_date": "2024-01-20T14:00:00Z",
-      "recommendation_score": 95,
+      "recommended_date": "ISO date",
+      "recommended_duration": number (30, 45, 60, 90),
+      "recommendation_score": number (0-100),
       "reasoning": {
-        "specialist_factors": ["Créneau disponible", "Pas de conflit"],
-        "patient_factors": ["Jour historiquement préféré"],
-        "historical_factors": ["Espacement optimal de 7 jours"]
-      }
+        "specialist_factors": ["string"],
+        "patient_factors": ["string"],
+        "historical_factors": ["string"],
+        "predictive_factors": ["string"]
+      },
+      "allows_alternatives": boolean
     }
   ]
 }`;
@@ -136,21 +200,33 @@ Format JSON:
         response_json_schema: {
           type: "object",
           properties: {
+            predictive_analysis: {
+              type: "object",
+              properties: {
+                follow_up_needed: { type: "boolean" },
+                days_until_follow_up: { type: "number" },
+                urgency_level: { type: "string" },
+                reasoning: { type: "array", items: { type: "string" } }
+              }
+            },
             recommendations: {
               type: "array",
               items: {
                 type: "object",
                 properties: {
                   recommended_date: { type: "string" },
+                  recommended_duration: { type: "number" },
                   recommendation_score: { type: "number" },
                   reasoning: {
                     type: "object",
                     properties: {
                       specialist_factors: { type: "array", items: { type: "string" } },
                       patient_factors: { type: "array", items: { type: "string" } },
-                      historical_factors: { type: "array", items: { type: "string" } }
+                      historical_factors: { type: "array", items: { type: "string" } },
+                      predictive_factors: { type: "array", items: { type: "string" } }
                     }
-                  }
+                  },
+                  allows_alternatives: { type: "boolean" }
                 }
               }
             }
@@ -166,39 +242,49 @@ Format JSON:
           specialist_email: specialistEmail,
           patient_email: patientEmail,
           recommended_date: rec.recommended_date,
+          recommended_duration: rec.recommended_duration,
           recommendation_score: rec.recommendation_score,
           reasoning: rec.reasoning,
           is_booked: false,
-          expires_at: expiresAt.toISOString()
+          expires_at: expiresAt.toISOString(),
+          allows_alternatives: rec.allows_alternatives,
+          predictive_analysis: response.predictive_analysis
         });
         
         optimalSlots.push(slot);
       }
 
-      return optimalSlots;
+      return { slots: optimalSlots, analysis: response.predictive_analysis };
     },
     onSuccess: (data) => {
-      setRecommendations(data);
+      setRecommendations(data.slots);
     },
   });
 
   const bookSlotMutation = useMutation({
-    mutationFn: async (slot) => {
+    mutationFn: async ({ slot, customTime }) => {
+      const appointmentDate = customTime || slot.recommended_date;
+      const duration = slot.recommended_duration || 60;
+
       const appointment = await base44.entities.Appointment.create({
         patient_email: patientEmail,
         patient_name: "Patient",
         specialist_email: specialistEmail,
         specialist_name: specialist?.full_name || "Specialist",
-        appointment_date: slot.recommended_date,
-        duration_minutes: 60,
+        appointment_date: appointmentDate,
+        duration_minutes: duration,
         session_type: "video",
-        status: "pending"
+        status: customTime ? "pending" : "confirmed",
+        notes: customTime ? `Alternative proposée: ${format(parseISO(customTime), 'PPP HH:mm', { locale })}` : ""
       });
 
-      await base44.entities.OptimalSlot.update(slot.id, { is_booked: true });
+      await base44.entities.OptimalSlot.update(slot.id, { 
+        is_booked: true,
+        custom_time_proposed: customTime || null
+      });
 
       if (reminderSettings.enable24h) {
-        const reminder24h = addHours(new Date(slot.recommended_date), -24);
+        const reminder24h = addHours(new Date(appointmentDate), -24);
         await base44.entities.AppointmentReminder.create({
           appointment_id: appointment.id,
           patient_email: patientEmail,
@@ -211,7 +297,7 @@ Format JSON:
       }
 
       if (reminderSettings.enable1h) {
-        const reminder1h = addHours(new Date(slot.recommended_date), -1);
+        const reminder1h = addHours(new Date(appointmentDate), -1);
         await base44.entities.AppointmentReminder.create({
           appointment_id: appointment.id,
           patient_email: patientEmail,
@@ -230,6 +316,21 @@ Format JSON:
       if (onSlotSelected) onSlotSelected();
     },
   });
+
+  const handleProposeAlternative = (slot) => {
+    setShowAlternativeForm(slot.id);
+    const slotTime = parseISO(slot.recommended_date);
+    setAlternativeTime(format(slotTime, "yyyy-MM-dd'T'HH:mm"));
+  };
+
+  const submitAlternative = (slot) => {
+    const customDateTime = new Date(alternativeTime).toISOString();
+    bookSlotMutation.mutate({ slot, customTime: customDateTime });
+    setShowAlternativeForm(null);
+    setAlternativeTime("");
+  };
+
+  const predictiveAnalysis = generateRecommendationsMutation.data?.analysis;
 
   return (
     <div className="space-y-6">
@@ -268,6 +369,34 @@ Format JSON:
             </div>
           ) : (
             <div className="space-y-4">
+              {predictiveAnalysis && predictiveAnalysis.follow_up_needed && (
+                <Card className="border-2 border-orange-300 bg-orange-50">
+                  <CardContent className="p-4">
+                    <div className="flex items-start gap-3">
+                      <AlertCircle className="w-6 h-6 text-orange-600 flex-shrink-0 mt-1" />
+                      <div className="flex-1">
+                        <h4 className="font-bold text-orange-900 mb-2">{t.followUpNeeded}</h4>
+                        <p className="text-sm text-orange-700 mb-2">
+                          {predictiveAnalysis.days_until_follow_up} {t.daysUntilFollowUp}
+                        </p>
+                        <ul className="text-xs text-orange-600 space-y-1">
+                          {predictiveAnalysis.reasoning?.map((reason, idx) => (
+                            <li key={idx}>• {reason}</li>
+                          ))}
+                        </ul>
+                        <Badge className={`mt-2 ${
+                          predictiveAnalysis.urgency_level === 'high' ? 'bg-red-500' :
+                          predictiveAnalysis.urgency_level === 'medium' ? 'bg-orange-500' :
+                          'bg-yellow-500'
+                        } text-white`}>
+                          Urgence: {predictiveAnalysis.urgency_level}
+                        </Badge>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
+
               <div className="flex items-center justify-between mb-4">
                 <h3 className="font-bold text-lg">{t.optimalSlots}</h3>
                 <Button
@@ -296,11 +425,16 @@ Format JSON:
                               {format(parseISO(slot.recommended_date), 'EEEE d MMMM', { locale })}
                             </p>
                           </div>
-                          <div className="flex items-center gap-2">
-                            <Clock className="w-4 h-4 text-gray-600" />
-                            <p className="text-gray-700">
-                              {format(parseISO(slot.recommended_date), 'HH:mm', { locale })}
-                            </p>
+                          <div className="flex items-center gap-4 flex-wrap">
+                            <div className="flex items-center gap-2">
+                              <Clock className="w-4 h-4 text-gray-600" />
+                              <p className="text-gray-700">
+                                {format(parseISO(slot.recommended_date), 'HH:mm', { locale })}
+                              </p>
+                            </div>
+                            <Badge className="bg-blue-100 text-blue-800">
+                              {slot.recommended_duration || 60} {t.minutes}
+                            </Badge>
                           </div>
                         </div>
                         <div className="flex flex-col items-end gap-2">
@@ -311,7 +445,7 @@ Format JSON:
                           {slot.is_booked && (
                             <Badge className="bg-green-500 text-white">
                               <CheckCircle className="w-3 h-3 mr-1" />
-                              {t.booked}
+                              {slot.custom_time_proposed ? t.timeProposed : t.booked}
                             </Badge>
                           )}
                         </div>
@@ -340,14 +474,14 @@ Format JSON:
                             ))}
                           </ul>
                         </div>
-                        {slot.reasoning?.historical_factors && slot.reasoning.historical_factors.length > 0 && (
-                          <div className="p-3 bg-white rounded-lg">
-                            <p className="text-xs font-bold text-gray-700 mb-1 flex items-center gap-1">
-                              <span className="w-2 h-2 bg-purple-500 rounded-full"></span>
-                              {t.historical}:
+                        {slot.reasoning?.predictive_factors && slot.reasoning.predictive_factors.length > 0 && (
+                          <div className="p-3 bg-orange-50 rounded-lg border border-orange-200">
+                            <p className="text-xs font-bold text-orange-700 mb-1 flex items-center gap-1">
+                              <span className="w-2 h-2 bg-orange-500 rounded-full"></span>
+                              {t.predictive}:
                             </p>
-                            <ul className="text-xs text-gray-600 space-y-1">
-                              {slot.reasoning.historical_factors.map((factor, idx) => (
+                            <ul className="text-xs text-orange-600 space-y-1">
+                              {slot.reasoning.predictive_factors.map((factor, idx) => (
                                 <li key={idx}>• {factor}</li>
                               ))}
                             </ul>
@@ -356,13 +490,67 @@ Format JSON:
                       </div>
 
                       {!slot.is_booked && (
-                        <Button
-                          onClick={() => bookSlotMutation.mutate(slot)}
-                          disabled={bookSlotMutation.isPending}
-                          className="w-full bg-gradient-to-r from-purple-500 to-pink-500 text-white"
-                        >
-                          {t.bookNow}
-                        </Button>
+                        <div className="space-y-2">
+                          {showAlternativeForm === slot.id ? (
+                            <div className="p-3 bg-gray-50 rounded-lg space-y-2">
+                              <label className="block text-sm font-medium text-gray-700">
+                                {t.alternativeTime}
+                              </label>
+                              <Input
+                                type="datetime-local"
+                                value={alternativeTime}
+                                onChange={(e) => setAlternativeTime(e.target.value)}
+                                className="w-full"
+                              />
+                              <div className="flex gap-2">
+                                <Button
+                                  variant="outline"
+                                  onClick={() => setShowAlternativeForm(null)}
+                                  className="flex-1"
+                                  size="sm"
+                                >
+                                  {t.cancel}
+                                </Button>
+                                <Button
+                                  onClick={() => submitAlternative(slot)}
+                                  disabled={!alternativeTime}
+                                  className="flex-1 bg-gradient-to-r from-blue-500 to-cyan-500 text-white"
+                                  size="sm"
+                                >
+                                  {t.proposeTime}
+                                </Button>
+                              </div>
+                            </div>
+                          ) : (
+                            <div className="grid grid-cols-2 gap-2">
+                              <Button
+                                onClick={() => bookSlotMutation.mutate({ slot })}
+                                disabled={bookSlotMutation.isPending}
+                                className="bg-gradient-to-r from-purple-500 to-pink-500 text-white"
+                              >
+                                {t.bookNow}
+                              </Button>
+                              {slot.allows_alternatives && (
+                                <Button
+                                  onClick={() => handleProposeAlternative(slot)}
+                                  variant="outline"
+                                  className="border-purple-300"
+                                >
+                                  <Edit2 className="w-4 h-4 mr-2" />
+                                  {t.proposeAlternative}
+                                </Button>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      )}
+
+                      {slot.is_booked && slot.custom_time_proposed && (
+                        <div className="mt-3 p-3 bg-yellow-50 rounded-lg border border-yellow-200">
+                          <p className="text-xs text-yellow-700">
+                            ⏱️ {t.awaitingConfirmation}: {format(parseISO(slot.custom_time_proposed), 'PPP HH:mm', { locale })}
+                          </p>
+                        </div>
                       )}
                     </CardContent>
                   </Card>

@@ -1,187 +1,153 @@
-import React, { useState, useEffect } from "react";
-import { base44 } from "@/api/base44Client";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import React, { useState } from "react";
 import { Textarea } from "@/components/ui/textarea";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { Plus, X, Sparkles } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { X, Shield } from "lucide-react";
+import { useEncryption } from "../security/useEncryption";
 
 const translations = {
   fr: {
     notes: "Notes personnelles",
-    placeholder: "Qu'est-ce qui influence votre humeur aujourd'hui ?",
-    activities: "Activités du jour",
+    notesPlaceholder: "Comment vous sentez-vous ? Qu'est-ce qui a influencé votre humeur ?",
+    activities: "Activités",
+    activitiesPlaceholder: "Ex: sport, travail, sortie...",
+    add: "Ajouter",
     triggers: "Déclencheurs",
-    addActivity: "Ajouter une activité",
-    addTrigger: "Ajouter un déclencheur",
-    activityPlaceholder: "ex: sport, lecture, travail...",
-    triggerPlaceholder: "ex: stress au travail, manque de sommeil...",
-    pointsAwarded: "+10 points gagnés !"
+    triggersPlaceholder: "Ex: stress, conflit, fatigue...",
+    encrypted: "Notes cryptées",
+    encryptionEnabled: "Vos notes seront cryptées pour plus de confidentialité"
   },
   en: {
     notes: "Personal notes",
-    placeholder: "What's affecting your mood today?",
-    activities: "Today's activities",
+    notesPlaceholder: "How are you feeling? What influenced your mood?",
+    activities: "Activities",
+    activitiesPlaceholder: "Ex: exercise, work, outing...",
+    add: "Add",
     triggers: "Triggers",
-    addActivity: "Add activity",
-    addTrigger: "Add trigger",
-    activityPlaceholder: "e.g., exercise, reading, work...",
-    triggerPlaceholder: "e.g., work stress, lack of sleep...",
-    pointsAwarded: "+10 points earned!"
+    triggersPlaceholder: "Ex: stress, conflict, fatigue...",
+    encrypted: "Encrypted notes",
+    encryptionEnabled: "Your notes will be encrypted for privacy"
   }
 };
 
-export default function MoodNotes({ notes, activities, triggers, onChange, language }) {
-  const [newActivity, setNewActivity] = useState("");
-  const [newTrigger, setNewTrigger] = useState("");
-  const [pointsAwarded, setPointsAwarded] = useState(false);
-  const queryClient = useQueryClient();
+export default function MoodNotes({ notes, activities, triggers, onChange, language, userEmail }) {
+  const [activityInput, setActivityInput] = useState("");
+  const [triggerInput, setTriggerInput] = useState("");
+  const { isInitialized } = useEncryption(userEmail);
   const t = translations[language];
 
-  const awardPointsMutation = useMutation({
-    mutationFn: async () => {
-      const progress = await base44.entities.UserProgress.list();
-      if (progress.length > 0) {
-        await base44.entities.UserProgress.update(progress[0].id, {
-          total_points: (progress[0].total_points || 0) + 10
-        });
-      }
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['userProgress'] });
-      setPointsAwarded(true);
-      setTimeout(() => setPointsAwarded(false), 3000);
-    },
-  });
-
-  // Award points on first daily mood log
-  useEffect(() => {
-    const checkAndAwardPoints = async () => {
-      const today = new Date().toISOString().split('T')[0];
-      const pointsAwardedToday = localStorage.getItem(`mood_points_${today}`);
-      
-      if (!pointsAwardedToday && notes) {
-        awardPointsMutation.mutate();
-        localStorage.setItem(`mood_points_${today}`, 'true');
-      }
-    };
-
-    if (notes) {
-      checkAndAwardPoints();
-    }
-  }, [notes]);
-
-  const handleAddActivity = () => {
-    if (newActivity.trim()) {
-      onChange('activities', [...(activities || []), newActivity.trim()]);
-      setNewActivity("");
+  const handleAddActivity = (e) => {
+    e.preventDefault();
+    if (activityInput.trim()) {
+      onChange('activities', [...(activities || []), activityInput.trim()]);
+      setActivityInput("");
     }
   };
 
-  const handleAddTrigger = () => {
-    if (newTrigger.trim()) {
-      onChange('triggers', [...(triggers || []), newTrigger.trim()]);
-      setNewTrigger("");
+  const handleAddTrigger = (e) => {
+    e.preventDefault();
+    if (triggerInput.trim()) {
+      onChange('triggers', [...(triggers || []), triggerInput.trim()]);
+      setTriggerInput("");
     }
   };
 
   const handleRemoveActivity = (index) => {
-    const updated = [...(activities || [])];
-    updated.splice(index, 1);
-    onChange('activities', updated);
+    const newActivities = activities.filter((_, i) => i !== index);
+    onChange('activities', newActivities);
   };
 
   const handleRemoveTrigger = (index) => {
-    const updated = [...(triggers || [])];
-    updated.splice(index, 1);
-    onChange('triggers', updated);
+    const newTriggers = triggers.filter((_, i) => i !== index);
+    onChange('triggers', newTriggers);
   };
 
   return (
     <div className="space-y-6">
-      {/* Notes */}
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-2">
-          {t.notes}
-        </label>
+        <div className="flex items-center justify-between mb-2">
+          <label className="text-sm font-medium text-gray-700">
+            {t.notes}
+          </label>
+          {isInitialized && (
+            <Badge className="bg-green-100 text-green-800 text-xs">
+              <Shield className="w-3 h-3 mr-1" />
+              {t.encrypted}
+            </Badge>
+          )}
+        </div>
+        {isInitialized && (
+          <p className="text-xs text-green-600 mb-2">{t.encryptionEnabled}</p>
+        )}
         <Textarea
           value={notes || ""}
           onChange={(e) => onChange('notes', e.target.value)}
-          placeholder={t.placeholder}
+          placeholder={t.notesPlaceholder}
           className="min-h-[120px]"
         />
       </div>
 
-      {/* Activities */}
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-2">
+        <label className="text-sm font-medium text-gray-700 mb-2 block">
           {t.activities}
         </label>
-        <div className="flex gap-2 mb-3">
+        <form onSubmit={handleAddActivity} className="flex gap-2 mb-2">
           <Input
-            value={newActivity}
-            onChange={(e) => setNewActivity(e.target.value)}
-            placeholder={t.activityPlaceholder}
-            onKeyDown={(e) => e.key === 'Enter' && handleAddActivity()}
+            value={activityInput}
+            onChange={(e) => setActivityInput(e.target.value)}
+            placeholder={t.activitiesPlaceholder}
+            className="flex-1"
           />
-          <Button onClick={handleAddActivity} size="icon" variant="outline">
-            <Plus className="w-4 h-4" />
-          </Button>
-        </div>
+          <button
+            type="submit"
+            className="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors"
+          >
+            {t.add}
+          </button>
+        </form>
         <div className="flex flex-wrap gap-2">
           {activities?.map((activity, index) => (
-            <Badge key={index} variant="secondary" className="pr-1">
+            <Badge key={index} variant="secondary" className="gap-2">
               {activity}
-              <button
+              <X
+                className="w-3 h-3 cursor-pointer hover:text-red-500"
                 onClick={() => handleRemoveActivity(index)}
-                className="ml-2 hover:bg-gray-300 rounded-full p-0.5"
-              >
-                <X className="w-3 h-3" />
-              </button>
+              />
             </Badge>
           ))}
         </div>
       </div>
 
-      {/* Triggers */}
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-2">
+        <label className="text-sm font-medium text-gray-700 mb-2 block">
           {t.triggers}
         </label>
-        <div className="flex gap-2 mb-3">
+        <form onSubmit={handleAddTrigger} className="flex gap-2 mb-2">
           <Input
-            value={newTrigger}
-            onChange={(e) => setNewTrigger(e.target.value)}
-            placeholder={t.triggerPlaceholder}
-            onKeyDown={(e) => e.key === 'Enter' && handleAddTrigger()}
+            value={triggerInput}
+            onChange={(e) => setTriggerInput(e.target.value)}
+            placeholder={t.triggersPlaceholder}
+            className="flex-1"
           />
-          <Button onClick={handleAddTrigger} size="icon" variant="outline">
-            <Plus className="w-4 h-4" />
-          </Button>
-        </div>
+          <button
+            type="submit"
+            className="px-4 py-2 bg-orange-500 text-white rounded-lg hover:bg-orange-600 transition-colors"
+          >
+            {t.add}
+          </button>
+        </form>
         <div className="flex flex-wrap gap-2">
           {triggers?.map((trigger, index) => (
-            <Badge key={index} variant="destructive" className="pr-1">
+            <Badge key={index} className="bg-orange-100 text-orange-800 gap-2">
               {trigger}
-              <button
+              <X
+                className="w-3 h-3 cursor-pointer hover:text-red-500"
                 onClick={() => handleRemoveTrigger(index)}
-                className="ml-2 hover:bg-red-700 rounded-full p-0.5"
-              >
-                <X className="w-3 h-3" />
-              </button>
+              />
             </Badge>
           ))}
         </div>
       </div>
-
-      {/* Points Notification */}
-      {pointsAwarded && (
-        <div className="flex items-center gap-2 p-3 bg-gradient-to-r from-yellow-50 to-orange-50 border border-yellow-200 rounded-xl">
-          <Sparkles className="w-5 h-5 text-yellow-600" />
-          <span className="text-sm font-medium text-yellow-800">{t.pointsAwarded}</span>
-        </div>
-      )}
     </div>
   );
 }
