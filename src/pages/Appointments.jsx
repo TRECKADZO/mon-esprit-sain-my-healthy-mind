@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -120,19 +121,11 @@ export default function Appointments() {
     .sort((a, b) => new Date(b.appointment_date) - new Date(a.appointment_date));
 
   const handleCancelAppointment = (appointment) => {
-    updateAppointmentMutation.mutate({
-      id: appointment.id,
-      data: {
-        status: 'cancelled',
-        cancelled_by: user?.email,
-        cancellation_reason: 'Cancelled by user'
-      }
-    });
+    // Handled by CancelModal
   };
 
   const handleReschedule = (appointment) => {
-    // TODO: Implement reschedule logic
-    console.log('Reschedule:', appointment);
+    // Handled by RescheduleModal
   };
 
   return (
@@ -203,6 +196,7 @@ export default function Appointments() {
                     onReschedule={handleReschedule}
                     language={language}
                     userType={user?.profile_type}
+                    user={user}
                   />
                 ))}
               </div>
@@ -226,6 +220,7 @@ export default function Appointments() {
                     index={index}
                     language={language}
                     userType={user?.profile_type}
+                    user={user}
                     isPast
                   />
                 ))}
@@ -250,6 +245,7 @@ export default function Appointments() {
                     index={index}
                     language={language}
                     userType={user?.profile_type}
+                    user={user}
                     isCancelled
                   />
                 ))}

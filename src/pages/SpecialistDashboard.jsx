@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
@@ -8,6 +9,9 @@ import UpcomingAppointments from "../components/specialist/UpcomingAppointments"
 import PatientInvitations from "../components/specialist/PatientInvitations";
 import PracticeStats from "../components/specialist/PracticeStats";
 import AvailabilityCalendar from "../components/specialist/AvailabilityCalendar";
+import PatientManagement from "../components/specialist/PatientManagement";
+import PerformanceAnalytics from "../components/specialist/PerformanceAnalytics";
+import ReminderSettings from "../components/specialist/ReminderSettings";
 
 const translations = {
   fr: {
@@ -242,23 +246,45 @@ export default function SpecialistDashboard() {
           </CardContent>
         </Card>
 
+        {/* Performance Analytics */}
+        <div className="mb-8">
+          <PerformanceAnalytics
+            appointments={appointments}
+            patients={activePatients}
+            therapistProfile={therapistProfile[0]}
+            language={language}
+          />
+        </div>
+
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2 space-y-6">
             <UpcomingAppointments 
               appointments={upcomingAppointments}
               language={language}
             />
-            <AvailabilityCalendar 
-              therapistProfile={therapistProfile[0]}
+            
+            <PatientManagement
               language={language}
+              specialistEmail={user?.email}
             />
           </div>
 
           <div className="space-y-6">
+            <ReminderSettings
+              therapistProfile={therapistProfile[0]}
+              language={language}
+            />
+            
             <PatientInvitations 
               invitations={pendingInvitations}
               language={language}
             />
+            
+            <AvailabilityCalendar 
+              therapistProfile={therapistProfile[0]}
+              language={language}
+            />
+            
             <PracticeStats 
               appointments={appointments}
               patients={activePatients}
