@@ -19,8 +19,10 @@ import {
   Home,
   DollarSign,
   Sparkles,
-  BarChart3, // Added BarChart3 icon
-  Briefcase // Added Briefcase icon
+  BarChart3,
+  Briefcase,
+  Calendar, // Added Calendar icon
+  Bell // Added Bell icon
 } from "lucide-react";
 import {
   Sidebar,
@@ -37,6 +39,7 @@ import {
   SidebarTrigger,
 } from "@/components/ui/sidebar";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge"; // Added Badge import
 import ChatBot from "@/components/chatbot/ChatBot";
 
 const translations = {
@@ -53,8 +56,10 @@ const translations = {
     goals: "Objectifs",
     community: "Communauté",
     treatmentPlans: "Plans de traitement",
-    analytics: "Analyse", // New translation key
-    specialistDash: "Mon cabinet", // New translation key
+    analytics: "Analyse",
+    specialistDash: "Mon cabinet",
+    messages: "Messages", // New translation key
+    appointments: "Rendez-vous", // New translation key
     settings: "Paramètres",
     logout: "Déconnexion",
     home: "Accueil",
@@ -73,8 +78,10 @@ const translations = {
     goals: "Goals",
     community: "Community",
     treatmentPlans: "Treatment Plans",
-    analytics: "Analytics", // New translation key
-    specialistDash: "My Practice", // New translation key
+    analytics: "Analytics",
+    specialistDash: "My Practice",
+    messages: "Messages", // New translation key
+    appointments: "Appointments", // New translation key
     settings: "Settings",
     logout: "Logout",
     home: "Home",
@@ -85,7 +92,8 @@ const translations = {
 export default function Layout({ children, currentPageName }) {
   const location = useLocation();
   const [language, setLanguage] = useState("fr");
-  const [user, setUser] = useState(null); // Added user state
+  const [user, setUser] = useState(null);
+  const [unreadCount, setUnreadCount] = useState(0); // Added unreadCount state
   const t = translations[language];
 
   useEffect(() => {
@@ -95,12 +103,11 @@ export default function Layout({ children, currentPageName }) {
         setUser(currentUser);
       } catch (error) {
         console.error("Error loading user:", error);
-        // Optionally handle cases where user is not logged in or cannot be fetched
         setUser(null); // Ensure user is null if error occurs
       }
     };
     loadUser();
-  }, []); // Empty dependency array means this runs once on mount
+  }, []);
 
   useEffect(() => {
     const loadLanguage = async () => {
@@ -115,6 +122,37 @@ export default function Layout({ children, currentPageName }) {
     };
     loadLanguage();
   }, []);
+
+  // Load unread message count
+  useEffect(() => {
+    const loadUnreadCount = async () => {
+      // Ensure user and email are available before trying to load conversations
+      if (!user?.email) {
+        setUnreadCount(0); // Reset count if user is not logged in or email is missing
+        return;
+      }
+      try {
+        const conversations = await base44.entities.Conversation.list();
+        const userConversations = conversations.filter(c =>
+          c.patient_email === user.email || c.specialist_email === user.email
+        );
+        const isPatient = user.profile_type === 'patient';
+        const total = userConversations.reduce((sum, conv) => {
+          return sum + (isPatient ? conv.unread_count_patient : conv.unread_count_specialist);
+        }, 0);
+        setUnreadCount(total);
+      } catch (error) {
+        console.error("Error loading unread count:", error);
+      }
+    };
+
+    // Load immediately on mount and when user changes
+    loadUnreadCount();
+
+    // Refresh every 10 seconds
+    const interval = setInterval(loadUnreadCount, 10000);
+    return () => clearInterval(interval); // Cleanup on unmount
+  }, [user]); // Rerun when user object changes
 
   const toggleLanguage = async () => {
     const newLang = language === "fr" ? "en" : "fr";
@@ -146,13 +184,26 @@ export default function Layout({ children, currentPageName }) {
       title: t.dashboard,
       url: createPageUrl("Dashboard"),
       icon: LayoutDashboard,
-      show: !isSpecialist // Show for patients and general users
+      show: true // Changed from !isSpecialist to true
     },
     {
       title: t.specialistDash,
       url: createPageUrl("SpecialistDashboard"),
       icon: Briefcase,
       show: isSpecialist
+    },
+    {
+      title: t.messages,
+      url: createPageUrl("Messages"),
+      icon: MessageCircle,
+      show: true,
+      badge: unreadCount // Added badge with unreadCount
+    },
+    {
+      title: t.appointments,
+      url: createPageUrl("Appointments"),
+      icon: Calendar,
+      show: true
     },
     {
       title: t.moodJournal,
@@ -274,7 +325,14 @@ export default function Layout({ children, currentPageName }) {
                         }`}
                       >
                         <Link to={item.url} className="flex items-center gap-3 px-4 py-3">
-                          <item.icon className="w-5 h-5" />
+                          <div className="relative">
+                            <item.icon className="w-5 h-5" />
+                            {item.badge > 0 && (
+                              <span className="absolute -top-2 -right-2 w-5 h-5 bg-red-500 text-white text-xs rounded-full flex items-center justify-center">
+                                {item.badge > 9 ? '9+' : item.badge}
+                              </span>
+                            )}
+                          </div>
                           <span className="font-medium">{item.title}</span>
                         </Link>
                       </SidebarMenuButton>
@@ -314,6 +372,14 @@ export default function Layout({ children, currentPageName }) {
                 <Menu className="w-5 h-5" />
               </SidebarTrigger>
               <h1 className="text-xl font-bold">{t.appTitle}</h1>
+              {unreadCount > 0 && (
+                <div className="ml-auto flex items-center gap-2">
+                  <Bell className="w-5 h-5 text-gray-600" />
+                  <Badge className="bg-red-500 text-white min-w-[24px] h-[24px] flex items-center justify-center px-1">
+                    {unreadCount > 99 ? '99+' : unreadCount}
+                  </Badge>
+                </div>
+              )}
             </div>
           </header>
 

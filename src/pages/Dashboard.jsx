@@ -12,6 +12,7 @@ import RecentActivity from "../components/dashboard/RecentActivity";
 import OnboardingTour from "../components/onboarding/OnboardingTour";
 import ProgressTracking from "../components/dashboard/ProgressTracking";
 import GamificationWidget from "../components/gamification/GamificationWidget";
+import BadgeShowcase from "../components/gamification/BadgeShowcase"; // Added import
 import CurrentPlan from "../components/treatment/CurrentPlan";
 import ProfileTypeSelector from "../components/onboarding/ProfileTypeSelector";
 import PatientProfileSetup from "../components/onboarding/PatientProfileSetup";
@@ -70,6 +71,12 @@ export default function Dashboard() {
   const { data: treatmentPlans } = useQuery({
     queryKey: ['treatmentPlans'],
     queryFn: () => base44.entities.TreatmentPlan.list('-created_date'),
+    initialData: [],
+  });
+
+  const { data: userProgress } = useQuery({ // Added new useQuery
+    queryKey: ['userProgress'],
+    queryFn: () => base44.entities.UserProgress.list(),
     initialData: [],
   });
 
@@ -137,6 +144,7 @@ export default function Dashboard() {
   const wellnessScore = getAverageWellnessScore();
   const activePlan = treatmentPlans.find(plan => plan.status === 'active');
   const isPatient = user?.profile_type === 'patient';
+  const currentProgress = userProgress[0]; // Added new variable
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-teal-50 to-purple-50 p-4 md:p-8">
@@ -210,6 +218,12 @@ export default function Dashboard() {
               sessions={sessions}
               language={language} 
             />
+            {isPatient && ( // Conditional rendering for BadgeShowcase
+              <BadgeShowcase 
+                language={language}
+                userProgress={currentProgress}
+              />
+            )}
             <WellnessChart moodEntries={moodEntries} language={language} />
             <MoodOverview moodEntries={moodEntries} language={language} />
           </div>
