@@ -9,7 +9,6 @@ import {
   BookOpen,
   Stethoscope,
   Phone,
-  Settings,
   Menu,
   Globe,
   LogOut,
@@ -24,7 +23,8 @@ import {
   Bell,
   User,
   Users,
-  Bot
+  Bot,
+  X
 } from "lucide-react";
 import {
   Sidebar,
@@ -43,11 +43,12 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import ChatBotEnhanced from "@/components/chatbot/ChatBotEnhanced";
+import { motion, AnimatePresence } from "framer-motion";
 
 const translations = {
   fr: {
     appTitle: "Mon Esprit Sain",
-    appSubtitle: "Votre bien-être mental",
+    appSubtitle: "Votre bien-être",
     navigation: "Navigation",
     dashboard: "Tableau de bord",
     portal: "Mon Portail",
@@ -58,22 +59,23 @@ const translations = {
     emergency: "Urgence",
     goals: "Objectifs",
     community: "Communauté",
-    treatmentPlans: "Plans de traitement",
+    treatmentPlans: "Plans",
     analytics: "Analyse",
-    specialistDash: "Mon cabinet",
+    specialistDash: "Cabinet",
     messages: "Messages",
-    appointments: "Rendez-vous",
-    settings: "Paramètres",
+    appointments: "RDV",
     logout: "Déconnexion",
     home: "Accueil",
     pricing: "Tarifs",
     pathways: "Parcours",
     collaboration: "Collaboration",
-    aiAssistant: "Assistant IA"
+    aiAssistant: "Assistant IA",
+    moodInsights: "Insights Humeur",
+    communityHub: "Centre Communauté"
   },
   en: {
     appTitle: "My Healthy Mind",
-    appSubtitle: "Your mental wellness",
+    appSubtitle: "Your wellness",
     navigation: "Navigation",
     dashboard: "Dashboard",
     portal: "My Portal",
@@ -84,18 +86,19 @@ const translations = {
     emergency: "Emergency",
     goals: "Goals",
     community: "Community",
-    treatmentPlans: "Treatment Plans",
+    treatmentPlans: "Plans",
     analytics: "Analytics",
-    specialistDash: "My Practice",
+    specialistDash: "Practice",
     messages: "Messages",
     appointments: "Appointments",
-    settings: "Settings",
     logout: "Logout",
     home: "Home",
     pricing: "Pricing",
     pathways: "Pathways",
     collaboration: "Collaboration",
-    aiAssistant: "AI Assistant"
+    aiAssistant: "AI Assistant",
+    moodInsights: "Mood Insights",
+    communityHub: "Community Hub"
   }
 };
 
@@ -104,6 +107,7 @@ export default function Layout({ children, currentPageName }) {
   const [language, setLanguage] = useState("fr");
   const [user, setUser] = useState(null);
   const [unreadCount, setUnreadCount] = useState(0);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const t = translations[language];
 
   useEffect(() => {
@@ -236,6 +240,12 @@ export default function Layout({ children, currentPageName }) {
       show: isPatient
     },
     {
+      title: t.moodInsights,
+      url: createPageUrl("MoodInsights"),
+      icon: Brain,
+      show: isPatient
+    },
+    {
       title: t.assessments,
       url: createPageUrl("Assessments"),
       icon: ClipboardCheck,
@@ -284,6 +294,12 @@ export default function Layout({ children, currentPageName }) {
       show: true
     },
     {
+      title: t.communityHub,
+      url: createPageUrl("CommunityHub"),
+      icon: Users,
+      show: true
+    },
+    {
       title: t.emergency,
       url: createPageUrl("Emergency"),
       icon: Phone,
@@ -313,6 +329,8 @@ export default function Layout({ children, currentPageName }) {
 
         body {
           font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+          -webkit-font-smoothing: antialiased;
+          -moz-osx-font-smoothing: grayscale;
         }
 
         .gradient-bg {
@@ -323,23 +341,35 @@ export default function Layout({ children, currentPageName }) {
           background: rgba(255, 255, 255, 0.9);
           backdrop-filter: blur(10px);
         }
+
+        /* Mobile optimizations */
+        @media (max-width: 768px) {
+          * {
+            -webkit-tap-highlight-color: transparent;
+          }
+          
+          input, textarea, button {
+            font-size: 16px !important;
+          }
+        }
       `}</style>
 
       <div className="min-h-screen flex w-full bg-gray-50">
-        <Sidebar className="border-r border-gray-200">
-          <SidebarHeader className="border-b border-gray-200 p-6">
+        {/* Desktop Sidebar */}
+        <Sidebar className="border-r border-gray-200 hidden md:block">
+          <SidebarHeader className="border-b border-gray-200 p-4 lg:p-6">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 gradient-bg rounded-2xl flex items-center justify-center shadow-lg">
-                <Heart className="w-6 h-6 text-white" />
+              <div className="w-10 h-10 lg:w-12 lg:h-12 gradient-bg rounded-2xl flex items-center justify-center shadow-lg">
+                <Heart className="w-5 h-5 lg:w-6 lg:h-6 text-white" />
               </div>
               <div>
-                <h2 className="font-bold text-lg text-gray-900">{t.appTitle}</h2>
+                <h2 className="font-bold text-base lg:text-lg text-gray-900">{t.appTitle}</h2>
                 <p className="text-xs text-gray-500">{t.appSubtitle}</p>
               </div>
             </div>
           </SidebarHeader>
 
-          <SidebarContent className="p-3">
+          <SidebarContent className="p-2 lg:p-3">
             <SidebarGroup>
               <SidebarGroupLabel className="text-xs font-semibold text-gray-500 uppercase tracking-wider px-3 py-2 mb-1">
                 {t.navigation}
@@ -354,11 +384,11 @@ export default function Layout({ children, currentPageName }) {
                           location.pathname === item.url ? 'bg-gradient-to-r from-blue-50 to-teal-50 text-blue-700 shadow-sm' : ''
                         }`}
                       >
-                        <Link to={item.url} className="flex items-center gap-3 px-4 py-3">
+                        <Link to={item.url} className="flex items-center gap-3 px-3 lg:px-4 py-2 lg:py-3">
                           <div className="relative">
-                            <item.icon className="w-5 h-5" />
+                            <item.icon className="w-4 h-4 lg:w-5 lg:h-5" />
                             {typeof item.badge === 'number' && item.badge > 0 && (
-                              <span className="absolute -top-2 -right-2 w-5 h-5 bg-red-500 text-white text-xs rounded-full flex items-center justify-center">
+                              <span className="absolute -top-2 -right-2 w-4 h-4 lg:w-5 lg:h-5 bg-red-500 text-white text-xs rounded-full flex items-center justify-center">
                                 {item.badge > 9 ? '9+' : item.badge}
                               </span>
                             )}
@@ -368,7 +398,7 @@ export default function Layout({ children, currentPageName }) {
                               </span>
                             )}
                           </div>
-                          <span className="font-medium">{item.title}</span>
+                          <span className="font-medium text-sm lg:text-base">{item.title}</span>
                         </Link>
                       </SidebarMenuButton>
                     </SidebarMenuItem>
@@ -378,12 +408,12 @@ export default function Layout({ children, currentPageName }) {
             </SidebarGroup>
           </SidebarContent>
 
-          <SidebarFooter className="border-t border-gray-200 p-4 space-y-3">
+          <SidebarFooter className="border-t border-gray-200 p-3 lg:p-4 space-y-2 lg:space-y-3">
             <Button
               variant="outline"
               size="sm"
               onClick={toggleLanguage}
-              className="w-full justify-start gap-2"
+              className="w-full justify-start gap-2 text-sm"
             >
               <Globe className="w-4 h-4" />
               {language === "fr" ? "English" : "Français"}
@@ -392,7 +422,7 @@ export default function Layout({ children, currentPageName }) {
               variant="ghost"
               size="sm"
               onClick={() => base44.auth.logout()}
-              className="w-full justify-start gap-2 text-gray-600 hover:text-red-600"
+              className="w-full justify-start gap-2 text-gray-600 hover:text-red-600 text-sm"
             >
               <LogOut className="w-4 h-4" />
               {t.logout}
@@ -401,22 +431,130 @@ export default function Layout({ children, currentPageName }) {
         </Sidebar>
 
         <main className="flex-1 flex flex-col overflow-hidden">
-          <header className="bg-white border-b border-gray-200 px-6 py-4 md:hidden glass-effect">
-            <div className="flex items-center gap-4">
-              <SidebarTrigger className="hover:bg-gray-100 p-2 rounded-lg transition-colors duration-200">
-                <Menu className="w-5 h-5" />
-              </SidebarTrigger>
-              <h1 className="text-xl font-bold">{t.appTitle}</h1>
-              {unreadCount > 0 && (
-                <div className="ml-auto flex items-center gap-2">
-                  <Bell className="w-5 h-5 text-gray-600" />
-                  <Badge className="bg-red-500 text-white min-w-[24px] h-[24px] flex items-center justify-center px-1">
-                    {unreadCount > 99 ? '99+' : unreadCount}
-                  </Badge>
+          {/* Mobile Header */}
+          <header className="bg-white border-b border-gray-200 px-4 py-3 md:hidden glass-effect sticky top-0 z-20">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <button 
+                  onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                  className="hover:bg-gray-100 p-2 rounded-lg transition-colors active:scale-95"
+                >
+                  <Menu className="w-5 h-5" />
+                </button>
+                <div className="flex items-center gap-2">
+                  <div className="w-8 h-8 gradient-bg rounded-xl flex items-center justify-center">
+                    <Heart className="w-4 h-4 text-white" />
+                  </div>
+                  <h1 className="text-base font-bold text-gray-900">{t.appTitle}</h1>
                 </div>
+              </div>
+              {unreadCount > 0 && (
+                <Badge className="bg-red-500 text-white min-w-[24px] h-[24px] flex items-center justify-center px-1 text-xs">
+                  {unreadCount > 99 ? '99+' : unreadCount}
+                </Badge>
               )}
             </div>
           </header>
+
+          {/* Mobile Menu Overlay */}
+          <AnimatePresence>
+            {mobileMenuOpen && (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                className="fixed inset-0 bg-black/50 z-50 md:hidden"
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                <motion.div
+                  initial={{ x: -300 }}
+                  animate={{ x: 0 }}
+                  exit={{ x: -300 }}
+                  className="bg-white h-full w-80 shadow-2xl overflow-y-auto"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  {/* Mobile Menu Header */}
+                  <div className="p-4 border-b flex items-center justify-between sticky top-0 bg-white z-10">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 gradient-bg rounded-xl flex items-center justify-center">
+                        <Heart className="w-5 h-5 text-white" />
+                      </div>
+                      <div>
+                        <h2 className="font-bold text-base">{t.appTitle}</h2>
+                        <p className="text-xs text-gray-500">{t.appSubtitle}</p>
+                      </div>
+                    </div>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="h-8 w-8"
+                    >
+                      <X className="w-5 h-5" />
+                    </Button>
+                  </div>
+
+                  {/* Mobile Menu Items */}
+                  <div className="p-3">
+                    <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider px-3 py-2">
+                      {t.navigation}
+                    </p>
+                    <div className="space-y-1">
+                      {navigationItems.map((item) => (
+                        <Link
+                          key={item.title}
+                          to={item.url}
+                          onClick={() => setMobileMenuOpen(false)}
+                          className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all active:scale-95 ${
+                            location.pathname === item.url 
+                              ? 'bg-gradient-to-r from-blue-50 to-teal-50 text-blue-700 shadow-sm' 
+                              : 'hover:bg-gray-50'
+                          }`}
+                        >
+                          <div className="relative">
+                            <item.icon className="w-5 h-5" />
+                            {typeof item.badge === 'number' && item.badge > 0 && (
+                              <span className="absolute -top-2 -right-2 w-5 h-5 bg-red-500 text-white text-xs rounded-full flex items-center justify-center">
+                                {item.badge > 9 ? '9+' : item.badge}
+                              </span>
+                            )}
+                            {item.badge === "NEW" && (
+                              <span className="absolute -top-2 -right-2 px-1.5 py-0.5 bg-green-500 text-white text-xs rounded-full">
+                                NEW
+                              </span>
+                            )}
+                          </div>
+                          <span className="font-medium text-sm">{item.title}</span>
+                        </Link>
+                      ))}
+                    </div>
+
+                    {/* Mobile Menu Footer */}
+                    <div className="mt-6 pt-6 border-t space-y-2">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={toggleLanguage}
+                        className="w-full justify-start gap-2"
+                      >
+                        <Globe className="w-4 h-4" />
+                        {language === "fr" ? "English" : "Français"}
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => base44.auth.logout()}
+                        className="w-full justify-start gap-2 text-gray-600 hover:text-red-600"
+                      >
+                        <LogOut className="w-4 h-4" />
+                        {t.logout}
+                      </Button>
+                    </div>
+                  </div>
+                </motion.div>
+              </motion.div>
+            )}
+          </AnimatePresence>
 
           <div className="flex-1 overflow-auto bg-gray-50">
             {children}
