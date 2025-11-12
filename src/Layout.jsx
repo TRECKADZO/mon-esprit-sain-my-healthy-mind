@@ -1,8 +1,9 @@
-
 import React, { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import { base44 } from "@/api/base44Client";
+import PWAInstallPrompt from "@/components/pwa/PWAInstallPrompt";
+import PWAUpdateNotification from "@/components/pwa/PWAUpdateNotification";
 import {
   LayoutDashboard,
   Heart,
@@ -567,6 +568,9 @@ export default function Layout({ children, currentPageName }) {
       </div>
 
       {currentPageName !== "AIAssistant" && <ChatBotEnhanced language={language} />}
+      
+      <PWAInstallPrompt language={language} />
+      <PWAUpdateNotification language={language} />
     </SidebarProvider>
   );
 }
