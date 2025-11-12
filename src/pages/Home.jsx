@@ -232,6 +232,14 @@ export default function Home() {
     return () => clearInterval(interval);
   }, []);
 
+  const handleLogin = async () => {
+    try {
+      await base44.auth.redirectToLogin(createPageUrl("Dashboard"));
+    } catch (error) {
+      console.error("Login error:", error);
+    }
+  };
+
   const features = [
     { icon: Video, title: t.feature1.title, description: t.feature1.description, color: "blue" },
     { icon: Heart, title: t.feature2.title, description: t.feature2.description, color: "pink" },
@@ -262,10 +270,10 @@ export default function Home() {
               <Link to={createPageUrl("Pricing")} className="text-gray-700 hover:text-blue-600 font-medium">
                 {t.pricing}
               </Link>
-              <Button onClick={() => base44.auth.redirectToLogin()} variant="outline">
+              <Button onClick={handleLogin} variant="outline">
                 {t.login}
               </Button>
-              <Button onClick={() => base44.auth.redirectToLogin()} className="bg-gradient-to-r from-blue-500 to-cyan-500 hover:opacity-90 text-white">
+              <Button onClick={handleLogin} className="bg-gradient-to-r from-blue-500 to-cyan-500 hover:opacity-90 text-white">
                 {t.cta}
               </Button>
             </div>
@@ -290,10 +298,10 @@ export default function Home() {
                 <Link to={createPageUrl("Pricing")} className="block py-2 text-gray-700">
                   {t.pricing}
                 </Link>
-                <Button onClick={() => base44.auth.redirectToLogin()} variant="outline" className="w-full">
+                <Button onClick={handleLogin} variant="outline" className="w-full">
                   {t.login}
                 </Button>
-                <Button onClick={() => base44.auth.redirectToLogin()} className="w-full bg-gradient-to-r from-blue-500 to-cyan-500 text-white">
+                <Button onClick={handleLogin} className="w-full bg-gradient-to-r from-blue-500 to-cyan-500 text-white">
                   {t.cta}
                 </Button>
               </div>
@@ -315,7 +323,7 @@ export default function Home() {
               </p>
               <div className="flex flex-col sm:flex-row gap-4">
                 <Button 
-                  onClick={() => base44.auth.redirectToLogin()}
+                  onClick={handleLogin}
                   size="lg"
                   className="bg-gradient-to-r from-blue-500 to-cyan-500 hover:opacity-90 text-white text-lg px-8 py-6"
                 >
@@ -323,7 +331,7 @@ export default function Home() {
                   <ArrowRight className="w-5 h-5 ml-2" />
                 </Button>
                 <Button 
-                  onClick={() => base44.auth.redirectToLogin()}
+                  onClick={handleLogin}
                   variant="outline"
                   size="lg"
                   className="text-lg px-8 py-6"
@@ -521,7 +529,7 @@ export default function Home() {
             {t.ctaText}
           </p>
           <Button 
-            onClick={() => base44.auth.redirectToLogin()}
+            onClick={handleLogin}
             size="lg" 
             className="bg-white text-blue-600 hover:bg-gray-100 text-lg px-8 py-6 shadow-2xl"
           >

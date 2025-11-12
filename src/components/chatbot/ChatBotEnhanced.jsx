@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
@@ -20,7 +20,10 @@ import {
   Target,
   Wind,
   Play,
-  Pause
+  Pause,
+  Mic,
+  MicOff,
+  Volume2
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -28,6 +31,7 @@ const translations = {
   fr: {
     greeting: "Bonjour! Je suis votre coach bien-être IA. Comment puis-je vous aider aujourd'hui?",
     placeholder: "Posez-moi une question...",
+    placeholderVoice: "🎤 Parlez ou écrivez...",
     exampleQuestions: [
       "✨ Résumé de ma semaine",
       "🎯 Mes progrès",
@@ -37,15 +41,19 @@ const translations = {
       "📊 Sur quoi me concentrer?"
     ],
     analyzing: "Analyse en cours...",
+    listening: "🎤 À l'écoute...",
+    processing: "Traitement...",
     weeklyReport: "📊 Rapport Hebdomadaire",
     resources: "📚 Ressources Recommandées",
     exercise: "🌬️ Exercice",
     meditation: "🧘 Méditation",
-    focusAreas: "🎯 Zones de Focus"
+    focusAreas: "🎯 Zones de Focus",
+    voiceNotSupported: "Vocal non supporté par votre navigateur"
   },
   en: {
     greeting: "Hello! I'm your AI wellness coach. How can I help you today?",
     placeholder: "Ask me a question...",
+    placeholderVoice: "🎤 Speak or type...",
     exampleQuestions: [
       "✨ Weekly summary",
       "🎯 My progress",
@@ -55,11 +63,14 @@ const translations = {
       "📊 What to focus on?"
     ],
     analyzing: "Analyzing...",
+    listening: "🎤 Listening...",
+    processing: "Processing...",
     weeklyReport: "📊 Weekly Report",
     resources: "📚 Recommended Resources",
     exercise: "🌬️ Exercise",
     meditation: "🧘 Meditation",
-    focusAreas: "🎯 Focus Areas"
+    focusAreas: "🎯 Focus Areas",
+    voiceNotSupported: "Voice not supported by your browser"
   }
 };
 
@@ -72,7 +83,44 @@ export default function ChatBotEnhanced({
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
   const [user, setUser] = useState(null);
+  const [isListening, setIsListening] = useState(false);
+  const [recognition, setRecognition] = useState(null);
+  const messagesEndRef = useRef(null);
   const t = translations[language];
+
+  // Initialize speech recognition
+  useEffect(() => {
+    if (typeof window !== 'undefined' && ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)) {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const recognitionInstance = new SpeechRecognition();
+      
+      recognitionInstance.continuous = false;
+      recognitionInstance.interimResults = false;
+      recognitionInstance.lang = language === 'fr' ? 'fr-FR' : 'en-US';
+      
+      recognitionInstance.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        setInput(transcript);
+        setIsListening(false);
+      };
+      
+      recognitionInstance.onerror = (event) => {
+        console.error('Speech recognition error:', event.error);
+        setIsListening(false);
+      };
+      
+      recognitionInstance.onend = () => {
+        setIsListening(false);
+      };
+      
+      setRecognition(recognitionInstance);
+    }
+  }, [language]);
+
+  // Auto-scroll to bottom
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages]);
 
   // Fetch user data
   const { data: moodEntries } = useQuery({
@@ -127,15 +175,28 @@ export default function ChatBotEnhanced({
     }
   }, [isOpen, t.greeting, messages.length]);
 
+  const toggleVoiceInput = () => {
+    if (!recognition) {
+      alert(t.voiceNotSupported);
+      return;
+    }
+
+    if (isListening) {
+      recognition.stop();
+      setIsListening(false);
+    } else {
+      recognition.start();
+      setIsListening(true);
+    }
+  };
+
   const sendMessageMutation = useMutation({
     mutationFn: async (userMessage) => {
-      // Build comprehensive context
       const recentMoods = moodEntries.slice(0, 7);
       const latestAssessment = assessments[0];
       const activeGoals = goals.filter(g => g.status === 'active');
       const activePlan = treatmentPlans.find(p => p.status === 'active');
 
-      // Calculate mood statistics
       const avgIntensity = recentMoods.length > 0 
         ? recentMoods.reduce((sum, m) => sum + (m.intensity || 0), 0) / recentMoods.length 
         : 0;
@@ -147,7 +208,6 @@ export default function ChatBotEnhanced({
       
       const dominantMood = Object.entries(moodCounts).sort((a, b) => b[1] - a[1])[0]?.[0] || 'neutral';
 
-      // Detect user intent
       const lowerMessage = userMessage.toLowerCase();
       const isWeeklySummary = lowerMessage.includes('semaine') || lowerMessage.includes('week') || lowerMessage.includes('résumé') || lowerMessage.includes('summary');
       const isResourceRequest = lowerMessage.includes('ressource') || lowerMessage.includes('resource') || lowerMessage.includes('aide') || lowerMessage.includes('help');
@@ -267,7 +327,7 @@ Réponds en ${language === 'fr' ? 'français' : 'anglais'} de manière structur�
       console.error("Error sending message:", error);
       setMessages(prev => [...prev, {
         role: "assistant",
-        content: "Désolé, une erreur s'est produite. Veuillez réessayer.",
+        content: language === 'fr' ? "Désolé, une erreur s'est produite. Veuillez réessayer." : "Sorry, an error occurred. Please try again.",
         timestamp: new Date(),
         isError: true
       }]);
@@ -312,7 +372,7 @@ Réponds en ${language === 'fr' ? 'français' : 'anglais'} de manière structur�
                     Comment puis-je vous aider?
                   </h2>
                   <p className="text-xs md:text-sm text-gray-600">
-                    Recommandations personnalisées basées sur votre parcours
+                    {language === 'fr' ? 'Recommandations personnalisées basées sur votre parcours' : 'Personalized recommendations based on your journey'}
                   </p>
                 </div>
               </div>
@@ -336,7 +396,7 @@ Réponds en ${language === 'fr' ? 'français' : 'anglais'} de manière structur�
           <Card className="border-none shadow-2xl">
             <CardContent className="p-4 md:p-6">
               <div className="flex flex-col h-[calc(100vh-28rem)] md:h-[500px]">
-                <div className="flex-1 overflow-y-auto space-y-4 mb-4">
+                <div className="flex-1 overflow-y-auto space-y-4 mb-4 px-2">
                   {messages.map((message, idx) => (
                     <motion.div
                       key={idx}
@@ -370,12 +430,12 @@ Réponds en ${language === 'fr' ? 'français' : 'anglais'} de manière structur�
                             {message.metadata.intentDetected?.breathing && (
                               <Badge variant="outline" className="text-xs">
                                 <Wind className="w-2 h-2 mr-1" />
-                                Respiration
+                                {language === 'fr' ? 'Respiration' : 'Breathing'}
                               </Badge>
                             )}
                             {message.metadata.intentDetected?.meditation && (
                               <Badge variant="outline" className="text-xs">
-                                🧘 Méditation
+                                🧘 {language === 'fr' ? 'Méditation' : 'Meditation'}
                               </Badge>
                             )}
                           </div>
@@ -386,29 +446,58 @@ Réponds en ${language === 'fr' ? 'français' : 'anglais'} de manière structur�
                   {sendMessageMutation.isPending && (
                     <div className="flex justify-start">
                       <div className="bg-gray-100 rounded-2xl p-3 md:p-4">
-                        <Loader2 className="w-4 h-4 md:w-5 md:h-5 animate-spin text-blue-600" />
+                        <div className="flex items-center gap-2">
+                          <Loader2 className="w-4 h-4 md:w-5 md:h-5 animate-spin text-blue-600" />
+                          <span className="text-xs md:text-sm text-gray-600">{t.analyzing}</span>
+                        </div>
                       </div>
                     </div>
                   )}
+                  <div ref={messagesEndRef} />
                 </div>
 
                 <div className="flex gap-2 md:gap-3">
+                  {recognition && (
+                    <Button
+                      type="button"
+                      onClick={toggleVoiceInput}
+                      variant={isListening ? "default" : "outline"}
+                      className={`h-10 md:h-12 w-10 md:w-12 p-0 flex-shrink-0 ${
+                        isListening ? 'bg-red-500 hover:bg-red-600 text-white animate-pulse' : ''
+                      }`}
+                    >
+                      {isListening ? <MicOff className="w-4 h-4 md:w-5 md:h-5" /> : <Mic className="w-4 h-4 md:w-5 md:h-5" />}
+                    </Button>
+                  )}
                   <Input
                     value={input}
                     onChange={(e) => setInput(e.target.value)}
                     onKeyPress={(e) => e.key === 'Enter' && handleSend()}
-                    placeholder={t.placeholder}
-                    disabled={sendMessageMutation.isPending}
+                    placeholder={recognition ? t.placeholderVoice : t.placeholder}
+                    disabled={sendMessageMutation.isPending || isListening}
                     className="flex-1 text-sm md:text-base h-10 md:h-12"
                   />
                   <Button
                     onClick={() => handleSend()}
-                    disabled={!input.trim() || sendMessageMutation.isPending}
-                    className="bg-gradient-to-r from-blue-500 to-purple-600 text-white h-10 md:h-12 w-10 md:w-12 p-0"
+                    disabled={!input.trim() || sendMessageMutation.isPending || isListening}
+                    className="bg-gradient-to-r from-blue-500 to-purple-600 text-white h-10 md:h-12 w-10 md:w-12 p-0 flex-shrink-0"
                   >
                     <Send className="w-4 h-4 md:w-5 md:h-5" />
                   </Button>
                 </div>
+
+                {isListening && (
+                  <motion.div
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    className="mt-2 p-2 bg-red-50 border border-red-200 rounded-lg text-center"
+                  >
+                    <div className="flex items-center justify-center gap-2">
+                      <div className="w-2 h-2 bg-red-500 rounded-full animate-pulse" />
+                      <span className="text-xs md:text-sm text-red-700 font-medium">{t.listening}</span>
+                    </div>
+                  </motion.div>
+                )}
               </div>
             </CardContent>
           </Card>
@@ -450,6 +539,12 @@ Réponds en ${language === 'fr' ? 'français' : 'anglais'} de manière structur�
                   <div className="flex items-center gap-2">
                     <Bot className="w-4 h-4 md:w-5 md:h-5" />
                     <CardTitle className="text-sm md:text-base">Coach IA</CardTitle>
+                    {recognition && (
+                      <Badge className="bg-white/20 text-white border-white/30 text-xs">
+                        <Mic className="w-2 h-2 mr-1" />
+                        Vocal
+                      </Badge>
+                    )}
                   </div>
                   <div className="flex gap-1 md:gap-2">
                     <Button
@@ -475,7 +570,7 @@ Réponds en ${language === 'fr' ? 'français' : 'anglais'} de manière structur�
               {!isMinimized && (
                 <CardContent className="p-3 md:p-4">
                   <div className="flex flex-col h-[400px] md:h-[500px]">
-                    <div className="flex-1 overflow-y-auto space-y-3 mb-3">
+                    <div className="flex-1 overflow-y-auto space-y-3 mb-3 px-1">
                       {messages.map((message, idx) => (
                         <motion.div
                           key={idx}
@@ -507,25 +602,51 @@ Réponds en ${language === 'fr' ? 'français' : 'anglais'} de manière structur�
                           </div>
                         </div>
                       )}
+                      <div ref={messagesEndRef} />
                     </div>
 
                     <div className="flex gap-2">
+                      {recognition && (
+                        <Button
+                          type="button"
+                          onClick={toggleVoiceInput}
+                          variant={isListening ? "default" : "outline"}
+                          className={`h-9 md:h-10 w-9 md:w-10 p-0 flex-shrink-0 ${
+                            isListening ? 'bg-red-500 hover:bg-red-600 text-white animate-pulse' : ''
+                          }`}
+                        >
+                          {isListening ? <MicOff className="w-3 h-3 md:w-4 md:h-4" /> : <Mic className="w-3 h-3 md:w-4 md:h-4" />}
+                        </Button>
+                      )}
                       <Input
                         value={input}
                         onChange={(e) => setInput(e.target.value)}
                         onKeyPress={(e) => e.key === 'Enter' && handleSend()}
-                        placeholder={t.placeholder}
-                        disabled={sendMessageMutation.isPending}
+                        placeholder={recognition ? t.placeholderVoice : t.placeholder}
+                        disabled={sendMessageMutation.isPending || isListening}
                         className="flex-1 text-xs md:text-sm h-9 md:h-10"
                       />
                       <Button
                         onClick={() => handleSend()}
-                        disabled={!input.trim() || sendMessageMutation.isPending}
-                        className="bg-gradient-to-r from-blue-500 to-purple-600 text-white h-9 md:h-10 w-9 md:w-10 p-0"
+                        disabled={!input.trim() || sendMessageMutation.isPending || isListening}
+                        className="bg-gradient-to-r from-blue-500 to-purple-600 text-white h-9 md:h-10 w-9 md:w-10 p-0 flex-shrink-0"
                       >
                         <Send className="w-3 h-3 md:w-4 md:h-4" />
                       </Button>
                     </div>
+
+                    {isListening && (
+                      <motion.div
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        className="mt-2 p-2 bg-red-50 border border-red-200 rounded-lg text-center"
+                      >
+                        <div className="flex items-center justify-center gap-2">
+                          <div className="w-2 h-2 bg-red-500 rounded-full animate-pulse" />
+                          <span className="text-xs text-red-700 font-medium">{t.listening}</span>
+                        </div>
+                      </motion.div>
+                    )}
                   </div>
                 </CardContent>
               )}
