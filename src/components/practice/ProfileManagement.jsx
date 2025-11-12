@@ -26,13 +26,13 @@ import { motion, AnimatePresence } from "framer-motion";
 
 const translations = {
   fr: {
-    title: "Profil Professionnel",
+    pageTitle: "Profil Professionnel",
     subtitle: "Gérez vos informations professionnelles",
     basicInfo: "Informations de base",
     fullName: "Nom complet",
     profession: "Profession",
     specialties: "Spécialités",
-    title: "Titre",
+    professionalTitle: "Titre",
     titleFr: "Titre (Français)",
     titleEn: "Titre (Anglais)",
     bioFr: "Biographie (Français)",
@@ -62,13 +62,13 @@ const translations = {
     }
   },
   en: {
-    title: "Professional Profile",
+    pageTitle: "Professional Profile",
     subtitle: "Manage your professional information",
     basicInfo: "Basic Information",
     fullName: "Full name",
     profession: "Profession",
     specialties: "Specialties",
-    title: "Title",
+    professionalTitle: "Title",
     titleFr: "Title (French)",
     titleEn: "Title (English)",
     bioFr: "Biography (French)",

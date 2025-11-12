@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -39,7 +39,6 @@ const translations = {
     relevant: "Réaliste/Pertinent",
     timeBound: "Temporellement défini",
     measurement: "Mesure",
-    targetType: "Type",
     targetValue: "Cible",
     currentValue: "Actuel",
     startDate: "Début",
@@ -73,7 +72,6 @@ const translations = {
     relevant: "Relevant",
     timeBound: "Time-bound",
     measurement: "Measurement",
-    targetType: "Type",
     targetValue: "Target",
     currentValue: "Current",
     startDate: "Start",
@@ -103,7 +101,7 @@ export default function GoalDetail({ goal, onBack, onEdit, onUpdate, resources, 
   const locale = language === "fr" ? fr : enUS;
 
   const toggleSubtask = (index) => {
-    const updatedSubtasks = [...goal.subtasks];
+    const updatedSubtasks = [...(goal.subtasks || [])];
     updatedSubtasks[index] = {
       ...updatedSubtasks[index],
       completed: !updatedSubtasks[index].completed,
@@ -111,7 +109,7 @@ export default function GoalDetail({ goal, onBack, onEdit, onUpdate, resources, 
     };
 
     const completedCount = updatedSubtasks.filter(st => st.completed).length;
-    const newProgress = Math.round((completedCount / updatedSubtasks.length) * 100);
+    const newProgress = updatedSubtasks.length > 0 ? Math.round((completedCount / updatedSubtasks.length) * 100) : 0;
 
     onUpdate(goal.id, {
       subtasks: updatedSubtasks,
@@ -120,7 +118,6 @@ export default function GoalDetail({ goal, onBack, onEdit, onUpdate, resources, 
     });
   };
 
-  // Mock progress data for chart
   const progressData = [
     { date: format(new Date(goal.start_date || Date.now()), 'dd MMM', { locale }), value: 0 },
     { date: format(new Date(), 'dd MMM', { locale }), value: goal.progress_percentage || 0 }
@@ -140,9 +137,7 @@ export default function GoalDetail({ goal, onBack, onEdit, onUpdate, resources, 
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Main Content */}
         <div className="lg:col-span-2 space-y-6">
-          {/* Header Card */}
           <Card className="border-none shadow-xl">
             <CardHeader>
               <div className="flex items-start justify-between mb-4">
@@ -162,7 +157,6 @@ export default function GoalDetail({ goal, onBack, onEdit, onUpdate, resources, 
                 <Target className="w-16 h-16 text-blue-500 opacity-20" />
               </div>
 
-              {/* Progress */}
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
                   <span className="text-gray-600">{t.progress}</span>
@@ -173,7 +167,6 @@ export default function GoalDetail({ goal, onBack, onEdit, onUpdate, resources, 
             </CardHeader>
           </Card>
 
-          {/* Progress Chart */}
           <Card className="border-none shadow-xl">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
@@ -200,7 +193,6 @@ export default function GoalDetail({ goal, onBack, onEdit, onUpdate, resources, 
             </CardContent>
           </Card>
 
-          {/* SMART Criteria */}
           {goal.specific && (
             <Card className="border-none shadow-xl bg-gradient-to-br from-blue-50 to-purple-50">
               <CardHeader>
@@ -244,7 +236,6 @@ export default function GoalDetail({ goal, onBack, onEdit, onUpdate, resources, 
             </Card>
           )}
 
-          {/* Subtasks */}
           <Card className="border-none shadow-xl">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
@@ -304,9 +295,7 @@ export default function GoalDetail({ goal, onBack, onEdit, onUpdate, resources, 
           </Card>
         </div>
 
-        {/* Sidebar */}
         <div className="space-y-6">
-          {/* Measurement Info */}
           <Card className="border-none shadow-xl">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
@@ -342,7 +331,6 @@ export default function GoalDetail({ goal, onBack, onEdit, onUpdate, resources, 
             </CardContent>
           </Card>
 
-          {/* Linked Resources */}
           <Card className="border-none shadow-xl">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
@@ -362,7 +350,7 @@ export default function GoalDetail({ goal, onBack, onEdit, onUpdate, resources, 
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: index * 0.05 }}
-                      className="p-3 bg-gradient-to-r from-cyan-50 to-blue-50 rounded-lg"
+                      className="p-3 bg-gradient-to-r from-cyan-50 to-blue-50 rounded-lg hover:shadow-md transition-shadow"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex-1">
