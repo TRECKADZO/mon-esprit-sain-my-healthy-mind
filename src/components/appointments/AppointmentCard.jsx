@@ -1,53 +1,87 @@
-
 import React from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Video, Phone, MapPin, MessageCircle, Calendar, Clock, X, RefreshCw } from "lucide-react";
+import { 
+  Calendar, 
+  Clock, 
+  User, 
+  Video, 
+  Phone, 
+  MessageCircle, 
+  MapPin,
+  CheckCircle,
+  XCircle,
+  AlertCircle
+} from "lucide-react";
 import { format } from "date-fns";
 import { fr, enUS } from "date-fns/locale";
 import { motion } from "framer-motion";
-import RescheduleModal from "./RescheduleModal";
-import CancelModal from "./CancelModal";
+import VideoCallButton from "../video/VideoCallButton";
 
 const translations = {
   fr: {
     with: "avec",
-    cancel: "Annuler",
-    reschedule: "Reporter",
-    join: "Rejoindre",
-    notes: "Notes",
-    add_to_calendar: "Ajouter au calendrier",
+    duration: "Durée",
+    minutes: "min",
     status: {
       pending: "En attente",
       confirmed: "Confirmé",
       completed: "Terminé",
       cancelled: "Annulé",
       no_show: "Absent"
+    },
+    sessionType: {
+      video: "Vidéo",
+      phone: "Téléphone",
+      chat: "Chat",
+      in_person: "Présentiel"
+    },
+    actions: {
+      cancel: "Annuler",
+      reschedule: "Reprogrammer",
+      join: "Rejoindre",
+      startCall: "Démarrer la consultation"
     }
   },
   en: {
     with: "with",
-    cancel: "Cancel",
-    reschedule: "Reschedule",
-    join: "Join",
-    notes: "Notes",
-    add_to_calendar: "Add to Calendar",
+    duration: "Duration",
+    minutes: "min",
     status: {
       pending: "Pending",
       confirmed: "Confirmed",
       completed: "Completed",
       cancelled: "Cancelled",
-      no_show: "No Show"
+      no_show: "No show"
+    },
+    sessionType: {
+      video: "Video",
+      phone: "Phone",
+      chat: "Chat",
+      in_person: "In person"
+    },
+    actions: {
+      cancel: "Cancel",
+      reschedule: "Reschedule",
+      join: "Join",
+      startCall: "Start consultation"
     }
   }
 };
 
-const sessionIcons = {
+const sessionTypeIcons = {
   video: Video,
   phone: Phone,
   chat: MessageCircle,
   in_person: MapPin
+};
+
+const sessionTypeColors = {
+  video: "from-blue-500 to-cyan-500",
+  phone: "from-green-500 to-emerald-500",
+  chat: "from-purple-500 to-pink-500",
+  in_person: "from-orange-500 to-red-500"
 };
 
 const statusColors = {
@@ -58,156 +92,142 @@ const statusColors = {
   no_show: "bg-gray-100 text-gray-800"
 };
 
+const statusIcons = {
+  pending: AlertCircle,
+  confirmed: CheckCircle,
+  completed: CheckCircle,
+  cancelled: XCircle,
+  no_show: XCircle
+};
+
 export default function AppointmentCard({ 
   appointment, 
-  index, 
-  onCancel, // Keep for backward compatibility if needed, though buttons now open modal
-  onReschedule, // Keep for backward compatibility if needed, though buttons now open modal
-  language, 
-  userType,
-  user,
-  isPast = false,
-  isCancelled = false
+  language = "fr", 
+  userType = "patient",
+  onCancel,
+  onReschedule,
+  user
 }) {
-  const [showReschedule, setShowReschedule] = React.useState(false);
-  const [showCancel, setShowCancel] = React.useState(false);
   const t = translations[language];
   const locale = language === "fr" ? fr : enUS;
-  const Icon = sessionIcons[appointment.session_type] || Video;
-  
-  const isPatient = userType === 'patient';
-  const otherPersonName = isPatient ? appointment.specialist_name : appointment.patient_name;
+  const Icon = sessionTypeIcons[appointment.session_type] || Video;
+  const StatusIcon = statusIcons[appointment.status] || AlertCircle;
 
-  const handleAddToCalendar = () => {
-    const startDate = new Date(appointment.appointment_date);
-    const endDate = new Date(startDate.getTime() + appointment.duration_minutes * 60000);
-    
-    const formatDate = (date) => {
-      // Format to YYYYMMDDTHHMMSSZ for Google Calendar
-      return date.toISOString().replace(/[-:]|\.\d{3}/g, '').split('.')[0] + 'Z';
-    };
+  const otherPersonName = userType === "patient" 
+    ? appointment.specialist_name 
+    : appointment.patient_name;
 
-    const title = encodeURIComponent(`${language === 'fr' ? 'Consultation' : 'Consultation'} - ${otherPersonName}`);
-    const details = encodeURIComponent(appointment.notes || (language === 'fr' ? 'Rendez-vous de consultation' : 'Consultation appointment'));
-    const location = encodeURIComponent(appointment.meeting_link || '');
-    
-    const googleCalendarUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${formatDate(startDate)}/${formatDate(endDate)}&details=${details}&location=${location}`;
-    
-    window.open(googleCalendarUrl, '_blank');
-  };
+  const appointmentDate = new Date(appointment.appointment_date);
+  const now = new Date();
+  const isUpcoming = appointmentDate > now;
+  const canJoinCall = appointment.status === "confirmed" && 
+                      appointment.session_type === "video" &&
+                      isUpcoming;
+
+  // Check if appointment is within 15 minutes (before or after start time)
+  const timeDiff = Math.abs(appointmentDate.getTime() - now.getTime());
+  const isCallTime = timeDiff <= 15 * 60 * 1000; // 15 minutes
 
   return (
-    <>
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: index * 0.1 }}
-      >
-        <Card className={`border-none shadow-lg hover:shadow-xl transition-shadow ${isCancelled ? 'opacity-75' : ''}`}>
-          <CardContent className="p-6">
-            <div className="flex items-start justify-between mb-4">
-              <div className="flex items-center gap-3">
-                <div className="w-12 h-12 bg-gradient-to-br from-blue-400 to-cyan-500 rounded-xl flex items-center justify-center shadow-lg">
-                  <Icon className="w-6 h-6 text-white" />
-                </div>
-                <div>
-                  <p className="font-bold text-gray-900">{otherPersonName}</p>
-                  <p className="text-sm text-gray-600">{t.with}</p>
-                </div>
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      whileHover={{ y: -5 }}
+      transition={{ duration: 0.2 }}
+    >
+      <Card className="border-none shadow-lg hover:shadow-xl transition-all overflow-hidden">
+        <div className={`h-2 bg-gradient-to-r ${sessionTypeColors[appointment.session_type]}`} />
+        <CardContent className="p-6">
+          <div className="flex items-start justify-between mb-4">
+            <div className="flex items-start gap-4">
+              <div className={`w-14 h-14 bg-gradient-to-br ${sessionTypeColors[appointment.session_type]} rounded-2xl flex items-center justify-center shadow-lg flex-shrink-0`}>
+                <Icon className="w-7 h-7 text-white" />
               </div>
-              <Badge className={statusColors[appointment.status]}>
-                {t.status[appointment.status]}
-              </Badge>
-            </div>
-
-            <div className="space-y-3 mb-4">
-              <div className="flex items-center gap-2 text-gray-600">
-                <Calendar className="w-4 h-4" />
-                <span className="text-sm">
-                  {format(new Date(appointment.appointment_date), "EEEE d MMMM yyyy", { locale })}
-                </span>
-              </div>
-              <div className="flex items-center gap-2 text-gray-600">
-                <Clock className="w-4 h-4" />
-                <span className="text-sm">
-                  {format(new Date(appointment.appointment_date), "HH:mm", { locale })}
-                  {' '}({appointment.duration_minutes} min)
-                </span>
+              <div>
+                <h3 className="font-bold text-gray-900 text-lg mb-1">
+                  {t.sessionType[appointment.session_type]}
+                </h3>
+                <p className="text-gray-600 flex items-center gap-1">
+                  <User className="w-4 h-4" />
+                  {t.with} <span className="font-medium">{otherPersonName}</span>
+                </p>
               </div>
             </div>
+            <Badge className={`${statusColors[appointment.status]} flex items-center gap-1`}>
+              <StatusIcon className="w-3 h-3" />
+              {t.status[appointment.status]}
+            </Badge>
+          </div>
 
-            {appointment.notes && (
-              <div className="mb-4 p-3 bg-gray-50 rounded-lg">
-                <p className="text-xs text-gray-500 mb-1">{t.notes}:</p>
-                <p className="text-sm text-gray-700">{appointment.notes}</p>
-              </div>
-            )}
+          <div className="grid grid-cols-2 gap-4 mb-4 bg-gray-50 rounded-xl p-4">
+            <div className="flex items-center gap-2 text-gray-700">
+              <Calendar className="w-4 h-4 text-blue-500" />
+              <span className="text-sm">
+                {format(appointmentDate, "PPP", { locale })}
+              </span>
+            </div>
+            <div className="flex items-center gap-2 text-gray-700">
+              <Clock className="w-4 h-4 text-purple-500" />
+              <span className="text-sm">
+                {format(appointmentDate, "HH:mm", { locale })} ({appointment.duration_minutes} {t.minutes})
+              </span>
+            </div>
+          </div>
 
-            {!isPast && !isCancelled && (
-              <div className="flex gap-2 flex-wrap">
-                {appointment.session_type === 'video' && appointment.meeting_link && (
-                  <Button
-                    onClick={() => window.open(appointment.meeting_link, '_blank')}
-                    className="flex-1 bg-gradient-to-r from-green-500 to-emerald-500 hover:opacity-90 text-white"
-                  >
-                    <Video className="w-4 h-4 mr-2" />
-                    {t.join}
-                  </Button>
-                )}
-                <Button
-                  onClick={handleAddToCalendar}
-                  variant="outline"
-                  className="flex-1"
-                >
-                  <Calendar className="w-4 h-4 mr-2" />
-                  {t.add_to_calendar}
-                </Button>
-                <Button
-                  onClick={() => setShowReschedule(true)}
-                  variant="outline"
-                  className="flex-1"
-                >
-                  <RefreshCw className="w-4 h-4 mr-2" />
-                  {t.reschedule}
-                </Button>
-                <Button
-                  onClick={() => setShowCancel(true)}
-                  variant="outline"
-                  className="text-red-600 hover:bg-red-50"
-                >
-                  <X className="w-4 h-4 mr-2" />
-                  {t.cancel}
-                </Button>
-              </div>
-            )}
-          </CardContent>
-        </Card>
-      </motion.div>
+          {appointment.notes && (
+            <div className="mb-4 p-3 bg-blue-50 rounded-lg">
+              <p className="text-sm text-gray-700">{appointment.notes}</p>
+            </div>
+          )}
 
-      {showReschedule && (
-        <RescheduleModal
-          open={showReschedule}
-          onClose={() => setShowReschedule(false)}
-          appointment={appointment}
-          language={language}
-          user={user}
-          // The actual rescheduling logic will be handled within the modal
-          // For consistency with original onReschedule prop, you might pass it down
-          // to be called after modal's internal logic, or handle all logic in modal.
-          // For now, we assume the modal handles the full action.
-        />
-      )}
+          {/* Video Call Button - Show if video appointment and near time */}
+          {canJoinCall && isCallTime && (
+            <div className="mb-4">
+              <VideoCallButton
+                appointmentId={appointment.id}
+                roomId={`appointment-${appointment.id}`}
+                userName={user?.full_name}
+                userEmail={user?.email}
+                language={language}
+                className="w-full bg-gradient-to-r from-green-500 to-emerald-500 hover:opacity-90 text-white"
+              />
+            </div>
+          )}
 
-      {showCancel && (
-        <CancelModal
-          open={showCancel}
-          onClose={() => setShowCancel(false)}
-          appointment={appointment}
-          language={language}
-          user={user}
-          // Similar to reschedule, actual cancellation logic handled in modal.
-        />
-      )}
-    </>
+          {appointment.meeting_link && appointment.session_type === "video" && (
+            <div className="mb-4">
+              <a 
+                href={appointment.meeting_link}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-blue-600 hover:text-blue-800 text-sm flex items-center gap-2"
+              >
+                <Video className="w-4 h-4" />
+                Lien de consultation
+              </a>
+            </div>
+          )}
+
+          {appointment.status === "pending" && isUpcoming && (
+            <div className="flex gap-2">
+              <Button
+                onClick={() => onReschedule?.(appointment)}
+                variant="outline"
+                className="flex-1"
+              >
+                {t.actions.reschedule}
+              </Button>
+              <Button
+                onClick={() => onCancel?.(appointment)}
+                variant="outline"
+                className="flex-1 text-red-600 hover:text-red-700 hover:bg-red-50"
+              >
+                {t.actions.cancel}
+              </Button>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+    </motion.div>
   );
 }

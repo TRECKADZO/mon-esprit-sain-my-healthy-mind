@@ -6,11 +6,21 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { MessageCircle, Send, ArrowLeft, Search, Paperclip, MoreVertical, ShieldCheck } from "lucide-react";
+import { 
+  MessageCircle, 
+  Send, 
+  ArrowLeft, 
+  Search, 
+  Paperclip, 
+  MoreVertical, 
+  ShieldCheck,
+  Video
+} from "lucide-react";
 import { format, formatDistanceToNow } from "date-fns";
 import { fr, enUS } from "date-fns/locale";
 import { motion, AnimatePresence } from "framer-motion";
 import StartConversationModal from "../components/messages/StartConversationModal";
+import VideoCallButton from "../components/video/VideoCallButton";
 import { useEncryption } from "../components/security/useEncryption";
 import EncryptionIndicator, { EncryptionBanner } from "../components/security/EncryptionIndicator";
 
@@ -28,7 +38,8 @@ const translations = {
     offline: "Hors ligne",
     unread: "non lu(s)",
     you: "Vous",
-    attachment: "Pièce jointe"
+    attachment: "Pièce jointe",
+    startVideoCall: "Démarrer un appel vidéo"
   },
   en: {
     title: "Messages",
@@ -43,7 +54,8 @@ const translations = {
     offline: "Offline",
     unread: "unread",
     you: "You",
-    attachment: "Attachment"
+    attachment: "Attachment",
+    startVideoCall: "Start video call"
   }
 };
 
@@ -231,9 +243,17 @@ export default function Messages() {
     return isPatient ? conv.specialist_name : conv.patient_name;
   };
 
+  const getOtherPersonEmail = (conv) => {
+    const isPatient = user?.profile_type === 'patient';
+    return isPatient ? conv.specialist_email : conv.patient_email;
+  };
+
   const isPatient = user?.profile_type === 'patient';
 
   if (selectedConversation) {
+    const otherPersonName = getOtherPersonName(selectedConversation);
+    const otherPersonEmail = getOtherPersonEmail(selectedConversation);
+
     return (
       <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50 p-4 md:p-8">
         <div className="max-w-4xl mx-auto">
@@ -243,7 +263,7 @@ export default function Messages() {
             className="mb-6"
           >
             <ArrowLeft className="w-4 h-4 mr-2" />
-            {t.cancel || "Retour"}
+            Retour
           </Button>
 
           <EncryptionBanner language={language} />
@@ -262,13 +282,13 @@ export default function Messages() {
                   </Button>
                   <div className="w-12 h-12 bg-gradient-to-br from-purple-400 to-pink-500 rounded-full flex items-center justify-center shadow-lg">
                     <span className="text-white font-bold text-lg">
-                      {getOtherPersonName(selectedConversation)?.[0]?.toUpperCase()}
+                      {otherPersonName?.[0]?.toUpperCase()}
                     </span>
                   </div>
                   <div>
                     <div className="flex items-center gap-2">
                       <p className="font-bold text-gray-900">
-                        {getOtherPersonName(selectedConversation)}
+                        {otherPersonName}
                       </p>
                       <EncryptionIndicator 
                         isEncrypted={isInitialized} 
@@ -279,9 +299,19 @@ export default function Messages() {
                     <p className="text-sm text-gray-500">{t.online}</p>
                   </div>
                 </div>
-                <Button variant="ghost" size="icon">
-                  <MoreVertical className="w-5 h-5" />
-                </Button>
+                <div className="flex items-center gap-2">
+                  <VideoCallButton
+                    roomId={`conversation-${selectedConversation.id}`}
+                    userName={user?.full_name}
+                    userEmail={user?.email}
+                    language={language}
+                    variant="outline"
+                    size="sm"
+                  />
+                  <Button variant="ghost" size="icon">
+                    <MoreVertical className="w-5 h-5" />
+                  </Button>
+                </div>
               </div>
             </CardHeader>
 
