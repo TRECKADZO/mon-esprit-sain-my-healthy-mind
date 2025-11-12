@@ -23,6 +23,7 @@ import Collaboration from './pages/Collaboration';
 import AIAssistant from './pages/AIAssistant';
 import CommunityHub from './pages/CommunityHub';
 import MoodInsights from './pages/MoodInsights';
+import SupportGroupDetail from './pages/SupportGroupDetail';
 import Layout from './Layout.jsx';
 
 
@@ -52,6 +53,7 @@ export const PAGES = {
     "AIAssistant": AIAssistant,
     "CommunityHub": CommunityHub,
     "MoodInsights": MoodInsights,
+    "SupportGroupDetail": SupportGroupDetail,
 }
 
 export const pagesConfig = {
