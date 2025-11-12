@@ -232,12 +232,9 @@ export default function Home() {
     return () => clearInterval(interval);
   }, []);
 
-  const handleLogin = async () => {
-    try {
-      await base44.auth.redirectToLogin(createPageUrl("Dashboard"));
-    } catch (error) {
-      console.error("Login error:", error);
-    }
+  const handleLogin = () => {
+    // Redirect to Base44 login, then back to Dashboard after success
+    base44.auth.redirectToLogin('/Dashboard');
   };
 
   const features = [
