@@ -6,7 +6,7 @@ import {
   retrievePrivateKey,
   encryptForRecipient,
   decryptFromSender
-} from "@/utils/encryption";
+} from "../utils/encryption";
 
 export function useEncryption(userEmail) {
   const [publicKey, setPublicKey] = useState(null);
