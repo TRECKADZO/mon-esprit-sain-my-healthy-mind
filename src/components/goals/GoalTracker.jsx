@@ -3,244 +3,262 @@ import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
-import { Target, Plus, CheckCircle, Clock, Pause, TrendingDown, TrendingUp } from "lucide-react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Target, Plus, TrendingUp, Calendar, CheckCircle, Pause, X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { format } from "date-fns";
-import { fr, enUS } from "date-fns/locale";
 import GoalForm from "./GoalForm";
+import GoalCard from "./GoalCard";
+import GoalDetail from "./GoalDetail";
 
 const translations = {
   fr: {
     title: "Mes Objectifs",
-    addGoal: "Nouvel objectif",
-    noGoals: "Aucun objectif défini",
-    active: "Actif",
-    completed: "Complété",
-    paused: "En pause",
-    progress: "Progression",
-    targetDate: "Date cible",
-    startDate: "Date de début",
-    categories: {
-      anxiety: "Anxiété",
-      depression: "Dépression",
-      stress: "Stress",
-      sleep: "Sommeil",
-      therapy: "Thérapie",
-      meditation: "Méditation",
-      exercise: "Exercice",
-      social: "Social",
-      other: "Autre"
-    },
-    status: {
-      active: "En cours",
-      completed: "Complété",
-      paused: "En pause",
-      cancelled: "Annulé"
+    subtitle: "Définissez et suivez vos objectifs de bien-être",
+    newGoal: "Nouvel Objectif",
+    active: "Actifs",
+    completed: "Complétés",
+    all: "Tous",
+    noGoals: "Aucun objectif",
+    createFirst: "Créez votre premier objectif SMART",
+    stats: {
+      total: "Total",
+      active: "Actifs",
+      completed: "Complétés",
+      avgProgress: "Progression moyenne"
     }
   },
   en: {
     title: "My Goals",
-    addGoal: "New Goal",
-    noGoals: "No goals set",
+    subtitle: "Set and track your wellness goals",
+    newGoal: "New Goal",
     active: "Active",
     completed: "Completed",
-    paused: "Paused",
-    progress: "Progress",
-    targetDate: "Target Date",
-    startDate: "Start Date",
-    categories: {
-      anxiety: "Anxiety",
-      depression: "Depression",
-      stress: "Stress",
-      sleep: "Sleep",
-      therapy: "Therapy",
-      meditation: "Meditation",
-      exercise: "Exercise",
-      social: "Social",
-      other: "Other"
-    },
-    status: {
+    all: "All",
+    noGoals: "No goals",
+    createFirst: "Create your first SMART goal",
+    stats: {
+      total: "Total",
       active: "Active",
       completed: "Completed",
-      paused: "Paused",
-      cancelled: "Cancelled"
+      avgProgress: "Average progress"
     }
   }
 };
 
-const categoryColors = {
-  anxiety: "from-blue-400 to-blue-500",
-  depression: "from-purple-400 to-purple-500",
-  stress: "from-red-400 to-red-500",
-  sleep: "from-indigo-400 to-indigo-500",
-  therapy: "from-teal-400 to-teal-500",
-  meditation: "from-green-400 to-green-500",
-  exercise: "from-orange-400 to-orange-500",
-  social: "from-pink-400 to-pink-500",
-  other: "from-gray-400 to-gray-500"
-};
-
-const statusIcons = {
-  active: Clock,
-  completed: CheckCircle,
-  paused: Pause
-};
-
-export default function GoalTracker({ language }) {
+export default function GoalTracker({ language = "fr" }) {
   const [showForm, setShowForm] = useState(false);
-  const [filter, setFilter] = useState("active");
-  const t = translations[language];
-  const locale = language === "fr" ? fr : enUS;
+  const [selectedGoal, setSelectedGoal] = useState(null);
+  const [editingGoal, setEditingGoal] = useState(null);
+  const [filterStatus, setFilterStatus] = useState("active");
   const queryClient = useQueryClient();
+  const t = translations[language];
 
   const { data: goals } = useQuery({
-    queryKey: ['mentalHealthGoals'],
+    queryKey: ['goals'],
     queryFn: () => base44.entities.MentalHealthGoal.list('-created_date'),
     initialData: [],
+  });
+
+  const { data: resources } = useQuery({
+    queryKey: ['resources'],
+    queryFn: () => base44.entities.Resource.list(),
+    initialData: [],
+  });
+
+  const createGoalMutation = useMutation({
+    mutationFn: (goalData) => base44.entities.MentalHealthGoal.create(goalData),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['goals'] });
+      setShowForm(false);
+      setEditingGoal(null);
+    },
   });
 
   const updateGoalMutation = useMutation({
     mutationFn: ({ id, data }) => base44.entities.MentalHealthGoal.update(id, data),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['mentalHealthGoals'] });
+      queryClient.invalidateQueries({ queryKey: ['goals'] });
+      setShowForm(false);
+      setEditingGoal(null);
+      if (selectedGoal) {
+        const updatedGoal = goals.find(g => g.id === selectedGoal.id);
+        setSelectedGoal(updatedGoal);
+      }
     },
   });
 
-  const filteredGoals = goals.filter(goal => filter === "all" || goal.status === filter);
-
-  const getStatusColor = (status) => {
-    switch (status) {
-      case "completed": return "bg-green-100 text-green-800";
-      case "active": return "bg-blue-100 text-blue-800";
-      case "paused": return "bg-yellow-100 text-yellow-800";
-      default: return "bg-gray-100 text-gray-800";
+  const handleCreateGoal = (goalData) => {
+    if (editingGoal) {
+      updateGoalMutation.mutate({ id: editingGoal.id, data: goalData });
+    } else {
+      createGoalMutation.mutate(goalData);
     }
   };
 
+  const handleEdit = (goal) => {
+    setEditingGoal(goal);
+    setShowForm(true);
+    setSelectedGoal(null);
+  };
+
+  const handleStatusChange = (goalId, newStatus) => {
+    updateGoalMutation.mutate({
+      id: goalId,
+      data: { status: newStatus }
+    });
+  };
+
+  const filteredGoals = goals.filter(goal => {
+    if (filterStatus === "all") return true;
+    return goal.status === filterStatus;
+  });
+
+  const activeGoals = goals.filter(g => g.status === 'active');
+  const completedGoals = goals.filter(g => g.status === 'completed');
+  const avgProgress = activeGoals.length > 0
+    ? Math.round(activeGoals.reduce((sum, g) => sum + (g.progress_percentage || 0), 0) / activeGoals.length)
+    : 0;
+
+  if (selectedGoal) {
+    return (
+      <GoalDetail
+        goal={selectedGoal}
+        onBack={() => setSelectedGoal(null)}
+        onEdit={handleEdit}
+        onUpdate={(id, data) => updateGoalMutation.mutate({ id, data })}
+        resources={resources}
+        language={language}
+      />
+    );
+  }
+
+  if (showForm) {
+    return (
+      <GoalForm
+        goal={editingGoal}
+        onSubmit={handleCreateGoal}
+        onCancel={() => {
+          setShowForm(false);
+          setEditingGoal(null);
+        }}
+        resources={resources}
+        language={language}
+      />
+    );
+  }
+
   return (
-    <div className="space-y-6">
-      <Card className="border-none shadow-xl">
-        <CardHeader>
-          <div className="flex items-center justify-between">
-            <CardTitle className="flex items-center gap-2">
-              <Target className="w-5 h-5 text-blue-500" />
-              {t.title}
-            </CardTitle>
+    <div>
+      <div className="mb-8 flex items-center justify-between">
+        <div>
+          <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-2 flex items-center gap-3">
+            <Target className="w-10 h-10 text-blue-500" />
+            {t.title}
+          </h1>
+          <p className="text-lg text-gray-600">{t.subtitle}</p>
+        </div>
+        <Button
+          onClick={() => setShowForm(true)}
+          className="bg-gradient-to-r from-blue-500 to-purple-500 hover:opacity-90 text-white"
+        >
+          <Plus className="w-5 h-5 mr-2" />
+          {t.newGoal}
+        </Button>
+      </div>
+
+      {/* Stats */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+        <Card className="border-none shadow-lg bg-gradient-to-br from-blue-50 to-cyan-50">
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-gray-600 mb-1">{t.stats.total}</p>
+                <p className="text-3xl font-bold text-gray-900">{goals.length}</p>
+              </div>
+              <Target className="w-10 h-10 text-blue-500" />
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="border-none shadow-lg bg-gradient-to-br from-green-50 to-emerald-50">
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-gray-600 mb-1">{t.stats.active}</p>
+                <p className="text-3xl font-bold text-gray-900">{activeGoals.length}</p>
+              </div>
+              <TrendingUp className="w-10 h-10 text-green-500" />
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="border-none shadow-lg bg-gradient-to-br from-purple-50 to-pink-50">
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-gray-600 mb-1">{t.stats.completed}</p>
+                <p className="text-3xl font-bold text-gray-900">{completedGoals.length}</p>
+              </div>
+              <CheckCircle className="w-10 h-10 text-purple-500" />
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="border-none shadow-lg bg-gradient-to-br from-orange-50 to-red-50">
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-gray-600 mb-1">{t.stats.avgProgress}</p>
+                <p className="text-3xl font-bold text-gray-900">{avgProgress}%</p>
+              </div>
+              <Calendar className="w-10 h-10 text-orange-500" />
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Filter Tabs */}
+      <Tabs value={filterStatus} onValueChange={setFilterStatus} className="mb-6">
+        <TabsList className="bg-white shadow-lg">
+          <TabsTrigger value="active">{t.active}</TabsTrigger>
+          <TabsTrigger value="completed">{t.completed}</TabsTrigger>
+          <TabsTrigger value="all">{t.all}</TabsTrigger>
+        </TabsList>
+      </Tabs>
+
+      {/* Goals Grid */}
+      {filteredGoals.length > 0 ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <AnimatePresence>
+            {filteredGoals.map((goal, index) => (
+              <GoalCard
+                key={goal.id}
+                goal={goal}
+                onView={() => setSelectedGoal(goal)}
+                onEdit={() => handleEdit(goal)}
+                onStatusChange={handleStatusChange}
+                index={index}
+                language={language}
+              />
+            ))}
+          </AnimatePresence>
+        </div>
+      ) : (
+        <Card className="border-none shadow-xl">
+          <CardContent className="p-12 text-center">
+            <Target className="w-16 h-16 text-gray-300 mx-auto mb-4" />
+            <h3 className="text-xl font-bold text-gray-900 mb-2">{t.noGoals}</h3>
+            <p className="text-gray-600 mb-6">{t.createFirst}</p>
             <Button
               onClick={() => setShowForm(true)}
-              className="bg-gradient-to-r from-blue-500 to-indigo-500 text-white"
+              className="bg-gradient-to-r from-blue-500 to-purple-500 hover:opacity-90 text-white"
             >
-              <Plus className="w-4 h-4 mr-2" />
-              {t.addGoal}
+              <Plus className="w-5 h-5 mr-2" />
+              {t.newGoal}
             </Button>
-          </div>
-        </CardHeader>
-        <CardContent>
-          <div className="flex gap-2 mb-6">
-            {["active", "completed", "paused", "all"].map((status) => (
-              <Button
-                key={status}
-                variant={filter === status ? "default" : "outline"}
-                size="sm"
-                onClick={() => setFilter(status)}
-              >
-                {t.status[status] || "Tous"}
-              </Button>
-            ))}
-          </div>
-
-          <AnimatePresence mode="popLayout">
-            {filteredGoals.length > 0 ? (
-              <div className="space-y-4">
-                {filteredGoals.map((goal, index) => {
-                  const StatusIcon = statusIcons[goal.status] || Target;
-                  const categoryGradient = categoryColors[goal.category] || categoryColors.other;
-
-                  return (
-                    <motion.div
-                      key={goal.id}
-                      initial={{ opacity: 0, y: 20 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -20 }}
-                      transition={{ delay: index * 0.05 }}
-                    >
-                      <Card className="border-2 border-gray-100 hover:shadow-lg transition-shadow">
-                        <CardContent className="p-6">
-                          <div className="flex items-start gap-4">
-                            <div className={`w-14 h-14 rounded-xl bg-gradient-to-br ${categoryGradient} flex items-center justify-center flex-shrink-0 shadow-lg`}>
-                              <Target className="w-7 h-7 text-white" />
-                            </div>
-                            
-                            <div className="flex-1">
-                              <div className="flex items-start justify-between mb-2">
-                                <div>
-                                  <h3 className="font-bold text-lg text-gray-900 mb-1">
-                                    {goal.title}
-                                  </h3>
-                                  <div className="flex items-center gap-2">
-                                    <Badge variant="outline">
-                                      {t.categories[goal.category]}
-                                    </Badge>
-                                    <Badge className={getStatusColor(goal.status)}>
-                                      <StatusIcon className="w-3 h-3 mr-1" />
-                                      {t.status[goal.status]}
-                                    </Badge>
-                                  </div>
-                                </div>
-                                <div className="text-right">
-                                  <div className="text-3xl font-bold text-gray-900">
-                                    {Math.round(goal.progress_percentage)}%
-                                  </div>
-                                </div>
-                              </div>
-
-                              {goal.description && (
-                                <p className="text-sm text-gray-600 mb-3">{goal.description}</p>
-                              )}
-
-                              <Progress 
-                                value={goal.progress_percentage} 
-                                className="h-2 mb-3"
-                              />
-
-                              <div className="flex items-center justify-between text-sm text-gray-600">
-                                <div className="flex items-center gap-4">
-                                  <span>{t.startDate}: {format(new Date(goal.start_date), "dd MMM yyyy", { locale })}</span>
-                                  {goal.target_date && (
-                                    <span>{t.targetDate}: {format(new Date(goal.target_date), "dd MMM yyyy", { locale })}</span>
-                                  )}
-                                </div>
-                                <div className="flex items-center gap-2">
-                                  <span className="font-semibold">{goal.current_value}</span>
-                                  <span>/</span>
-                                  <span>{goal.target_value}</span>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        </CardContent>
-                      </Card>
-                    </motion.div>
-                  );
-                })}
-              </div>
-            ) : (
-              <div className="text-center py-12">
-                <Target className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-                <p className="text-gray-400 text-lg">{t.noGoals}</p>
-              </div>
-            )}
-          </AnimatePresence>
-        </CardContent>
-      </Card>
-
-      {showForm && (
-        <GoalForm
-          onClose={() => setShowForm(false)}
-          language={language}
-        />
+          </CardContent>
+        </Card>
       )}
     </div>
   );
