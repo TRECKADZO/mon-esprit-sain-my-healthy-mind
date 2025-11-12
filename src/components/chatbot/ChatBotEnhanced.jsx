@@ -14,15 +14,12 @@ import {
   Bot, 
   Shield, 
   Sparkles,
-  TrendingUp,
-  Calendar,
-  Target,
   Brain,
   Loader2,
   Copy,
   ThumbsUp,
   ThumbsDown,
-  Download
+  ChevronDown
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { format } from "date-fns";
@@ -31,63 +28,57 @@ import { useEncryption } from "../security/useEncryption";
 
 const translations = {
   fr: {
-    title: "Assistant IA Santé Mentale",
-    subtitle: "Analyse intelligente de vos données",
-    placeholder: "Posez-moi une question sur votre santé mentale...",
+    title: "Assistant IA",
+    subtitle: "Analyse intelligente",
+    placeholder: "Posez une question...",
     send: "Envoyer",
     minimize: "Réduire",
     maximize: "Agrandir",
     close: "Fermer",
-    typing: "Assistant en train d'écrire...",
-    thinking: "Analyse en cours...",
-    encrypted: "Réponse cryptée",
+    typing: "Assistant écrit...",
+    thinking: "Analyse...",
+    encrypted: "Crypté",
     copy: "Copier",
     copied: "Copié!",
     helpful: "Utile?",
-    download: "Télécharger",
     exampleQuestions: [
-      "Quels étaient mes principaux déclencheurs d'anxiété la semaine dernière?",
-      "Résume mes progrès sur mes objectifs",
-      "Comment mon humeur a-t-elle évolué ce mois-ci?",
-      "Quelles sont mes tendances de sommeil?",
-      "Recommande-moi des ressources adaptées"
+      "Mes déclencheurs d'anxiété?",
+      "Mes progrès sur les objectifs?",
+      "Évolution de mon humeur?",
+      "Tendances de sommeil?",
+      "Ressources adaptées?"
     ],
     dataContext: {
-      moods: "entrées d'humeur",
-      assessments: "évaluations",
-      goals: "objectifs",
-      appointments: "rendez-vous",
-      sessions: "sessions"
+      moods: "humeurs",
+      assessments: "évals",
+      goals: "objectifs"
     }
   },
   en: {
-    title: "Mental Health AI Assistant",
-    subtitle: "Intelligent analysis of your data",
-    placeholder: "Ask me about your mental health...",
+    title: "AI Assistant",
+    subtitle: "Smart analysis",
+    placeholder: "Ask a question...",
     send: "Send",
     minimize: "Minimize",
     maximize: "Maximize",
     close: "Close",
-    typing: "Assistant is typing...",
+    typing: "Assistant typing...",
     thinking: "Analyzing...",
-    encrypted: "Encrypted response",
+    encrypted: "Encrypted",
     copy: "Copy",
     copied: "Copied!",
     helpful: "Helpful?",
-    download: "Download",
     exampleQuestions: [
-      "What were my main anxiety triggers last week?",
-      "Summarize my progress on my goals",
-      "How has my mood evolved this month?",
-      "What are my sleep patterns?",
-      "Recommend suitable resources for me"
+      "My anxiety triggers?",
+      "My goal progress?",
+      "Mood evolution?",
+      "Sleep patterns?",
+      "Adapted resources?"
     ],
     dataContext: {
-      moods: "mood entries",
+      moods: "moods",
       assessments: "assessments",
-      goals: "goals",
-      appointments: "appointments",
-      sessions: "sessions"
+      goals: "goals"
     }
   }
 };
@@ -117,36 +108,17 @@ export default function ChatBotEnhanced({ language = "fr", isFullPage = false })
     loadUser();
   }, []);
 
-  // Fetch comprehensive user data for context
   const { data: userData } = useQuery({
     queryKey: ['chatbotUserData', user?.email],
     queryFn: async () => {
       if (!user?.email) return null;
-
-      const [moods, assessments, goals, appointments, sessions, treatmentPlans, therapistLinks] = await Promise.all([
+      const [moods, assessments, goals, appointments] = await Promise.all([
         base44.entities.MoodEntry.list('-date', 60),
         base44.entities.WellnessAssessment.list('-date', 30),
         base44.entities.MentalHealthGoal.list(),
-        base44.entities.Appointment.list('-appointment_date', 30),
-        base44.entities.TherapySession.list('-session_date', 30),
-        base44.entities.TreatmentPlan.list('-created_date', 10),
-        base44.entities.PatientTherapistLink.list()
+        base44.entities.Appointment.list('-appointment_date', 30)
       ]);
-
-      return {
-        moods,
-        assessments,
-        goals,
-        appointments,
-        sessions,
-        treatmentPlans,
-        therapistLinks,
-        userProfile: {
-          email: user.email,
-          name: user.full_name,
-          profile_type: user.profile_type
-        }
-      };
+      return { moods, assessments, goals, appointments };
     },
     enabled: !!user?.email,
   });
@@ -161,39 +133,23 @@ export default function ChatBotEnhanced({ language = "fr", isFullPage = false })
 
   const sendMessageMutation = useMutation({
     mutationFn: async (userMessage) => {
-      // Build comprehensive context
       const context = {
-        user_profile: userData?.userProfile,
         mood_entries: userData?.moods?.slice(0, 30),
         recent_assessments: userData?.assessments?.slice(0, 10),
-        active_goals: userData?.goals?.filter(g => g.status === 'active'),
-        recent_appointments: userData?.appointments?.slice(0, 10),
-        treatment_plans: userData?.treatmentPlans?.filter(p => p.status === 'active'),
-        therapist_links: userData?.therapistLinks
+        active_goals: userData?.goals?.filter(g => g.status === 'active')
       };
 
-      const prompt = `Tu es un assistant IA spécialisé en santé mentale. Tu as accès aux données complètes du patient.
-
-CONTEXTE COMPLET DU PATIENT:
+      const prompt = `Assistant IA santé mentale. Données patient:
 ${JSON.stringify(context, null, 2)}
 
-QUESTION DU PATIENT:
-"${userMessage}"
+Question: "${userMessage}"
 
-INSTRUCTIONS CRITIQUES:
-1. Analyse les données en profondeur
-2. Identifie les patterns, tendances et corrélations
-3. Réponds de manière empathique et professionnelle
-4. Cite des données spécifiques quand pertinent
-5. Donne des insights actionnables
-6. Si besoin de clarification, demande
-7. Respecte la confidentialité
-
-Format de réponse:
-- Commence par une réponse directe
-- Fournis des détails avec données
-- Termine avec recommandations si approprié
-- Utilise markdown pour la mise en forme (gras, listes, etc.)
+Instructions:
+- Analyse profonde des données
+- Réponds de manière empathique
+- Cite des données spécifiques
+- Donne des insights actionnables
+- Format markdown (gras, listes)
 
 RÉPONDS EN ${language === 'fr' ? 'FRANÇAIS' : 'ANGLAIS'}:`;
 
@@ -259,32 +215,31 @@ RÉPONDS EN ${language === 'fr' ? 'FRANÇAIS' : 'ANGLAIS'}:`;
         key={index}
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
-        className={`flex ${isUser ? 'justify-end' : 'justify-start'} mb-4`}
+        className={`flex ${isUser ? 'justify-end' : 'justify-start'} mb-3 md:mb-4`}
       >
-        <div className={`max-w-[85%] ${isUser ? 'order-2' : 'order-1'}`}>
+        <div className={`max-w-[90%] md:max-w-[85%] ${isUser ? 'order-2' : 'order-1'}`}>
           {!isUser && (
             <div className="flex items-center gap-2 mb-2">
-              <div className="w-8 h-8 bg-gradient-to-br from-purple-500 to-pink-500 rounded-full flex items-center justify-center">
-                <Bot className="w-4 h-4 text-white" />
+              <div className="w-6 h-6 md:w-8 md:h-8 bg-gradient-to-br from-purple-500 to-pink-500 rounded-full flex items-center justify-center flex-shrink-0">
+                <Bot className="w-3 h-3 md:w-4 md:h-4 text-white" />
               </div>
-              <span className="text-sm font-medium text-gray-700">{t.title}</span>
+              <span className="text-xs md:text-sm font-medium text-gray-700">{t.title}</span>
               {message.isEncrypted && (
                 <Badge className="bg-green-100 text-green-800 text-xs">
-                  <Shield className="w-3 h-3 mr-1" />
+                  <Shield className="w-2 h-2 md:w-3 md:h-3 mr-1" />
                   {t.encrypted}
                 </Badge>
               )}
             </div>
           )}
           
-          <div className={`rounded-2xl p-4 ${
+          <div className={`rounded-2xl p-3 md:p-4 ${
             isUser 
               ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white' 
               : 'bg-white border border-gray-200 shadow-md'
           }`}>
-            <div className={`text-sm ${isUser ? 'text-white' : 'text-gray-800'}`}>
+            <div className={`text-xs md:text-sm ${isUser ? 'text-white' : 'text-gray-800'}`}>
               {message.content.split('\n').map((line, i) => {
-                // Parse markdown-style formatting
                 if (line.startsWith('**') && line.endsWith('**')) {
                   return <p key={i} className="font-bold mb-2">{line.slice(2, -2)}</p>;
                 }
@@ -300,44 +255,40 @@ RÉPONDS EN ${language === 'fr' ? 'FRANÇAIS' : 'ANGLAIS'}:`;
 
             {!isUser && message.context && (
               <div className="mt-3 pt-3 border-t border-gray-200">
-                <p className="text-xs text-gray-500 flex items-center gap-2">
-                  <Brain className="w-3 h-3" />
-                  Analyse basée sur: {message.context.dataUsed.moods} {t.dataContext.moods}, 
-                  {message.context.dataUsed.assessments} {t.dataContext.assessments}, 
-                  {message.context.dataUsed.goals} {t.dataContext.goals}
+                <p className="text-xs text-gray-500 flex items-center gap-2 flex-wrap">
+                  <Brain className="w-3 h-3 flex-shrink-0" />
+                  <span className="text-xs">
+                    {message.context.dataUsed.moods} {t.dataContext.moods}, 
+                    {message.context.dataUsed.assessments} {t.dataContext.assessments}
+                  </span>
                 </p>
               </div>
             )}
           </div>
 
           {!isUser && (
-            <div className="flex items-center gap-2 mt-2">
+            <div className="flex items-center gap-1 md:gap-2 mt-2">
               <Button
                 variant="ghost"
                 size="sm"
                 onClick={() => handleCopy(message.content, index)}
-                className="text-gray-500 hover:text-gray-700"
+                className="text-gray-500 hover:text-gray-700 h-7 px-2 md:h-8 md:px-3"
               >
                 {copiedIndex === index ? (
-                  <>
-                    <span className="text-xs mr-1">{t.copied}</span>
-                  </>
+                  <span className="text-xs">{t.copied}</span>
                 ) : (
                   <>
                     <Copy className="w-3 h-3 mr-1" />
-                    <span className="text-xs">{t.copy}</span>
+                    <span className="text-xs hidden md:inline">{t.copy}</span>
                   </>
                 )}
               </Button>
-              <div className="flex items-center gap-1">
-                <span className="text-xs text-gray-500">{t.helpful}</span>
-                <Button variant="ghost" size="sm" className="h-6 w-6 p-0">
-                  <ThumbsUp className="w-3 h-3" />
-                </Button>
-                <Button variant="ghost" size="sm" className="h-6 w-6 p-0">
-                  <ThumbsDown className="w-3 h-3" />
-                </Button>
-              </div>
+              <Button variant="ghost" size="sm" className="h-6 w-6 p-0 md:h-7 md:w-7">
+                <ThumbsUp className="w-3 h-3" />
+              </Button>
+              <Button variant="ghost" size="sm" className="h-6 w-6 p-0 md:h-7 md:w-7">
+                <ThumbsDown className="w-3 h-3" />
+              </Button>
             </div>
           )}
 
@@ -353,49 +304,50 @@ RÉPONDS EN ${language === 'fr' ? 'FRANÇAIS' : 'ANGLAIS'}:`;
 
   if (isFullPage) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50 p-4 md:p-8">
-        <div className="max-w-5xl mx-auto">
-          <Card className="border-none shadow-2xl h-[calc(100vh-8rem)]">
-            <CardHeader className="border-b bg-gradient-to-r from-purple-500 to-pink-500 text-white">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center">
-                    <Bot className="w-6 h-6" />
-                  </div>
-                  <div>
-                    <CardTitle className="text-xl">{t.title}</CardTitle>
-                    <p className="text-sm text-white/80">{t.subtitle}</p>
-                  </div>
-                </div>
-                <Badge className="bg-white/20 text-white">
-                  <Sparkles className="w-3 h-3 mr-1" />
-                  IA Avancée
-                </Badge>
+      <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50">
+        {/* Mobile-optimized header */}
+        <div className="sticky top-0 z-10 bg-gradient-to-r from-purple-500 to-pink-500 text-white px-4 py-3 md:px-6 md:py-4 shadow-lg">
+          <div className="max-w-5xl mx-auto flex items-center justify-between">
+            <div className="flex items-center gap-2 md:gap-3">
+              <div className="w-10 h-10 md:w-12 md:h-12 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center">
+                <Bot className="w-5 h-5 md:w-6 md:h-6" />
               </div>
-            </CardHeader>
+              <div>
+                <h1 className="font-bold text-base md:text-xl">{t.title}</h1>
+                <p className="text-xs md:text-sm text-white/80">{t.subtitle}</p>
+              </div>
+            </div>
+            <Badge className="bg-white/20 text-white text-xs">
+              <Sparkles className="w-3 h-3 mr-1" />
+              IA
+            </Badge>
+          </div>
+        </div>
 
-            <CardContent className="flex flex-col h-[calc(100%-100px)] p-0">
-              {/* Messages Area */}
-              <div className="flex-1 overflow-y-auto p-6 space-y-4">
+        <div className="max-w-5xl mx-auto p-4 md:p-8">
+          <Card className="border-none shadow-2xl">
+            <CardContent className="flex flex-col h-[calc(100vh-12rem)] md:h-[calc(100vh-16rem)] p-0">
+              {/* Messages Area - Mobile Optimized */}
+              <div className="flex-1 overflow-y-auto p-3 md:p-6 space-y-3 md:space-y-4">
                 {messages.length === 0 && (
-                  <div className="text-center py-12">
-                    <Bot className="w-16 h-16 text-purple-300 mx-auto mb-4" />
-                    <h3 className="text-lg font-bold text-gray-900 mb-2">
+                  <div className="text-center py-6 md:py-12">
+                    <Bot className="w-12 h-12 md:w-16 md:h-16 text-purple-300 mx-auto mb-3 md:mb-4" />
+                    <h3 className="text-base md:text-lg font-bold text-gray-900 mb-2">
                       Comment puis-je vous aider?
                     </h3>
-                    <p className="text-gray-600 mb-6">
+                    <p className="text-sm md:text-base text-gray-600 mb-4 md:mb-6 px-4">
                       Posez-moi des questions sur vos données de santé mentale
                     </p>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3 max-w-2xl mx-auto">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2 md:gap-3 max-w-2xl mx-auto px-4">
                       {t.exampleQuestions.map((question, idx) => (
                         <Button
                           key={idx}
                           variant="outline"
                           onClick={() => handleExampleClick(question)}
-                          className="text-left h-auto py-3 px-4 whitespace-normal"
+                          className="text-left h-auto py-2 md:py-3 px-3 md:px-4 whitespace-normal text-xs md:text-sm"
                         >
-                          <Sparkles className="w-4 h-4 mr-2 flex-shrink-0 text-purple-500" />
-                          <span className="text-sm">{question}</span>
+                          <Sparkles className="w-3 h-3 md:w-4 md:h-4 mr-2 flex-shrink-0 text-purple-500" />
+                          <span>{question}</span>
                         </Button>
                       ))}
                     </div>
@@ -410,33 +362,33 @@ RÉPONDS EN ${language === 'fr' ? 'FRANÇAIS' : 'ANGLAIS'}:`;
                     animate={{ opacity: 1 }}
                     className="flex items-center gap-2 text-gray-500"
                   >
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                    <span className="text-sm">{t.thinking}</span>
+                    <Loader2 className="w-3 h-3 md:w-4 md:h-4 animate-spin" />
+                    <span className="text-xs md:text-sm">{t.thinking}</span>
                   </motion.div>
                 )}
 
                 <div ref={messagesEndRef} />
               </div>
 
-              {/* Input Area */}
-              <div className="border-t bg-gray-50 p-4">
-                <form onSubmit={handleSendMessage} className="flex gap-3">
+              {/* Input Area - Mobile Optimized */}
+              <div className="border-t bg-white p-3 md:p-4">
+                <form onSubmit={handleSendMessage} className="flex gap-2 md:gap-3">
                   <Input
                     value={inputMessage}
                     onChange={(e) => setInputMessage(e.target.value)}
                     placeholder={t.placeholder}
-                    className="flex-1"
+                    className="flex-1 text-sm md:text-base h-10 md:h-auto"
                     disabled={sendMessageMutation.isPending}
                   />
                   <Button
                     type="submit"
                     disabled={!inputMessage.trim() || sendMessageMutation.isPending}
-                    className="bg-gradient-to-r from-purple-500 to-pink-500 text-white"
+                    className="bg-gradient-to-r from-purple-500 to-pink-500 text-white h-10 w-10 md:h-auto md:w-auto md:px-4"
                   >
                     {sendMessageMutation.isPending ? (
-                      <Loader2 className="w-5 h-5 animate-spin" />
+                      <Loader2 className="w-4 h-4 md:w-5 md:h-5 animate-spin" />
                     ) : (
-                      <Send className="w-5 h-5" />
+                      <Send className="w-4 h-4 md:w-5 md:h-5" />
                     )}
                   </Button>
                 </form>
@@ -448,7 +400,7 @@ RÉPONDS EN ${language === 'fr' ? 'FRANÇAIS' : 'ANGLAIS'}:`;
     );
   }
 
-  // Floating widget version
+  // Floating widget - Mobile optimized
   return (
     <>
       <AnimatePresence>
@@ -457,44 +409,44 @@ RÉPONDS EN ${language === 'fr' ? 'FRANÇAIS' : 'ANGLAIS'}:`;
             initial={{ opacity: 0, scale: 0.8, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.8, y: 20 }}
-            className="fixed bottom-24 right-6 z-50"
+            className="fixed bottom-20 md:bottom-24 right-4 md:right-6 z-50 w-[calc(100vw-2rem)] md:w-96 max-w-md"
           >
-            <Card className={`border-none shadow-2xl ${isMinimized ? 'w-80' : 'w-96'} ${isMinimized ? 'h-16' : 'h-[600px]'}`}>
-              <CardHeader className="border-b bg-gradient-to-r from-purple-500 to-pink-500 text-white p-4">
+            <Card className={`border-none shadow-2xl transition-all duration-300 ${isMinimized ? 'h-14 md:h-16' : 'h-[500px] md:h-[600px]'}`}>
+              <CardHeader className="border-b bg-gradient-to-r from-purple-500 to-pink-500 text-white p-3 md:p-4">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <Bot className="w-5 h-5" />
-                    <span className="font-bold text-sm">{t.title}</span>
+                    <Bot className="w-4 h-4 md:w-5 md:h-5" />
+                    <span className="font-bold text-sm md:text-base">{t.title}</span>
                   </div>
                   <div className="flex items-center gap-1">
                     <Button
                       variant="ghost"
                       size="icon"
                       onClick={() => setIsMinimized(!isMinimized)}
-                      className="h-8 w-8 text-white hover:bg-white/20"
+                      className="h-7 w-7 md:h-8 md:w-8 text-white hover:bg-white/20"
                     >
-                      {isMinimized ? <Maximize2 className="w-4 h-4" /> : <Minimize2 className="w-4 h-4" />}
+                      {isMinimized ? <Maximize2 className="w-3 h-3 md:w-4 md:h-4" /> : <Minimize2 className="w-3 h-3 md:w-4 md:h-4" />}
                     </Button>
                     <Button
                       variant="ghost"
                       size="icon"
                       onClick={() => setIsOpen(false)}
-                      className="h-8 w-8 text-white hover:bg-white/20"
+                      className="h-7 w-7 md:h-8 md:w-8 text-white hover:bg-white/20"
                     >
-                      <X className="w-4 h-4" />
+                      <X className="w-3 h-3 md:w-4 md:h-4" />
                     </Button>
                   </div>
                 </div>
               </CardHeader>
 
               {!isMinimized && (
-                <CardContent className="flex flex-col h-[calc(100%-60px)] p-0">
-                  <div className="flex-1 overflow-y-auto p-4 space-y-3">
+                <CardContent className="flex flex-col h-[calc(100%-56px)] md:h-[calc(100%-60px)] p-0">
+                  <div className="flex-1 overflow-y-auto p-3 md:p-4 space-y-2 md:space-y-3">
                     {messages.length === 0 && (
-                      <div className="text-center py-6">
-                        <Bot className="w-12 h-12 text-purple-300 mx-auto mb-3" />
-                        <p className="text-sm text-gray-600">
-                          Posez-moi une question sur vos données
+                      <div className="text-center py-4 md:py-6">
+                        <Bot className="w-10 h-10 md:w-12 md:h-12 text-purple-300 mx-auto mb-2 md:mb-3" />
+                        <p className="text-xs md:text-sm text-gray-600">
+                          Posez-moi une question
                         </p>
                       </div>
                     )}
@@ -511,22 +463,22 @@ RÉPONDS EN ${language === 'fr' ? 'FRANÇAIS' : 'ANGLAIS'}:`;
                     <div ref={messagesEndRef} />
                   </div>
 
-                  <div className="border-t p-3">
+                  <div className="border-t p-2 md:p-3">
                     <form onSubmit={handleSendMessage} className="flex gap-2">
                       <Input
                         value={inputMessage}
                         onChange={(e) => setInputMessage(e.target.value)}
                         placeholder={t.placeholder}
-                        className="flex-1 text-sm"
+                        className="flex-1 text-xs md:text-sm h-9 md:h-auto"
                         disabled={sendMessageMutation.isPending}
                       />
                       <Button
                         type="submit"
                         size="icon"
                         disabled={!inputMessage.trim() || sendMessageMutation.isPending}
-                        className="bg-gradient-to-r from-purple-500 to-pink-500 text-white"
+                        className="bg-gradient-to-r from-purple-500 to-pink-500 text-white h-9 w-9 md:h-10 md:w-10"
                       >
-                        <Send className="w-4 h-4" />
+                        <Send className="w-3 h-3 md:w-4 md:h-4" />
                       </Button>
                     </form>
                   </div>
@@ -537,7 +489,7 @@ RÉPONDS EN ${language === 'fr' ? 'FRANÇAIS' : 'ANGLAIS'}:`;
         )}
       </AnimatePresence>
 
-      {/* Floating Button */}
+      {/* Floating Button - Mobile optimized */}
       {!isOpen && (
         <motion.button
           initial={{ scale: 0 }}
@@ -545,10 +497,10 @@ RÉPONDS EN ${language === 'fr' ? 'FRANÇAIS' : 'ANGLAIS'}:`;
           whileHover={{ scale: 1.1 }}
           whileTap={{ scale: 0.9 }}
           onClick={() => setIsOpen(true)}
-          className="fixed bottom-6 right-6 z-50 w-16 h-16 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full shadow-2xl flex items-center justify-center text-white hover:shadow-purple-500/50 transition-shadow"
+          className="fixed bottom-4 md:bottom-6 right-4 md:right-6 z-50 w-14 h-14 md:w-16 md:h-16 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full shadow-2xl flex items-center justify-center text-white hover:shadow-purple-500/50 transition-shadow"
         >
-          <Bot className="w-7 h-7" />
-          <div className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 rounded-full animate-pulse" />
+          <Bot className="w-6 h-6 md:w-7 md:h-7" />
+          <div className="absolute -top-1 -right-1 w-3 h-3 md:w-4 md:h-4 bg-red-500 rounded-full animate-pulse" />
         </motion.button>
       )}
     </>
