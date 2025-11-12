@@ -20,6 +20,26 @@ function base64ToArrayBuffer(base64) {
   return bytes.buffer;
 }
 
+// Initialize IndexedDB
+function openDatabase() {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open('MonEspritSain_Secure', 1);
+    
+    request.onerror = () => reject(request.error);
+    
+    request.onupgradeneeded = (event) => {
+      const db = event.target.result;
+      if (!db.objectStoreNames.contains('keys')) {
+        db.createObjectStore('keys', { keyPath: 'userEmail' });
+      }
+    };
+    
+    request.onsuccess = (event) => {
+      resolve(event.target.result);
+    };
+  });
+}
+
 // Generate RSA key pair
 async function generateKeyPair() {
   try {
@@ -195,50 +215,64 @@ async function decryptFromSender(encryptedPayload, privateKeyString) {
 
 // Store private key in IndexedDB
 async function storePrivateKey(userEmail, privateKey) {
-  return new Promise((resolve, reject) => {
-    const request = indexedDB.open('MonEspritSain_Secure', 1);
+  try {
+    const db = await openDatabase();
     
-    request.onerror = () => reject(request.error);
-    
-    request.onupgradeneeded = (event) => {
-      const db = event.target.result;
-      if (!db.objectStoreNames.contains('keys')) {
-        db.createObjectStore('keys', { keyPath: 'userEmail' });
-      }
-    };
-    
-    request.onsuccess = (event) => {
-      const db = event.target.result;
+    return new Promise((resolve, reject) => {
       const transaction = db.transaction(['keys'], 'readwrite');
       const store = transaction.objectStore('keys');
-      store.put({ userEmail, privateKey, timestamp: Date.now() });
+      const request = store.put({ userEmail, privateKey, timestamp: Date.now() });
       
-      transaction.oncomplete = () => resolve();
-      transaction.onerror = () => reject(transaction.error);
-    };
-  });
+      transaction.oncomplete = () => {
+        db.close();
+        resolve();
+      };
+      
+      transaction.onerror = () => {
+        db.close();
+        reject(transaction.error);
+      };
+      
+      request.onerror = () => {
+        db.close();
+        reject(request.error);
+      };
+    });
+  } catch (error) {
+    console.error("Error storing private key:", error);
+    throw error;
+  }
 }
 
 // Retrieve private key from IndexedDB
 async function retrievePrivateKey(userEmail) {
-  return new Promise((resolve, reject) => {
-    const request = indexedDB.open('MonEspritSain_Secure', 1);
+  try {
+    const db = await openDatabase();
     
-    request.onerror = () => reject(request.error);
-    
-    request.onsuccess = (event) => {
-      const db = event.target.result;
+    return new Promise((resolve, reject) => {
       const transaction = db.transaction(['keys'], 'readonly');
       const store = transaction.objectStore('keys');
-      const getRequest = store.get(userEmail);
+      const request = store.get(userEmail);
       
-      getRequest.onsuccess = () => {
-        resolve(getRequest.result ? getRequest.result.privateKey : null);
+      request.onsuccess = () => {
+        db.close();
+        resolve(request.result ? request.result.privateKey : null);
       };
       
-      getRequest.onerror = () => reject(getRequest.error);
-    };
-  });
+      request.onerror = () => {
+        db.close();
+        reject(request.error);
+      };
+      
+      transaction.onerror = () => {
+        db.close();
+        reject(transaction.error);
+      };
+    });
+  } catch (error) {
+    console.error("Error retrieving private key:", error);
+    return null; // Return null instead of throwing to allow graceful degradation
+  }
 }
 
 export function useEncryption(userEmail) {
