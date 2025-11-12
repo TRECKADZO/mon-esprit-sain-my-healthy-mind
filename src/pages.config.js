@@ -25,6 +25,7 @@ import CommunityHub from './pages/CommunityHub';
 import MoodInsights from './pages/MoodInsights';
 import SupportGroupDetail from './pages/SupportGroupDetail';
 import Emergency from './pages/Emergency';
+import Agenda from './pages/Agenda';
 import Layout from './Layout.jsx';
 
 
@@ -56,6 +57,7 @@ export const PAGES = {
     "MoodInsights": MoodInsights,
     "SupportGroupDetail": SupportGroupDetail,
     "Emergency": Emergency,
+    "Agenda": Agenda,
 }
 
 export const pagesConfig = {

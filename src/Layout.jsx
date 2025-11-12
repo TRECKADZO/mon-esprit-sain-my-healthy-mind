@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { createPageUrl } from "@/utils";
@@ -68,7 +69,8 @@ const translations = {
     collaboration: "Collaboration",
     aiAssistant: "Assistant IA",
     moodInsights: "Insights Humeur",
-    communityHub: "Centre Communauté"
+    communityHub: "Centre Communauté",
+    agenda: "Agenda"
   },
   en: {
     appTitle: "My Healthy Mind",
@@ -94,7 +96,8 @@ const translations = {
     collaboration: "Collaboration",
     aiAssistant: "AI Assistant",
     moodInsights: "Mood Insights",
-    communityHub: "Community Hub"
+    communityHub: "Community Hub",
+    agenda: "Schedule"
   }
 };
 
@@ -201,6 +204,12 @@ export default function Layout({ children, currentPageName }) {
       title: t.specialistDash,
       url: createPageUrl("SpecialistDashboard"),
       icon: Briefcase,
+      show: isSpecialist
+    },
+    {
+      title: t.agenda,
+      url: createPageUrl("Agenda"),
+      icon: Calendar,
       show: isSpecialist
     },
     {
