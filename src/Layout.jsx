@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { createPageUrl } from "@/utils";
@@ -21,10 +20,11 @@ import {
   Sparkles,
   BarChart3,
   Briefcase,
-  Calendar, // Added Calendar icon
-  Bell, // Added Bell icon
-  User, // Added User icon for Portal
-  Users // Added Users icon for Collaboration
+  Calendar,
+  Bell,
+  User,
+  Users,
+  Bot
 } from "lucide-react";
 import {
   Sidebar,
@@ -41,8 +41,8 @@ import {
   SidebarTrigger,
 } from "@/components/ui/sidebar";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge"; // Added Badge import
-import ChatBot from "@/components/chatbot/ChatBot";
+import { Badge } from "@/components/ui/badge";
+import ChatBotEnhanced from "@/components/chatbot/ChatBotEnhanced";
 
 const translations = {
   fr: {
@@ -68,7 +68,8 @@ const translations = {
     home: "Accueil",
     pricing: "Tarifs",
     pathways: "Parcours",
-    collaboration: "Collaboration"
+    collaboration: "Collaboration",
+    aiAssistant: "Assistant IA"
   },
   en: {
     appTitle: "My Healthy Mind",
@@ -93,7 +94,8 @@ const translations = {
     home: "Home",
     pricing: "Pricing",
     pathways: "Pathways",
-    collaboration: "Collaboration"
+    collaboration: "Collaboration",
+    aiAssistant: "AI Assistant"
   }
 };
 
@@ -101,7 +103,7 @@ export default function Layout({ children, currentPageName }) {
   const location = useLocation();
   const [language, setLanguage] = useState("fr");
   const [user, setUser] = useState(null);
-  const [unreadCount, setUnreadCount] = useState(0); // Added unreadCount state
+  const [unreadCount, setUnreadCount] = useState(0);
   const t = translations[language];
 
   useEffect(() => {
@@ -111,7 +113,7 @@ export default function Layout({ children, currentPageName }) {
         setUser(currentUser);
       } catch (error) {
         console.error("Error loading user:", error);
-        setUser(null); // Ensure user is null if error occurs
+        setUser(null);
       }
     };
     loadUser();
@@ -131,12 +133,10 @@ export default function Layout({ children, currentPageName }) {
     loadLanguage();
   }, []);
 
-  // Load unread message count
   useEffect(() => {
     const loadUnreadCount = async () => {
-      // Ensure user and email are available before trying to load conversations
       if (!user?.email) {
-        setUnreadCount(0); // Reset count if user is not logged in or email is missing
+        setUnreadCount(0);
         return;
       }
       try {
@@ -154,13 +154,10 @@ export default function Layout({ children, currentPageName }) {
       }
     };
 
-    // Load immediately on mount and when user changes
     loadUnreadCount();
-
-    // Refresh every 10 seconds
     const interval = setInterval(loadUnreadCount, 10000);
-    return () => clearInterval(interval); // Cleanup on unmount
-  }, [user]); // Rerun when user object changes
+    return () => clearInterval(interval);
+  }, [user]);
 
   const toggleLanguage = async () => {
     const newLang = language === "fr" ? "en" : "fr";
@@ -186,13 +183,13 @@ export default function Layout({ children, currentPageName }) {
       title: t.home,
       url: createPageUrl("Home"),
       icon: Home,
-      show: !isSpecialist // Hide home for specialists
+      show: !isSpecialist
     },
     {
       title: t.dashboard,
       url: createPageUrl("Dashboard"),
       icon: LayoutDashboard,
-      show: isPatient || !user?.profile_type // Show for patients and users without profile type
+      show: isPatient || !user?.profile_type
     },
     {
       title: t.portal,
@@ -208,9 +205,16 @@ export default function Layout({ children, currentPageName }) {
     },
     {
       title: t.collaboration,
-      url: createPageUrl("Collaboration"), // Changed from createPageUrl("SpecialistDashboard")
+      url: createPageUrl("Collaboration"),
       icon: Users,
       show: isSpecialist
+    },
+    {
+      title: t.aiAssistant,
+      url: createPageUrl("AIAssistant"),
+      icon: Bot,
+      show: true,
+      badge: "NEW"
     },
     {
       title: t.messages,
@@ -265,33 +269,33 @@ export default function Layout({ children, currentPageName }) {
       title: t.resources,
       url: createPageUrl("Resources"),
       icon: BookOpen,
-      show: !isSpecialist // Hide resources for specialists
+      show: !isSpecialist
     },
     {
       title: t.therapy,
       url: createPageUrl("Therapy"),
       icon: Stethoscope,
-      show: !isSpecialist // Hide therapy for specialists
+      show: !isSpecialist
     },
     {
       title: t.community,
       url: createPageUrl("Community"),
       icon: MessageCircle,
-      show: true // Show for everyone including specialists
+      show: true
     },
     {
       title: t.emergency,
       url: createPageUrl("Emergency"),
       icon: Phone,
-      show: !isSpecialist // Hide emergency for specialists
+      show: !isSpecialist
     },
     {
       title: t.pricing,
       url: createPageUrl("Pricing"),
       icon: DollarSign,
-      show: !isSpecialist // Hide pricing for specialists
+      show: !isSpecialist
     },
-  ].filter(item => item.show); // Filter out items that should not be shown
+  ].filter(item => item.show);
 
   return (
     <SidebarProvider>
@@ -353,9 +357,14 @@ export default function Layout({ children, currentPageName }) {
                         <Link to={item.url} className="flex items-center gap-3 px-4 py-3">
                           <div className="relative">
                             <item.icon className="w-5 h-5" />
-                            {item.badge > 0 && (
+                            {typeof item.badge === 'number' && item.badge > 0 && (
                               <span className="absolute -top-2 -right-2 w-5 h-5 bg-red-500 text-white text-xs rounded-full flex items-center justify-center">
                                 {item.badge > 9 ? '9+' : item.badge}
+                              </span>
+                            )}
+                            {item.badge === "NEW" && (
+                              <span className="absolute -top-2 -right-2 px-1 bg-green-500 text-white text-xs rounded-full">
+                                NEW
                               </span>
                             )}
                           </div>
@@ -415,7 +424,7 @@ export default function Layout({ children, currentPageName }) {
         </main>
       </div>
 
-      <ChatBot language={language} />
+      {currentPageName !== "AIAssistant" && <ChatBotEnhanced language={language} />}
     </SidebarProvider>
   );
 }

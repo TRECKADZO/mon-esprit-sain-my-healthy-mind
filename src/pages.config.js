@@ -20,6 +20,7 @@ import AcceptInvitation from './pages/AcceptInvitation';
 import PatientPortal from './pages/PatientPortal';
 import TherapeuticPathways from './pages/TherapeuticPathways';
 import Collaboration from './pages/Collaboration';
+import AIAssistant from './pages/AIAssistant';
 import Layout from './Layout.jsx';
 
 
@@ -46,6 +47,7 @@ export const PAGES = {
     "PatientPortal": PatientPortal,
     "TherapeuticPathways": TherapeuticPathways,
     "Collaboration": Collaboration,
+    "AIAssistant": AIAssistant,
 }
 
 export const pagesConfig = {
