@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -17,11 +18,14 @@ import {
   UserPlus,
   UserMinus,
   Bell,
-  Loader2
+  Loader2,
+  AlertTriangle,
+  MessageCircle
 } from "lucide-react";
 import { motion } from "framer-motion";
 import { format } from "date-fns";
 import { fr, enUS } from "date-fns/locale";
+import { analyzeContent, getContentStatus } from "../components/community/ContentAnalyzer";
 
 const translations = {
   fr: {
@@ -47,6 +51,8 @@ const translations = {
     noMessages: "Aucun message",
     startConversation: "Commencez la conversation",
     memberSince: "Membre depuis",
+    analyzing: "Analyse...",
+    messageFlagged: "Message signalé",
     status: {
       scheduled: "Planifiée",
       ongoing: "En cours",
@@ -77,6 +83,8 @@ const translations = {
     noMessages: "No messages",
     startConversation: "Start the conversation",
     memberSince: "Member since",
+    analyzing: "Analyzing...",
+    messageFlagged: "Message flagged",
     status: {
       scheduled: "Scheduled",
       ongoing: "Ongoing",
@@ -90,6 +98,7 @@ export default function SupportGroupDetail() {
   const [language, setLanguage] = useState("fr");
   const [user, setUser] = useState(null);
   const [messageText, setMessageText] = useState("");
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
   const queryClient = useQueryClient();
   const t = translations[language];
   const locale = language === "fr" ? fr : enUS;
@@ -189,14 +198,41 @@ export default function SupportGroupDetail() {
 
   const sendMessageMutation = useMutation({
     mutationFn: async (content) => {
+      // 🤖 AI CONTENT ANALYSIS FOR GROUP MESSAGES
+      setIsAnalyzing(true);
+      const analysis = await analyzeContent(content, language, 'group_message');
+      
+      const status = getContentStatus(analysis);
       const userMembership = membership[0];
-      await base44.entities.GroupMessage.create({
+      
+      const message = await base44.entities.GroupMessage.create({
         group_id: groupId,
         sender_email: user.email,
         sender_display_name: userMembership?.display_name || `Membre${Math.floor(Math.random() * 1000)}`,
         content,
-        message_type: "text"
+        message_type: "text",
+        status,
+        ai_analysis: analysis
       });
+
+      // Create auto-moderation report if flagged
+      if (analysis.requiresReview) {
+        await base44.entities.ForumReport.create({
+          description: `🤖 SIGNALEMENT AUTO - Message Groupe\n\nGroupe: ${group.name}\nSévérité: ${analysis.severity}\nConfiance: ${(analysis.confidence * 100).toFixed(0)}%\n\nAnalyse: ${analysis.reasoning}\n\nViolations:\n${analysis.violations.map(v => `- ${v}`).join('\n')}`,
+          report_type: analysis.violations[0] || "other",
+          status: "pending",
+          created_by: "system_ai_moderator"
+        });
+      }
+
+      setIsAnalyzing(false);
+      
+      // Show warning if high severity
+      if (analysis.severity === 'high') {
+        alert(`⚠️ Votre message a été signalé pour révision.\n\nRaison: ${analysis.reasoning}`);
+      }
+      
+      return message;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['groupMessages'] });
@@ -278,14 +314,20 @@ export default function SupportGroupDetail() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-6">
           {/* Main Content */}
           <div className="lg:col-span-2 space-y-4 md:space-y-6">
-            {/* Group Chat */}
+            {/* Group Chat with AI Moderation */}
             {isMember && (
               <Card className="border-none shadow-xl">
                 <CardHeader className="pb-3">
-                  <CardTitle className="text-lg md:text-xl flex items-center gap-2">
-                    <MessageCircle className="w-5 h-5 text-purple-500" />
-                    {t.groupChat}
-                  </CardTitle>
+                  <div className="flex items-center justify-between">
+                    <CardTitle className="text-lg md:text-xl flex items-center gap-2">
+                      <MessageCircle className="w-5 h-5 text-purple-500" />
+                      {t.groupChat}
+                    </CardTitle>
+                    <Badge className="bg-blue-100 text-blue-800 text-xs">
+                      <Shield className="w-3 h-3 mr-1" />
+                      🤖 Modéré IA
+                    </Badge>
+                  </div>
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-3 mb-4 max-h-[400px] md:max-h-[500px] overflow-y-auto p-2">
@@ -298,6 +340,8 @@ export default function SupportGroupDetail() {
                     ) : (
                       messages.map((msg, idx) => {
                         const isOwn = msg.sender_email === user?.email;
+                        const isFlagged = msg.status === 'under_review';
+                        
                         return (
                           <motion.div
                             key={msg.id}
@@ -312,14 +356,26 @@ export default function SupportGroupDetail() {
                                 : 'bg-white border'
                             } rounded-2xl p-3 shadow-sm`}>
                               {!isOwn && (
-                                <p className="text-xs font-semibold text-purple-600 mb-1">
-                                  {msg.sender_display_name}
-                                </p>
+                                <div className="flex items-center gap-2 mb-1">
+                                  <p className="text-xs font-semibold text-purple-600">
+                                    {msg.sender_display_name}
+                                  </p>
+                                  {isFlagged && (
+                                    <Badge className="bg-orange-100 text-orange-800 text-xs">
+                                      <AlertTriangle className="w-2 h-2 mr-1" />
+                                    </Badge>
+                                  )}
+                                </div>
                               )}
                               <p className="text-sm">{msg.content}</p>
-                              <p className={`text-xs mt-1 ${isOwn ? 'text-white/70' : 'text-gray-500'}`}>
-                                {format(new Date(msg.created_date), 'HH:mm', { locale })}
-                              </p>
+                              <div className="flex items-center justify-between mt-1">
+                                <p className={`text-xs ${isOwn ? 'text-white/70' : 'text-gray-500'}`}>
+                                  {format(new Date(msg.created_date), 'HH:mm', { locale })}
+                                </p>
+                                {isOwn && isFlagged && (
+                                  <AlertTriangle className="w-3 h-3 text-yellow-300" />
+                                )}
+                              </div>
                             </div>
                           </motion.div>
                         );
@@ -333,16 +389,26 @@ export default function SupportGroupDetail() {
                       onChange={(e) => setMessageText(e.target.value)}
                       placeholder={t.sendMessage}
                       className="flex-1 text-sm md:text-base"
-                      disabled={sendMessageMutation.isPending}
+                      disabled={sendMessageMutation.isPending || isAnalyzing}
                     />
                     <Button
                       type="submit"
-                      disabled={!messageText.trim() || sendMessageMutation.isPending}
+                      disabled={!messageText.trim() || sendMessageMutation.isPending || isAnalyzing}
                       className="bg-gradient-to-r from-purple-500 to-pink-500 text-white"
                     >
-                      <Send className="w-4 h-4" />
+                      {isAnalyzing ? (
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                      ) : (
+                        <Send className="w-4 h-4" />
+                      )}
                     </Button>
                   </form>
+                  {isAnalyzing && (
+                    <p className="text-xs text-blue-600 mt-2 flex items-center gap-1">
+                      <Loader2 className="w-3 h-3 animate-spin" />
+                      {t.analyzing}
+                    </p>
+                  )}
                 </CardContent>
               </Card>
             )}
@@ -368,6 +434,10 @@ export default function SupportGroupDetail() {
                           <span>{rule}</span>
                         </li>
                       ))}
+                      <li className="text-sm text-gray-700 flex items-start gap-2 mt-4 p-2 bg-blue-50 rounded">
+                        <Shield className="w-4 h-4 text-blue-600 flex-shrink-0 mt-0.5" />
+                        <span><strong>🤖 Modération automatique:</strong> Tous les messages sont analysés par IA pour garantir un espace sûr</span>
+                      </li>
                     </ul>
                   </div>
                 )}

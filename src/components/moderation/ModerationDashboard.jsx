@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -5,26 +6,22 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Input } from "@/components/ui/input";
+import { Input } from "@/components/ui/input"; // Kept as it might be used elsewhere, though not explicitly in the outline's changes.
 import { Textarea } from "@/components/ui/textarea";
-import { 
-  Shield, 
-  AlertTriangle, 
-  CheckCircle, 
-  XCircle, 
-  Eye, 
+import {
+  Shield,
+  AlertTriangle,
+  CheckCircle,
+  XCircle,
+  Eye,
   EyeOff,
-  Lock,
-  Unlock,
   Trash2,
-  User,
-  MessageCircle,
-  Ban,
-  Flag
+  Bot
 } from "lucide-react";
 import { motion } from "framer-motion";
 import { format } from "date-fns";
 import { fr, enUS } from "date-fns/locale";
+import AIFlaggedContent from "./AIFlaggedContent";
 
 const translations = {
   fr: {
@@ -36,13 +33,14 @@ const translations = {
     pending: "En attente",
     resolved: "Résolus",
     dismissed: "Rejetés",
+    aiFlagged: "🤖 IA",
     review: "Examiner",
     approve: "Approuver",
     hide: "Masquer",
     delete: "Supprimer",
-    warn: "Avertir",
-    suspend: "Suspendre",
-    ban: "Bannir",
+    warn: "Avertir", // Kept, not removed by outline
+    suspend: "Suspendre", // Kept, not removed by outline
+    ban: "Bannir", // Kept, not removed by outline
     dismiss: "Rejeter",
     noReports: "Aucun signalement",
     reason: "Raison",
@@ -72,13 +70,14 @@ const translations = {
     pending: "Pending",
     resolved: "Resolved",
     dismissed: "Dismissed",
+    aiFlagged: "🤖 AI",
     review: "Review",
     approve: "Approve",
     hide: "Hide",
     delete: "Delete",
-    warn: "Warn",
-    suspend: "Suspend",
-    ban: "Ban",
+    warn: "Warn", // Kept, not removed by outline
+    suspend: "Suspend", // Kept, not removed by outline
+    ban: "Ban", // Kept, not removed by outline
     dismiss: "Dismiss",
     noReports: "No reports",
     reason: "Reason",
@@ -133,16 +132,18 @@ export default function ModerationDashboard({ language = "fr", userRole }) {
         action_type: actionType,
         moderator_email: userRole,
         reason: actionNotes || "Action de modération",
-        details: `Action prise suite au rapport ${reportId}`
+        details: reportId ? `Action prise suite au rapport ${reportId}` : "Action directe modérateur"
       });
 
-      // Update report status
-      await base44.entities.ForumReport.update(reportId, {
-        status: actionType === 'report_dismissed' ? 'dismissed' : 'resolved',
-        action_taken: actionType,
-        moderator_notes: actionNotes,
-        reviewed_date: new Date().toISOString()
-      });
+      // Update report status only if a reportId is provided
+      if (reportId) {
+        await base44.entities.ForumReport.update(reportId, {
+          status: actionType === 'report_dismissed' ? 'dismissed' : 'resolved',
+          action_taken: actionType,
+          moderator_notes: actionNotes,
+          reviewed_date: new Date().toISOString()
+        });
+      }
 
       // Apply action to content
       if (targetType === 'post' && actionType !== 'report_dismissed') {
@@ -153,18 +154,52 @@ export default function ModerationDashboard({ language = "fr", userRole }) {
         const newStatus = actionType === 'content_deleted' ? 'deleted' : 'hidden';
         await base44.entities.ForumComment.update(targetId, { status: newStatus });
       }
+      if (targetType === 'group_message' && actionType !== 'report_dismissed') {
+        const newStatus = actionType === 'content_deleted' ? 'deleted' : 'hidden';
+        await base44.entities.GroupMessage.update(targetId, { status: newStatus });
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['forumReports'] });
       queryClient.invalidateQueries({ queryKey: ['moderationActions'] });
       queryClient.invalidateQueries({ queryKey: ['forumPosts'] });
       queryClient.invalidateQueries({ queryKey: ['forumComments'] });
+      queryClient.invalidateQueries({ queryKey: ['groupMessages'] }); // New invalidation
+      queryClient.invalidateQueries({ queryKey: ['aiReports'] }); // New invalidation
+      queryClient.invalidateQueries({ queryKey: ['flaggedPosts'] }); // New invalidation
+      queryClient.invalidateQueries({ queryKey: ['flaggedComments'] }); // New invalidation
+      queryClient.invalidateQueries({ queryKey: ['flaggedMessages'] }); // New invalidation
       setSelectedReport(null);
       setActionNotes("");
     },
   });
 
-  const pendingReports = reports.filter(r => r.status === 'pending');
+  const handleAIAction = async (action, contentId, contentType) => {
+    // Determine the moderation action type based on the AI review action
+    const actionType = action === 'approve' ? 'report_dismissed' : 'content_hidden';
+
+    // Take moderation action without linking to a specific user report
+    await takeModerationActionMutation.mutateAsync({
+      reportId: null, // No specific user report for AI actions
+      actionType,
+      targetType: contentType,
+      targetId: contentId
+    });
+
+    // If approved, set the content status back to published/active
+    if (action === 'approve') {
+      if (contentType === 'post') {
+        await base44.entities.ForumPost.update(contentId, { status: 'published' });
+      } else if (contentType === 'comment') {
+        await base44.entities.ForumComment.update(contentId, { status: 'published' });
+      } else if (contentType === 'group_message') { // Changed 'message' to 'group_message' for consistency
+        await base44.entities.GroupMessage.update(contentId, { status: 'published' });
+      }
+    }
+  };
+
+  const pendingReports = reports.filter(r => r.status === 'pending' && r.created_by !== 'system_ai_moderator');
+  const aiReports = reports.filter(r => r.created_by === 'system_ai_moderator' && r.status === 'pending');
   const resolvedReports = reports.filter(r => r.status === 'resolved');
   const dismissedReports = reports.filter(r => r.status === 'dismissed');
 
@@ -184,6 +219,18 @@ export default function ModerationDashboard({ language = "fr", userRole }) {
           </CardContent>
         </Card>
 
+        <Card className="border-none shadow-lg bg-gradient-to-br from-blue-50 to-cyan-50">
+          <CardContent className="p-4 md:p-6">
+            <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
+              <Bot className="w-6 h-6 md:w-8 md:h-8 text-blue-600" />
+              <div className="md:text-right">
+                <p className="text-xl md:text-3xl font-bold text-gray-900">{aiReports.length}</p>
+                <p className="text-xs md:text-sm text-gray-600">{t.aiFlagged}</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
         <Card className="border-none shadow-lg bg-gradient-to-br from-green-50 to-emerald-50">
           <CardContent className="p-4 md:p-6">
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
@@ -191,18 +238,6 @@ export default function ModerationDashboard({ language = "fr", userRole }) {
               <div className="md:text-right">
                 <p className="text-xl md:text-3xl font-bold text-gray-900">{resolvedReports.length}</p>
                 <p className="text-xs md:text-sm text-gray-600">{t.resolved}</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="border-none shadow-lg bg-gradient-to-br from-gray-50 to-slate-50">
-          <CardContent className="p-4 md:p-6">
-            <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
-              <XCircle className="w-6 h-6 md:w-8 md:h-8 text-gray-600" />
-              <div className="md:text-right">
-                <p className="text-xl md:text-3xl font-bold text-gray-900">{dismissedReports.length}</p>
-                <p className="text-xs md:text-sm text-gray-600">{t.dismissed}</p>
               </div>
             </div>
           </CardContent>
@@ -221,26 +256,38 @@ export default function ModerationDashboard({ language = "fr", userRole }) {
         </Card>
       </div>
 
-      {/* Reports List */}
-      <Card className="border-none shadow-xl">
-        <CardHeader>
-          <CardTitle className="text-lg md:text-xl">{t.reports}</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <Tabs defaultValue="pending">
-            <TabsList className="grid w-full grid-cols-3 mb-4">
-              <TabsTrigger value="pending" className="text-xs md:text-sm">
-                {t.pending} ({pendingReports.length})
-              </TabsTrigger>
-              <TabsTrigger value="resolved" className="text-xs md:text-sm">
-                {t.resolved}
-              </TabsTrigger>
-              <TabsTrigger value="dismissed" className="text-xs md:text-sm">
-                {t.dismissed}
-              </TabsTrigger>
-            </TabsList>
+      {/* Tabs for different moderation queues */}
+      <Tabs defaultValue="ai" className="space-y-4">
+        <TabsList className="grid w-full grid-cols-4 bg-white shadow-lg">
+          <TabsTrigger value="ai" className="text-xs md:text-sm">
+            <Bot className="w-3 h-3 md:w-4 md:h-4 mr-1 md:mr-2" />
+            {t.aiFlagged} ({aiReports.length})
+          </TabsTrigger>
+          <TabsTrigger value="pending" className="text-xs md:text-sm">
+            {t.pending} ({pendingReports.length})
+          </TabsTrigger>
+          <TabsTrigger value="resolved" className="text-xs md:text-sm">
+            {t.resolved}
+          </TabsTrigger>
+          <TabsTrigger value="dismissed" className="text-xs md:text-sm">
+            {t.dismissed}
+          </TabsTrigger>
+        </TabsList>
 
-            <TabsContent value="pending">
+        {/* AI Flagged Content Tab */}
+        <TabsContent value="ai">
+          <AIFlaggedContent
+            language={language}
+            onActionTaken={handleAIAction}
+          />
+        </TabsContent>
+
+        <TabsContent value="pending">
+          <Card className="border-none shadow-xl">
+            <CardHeader>
+              <CardTitle className="text-lg md:text-xl">{t.reports} - {t.pending}</CardTitle>
+            </CardHeader>
+            <CardContent>
               {pendingReports.length === 0 ? (
                 <div className="text-center py-8 md:py-12">
                   <Shield className="w-12 h-12 md:w-16 md:h-16 text-gray-300 mx-auto mb-3 md:mb-4" />
@@ -301,8 +348,8 @@ export default function ModerationDashboard({ language = "fr", userRole }) {
                               onClick={() => takeModerationActionMutation.mutate({
                                 reportId: report.id,
                                 actionType: 'report_dismissed',
-                                targetType: report.post_id ? 'post' : 'comment',
-                                targetId: report.post_id || report.comment_id
+                                targetType: report.post_id ? 'post' : (report.comment_id ? 'comment' : 'group_message'),
+                                targetId: report.post_id || report.comment_id || report.group_message_id
                               })}
                               variant="outline"
                               className="text-xs"
@@ -315,8 +362,8 @@ export default function ModerationDashboard({ language = "fr", userRole }) {
                               onClick={() => takeModerationActionMutation.mutate({
                                 reportId: report.id,
                                 actionType: 'content_hidden',
-                                targetType: report.post_id ? 'post' : 'comment',
-                                targetId: report.post_id || report.comment_id
+                                targetType: report.post_id ? 'post' : (report.comment_id ? 'comment' : 'group_message'),
+                                targetId: report.post_id || report.comment_id || report.group_message_id
                               })}
                               className="bg-yellow-500 text-white text-xs"
                             >
@@ -328,8 +375,8 @@ export default function ModerationDashboard({ language = "fr", userRole }) {
                               onClick={() => takeModerationActionMutation.mutate({
                                 reportId: report.id,
                                 actionType: 'content_deleted',
-                                targetType: report.post_id ? 'post' : 'comment',
-                                targetId: report.post_id || report.comment_id
+                                targetType: report.post_id ? 'post' : (report.comment_id ? 'comment' : 'group_message'),
+                                targetId: report.post_id || report.comment_id || report.group_message_id
                               })}
                               variant="destructive"
                               className="text-xs"
@@ -344,9 +391,16 @@ export default function ModerationDashboard({ language = "fr", userRole }) {
                   ))}
                 </div>
               )}
-            </TabsContent>
+            </CardContent>
+          </Card>
+        </TabsContent>
 
-            <TabsContent value="resolved">
+        <TabsContent value="resolved">
+          <Card className="border-none shadow-xl">
+            <CardHeader>
+              <CardTitle className="text-lg md:text-xl">{t.resolved}</CardTitle>
+            </CardHeader>
+            <CardContent>
               <div className="space-y-3">
                 {resolvedReports.slice(0, 10).map((report, idx) => (
                   <div
@@ -368,9 +422,16 @@ export default function ModerationDashboard({ language = "fr", userRole }) {
                   </div>
                 ))}
               </div>
-            </TabsContent>
+            </CardContent>
+          </Card>
+        </TabsContent>
 
-            <TabsContent value="dismissed">
+        <TabsContent value="dismissed">
+          <Card className="border-none shadow-xl">
+            <CardHeader>
+              <CardTitle className="text-lg md:text-xl">{t.dismissed}</CardTitle>
+            </CardHeader>
+            <CardContent>
               <div className="space-y-3">
                 {dismissedReports.slice(0, 10).map((report, idx) => (
                   <div
@@ -387,10 +448,10 @@ export default function ModerationDashboard({ language = "fr", userRole }) {
                   </div>
                 ))}
               </div>
-            </TabsContent>
-          </Tabs>
-        </CardContent>
-      </Card>
+            </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
 
       {/* Recent Actions */}
       <Card className="border-none shadow-xl">

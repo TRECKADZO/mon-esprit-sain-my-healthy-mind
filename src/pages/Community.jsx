@@ -4,150 +4,144 @@ import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
-import {
-  MessageCircle,
-  Plus,
-  Heart,
-  MessageSquare,
+import { Textarea } from "@/components/ui/textarea";
+import { Badge } from "@/components/ui/badge";
+import { 
+  MessageCircle, 
+  Send, 
+  Heart, 
+  Plus, 
+  ArrowLeft, 
   Pin,
   Lock,
-  ThumbsUp,
-  Send,
-  Filter,
-  ArrowLeft // Added ArrowLeft
+  Unlock,
+  Eye,
+  EyeOff,
+  Trash2,
+  Flag,
+  Shield,
+  AlertTriangle,
+  CheckCircle,
+  Loader2
 } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { format } from "date-fns";
 import { fr, enUS } from "date-fns/locale";
-
-// New imports for moderation and reporting
 import ModerationTools from "../components/community/ModerationTools";
 import ReportDialog from "../components/community/ReportDialog";
-import ModerationQueue from "../components/community/ModerationQueue";
-import { analyzeContent } from "../components/community/ContentFilter";
+import { analyzeContent, createAutoModerationReport, getContentStatus } from "../components/community/ContentAnalyzer";
 
 const translations = {
   fr: {
     title: "Forum Communautaire",
-    subtitle: "Partagez, soutenez, apprenez ensemble",
-    newPost: "Nouvelle discussion",
-    filter: "Filtrer",
+    subtitle: "Partagez et soutenez-vous mutuellement",
+    newDiscussion: "Nouvelle discussion",
+    search: "Rechercher...",
     all: "Tout",
-    postTitle: "Titre",
-    postContent: "Contenu",
+    myPosts: "Mes posts",
+    title_placeholder: "Titre de votre discussion",
+    content_placeholder: "Partagez votre expérience...",
     category: "Catégorie",
-    tags: "Tags (séparés par des virgules)",
+    tags: "Tags (optionnel)",
     anonymous: "Publier anonymement",
-    publish: "Publier",
+    post: "Publier",
     cancel: "Annuler",
-    likes: "J'aime",
+    like: "J'aime",
+    comment: "Commenter",
     comments: "Commentaires",
-    reply: "Répondre",
-    addComment: "Ajouter un commentaire",
-    pinned: "Épinglé",
-    locked: "Verrouillé",
+    writeComment: "Écrire un commentaire...",
+    noDiscussions: "Aucune discussion",
+    startFirst: "Lancez la première discussion",
+    report: "Signaler",
+    moderate: "Modérer",
+    analyzing: "Analyse en cours...",
+    contentFlagged: "Contenu signalé par IA",
     categories: {
       anxiety: "Anxiété",
       depression: "Dépression",
-      stress: "Stress",
+      stress: "Gestion du stress",
       relationships: "Relations",
-      work: "Travail",
-      trauma: "Trauma",
-      self_care: "Bien-être",
-      success_stories: "Réussites",
-      questions: "Questions",
+      work: "Travail & Carrière",
+      trauma: "Trauma & PTSD",
+      self_care: "Bien-être & Self-care",
+      success_stories: "Histoires de réussite",
+      questions: "Questions & Conseils",
       general: "Général"
-    },
-    noPosts: "Aucune discussion pour le moment",
-    startDiscussion: "Commencez une discussion",
-    // New translations
-    back: "Retour",
-    writeComment: "Écrire un commentaire...",
-    posting: "Publication...",
-    postComment: "Commenter",
-    analyzing: "Analyse...",
-    commentsLocked: "Les commentaires sont verrouillés pour cette discussion."
+    }
   },
   en: {
     title: "Community Forum",
-    subtitle: "Share, support, learn together",
-    newPost: "New Discussion",
-    filter: "Filter",
+    subtitle: "Share and support each other",
+    newDiscussion: "New discussion",
+    search: "Search...",
     all: "All",
-    postTitle: "Title",
-    postContent: "Content",
+    myPosts: "My posts",
+    title_placeholder: "Discussion title",
+    content_placeholder: "Share your experience...",
     category: "Category",
-    tags: "Tags (comma separated)",
+    tags: "Tags (optional)",
     anonymous: "Post anonymously",
-    publish: "Publish",
+    post: "Post",
     cancel: "Cancel",
-    likes: "Likes",
+    like: "Like",
+    comment: "Comment",
     comments: "Comments",
-    reply: "Reply",
-    addComment: "Add a comment",
-    pinned: "Pinned",
-    locked: "Locked",
+    writeComment: "Write a comment...",
+    noDiscussions: "No discussions",
+    startFirst: "Start the first discussion",
+    report: "Report",
+    moderate: "Moderate",
+    analyzing: "Analyzing...",
+    contentFlagged: "Content flagged by AI",
     categories: {
       anxiety: "Anxiety",
       depression: "Depression",
-      stress: "Stress",
+      stress: "Stress management",
       relationships: "Relationships",
-      work: "Work",
-      trauma: "Trauma",
-      self_care: "Self Care",
-      success_stories: "Success Stories",
-      questions: "Questions",
+      work: "Work & Career",
+      trauma: "Trauma & PTSD",
+      self_care: "Wellness & Self-care",
+      success_stories: "Success stories",
+      questions: "Questions & Advice",
       general: "General"
-    },
-    noPosts: "No discussions yet",
-    startDiscussion: "Start a discussion",
-    // New translations
-    back: "Back",
-    writeComment: "Write a comment...",
-    posting: "Posting...",
-    postComment: "Comment",
-    analyzing: "Analyzing...",
-    commentsLocked: "Comments are locked for this discussion."
+    }
   }
 };
 
 const categoryColors = {
-  anxiety: "bg-blue-600 text-white", // Updated for white text
-  depression: "bg-purple-600 text-white", // Updated for white text
-  stress: "bg-red-600 text-white", // Updated for white text
-  relationships: "bg-pink-600 text-white", // Updated for white text
-  work: "bg-orange-600 text-white", // Updated for white text
-  trauma: "bg-indigo-600 text-white", // Updated for white text
-  self_care: "bg-green-600 text-white", // Updated for white text
-  success_stories: "bg-yellow-600 text-white", // Updated for white text
-  questions: "bg-cyan-600 text-white", // Updated for white text
-  general: "bg-gray-600 text-white" // Updated for white text
+  anxiety: "bg-blue-500",
+  depression: "bg-purple-500",
+  stress: "bg-red-500",
+  relationships: "bg-pink-500",
+  work: "bg-orange-500",
+  trauma: "bg-indigo-500",
+  self_care: "bg-green-500",
+  success_stories: "bg-yellow-500",
+  questions: "bg-cyan-500",
+  general: "bg-gray-500"
 };
 
 export default function Community() {
   const [language, setLanguage] = useState("fr");
+  const [user, setUser] = useState(null);
   const [showNewPost, setShowNewPost] = useState(false);
-  const [selectedCategory, setSelectedCategory] = useState("all");
   const [selectedPost, setSelectedPost] = useState(null);
+  const [newComment, setNewComment] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState("all");
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [newPost, setNewPost] = useState({
     title: "",
     content: "",
     category: "general",
-    tags: "",
+    tags: [],
     is_anonymous: true
   });
-  const [commentText, setCommentText] = useState("");
-  const [user, setUser] = useState(null); // New state for user
-  const [isAnalyzing, setIsAnalyzing] = useState(false); // New state for content analysis
 
   const queryClient = useQueryClient();
   const t = translations[language];
   const locale = language === "fr" ? fr : enUS;
 
-  // New useEffect to load user
   useEffect(() => {
     const loadUser = async () => {
       try {
@@ -174,7 +168,7 @@ export default function Community() {
 
   const { data: comments } = useQuery({
     queryKey: ['forumComments', selectedPost?.id],
-    queryFn: () => selectedPost ? base44.entities.ForumComment.filter({ post_id: selectedPost.id }) : [],
+    queryFn: () => selectedPost ? base44.entities.ForumComment.filter({ post_id: selectedPost.id, status: 'published' }) : [],
     enabled: !!selectedPost,
     initialData: [],
   });
@@ -186,310 +180,274 @@ export default function Community() {
   }, [settings]);
 
   const createPostMutation = useMutation({
-    mutationFn: async (data) => { // Made async
+    mutationFn: async (postData) => {
+      // 🤖 AI CONTENT ANALYSIS
       setIsAnalyzing(true);
-      const analysis = await analyzeContent(data.content, language);
-      setIsAnalyzing(false);
+      const fullContent = `${postData.title}\n\n${postData.content}`;
+      const analysis = await analyzeContent(fullContent, language, 'post');
+      
+      // Determine initial status based on AI analysis
+      const status = getContentStatus(analysis);
+      
+      const post = await base44.entities.ForumPost.create({
+        ...postData,
+        status,
+        ai_analysis: analysis, // Store analysis for review
+        author_display_name: postData.is_anonymous 
+          ? `Anonyme${Math.floor(Math.random() * 10000)}`
+          : user?.full_name || "Utilisateur"
+      });
 
+      // If flagged, create auto-moderation report
       if (analysis.requiresReview) {
-        data.status = "under_review";
+        await createAutoModerationReport(post.id, 'post', analysis, user?.email);
       }
 
-      return base44.entities.ForumPost.create(data);
+      setIsAnalyzing(false);
+      return { post, analysis };
     },
-    onSuccess: () => {
+    onSuccess: ({ post, analysis }) => {
       queryClient.invalidateQueries({ queryKey: ['forumPosts'] });
       setShowNewPost(false);
-      setNewPost({ title: "", content: "", category: "general", tags: "", is_anonymous: true });
+      setNewPost({ title: "", content: "", category: "general", tags: [], is_anonymous: true });
+      
+      // Show notification if flagged
+      if (analysis.requiresReview) {
+        alert(analysis.severity === 'high' 
+          ? `⚠️ Votre publication a été signalée pour révision. Elle sera examinée par un modérateur.\n\nRaison: ${analysis.reasoning}`
+          : `✓ Publication créée! Note: Le contenu sera vérifié par nos modérateurs.`
+        );
+      }
     },
   });
 
   const createCommentMutation = useMutation({
-    mutationFn: async (data) => { // Made async
+    mutationFn: async (commentData) => {
+      // 🤖 AI CONTENT ANALYSIS FOR COMMENTS
       setIsAnalyzing(true);
-      const analysis = await analyzeContent(data.content, language);
-      setIsAnalyzing(false);
+      const analysis = await analyzeContent(commentData.content, language, 'comment');
+      
+      const status = getContentStatus(analysis);
+      
+      const comment = await base44.entities.ForumComment.create({
+        ...commentData,
+        status,
+        ai_analysis: analysis,
+        author_display_name: `Membre${Math.floor(Math.random() * 10000)}`
+      });
 
       if (analysis.requiresReview) {
-        data.status = "under_review";
+        await createAutoModerationReport(comment.id, 'comment', analysis, user?.email);
       }
 
-      return base44.entities.ForumComment.create(data);
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['forumComments', selectedPost?.id] });
-      setCommentText("");
-    },
-  });
+      await base44.entities.ForumPost.update(selectedPost.id, {
+        comment_count: (selectedPost.comment_count || 0) + 1
+      });
 
-  // New mutation for updating posts (used for moderation)
-  const updatePostMutation = useMutation({
-    mutationFn: async ({ id, data }) => {
-      return base44.entities.ForumPost.update(id, data);
+      setIsAnalyzing(false);
+      return { comment, analysis };
     },
-    onSuccess: () => {
+    onSuccess: ({ comment, analysis }) => {
+      queryClient.invalidateQueries({ queryKey: ['forumComments'] });
       queryClient.invalidateQueries({ queryKey: ['forumPosts'] });
-      // If selectedPost is being updated, invalidate its comments too
-      queryClient.invalidateQueries({ queryKey: ['forumComments', selectedPost?.id] });
+      setNewComment("");
+      
+      if (analysis.severity === 'high') {
+        alert(`⚠️ Votre commentaire a été signalé pour révision.\n\nRaison: ${analysis.reasoning}`);
+      }
     },
   });
 
-  // Updated likePostMutation to handle liked_by array
   const likePostMutation = useMutation({
-    mutationFn: ({ id, data }) =>
-      base44.entities.ForumPost.update(id, data),
+    mutationFn: async (postId) => {
+      const post = posts.find(p => p.id === postId);
+      await base44.entities.ForumPost.update(postId, {
+        likes: (post.likes || 0) + 1
+      });
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['forumPosts'] });
-      queryClient.invalidateQueries({ queryKey: ['forumComments', selectedPost?.id] }); // Invalidate comments too for selectedPost view update
     },
   });
 
-  const handleSubmitPost = (e) => {
-    e.preventDefault();
-    const tagsArray = newPost.tags.split(',').map(tag => tag.trim()).filter(tag => tag);
+  const moderatePostMutation = useMutation({
+    mutationFn: async ({ postId, action, data }) => {
+      await base44.entities.ForumPost.update(postId, data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['forumPosts'] });
+    },
+  });
 
-    createPostMutation.mutate({
-      ...newPost,
-      tags: tagsArray,
-      author_display_name: newPost.is_anonymous ? "Anonyme" : user?.name || "User",
-      status: "published" // Default status, can be changed by content analysis
-    });
+  const handleCreatePost = (e) => {
+    e.preventDefault();
+    if (!newPost.title.trim() || !newPost.content.trim()) return;
+    createPostMutation.mutate(newPost);
   };
 
-  const handleSubmitComment = (e) => {
+  const handleCreateComment = (e) => {
     e.preventDefault();
-    if (!commentText.trim() || !selectedPost) return;
-
+    if (!newComment.trim()) return;
     createCommentMutation.mutate({
       post_id: selectedPost.id,
-      content: commentText,
-      author_display_name: `Anonyme${Math.floor(Math.random() * 1000)}`, // Outline specified this for comments
-      is_anonymous: true,
-      status: "published" // Default status, can be changed by content analysis
+      content: newComment
     });
   };
 
-  const handleLikePost = (postId) => {
-    if (!user) {
-      alert("Veuillez vous connecter pour aimer les publications."); // Or redirect to login
-      return;
-    }
-
-    const post = posts.find(p => p.id === postId);
-    if (!post) return;
-
-    const userEmail = user.email;
-    let newLikedBy = [...(post.liked_by || [])];
-    let newLikes = post.likes || 0;
-
-    if (newLikedBy.includes(userEmail)) {
-      // Unlike
-      newLikedBy = newLikedBy.filter(email => email !== userEmail);
-      newLikes = Math.max(0, newLikes - 1);
-    } else {
-      // Like
-      newLikedBy.push(userEmail);
-      newLikes += 1;
-    }
-
-    likePostMutation.mutate({
-      id: postId,
-      data: {
-        likes: newLikes,
-        liked_by: newLikedBy
-      }
-    });
-  };
-
-  // New function for moderation actions
-  const handleModerationAction = (post, action, value) => {
-    let updateData = {};
-
-    switch (action) {
-      case 'pin':
-        updateData = { is_pinned: !post.is_pinned };
-        break;
-      case 'lock':
-        updateData = { is_locked: !post.is_locked };
-        break;
-      case 'status':
-        updateData = { status: value };
-        break;
-      case 'delete': // Soft delete
-        updateData = { status: 'deleted' };
-        break;
-      default:
-        return;
-    }
-
-    updatePostMutation.mutate({ id: post.id, data: updateData });
-  };
-
-  const filteredPosts = selectedCategory === "all"
-    ? posts.filter(post => post.status === 'published' || user?.role === 'admin') // Show all for admin, else only published
-    : posts.filter(post => post.category === selectedCategory && (post.status === 'published' || user?.role === 'admin'));
-
+  const filteredPosts = posts.filter(post => {
+    const matchesCategory = selectedCategory === "all" || post.category === selectedCategory;
+    const isVisible = post.status === 'published' || user?.role === 'admin';
+    return matchesCategory && isVisible;
+  });
 
   if (selectedPost) {
-    const postComments = comments.filter(c => c.post_id === selectedPost.id && (c.status === 'published' || user?.role === 'admin')); // Show all for admin, else only published comments
-
     return (
       <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50 p-4 md:p-8">
         <div className="max-w-4xl mx-auto">
           <Button
             variant="ghost"
             onClick={() => setSelectedPost(null)}
-            className="mb-6 text-gray-700 hover:text-purple-600"
+            className="mb-6"
           >
             <ArrowLeft className="w-4 h-4 mr-2" />
-            {t.back}
+            {t.cancel}
           </Button>
 
-          <Card className={`border-none shadow-2xl mb-6 ${selectedPost.is_pinned ? 'ring-2 ring-yellow-400' : ''}`}>
-            <CardHeader className="pb-4">
+          <Card className="border-none shadow-xl mb-6">
+            <CardHeader>
               <div className="flex items-start justify-between mb-4">
                 <div className="flex-1">
-                  <div className="flex items-center gap-2 mb-2">
+                  <div className="flex items-center gap-2 mb-3">
                     <Badge className={`${categoryColors[selectedPost.category]} text-white`}>
                       {t.categories[selectedPost.category]}
                     </Badge>
                     {selectedPost.is_pinned && (
                       <Badge className="bg-yellow-100 text-yellow-800">
-                        <Pin className="w-3 h-3 mr-1 fill-current" />
-                        {t.pinned}
+                        <Pin className="w-3 h-3 mr-1" />
+                        Épinglé
                       </Badge>
                     )}
-                    {selectedPost.is_locked && (
-                      <Badge className="bg-gray-100 text-gray-800">
-                        <Lock className="w-3 h-3 mr-1" />
-                        {t.locked}
+                    {selectedPost.status === 'under_review' && (
+                      <Badge className="bg-orange-100 text-orange-800">
+                        <AlertTriangle className="w-3 h-3 mr-1" />
+                        {t.contentFlagged}
                       </Badge>
                     )}
                   </div>
-                  <CardTitle className="text-3xl font-bold text-gray-900 mb-4">
-                    {selectedPost.title}
-                  </CardTitle>
+                  <CardTitle className="text-2xl md:text-3xl mb-2">{selectedPost.title}</CardTitle>
+                  <p className="text-sm text-gray-500">
+                    {selectedPost.author_display_name} • {format(new Date(selectedPost.created_date), "d MMMM yyyy 'à' HH:mm", { locale })}
+                  </p>
                 </div>
                 {user?.role === 'admin' && (
-                  <ModerationTools
-                    post={selectedPost}
-                    onPin={() => handleModerationAction(selectedPost, 'pin')}
-                    onLock={() => handleModerationAction(selectedPost, 'lock')}
-                    onChangeStatus={(status) => handleModerationAction(selectedPost, 'status', status)}
-                    onDelete={() => handleModerationAction(selectedPost, 'delete')}
+                  <ModerationTools 
+                    post={selectedPost} 
+                    onModerate={(action, data) => moderatePostMutation.mutate({ postId: selectedPost.id, action, data })}
                     language={language}
-                    userRole={user?.role}
                   />
                 )}
               </div>
-              <div className="flex items-center gap-4 text-sm text-gray-600">
-                <span>{selectedPost.author_display_name}</span>
-                <span>•</span>
-                <span>{format(new Date(selectedPost.created_date), "dd MMM yyyy", { locale })}</span>
-              </div>
             </CardHeader>
-
-            <CardContent className="pt-0">
-              <p className="text-gray-700 text-lg mb-6 whitespace-pre-wrap leading-relaxed">
-                {selectedPost.content}
-              </p>
-
-              {selectedPost.tags && selectedPost.tags.length > 0 && (
-                <div className="flex flex-wrap gap-2 mb-4">
-                  {selectedPost.tags.map((tag, index) => (
-                    <Badge key={index} variant="outline" className="text-xs">
-                      #{tag}
-                    </Badge>
-                  ))}
-                </div>
-              )}
-
+            <CardContent>
+              <p className="text-gray-700 whitespace-pre-wrap mb-6">{selectedPost.content}</p>
+              
               <div className="flex items-center gap-4 pt-4 border-t">
                 <Button
                   variant="ghost"
                   size="sm"
-                  onClick={() => handleLikePost(selectedPost.id)}
-                  className={`flex items-center gap-2 ${selectedPost.liked_by?.includes(user?.email) ? "text-pink-500" : "text-gray-500"}`}
+                  onClick={() => likePostMutation.mutate(selectedPost.id)}
+                  className="flex items-center gap-2"
                 >
-                  <Heart className={`w-5 h-5 ${selectedPost.liked_by?.includes(user?.email) ? 'fill-current' : ''}`} />
-                  {selectedPost.likes || 0}
+                  <Heart className={`w-4 h-4 ${selectedPost.likes > 0 ? 'fill-red-500 text-red-500' : ''}`} />
+                  <span>{selectedPost.likes || 0}</span>
                 </Button>
-                <div className="flex items-center gap-2 text-gray-500">
-                  <MessageCircle className="w-5 h-5" />
-                  {postComments.length} {t.comments}
-                </div>
+                <span className="text-gray-400">•</span>
+                <span className="text-sm text-gray-500">
+                  {selectedPost.comment_count || 0} {t.comments}
+                </span>
                 <ReportDialog
-                  postId={selectedPost.id}
+                  contentType="post"
+                  contentId={selectedPost.id}
                   language={language}
-                  userRole={user?.role}
                 />
               </div>
             </CardContent>
           </Card>
 
-          {/* Comments Section */}
-          <Card className="border-none shadow-xl mb-6">
+          <Card className="border-none shadow-xl">
             <CardHeader>
-              <CardTitle>{t.comments} ({postComments.length})</CardTitle>
+              <CardTitle>{t.comments}</CardTitle>
             </CardHeader>
             <CardContent>
-              {!selectedPost.is_locked && (
-                <form onSubmit={handleSubmitComment} className="mb-6">
-                  <Textarea
-                    value={commentText}
-                    onChange={(e) => setCommentText(e.target.value)}
-                    placeholder={t.writeComment}
-                    className="min-h-[100px] mb-3"
-                    disabled={createCommentMutation.isPending || isAnalyzing}
-                  />
-                  <Button
-                    type="submit"
-                    disabled={!commentText.trim() || createCommentMutation.isPending || isAnalyzing}
-                    className="bg-gradient-to-r from-purple-500 to-pink-500 hover:opacity-90 text-white"
-                  >
-                    {isAnalyzing ? t.analyzing : createCommentMutation.isPending ? t.posting : t.postComment}
-                  </Button>
+              {!selectedPost.is_locked ? (
+                <form onSubmit={handleCreateComment} className="mb-6">
+                  <div className="flex gap-3">
+                    <Input
+                      value={newComment}
+                      onChange={(e) => setNewComment(e.target.value)}
+                      placeholder={t.writeComment}
+                      disabled={isAnalyzing}
+                      className="flex-1"
+                    />
+                    <Button 
+                      type="submit" 
+                      disabled={!newComment.trim() || isAnalyzing}
+                      className="bg-gradient-to-r from-purple-500 to-pink-500 text-white"
+                    >
+                      {isAnalyzing ? (
+                        <>
+                          <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                          {t.analyzing}
+                        </>
+                      ) : (
+                        <>
+                          <Send className="w-4 h-4" />
+                        </>
+                      )}
+                    </Button>
+                  </div>
                 </form>
-              )}
-
-              {selectedPost.is_locked && (
-                <div className="mb-6 p-4 bg-gray-100 rounded-xl text-center">
-                  <Lock className="w-8 h-8 text-gray-400 mx-auto mb-2" />
-                  <p className="text-gray-600">{t.commentsLocked}</p>
+              ) : (
+                <div className="mb-6 p-4 bg-gray-100 rounded-lg flex items-center gap-2 text-gray-600">
+                  <Lock className="w-4 h-4" />
+                  Les commentaires sont verrouillés
                 </div>
               )}
 
               <div className="space-y-4">
-                {postComments.map((comment, index) => (
+                {comments.map((comment, idx) => (
                   <motion.div
                     key={comment.id}
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: index * 0.05 }}
+                    transition={{ delay: idx * 0.05 }}
                     className="p-4 bg-gray-50 rounded-xl"
                   >
                     <div className="flex items-start justify-between mb-2">
                       <div className="flex items-center gap-2">
-                        <div className="w-8 h-8 bg-gradient-to-br from-blue-400 to-purple-500 rounded-full flex items-center justify-center">
-                          <span className="text-white text-sm font-bold">
-                            {comment.author_display_name?.[0] || 'A'}
-                          </span>
-                        </div>
-                        <div>
-                          <p className="font-medium text-gray-900">{comment.author_display_name || 'Anonyme'}</p>
-                          <p className="text-xs text-gray-500">
-                            {format(new Date(comment.created_date), "d MMM yyyy 'à' HH:mm", { locale })}
-                          </p>
-                        </div>
+                        <p className="font-semibold text-gray-900">{comment.author_display_name}</p>
+                        {comment.status === 'under_review' && (
+                          <Badge className="bg-orange-100 text-orange-800 text-xs">
+                            <AlertTriangle className="w-2 h-2 mr-1" />
+                            Révision
+                          </Badge>
+                        )}
                       </div>
-                      <ReportDialog
-                        postId={selectedPost.id}
-                        commentId={comment.id}
-                        language={language}
-                        userRole={user?.role}
-                      />
+                      <p className="text-xs text-gray-500">
+                        {format(new Date(comment.created_date), "HH:mm", { locale })}
+                      </p>
                     </div>
-                    <p className="text-gray-700 ml-10">{comment.content}</p>
+                    <p className="text-gray-700">{comment.content}</p>
+                    {user?.role === 'admin' && (
+                      <div className="mt-2 pt-2 border-t flex gap-2">
+                        <ReportDialog
+                          contentType="comment"
+                          contentId={comment.id}
+                          language={language}
+                          asButton
+                        />
+                      </div>
+                    )}
                   </motion.div>
                 ))}
               </div>
@@ -501,265 +459,252 @@ export default function Community() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-indigo-50 p-4 md:p-8">
+    <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50 p-4 md:p-8">
       <div className="max-w-7xl mx-auto">
-        <div className="mb-8">
-          <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-2 flex items-center gap-3">
-            <MessageCircle className="w-10 h-10 text-purple-500" />
-            {t.title}
-          </h1>
-          <p className="text-lg text-gray-600">{t.subtitle}</p>
+        <div className="mb-8 flex items-center justify-between">
+          <div>
+            <h1 className="text-4xl md:text-5xl font-bold text-gray-900 flex items-center gap-3">
+              <MessageCircle className="w-10 h-10 text-purple-500" />
+              {t.title}
+            </h1>
+            <p className="text-lg text-gray-600">{t.subtitle}</p>
+          </div>
+          <Button
+            onClick={() => setShowNewPost(true)}
+            className="bg-gradient-to-r from-purple-500 to-pink-500 hover:opacity-90 text-white"
+          >
+            <Plus className="w-5 h-5 mr-2" />
+            {t.newDiscussion}
+          </Button>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6"> {/* Changed to lg:grid-cols-3 */}
-          <div className="lg:col-span-2 space-y-6"> {/* Changed to lg:col-span-2 */}
-            {user?.role === 'admin' && (
-              <ModerationQueue language={language} userRole={user?.role} />
-            )}
-
-            <Card className="border-none shadow-xl">
-              <CardContent className="p-6">
-                <div className="flex items-center justify-between mb-4">
-                  <div className="flex gap-2 flex-wrap">
-                    <Button
-                      variant={selectedCategory === "all" ? "default" : "outline"}
-                      size="sm"
-                      onClick={() => setSelectedCategory("all")}
-                    >
-                      {t.all}
-                    </Button>
-                    {Object.keys(t.categories).map((cat) => (
-                      <Button
-                        key={cat}
-                        variant={selectedCategory === cat ? "default" : "outline"}
-                        size="sm"
-                        onClick={() => setSelectedCategory(cat)}
-                      >
-                        {t.categories[cat]}
-                      </Button>
-                    ))}
-                  </div>
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="lg:col-span-2 space-y-6">
+            <Card className="border-none shadow-lg">
+              <CardContent className="p-4">
+                <div className="flex gap-2 overflow-x-auto pb-2">
                   <Button
-                    onClick={() => setShowNewPost(true)}
-                    className="bg-gradient-to-r from-purple-500 to-pink-500 text-white"
+                    variant={selectedCategory === "all" ? "default" : "outline"}
+                    size="sm"
+                    onClick={() => setSelectedCategory("all")}
                   >
-                    <Plus className="w-4 h-4 mr-2" />
-                    {t.newPost}
+                    {t.all}
                   </Button>
+                  {Object.keys(t.categories).map((cat) => (
+                    <Button
+                      key={cat}
+                      variant={selectedCategory === cat ? "default" : "outline"}
+                      size="sm"
+                      onClick={() => setSelectedCategory(cat)}
+                      className="whitespace-nowrap"
+                    >
+                      {t.categories[cat]}
+                    </Button>
+                  ))}
                 </div>
               </CardContent>
             </Card>
 
-            <AnimatePresence>
-              {filteredPosts.length > 0 ? (
-                filteredPosts.map((post, index) => (
+            {filteredPosts.length === 0 ? (
+              <Card className="border-none shadow-xl">
+                <CardContent className="p-12 text-center">
+                  <MessageCircle className="w-16 h-16 text-gray-300 mx-auto mb-4" />
+                  <p className="text-gray-400 text-lg mb-4">{t.noDiscussions}</p>
+                  <Button
+                    onClick={() => setShowNewPost(true)}
+                    className="bg-gradient-to-r from-purple-500 to-pink-500 text-white"
+                  >
+                    {t.startFirst}
+                  </Button>
+                </CardContent>
+              </Card>
+            ) : (
+              <div className="space-y-4">
+                {filteredPosts.map((post, idx) => (
                   <motion.div
                     key={post.id}
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -20 }}
-                    whileHover={{ y: -2 }} // Added whileHover
-                    transition={{ delay: index * 0.05 }}
+                    transition={{ delay: idx * 0.05 }}
                   >
-                    <Card
-                      className={`border-none shadow-xl hover:shadow-2xl transition-shadow cursor-pointer ${post.is_pinned ? 'ring-2 ring-yellow-400' : ''}`}
+                    <Card 
+                      className="border-none shadow-lg hover:shadow-xl transition-shadow cursor-pointer"
                       onClick={() => setSelectedPost(post)}
                     >
-                      <CardHeader className="pb-3"> {/* Reduced padding-bottom */}
-                        <div className="flex items-start justify-between">
-                          <div className="flex-1">
-                            <div className="flex items-center gap-2 mb-1 flex-wrap">
-                              <Badge className={`${categoryColors[post.category]}`}>
-                                {t.categories[post.category]}
+                      <CardContent className="p-6">
+                        <div className="flex items-start justify-between mb-3">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <Badge className={`${categoryColors[post.category]} text-white`}>
+                              {t.categories[post.category]}
+                            </Badge>
+                            {post.is_pinned && (
+                              <Badge className="bg-yellow-100 text-yellow-800">
+                                <Pin className="w-3 h-3 mr-1" />
                               </Badge>
-                              {post.is_pinned && (
-                                <Badge className="bg-yellow-100 text-yellow-800">
-                                  <Pin className="w-3 h-3 mr-1 fill-current" />
-                                  {t.pinned}
-                                </Badge>
-                              )}
-                              {post.is_locked && (
-                                <Badge className="bg-gray-100 text-gray-800">
-                                  <Lock className="w-3 h-3 mr-1" />
-                                  {t.locked}
-                                </Badge>
-                              )}
-                            </div>
-                            <h3 className="font-bold text-xl text-gray-900">
-                              {post.title}
-                            </h3>
+                            )}
+                            {post.is_locked && (
+                              <Badge className="bg-gray-100 text-gray-800">
+                                <Lock className="w-3 h-3 mr-1" />
+                              </Badge>
+                            )}
+                            {post.status === 'under_review' && (
+                              <Badge className="bg-orange-100 text-orange-800">
+                                <AlertTriangle className="w-3 h-3 mr-1" />
+                                IA
+                              </Badge>
+                            )}
                           </div>
                           {user?.role === 'admin' && (
                             <div onClick={(e) => e.stopPropagation()}>
-                              <ModerationTools
+                              <ModerationTools 
                                 post={post}
-                                onPin={() => handleModerationAction(post, 'pin')}
-                                onLock={() => handleModerationAction(post, 'lock')}
-                                onChangeStatus={(status) => handleModerationAction(post, 'status', status)}
-                                onDelete={() => handleModerationAction(post, 'delete')}
+                                onModerate={(action, data) => moderatePostMutation.mutate({ postId: post.id, action, data })}
                                 language={language}
-                                userRole={user?.role}
                               />
                             </div>
                           )}
                         </div>
-                        <p className="text-gray-600 mb-3 line-clamp-2">
-                          {post.content}
-                        </p>
-                      </CardHeader>
-
-                      <CardContent className="pt-0"> {/* Reduced padding-top */}
-                        <div className="flex items-center gap-4 text-sm text-gray-600">
+                        <h3 className="font-bold text-xl text-gray-900 mb-2">{post.title}</h3>
+                        <p className="text-gray-600 line-clamp-2 mb-4">{post.content}</p>
+                        <div className="flex items-center gap-4 text-sm text-gray-500">
                           <span>{post.author_display_name}</span>
                           <span>•</span>
-                          <span>{format(new Date(post.created_date), "dd MMM", { locale })}</span>
+                          <span>{format(new Date(post.created_date), "d MMM", { locale })}</span>
                           <span>•</span>
-                          <button
-                            onClick={(e) => {
-                              e.stopPropagation(); // Prevent card click from firing
-                              handleLikePost(post.id);
-                            }}
-                            className={`flex items-center gap-1 hover:text-pink-500 transition-colors ${post.liked_by?.includes(user?.email) ? 'text-pink-500' : ''}`}
-                          >
-                            <Heart className={`w-4 h-4 ${post.liked_by?.includes(user?.email) ? 'fill-current' : ''}`} />
-                            {post.likes || 0}
-                          </button>
                           <div className="flex items-center gap-1">
-                            <MessageSquare className="w-4 h-4" />
-                            {post.comment_count || 0}
+                            <Heart className="w-4 h-4" />
+                            {post.likes || 0}
                           </div>
-                          <div onClick={(e) => e.stopPropagation()}>
-                            <ReportDialog
-                              postId={post.id}
-                              language={language}
-                              userRole={user?.role}
-                            />
+                          <div className="flex items-center gap-1">
+                            <MessageCircle className="w-4 h-4" />
+                            {post.comment_count || 0}
                           </div>
                         </div>
                       </CardContent>
                     </Card>
                   </motion.div>
-                ))
-              ) : (
-                <Card className="border-none shadow-xl">
-                  <CardContent className="p-12 text-center">
-                    <MessageCircle className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-                    <p className="text-gray-400 text-lg mb-4">{t.noPosts}</p>
-                    <Button
-                      onClick={() => setShowNewPost(true)}
-                      className="bg-gradient-to-r from-purple-500 to-pink-500 text-white"
-                    >
-                      {t.startDiscussion}
-                    </Button>
-                  </CardContent>
-                </Card>
-              )}
-            </AnimatePresence>
+                ))}
+              </div>
+            )}
           </div>
 
-          <div>
-            <Card className="border-none shadow-xl sticky top-8">
+          <div className="space-y-6">
+            <Card className="border-none shadow-lg">
               <CardHeader>
-                <CardTitle className="text-lg">Règles de la communauté</CardTitle>
+                <CardTitle className="flex items-center gap-2">
+                  <Shield className="w-5 h-5 text-blue-500" />
+                  Règles de la communauté
+                </CardTitle>
               </CardHeader>
-              <CardContent className="space-y-3 text-sm text-gray-600">
-                <p>• Soyez respectueux et bienveillant</p>
-                <p>• Gardez les discussions constructives</p>
-                <p>• Protégez votre anonymat</p>
-                <p>• Signalez tout contenu inapproprié</p>
-                <p>• Soutenez-vous mutuellement</p>
+              <CardContent>
+                <ul className="space-y-3 text-sm text-gray-700">
+                  <li className="flex items-start gap-2">
+                    <CheckCircle className="w-4 h-4 text-green-500 flex-shrink-0 mt-0.5" />
+                    <span>Soyez respectueux et bienveillant</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <CheckCircle className="w-4 h-4 text-green-500 flex-shrink-0 mt-0.5" />
+                    <span>Protégez votre vie privée</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <CheckCircle className="w-4 h-4 text-green-500 flex-shrink-0 mt-0.5" />
+                    <span>Pas de conseils médicaux</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <CheckCircle className="w-4 h-4 text-green-500 flex-shrink-0 mt-0.5" />
+                    <span>Signalez les contenus inappropriés</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <Shield className="w-4 h-4 text-blue-500 flex-shrink-0 mt-0.5" />
+                    <span><strong>🤖 Modération IA:</strong> Tous les posts sont analysés automatiquement</span>
+                  </li>
+                </ul>
               </CardContent>
             </Card>
           </div>
         </div>
-
-        {showNewPost && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4"
-          >
-            <motion.div
-              initial={{ scale: 0.9, y: 20 }}
-              animate={{ scale: 1, y: 0 }}
-              className="max-w-2xl w-full"
-            >
-              <Card className="border-none shadow-2xl">
-                <CardHeader>
-                  <CardTitle>{t.newPost}</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <form onSubmit={handleSubmitPost} className="space-y-4">
-                    <div>
-                      <Input
-                        value={newPost.title}
-                        onChange={(e) => setNewPost({ ...newPost, title: e.target.value })}
-                        placeholder={t.postTitle}
-                        required
-                        disabled={isAnalyzing}
-                      />
-                    </div>
-                    <div>
-                      <Textarea
-                        value={newPost.content}
-                        onChange={(e) => setNewPost({ ...newPost, content: e.target.value })}
-                        placeholder={t.postContent}
-                        className="min-h-[200px]"
-                        required
-                        disabled={isAnalyzing}
-                      />
-                    </div>
-                    <div>
-                      <select
-                        value={newPost.category}
-                        onChange={(e) => setNewPost({ ...newPost, category: e.target.value })}
-                        className="w-full p-2 border border-gray-300 rounded-lg"
-                        disabled={isAnalyzing}
-                      >
-                        {Object.entries(t.categories).map(([key, value]) => (
-                          <option key={key} value={key}>{value}</option>
-                        ))}
-                      </select>
-                    </div>
-                    <div>
-                      <Input
-                        value={newPost.tags}
-                        onChange={(e) => setNewPost({ ...newPost, tags: e.target.value })}
-                        placeholder={t.tags}
-                        disabled={isAnalyzing}
-                      />
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <input
-                        type="checkbox"
-                        checked={newPost.is_anonymous}
-                        onChange={(e) => setNewPost({ ...newPost, is_anonymous: e.target.checked })}
-                        id="anonymous"
-                        disabled={isAnalyzing}
-                      />
-                      <label htmlFor="anonymous" className="text-sm text-gray-700">
-                        {t.anonymous}
-                      </label>
-                    </div>
-                    <div className="flex gap-3">
-                      <Button type="button" variant="outline" onClick={() => setShowNewPost(false)} className="flex-1" disabled={isAnalyzing}>
-                        {t.cancel}
-                      </Button>
-                      <Button
-                        type="submit"
-                        disabled={createPostMutation.isPending || isAnalyzing}
-                        className="flex-1 bg-gradient-to-r from-purple-500 to-pink-500 text-white"
-                      >
-                        {isAnalyzing ? t.analyzing : createPostMutation.isPending ? t.posting : t.publish}
-                      </Button>
-                    </div>
-                  </form>
-                </CardContent>
-              </Card>
-            </motion.div>
-          </motion.div>
-        )}
       </div>
+
+      {showNewPost && (
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <motion.div
+            initial={{ scale: 0.9, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            className="max-w-2xl w-full"
+          >
+            <Card className="border-none shadow-2xl">
+              <CardHeader>
+                <CardTitle>{t.newDiscussion}</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <form onSubmit={handleCreatePost} className="space-y-4">
+                  <Input
+                    value={newPost.title}
+                    onChange={(e) => setNewPost({ ...newPost, title: e.target.value })}
+                    placeholder={t.title_placeholder}
+                    required
+                    disabled={isAnalyzing}
+                  />
+                  <Textarea
+                    value={newPost.content}
+                    onChange={(e) => setNewPost({ ...newPost, content: e.target.value })}
+                    placeholder={t.content_placeholder}
+                    className="min-h-[200px]"
+                    required
+                    disabled={isAnalyzing}
+                  />
+                  <select
+                    value={newPost.category}
+                    onChange={(e) => setNewPost({ ...newPost, category: e.target.value })}
+                    className="w-full p-2 border rounded-lg"
+                    disabled={isAnalyzing}
+                  >
+                    {Object.entries(t.categories).map(([key, value]) => (
+                      <option key={key} value={key}>{value}</option>
+                    ))}
+                  </select>
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="checkbox"
+                      id="anonymous"
+                      checked={newPost.is_anonymous}
+                      onChange={(e) => setNewPost({ ...newPost, is_anonymous: e.target.checked })}
+                      disabled={isAnalyzing}
+                    />
+                    <label htmlFor="anonymous" className="text-sm text-gray-700">
+                      {t.anonymous}
+                    </label>
+                  </div>
+                  {isAnalyzing && (
+                    <div className="flex items-center gap-2 text-blue-600 bg-blue-50 p-3 rounded-lg">
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <span className="text-sm">🤖 Analyse du contenu en cours...</span>
+                    </div>
+                  )}
+                  <div className="flex gap-3">
+                    <Button 
+                      type="button" 
+                      variant="outline" 
+                      onClick={() => setShowNewPost(false)}
+                      className="flex-1"
+                      disabled={isAnalyzing}
+                    >
+                      {t.cancel}
+                    </Button>
+                    <Button
+                      type="submit"
+                      disabled={createPostMutation.isPending || isAnalyzing}
+                      className="flex-1 bg-gradient-to-r from-purple-500 to-pink-500 text-white"
+                    >
+                      {isAnalyzing ? t.analyzing : t.post}
+                    </Button>
+                  </div>
+                </form>
+              </CardContent>
+            </Card>
+          </motion.div>
+        </div>
+      )}
     </div>
   );
 }
