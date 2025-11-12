@@ -4,6 +4,7 @@ import { createPageUrl } from "@/utils";
 import { base44 } from "@/api/base44Client";
 import PWAInstallPrompt from "@/components/pwa/PWAInstallPrompt";
 import PWAUpdateNotification from "@/components/pwa/PWAUpdateNotification";
+import PWAManager from "@/components/pwa/PWAManager";
 import {
   LayoutDashboard,
   Heart,
@@ -569,6 +570,7 @@ export default function Layout({ children, currentPageName }) {
 
       {currentPageName !== "AIAssistant" && <ChatBotEnhanced language={language} />}
       
+      <PWAManager />
       <PWAInstallPrompt language={language} />
       <PWAUpdateNotification language={language} />
     </SidebarProvider>

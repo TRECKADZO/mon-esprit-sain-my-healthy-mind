@@ -27,6 +27,7 @@ import SupportGroupDetail from './pages/SupportGroupDetail';
 import Emergency from './pages/Emergency';
 import Agenda from './pages/Agenda';
 import PracticeManagement from './pages/PracticeManagement';
+import PWASetup from './pages/PWASetup';
 import Layout from './Layout.jsx';
 
 
@@ -60,6 +61,7 @@ export const PAGES = {
     "Emergency": Emergency,
     "Agenda": Agenda,
     "PracticeManagement": PracticeManagement,
+    "PWASetup": PWASetup,
 }
 
 export const pagesConfig = {
