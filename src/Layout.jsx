@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { createPageUrl } from "@/utils";
@@ -16,12 +15,10 @@ import {
   Target,
   MessageCircle,
   Home,
-  DollarSign,
   Sparkles,
   BarChart3,
   Briefcase,
   Calendar,
-  Bell,
   User,
   Users,
   Bot,
@@ -40,7 +37,6 @@ import {
   SidebarHeader,
   SidebarFooter,
   SidebarProvider,
-  SidebarTrigger,
 } from "@/components/ui/sidebar";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -68,7 +64,6 @@ const translations = {
     appointments: "RDV",
     logout: "Déconnexion",
     home: "Accueil",
-    pricing: "Tarifs",
     pathways: "Parcours",
     collaboration: "Collaboration",
     aiAssistant: "Assistant IA",
@@ -95,7 +90,6 @@ const translations = {
     appointments: "Appointments",
     logout: "Logout",
     home: "Home",
-    pricing: "Pricing",
     pathways: "Pathways",
     collaboration: "Collaboration",
     aiAssistant: "AI Assistant",
@@ -305,14 +299,8 @@ export default function Layout({ children, currentPageName }) {
       title: t.emergency,
       url: createPageUrl("Emergency"),
       icon: Phone,
-      show: !isSpecialist
-    },
-    {
-      title: t.pricing,
-      url: createPageUrl("Pricing"),
-      icon: DollarSign,
-      show: !isSpecialist
-    },
+      show: true
+    }
   ].filter(item => item.show);
 
   return (
@@ -344,7 +332,6 @@ export default function Layout({ children, currentPageName }) {
           backdrop-filter: blur(10px);
         }
 
-        /* Mobile optimizations */
         @media (max-width: 768px) {
           * {
             -webkit-tap-highlight-color: transparent;
@@ -475,7 +462,6 @@ export default function Layout({ children, currentPageName }) {
                   className="bg-white h-full w-80 shadow-2xl overflow-y-auto"
                   onClick={(e) => e.stopPropagation()}
                 >
-                  {/* Mobile Menu Header */}
                   <div className="p-4 border-b flex items-center justify-between sticky top-0 bg-white z-10">
                     <div className="flex items-center gap-3">
                       <div className="w-10 h-10 gradient-bg rounded-xl flex items-center justify-center">
@@ -496,7 +482,6 @@ export default function Layout({ children, currentPageName }) {
                     </Button>
                   </div>
 
-                  {/* Mobile Menu Items */}
                   <div className="p-3">
                     <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider px-3 py-2">
                       {t.navigation}
@@ -531,7 +516,6 @@ export default function Layout({ children, currentPageName }) {
                       ))}
                     </div>
 
-                    {/* Mobile Menu Footer */}
                     <div className="mt-6 pt-6 border-t space-y-2">
                       <Button
                         variant="outline"
