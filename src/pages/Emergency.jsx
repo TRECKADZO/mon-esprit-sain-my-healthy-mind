@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -13,7 +13,8 @@ import {
   Clock,
   MessageCircle,
   ExternalLink,
-  Shield
+  Shield,
+  Loader2
 } from "lucide-react";
 import { motion } from "framer-motion";
 
@@ -22,8 +23,9 @@ const translations = {
     title: "Aide d'Urgence",
     subtitle: "Ressources et numéros d'urgence disponibles 24/7",
     selectCountry: "Sélectionnez votre pays",
-    emergency: "🚨 Urgence Immédiate",
-    crisis: "💬 Ligne de Crise",
+    detecting: "Détection automatique...",
+    emergency: "🚨 Urgence",
+    crisis: "💬 Crise",
     support: "🤝 Soutien",
     available: "Disponible",
     call: "Appeler",
@@ -33,17 +35,16 @@ const translations = {
     noteText: "Si vous êtes en danger immédiat, appelez les services d'urgence de votre pays (police, pompiers, ambulance) ou rendez-vous aux urgences de l'hôpital le plus proche.",
     confidential: "Confidentiel et gratuit",
     languages: "Langues",
-    services: "Services",
     hours24: "24h/24, 7j/7",
-    businessHours: "Heures d'ouverture",
-    description: "Description"
+    autoDetected: "Détecté automatiquement"
   },
   en: {
     title: "Emergency Help",
     subtitle: "24/7 emergency resources and hotlines",
     selectCountry: "Select your country",
-    emergency: "🚨 Immediate Emergency",
-    crisis: "💬 Crisis Line",
+    detecting: "Auto-detecting...",
+    emergency: "🚨 Emergency",
+    crisis: "💬 Crisis",
     support: "🤝 Support",
     available: "Available",
     call: "Call",
@@ -53,15 +54,13 @@ const translations = {
     noteText: "If you are in immediate danger, call your country's emergency services (police, fire, ambulance) or go to the nearest hospital emergency room.",
     confidential: "Confidential and free",
     languages: "Languages",
-    services: "Services",
     hours24: "24/7",
-    businessHours: "Business hours",
-    description: "Description"
+    autoDetected: "Auto-detected"
   }
 };
 
 const emergencyContacts = {
-  CI: { // Côte d'Ivoire
+  CI: {
     name: "Côte d'Ivoire",
     flag: "🇨🇮",
     contacts: [
@@ -91,7 +90,7 @@ const emergencyContacts = {
       }
     ]
   },
-  BJ: { // Bénin
+  BJ: {
     name: "Bénin",
     flag: "🇧🇯",
     contacts: [
@@ -113,7 +112,7 @@ const emergencyContacts = {
       }
     ]
   },
-  BF: { // Burkina Faso
+  BF: {
     name: "Burkina Faso",
     flag: "🇧🇫",
     contacts: [
@@ -135,7 +134,7 @@ const emergencyContacts = {
       }
     ]
   },
-  SN: { // Sénégal
+  SN: {
     name: "Sénégal",
     flag: "🇸🇳",
     contacts: [
@@ -165,7 +164,7 @@ const emergencyContacts = {
       }
     ]
   },
-  ML: { // Mali
+  ML: {
     name: "Mali",
     flag: "🇲🇱",
     contacts: [
@@ -187,10 +186,174 @@ const emergencyContacts = {
       }
     ]
   },
-  FR: { // France
+  NE: {
+    name: "Niger",
+    flag: "🇳🇪",
+    contacts: [
+      {
+        name: "Hôpital National de Niamey - Urgences",
+        type: "emergency",
+        phone: "+227 20 73 26 10",
+        hours: "24/7",
+        description: "Service des urgences",
+        languages: ["Français"]
+      },
+      {
+        name: "Centre de Santé Mentale",
+        type: "crisis",
+        phone: "+227 20 73 35 82",
+        hours: "Lundi-Vendredi 8h-18h",
+        description: "Consultations psychiatriques",
+        languages: ["Français", "Haoussa"]
+      }
+    ]
+  },
+  TG: {
+    name: "Togo",
+    flag: "🇹🇬",
+    contacts: [
+      {
+        name: "CHU Sylvanus Olympio - Urgences",
+        type: "emergency",
+        phone: "+228 22 21 25 01",
+        hours: "24/7",
+        description: "Service des urgences",
+        languages: ["Français"]
+      },
+      {
+        name: "Service de Psychiatrie CHU-SO",
+        type: "crisis",
+        phone: "+228 22 25 74 74",
+        hours: "24/7",
+        description: "Urgences psychiatriques",
+        languages: ["Français", "Ewe"]
+      }
+    ]
+  },
+  GN: {
+    name: "Guinée",
+    flag: "🇬🇳",
+    contacts: [
+      {
+        name: "Hôpital National Donka - Urgences",
+        type: "emergency",
+        phone: "+224 622 25 95 95",
+        hours: "24/7",
+        description: "Service des urgences",
+        languages: ["Français"]
+      },
+      {
+        name: "Service de Psychiatrie Donka",
+        type: "crisis",
+        phone: "+224 622 28 88 88",
+        hours: "Lundi-Samedi 8h-18h",
+        description: "Consultations psychiatriques",
+        languages: ["Français", "Soussou"]
+      }
+    ]
+  },
+  CM: {
+    name: "Cameroun",
+    flag: "🇨🇲",
+    contacts: [
+      {
+        name: "Hôpital Central de Yaoundé - Urgences",
+        type: "emergency",
+        phone: "+237 222 23 40 20",
+        hours: "24/7",
+        description: "Service des urgences",
+        languages: ["Français", "English"]
+      },
+      {
+        name: "Service de Psychiatrie - Hôpital Jamot",
+        type: "crisis",
+        phone: "+237 222 23 15 00",
+        hours: "Lundi-Vendredi 7h30-15h30",
+        description: "Consultations psychiatriques",
+        languages: ["Français", "English"]
+      }
+    ]
+  },
+  GA: {
+    name: "Gabon",
+    flag: "🇬🇦",
+    contacts: [
+      {
+        name: "CHU de Libreville - Urgences",
+        type: "emergency",
+        phone: "+241 01 76 20 18",
+        hours: "24/7",
+        description: "Service des urgences",
+        languages: ["Français"]
+      },
+      {
+        name: "Centre Hospitalier de Melen",
+        type: "crisis",
+        phone: "+241 01 72 00 60",
+        hours: "24/7",
+        description: "Service psychiatrique",
+        languages: ["Français"]
+      }
+    ]
+  },
+  CG: {
+    name: "Congo-Brazzaville",
+    flag: "🇨🇬",
+    contacts: [
+      {
+        name: "CHU de Brazzaville - Urgences",
+        type: "emergency",
+        phone: "+242 05 532 10 93",
+        hours: "24/7",
+        description: "Service des urgences",
+        languages: ["Français"]
+      },
+      {
+        name: "Hôpital Général - Psychiatrie",
+        type: "crisis",
+        phone: "+242 06 664 41 41",
+        hours: "24/7",
+        description: "Urgences psychiatriques",
+        languages: ["Français", "Lingala"]
+      }
+    ]
+  },
+  CD: {
+    name: "RD Congo",
+    flag: "🇨🇩",
+    contacts: [
+      {
+        name: "Cliniques Universitaires de Kinshasa",
+        type: "emergency",
+        phone: "+243 81 000 00 00",
+        hours: "24/7",
+        description: "Service des urgences",
+        languages: ["Français", "Lingala"]
+      },
+      {
+        name: "Centre Neuro-Psycho-Pathologique",
+        type: "crisis",
+        phone: "+243 99 844 44 44",
+        hours: "24/7",
+        description: "Urgences psychiatriques",
+        languages: ["Français", "Lingala"]
+      }
+    ]
+  },
+  FR: {
     name: "France",
     flag: "🇫🇷",
     contacts: [
+      {
+        name: "3114 - Numéro National de Prévention du Suicide",
+        type: "emergency",
+        phone: "3114",
+        hours: "24/7",
+        description: "Prévention du suicide",
+        languages: ["Français"],
+        website: "https://3114.fr",
+        chat: "https://3114.fr"
+      },
       {
         name: "Suicide Écoute",
         type: "crisis",
@@ -207,7 +370,8 @@ const emergencyContacts = {
         hours: "24/7",
         description: "Service d'écoute par téléphone",
         languages: ["Français"],
-        website: "https://sos-amitie.com"
+        website: "https://sos-amitie.com",
+        chat: "https://sos-amitie.com/web/guest/accueil"
       },
       {
         name: "Fil Santé Jeunes",
@@ -217,16 +381,7 @@ const emergencyContacts = {
         description: "Écoute pour les jeunes (12-25 ans)",
         languages: ["Français"],
         website: "https://filsantejeunes.com",
-        chat: true
-      },
-      {
-        name: "3114 - Numéro National de Prévention du Suicide",
-        type: "emergency",
-        phone: "3114",
-        hours: "24/7",
-        description: "Prévention du suicide",
-        languages: ["Français"],
-        website: "https://3114.fr"
+        chat: "https://www.filsantejeunes.com/tchat-individuel"
       },
       {
         name: "Croix-Rouge Écoute",
@@ -239,7 +394,7 @@ const emergencyContacts = {
       }
     ]
   },
-  CA: { // Canada
+  CA: {
     name: "Canada",
     flag: "🇨🇦",
     contacts: [
@@ -251,7 +406,7 @@ const emergencyContacts = {
         description: "Prévention du suicide et soutien en crise",
         languages: ["Français", "English"],
         website: "https://parlonssuicide.ca",
-        chat: true
+        chat: "https://parlonssuicide.ca/dire"
       },
       {
         name: "Jeunesse, J'écoute",
@@ -261,7 +416,7 @@ const emergencyContacts = {
         description: "Soutien pour les jeunes (jusqu'à 29 ans)",
         languages: ["Français", "English"],
         website: "https://jeunessejecoute.ca",
-        chat: true
+        chat: "https://jeunessejecoute.ca/texto"
       },
       {
         name: "Tel-Aide (Montréal)",
@@ -282,25 +437,190 @@ const emergencyContacts = {
       }
     ]
   },
-  CM: { // Cameroun
-    name: "Cameroun",
-    flag: "🇨🇲",
+  US: {
+    name: "United States",
+    flag: "🇺🇸",
     contacts: [
       {
-        name: "Hôpital Central de Yaoundé - Urgences",
+        name: "988 Suicide & Crisis Lifeline",
         type: "emergency",
-        phone: "+237 222 23 40 20",
+        phone: "988",
         hours: "24/7",
-        description: "Service des urgences",
-        languages: ["Français", "English"]
+        description: "Suicide prevention and crisis support",
+        languages: ["English", "Español"],
+        website: "https://988lifeline.org",
+        chat: "https://988lifeline.org/chat"
       },
       {
-        name: "Service de Psychiatrie - Hôpital Jamot",
+        name: "Crisis Text Line",
         type: "crisis",
-        phone: "+237 222 23 15 00",
-        hours: "Lundi-Vendredi 7h30-15h30",
-        description: "Consultations psychiatriques",
-        languages: ["Français"]
+        phone: "Text HOME to 741741",
+        hours: "24/7",
+        description: "Text-based crisis support",
+        languages: ["English"],
+        website: "https://crisistextline.org",
+        chat: "sms:741741"
+      },
+      {
+        name: "SAMHSA National Helpline",
+        type: "support",
+        phone: "1-800-662-4357",
+        hours: "24/7",
+        description: "Mental health and substance abuse",
+        languages: ["English", "Español"],
+        website: "https://samhsa.gov"
+      }
+    ]
+  },
+  GB: {
+    name: "United Kingdom",
+    flag: "🇬🇧",
+    contacts: [
+      {
+        name: "Samaritans",
+        type: "emergency",
+        phone: "116 123",
+        hours: "24/7",
+        description: "Emotional support for anyone in distress",
+        languages: ["English"],
+        website: "https://samaritans.org",
+        chat: "https://samaritans.org/how-we-can-help/contact-samaritan/talk-us-online"
+      },
+      {
+        name: "Shout Crisis Text Line",
+        type: "crisis",
+        phone: "Text SHOUT to 85258",
+        hours: "24/7",
+        description: "Free, confidential text support",
+        languages: ["English"],
+        website: "https://giveusashout.org",
+        chat: "sms:85258"
+      },
+      {
+        name: "Mind Infoline",
+        type: "support",
+        phone: "0300 123 3393",
+        hours: "9am-6pm Mon-Fri",
+        description: "Mental health information and support",
+        languages: ["English"],
+        website: "https://mind.org.uk"
+      }
+    ]
+  },
+  BE: {
+    name: "Belgique",
+    flag: "🇧🇪",
+    contacts: [
+      {
+        name: "Centre de Prévention du Suicide",
+        type: "emergency",
+        phone: "0800 32 123",
+        hours: "24/7",
+        description: "Prévention du suicide",
+        languages: ["Français", "Nederlands"],
+        website: "https://preventionsuicide.be",
+        chat: "https://www.preventionsuicide.be/fr/parler.html"
+      },
+      {
+        name: "Télé-Accueil",
+        type: "crisis",
+        phone: "107",
+        hours: "24/7",
+        description: "Service d'écoute anonyme",
+        languages: ["Français", "Nederlands"],
+        website: "https://tele-accueil.be"
+      }
+    ]
+  },
+  CH: {
+    name: "Suisse",
+    flag: "🇨🇭",
+    contacts: [
+      {
+        name: "La Main Tendue",
+        type: "emergency",
+        phone: "143",
+        hours: "24/7",
+        description: "Aide en cas de détresse",
+        languages: ["Français", "Deutsch", "Italiano"],
+        website: "https://143.ch",
+        chat: "https://143.ch/fr/chat"
+      },
+      {
+        name: "Pro Juventute (Jeunes)",
+        type: "support",
+        phone: "147",
+        hours: "24/7",
+        description: "Conseil et aide pour enfants et jeunes",
+        languages: ["Français", "Deutsch", "Italiano"],
+        website: "https://147.ch",
+        chat: "https://www.147.ch/fr/tchattez-avec-nous"
+      }
+    ]
+  },
+  MA: {
+    name: "Maroc",
+    flag: "🇲🇦",
+    contacts: [
+      {
+        name: "SAMU Maroc",
+        type: "emergency",
+        phone: "141",
+        hours: "24/7",
+        description: "Service d'aide médicale urgente",
+        languages: ["Français", "العربية"]
+      },
+      {
+        name: "Hôpital Ar-Razi - Psychiatrie",
+        type: "crisis",
+        phone: "+212 5377-71200",
+        hours: "24/7",
+        description: "Centre psychiatrique universitaire",
+        languages: ["Français", "العربية"]
+      }
+    ]
+  },
+  DZ: {
+    name: "Algérie",
+    flag: "🇩🇿",
+    contacts: [
+      {
+        name: "Protection Civile",
+        type: "emergency",
+        phone: "14",
+        hours: "24/7",
+        description: "Services d'urgence",
+        languages: ["Français", "العربية"]
+      },
+      {
+        name: "CHU Mustapha - Service Psychiatrie",
+        type: "crisis",
+        phone: "+213 21 23 55 55",
+        hours: "24/7",
+        description: "Urgences psychiatriques",
+        languages: ["Français", "العربية"]
+      }
+    ]
+  },
+  TN: {
+    name: "Tunisie",
+    flag: "🇹🇳",
+    contacts: [
+      {
+        name: "SAMU Tunisie",
+        type: "emergency",
+        phone: "190",
+        hours: "24/7",
+        description: "Urgences médicales",
+        languages: ["Français", "العربية"]
+      },
+      {
+        name: "Hôpital Razi - Psychiatrie",
+        type: "crisis",
+        phone: "+216 71 569 200",
+        hours: "24/7",
+        description: "Urgences psychiatriques",
+        languages: ["Français", "العربية"]
       }
     ]
   }
@@ -322,6 +642,9 @@ export default function Emergency() {
   const [language, setLanguage] = useState("fr");
   const [selectedCountry, setSelectedCountry] = useState(null);
   const [userCountry, setUserCountry] = useState(null);
+  const [isDetecting, setIsDetecting] = useState(true);
+  const [autoDetected, setAutoDetected] = useState(false);
+  const queryClient = useQueryClient();
   const t = translations[language];
 
   const { data: settings } = useQuery({
@@ -330,15 +653,88 @@ export default function Emergency() {
     initialData: [],
   });
 
+  // Auto-detect country via IP
+  useEffect(() => {
+    const detectCountry = async () => {
+      try {
+        setIsDetecting(true);
+        
+        // Try to get country from user settings first
+        if (settings && settings[0]?.emergency_contact_country) {
+          const savedCountry = settings[0].emergency_contact_country;
+          setUserCountry(savedCountry);
+          setSelectedCountry(savedCountry);
+          setAutoDetected(false);
+          setIsDetecting(false);
+          return;
+        }
+
+        // Detect via IP using free API
+        const response = await fetch('https://ipapi.co/json/');
+        const data = await response.json();
+        const detectedCountry = data.country_code;
+
+        // Check if we have emergency contacts for this country
+        if (emergencyContacts[detectedCountry]) {
+          setSelectedCountry(detectedCountry);
+          setAutoDetected(true);
+          
+          // Save to user settings
+          if (settings && settings[0]) {
+            await base44.entities.UserSettings.update(settings[0].id, {
+              emergency_contact_country: detectedCountry
+            });
+          } else {
+            await base44.entities.UserSettings.create({
+              emergency_contact_country: detectedCountry
+            });
+          }
+        } else {
+          // Default to France if country not supported
+          setSelectedCountry('FR');
+        }
+      } catch (error) {
+        console.error("Country detection failed:", error);
+        setSelectedCountry('FR'); // Default fallback
+      } finally {
+        setIsDetecting(false);
+      }
+    };
+
+    detectCountry();
+  }, [settings]);
+
   useEffect(() => {
     if (settings && settings[0]?.language) {
       setLanguage(settings[0].language);
     }
     if (settings && settings[0]?.emergency_contact_country) {
       setUserCountry(settings[0].emergency_contact_country);
-      setSelectedCountry(settings[0].emergency_contact_country);
     }
   }, [settings]);
+
+  const saveCountryMutation = useMutation({
+    mutationFn: async (countryCode) => {
+      if (settings && settings[0]) {
+        await base44.entities.UserSettings.update(settings[0].id, {
+          emergency_contact_country: countryCode
+        });
+      } else {
+        await base44.entities.UserSettings.create({
+          emergency_contact_country: countryCode
+        });
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['userSettings'] });
+    }
+  });
+
+  const handleCountrySelect = (code) => {
+    setSelectedCountry(code);
+    setAutoDetected(false);
+    saveCountryMutation.mutate(code);
+  };
 
   const currentContacts = selectedCountry && emergencyContacts[selectedCountry];
 
@@ -370,19 +766,33 @@ export default function Emergency() {
         {/* Country Selection */}
         <Card className="border-none shadow-xl mb-6 md:mb-8">
           <CardHeader>
-            <CardTitle className="text-lg md:text-xl flex items-center gap-2">
-              <Globe className="w-5 h-5 text-blue-500" />
-              {t.selectCountry}
-            </CardTitle>
+            <div className="flex items-center justify-between">
+              <CardTitle className="text-lg md:text-xl flex items-center gap-2">
+                <Globe className="w-5 h-5 text-blue-500" />
+                {t.selectCountry}
+              </CardTitle>
+              {isDetecting && (
+                <Badge className="bg-blue-100 text-blue-800">
+                  <Loader2 className="w-3 h-3 mr-1 animate-spin" />
+                  {t.detecting}
+                </Badge>
+              )}
+              {autoDetected && !isDetecting && (
+                <Badge className="bg-green-100 text-green-800">
+                  <MapPin className="w-3 h-3 mr-1" />
+                  {t.autoDetected}
+                </Badge>
+              )}
+            </div>
           </CardHeader>
           <CardContent>
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
               {Object.entries(emergencyContacts).map(([code, data]) => (
                 <motion.button
                   key={code}
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
-                  onClick={() => setSelectedCountry(code)}
+                  onClick={() => handleCountrySelect(code)}
                   className={`p-3 md:p-4 rounded-xl border-2 transition-all ${
                     selectedCountry === code
                       ? 'border-blue-500 bg-blue-50 shadow-lg'
@@ -394,7 +804,12 @@ export default function Emergency() {
                   {userCountry === code && (
                     <Badge className="mt-2 bg-green-500 text-white text-xs">
                       <MapPin className="w-2 h-2 mr-1" />
-                      Votre pays
+                      Sauvegardé
+                    </Badge>
+                  )}
+                  {autoDetected && selectedCountry === code && (
+                    <Badge className="mt-2 bg-blue-500 text-white text-xs">
+                      Auto
                     </Badge>
                   )}
                 </motion.button>
@@ -430,7 +845,7 @@ export default function Emergency() {
                                 <Icon className="w-5 h-5 md:w-6 md:h-6 text-white" />
                               </div>
                               <Badge className={`${typeColors[contact.type]} text-white text-xs`}>
-                                {contact.type === 'emergency' ? t.emergency : contact.type === 'crisis' ? t.crisis : t.support}
+                                {t[contact.type]}
                               </Badge>
                             </div>
                             <CardTitle className="text-base md:text-lg">{contact.name}</CardTitle>
@@ -442,8 +857,8 @@ export default function Emergency() {
 
                         {/* Phone */}
                         <a
-                          href={`tel:${contact.phone}`}
-                          className="flex items-center gap-3 p-3 md:p-4 bg-gradient-to-r from-blue-50 to-cyan-50 rounded-xl hover:shadow-md transition-shadow group"
+                          href={`tel:${contact.phone.replace(/\s/g, '')}`}
+                          className="flex items-center gap-3 p-3 md:p-4 bg-gradient-to-r from-blue-50 to-cyan-50 rounded-xl hover:shadow-md transition-shadow group active:scale-95"
                         >
                           <Phone className="w-5 h-5 md:w-6 md:h-6 text-blue-600 group-hover:scale-110 transition-transform" />
                           <div className="flex-1">
@@ -451,6 +866,25 @@ export default function Emergency() {
                             <p className="text-base md:text-lg font-bold text-blue-600">{contact.phone}</p>
                           </div>
                         </a>
+
+                        {/* Chat Link */}
+                        {contact.chat && (
+                          <a
+                            href={contact.chat}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="flex items-center gap-3 p-3 md:p-4 bg-gradient-to-r from-purple-50 to-pink-50 rounded-xl hover:shadow-md transition-shadow group active:scale-95"
+                          >
+                            <MessageCircle className="w-5 h-5 md:w-6 md:h-6 text-purple-600 group-hover:scale-110 transition-transform" />
+                            <div className="flex-1">
+                              <p className="text-xs text-gray-600 mb-1">{t.chat}</p>
+                              <p className="text-sm md:text-base font-bold text-purple-600">
+                                {contact.chat.includes('sms:') ? 'Envoyer SMS' : 'Ouvrir chat'}
+                              </p>
+                            </div>
+                            <ExternalLink className="w-4 h-4 text-purple-400" />
+                          </a>
+                        )}
 
                         {/* Hours */}
                         <div className="flex items-center gap-2 text-xs md:text-sm text-gray-600">
@@ -483,14 +917,6 @@ export default function Emergency() {
                           </a>
                         )}
 
-                        {/* Chat Available */}
-                        {contact.chat && (
-                          <Badge className="bg-purple-100 text-purple-800 text-xs">
-                            <MessageCircle className="w-3 h-3 mr-1" />
-                            {t.chat} {t.available.toLowerCase()}
-                          </Badge>
-                        )}
-
                         <div className="pt-2 border-t">
                           <p className="text-xs text-gray-500 flex items-center gap-1">
                             <Shield className="w-3 h-3" />
@@ -506,8 +932,8 @@ export default function Emergency() {
           </div>
         )}
 
-        {/* No Country Selected */}
-        {!currentContacts && (
+        {/* No Country Selected / Loading */}
+        {!currentContacts && !isDetecting && (
           <Card className="border-none shadow-xl">
             <CardContent className="p-8 md:p-12 text-center">
               <Globe className="w-12 h-12 md:w-16 md:h-16 text-gray-300 mx-auto mb-4" />

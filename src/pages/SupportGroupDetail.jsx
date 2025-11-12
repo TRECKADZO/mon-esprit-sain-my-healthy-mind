@@ -1,11 +1,12 @@
-
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { 
   Users, 
   Calendar, 
@@ -20,7 +21,14 @@ import {
   Bell,
   Loader2,
   AlertTriangle,
-  MessageCircle
+  MessageCircle,
+  BarChart3,
+  Link as LinkIcon,
+  Plus,
+  ExternalLink,
+  FileText,
+  Heart,
+  Eye
 } from "lucide-react";
 import { motion } from "framer-motion";
 import { format } from "date-fns";
@@ -33,10 +41,11 @@ const translations = {
     members: "Membres",
     meetings: "Réunions",
     chat: "Discussion",
+    polls: "Sondages",
+    resources: "Ressources",
     about: "À propos",
     join: "Rejoindre",
     leave: "Quitter",
-    joined: "Membre",
     sendMessage: "Envoyer un message...",
     upcomingMeetings: "Prochaines réunions",
     noMeetings: "Aucune réunion planifiée",
@@ -44,20 +53,41 @@ const translations = {
     inPerson: "Présentiel",
     hybrid: "Hybride",
     register: "S'inscrire",
-    registered: "Inscrit",
     rules: "Règles du groupe",
-    moderators: "Modérateurs",
     groupChat: "Chat du groupe",
     noMessages: "Aucun message",
     startConversation: "Commencez la conversation",
-    memberSince: "Membre depuis",
     analyzing: "Analyse...",
-    messageFlagged: "Message signalé",
-    status: {
-      scheduled: "Planifiée",
-      ongoing: "En cours",
-      completed: "Terminée",
-      cancelled: "Annulée"
+    createPoll: "Créer un sondage",
+    pollQuestion: "Question du sondage",
+    pollDescription: "Description (optionnel)",
+    addOption: "Ajouter une option",
+    option: "Option",
+    create: "Créer",
+    cancel: "Annuler",
+    vote: "Voter",
+    voted: "✓ Voté",
+    votes: "votes",
+    activePolls: "Sondages actifs",
+    noPolls: "Aucun sondage",
+    createFirst: "Créez le premier sondage",
+    shareResource: "Partager une ressource",
+    resourceTitle: "Titre",
+    resourceUrl: "Lien URL",
+    resourceDescription: "Description",
+    resourceType: "Type",
+    share: "Partager",
+    sharedResources: "Ressources partagées",
+    noResources: "Aucune ressource",
+    shareFirst: "Partagez la première ressource",
+    openLink: "Ouvrir",
+    types: {
+      article: "Article",
+      video: "Vidéo",
+      audio: "Audio",
+      document: "Document",
+      link: "Lien",
+      image: "Image"
     }
   },
   en: {
@@ -65,10 +95,11 @@ const translations = {
     members: "Members",
     meetings: "Meetings",
     chat: "Chat",
+    polls: "Polls",
+    resources: "Resources",
     about: "About",
     join: "Join",
     leave: "Leave",
-    joined: "Member",
     sendMessage: "Send a message...",
     upcomingMeetings: "Upcoming meetings",
     noMeetings: "No meetings scheduled",
@@ -76,20 +107,41 @@ const translations = {
     inPerson: "In-person",
     hybrid: "Hybrid",
     register: "Register",
-    registered: "Registered",
     rules: "Group rules",
-    moderators: "Moderators",
     groupChat: "Group chat",
     noMessages: "No messages",
     startConversation: "Start the conversation",
-    memberSince: "Member since",
     analyzing: "Analyzing...",
-    messageFlagged: "Message flagged",
-    status: {
-      scheduled: "Scheduled",
-      ongoing: "Ongoing",
-      completed: "Completed",
-      cancelled: "Cancelled"
+    createPoll: "Create poll",
+    pollQuestion: "Poll question",
+    pollDescription: "Description (optional)",
+    addOption: "Add option",
+    option: "Option",
+    create: "Create",
+    cancel: "Cancel",
+    vote: "Vote",
+    voted: "✓ Voted",
+    votes: "votes",
+    activePolls: "Active polls",
+    noPolls: "No polls",
+    createFirst: "Create the first poll",
+    shareResource: "Share resource",
+    resourceTitle: "Title",
+    resourceUrl: "URL Link",
+    resourceDescription: "Description",
+    resourceType: "Type",
+    share: "Share",
+    sharedResources: "Shared resources",
+    noResources: "No resources",
+    shareFirst: "Share the first resource",
+    openLink: "Open",
+    types: {
+      article: "Article",
+      video: "Video",
+      audio: "Audio",
+      document: "Document",
+      link: "Link",
+      image: "Image"
     }
   }
 };
@@ -99,6 +151,20 @@ export default function SupportGroupDetail() {
   const [user, setUser] = useState(null);
   const [messageText, setMessageText] = useState("");
   const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [showPollForm, setShowPollForm] = useState(false);
+  const [showResourceForm, setShowResourceForm] = useState(false);
+  const [newPoll, setNewPoll] = useState({
+    title: "",
+    description: "",
+    options: ["", ""]
+  });
+  const [newResource, setNewResource] = useState({
+    title: "",
+    url: "",
+    description: "",
+    resource_type: "link"
+  });
+  
   const queryClient = useQueryClient();
   const t = translations[language];
   const locale = language === "fr" ? fr : enUS;
@@ -152,7 +218,21 @@ export default function SupportGroupDetail() {
     queryFn: () => base44.entities.GroupMessage.filter({ group_id: groupId, status: 'published' }, '-created_date', 50),
     enabled: !!groupId,
     initialData: [],
-    refetchInterval: 5000,
+    refetchInterval: 3000, // Real-time refresh every 3s
+  });
+
+  const { data: polls } = useQuery({
+    queryKey: ['groupPolls', groupId],
+    queryFn: () => base44.entities.GroupPoll.filter({ group_id: groupId, is_active: true }, '-created_date'),
+    enabled: !!groupId,
+    initialData: [],
+  });
+
+  const { data: groupResources } = useQuery({
+    queryKey: ['groupResources', groupId],
+    queryFn: () => base44.entities.GroupResource.filter({ group_id: groupId, status: 'approved' }, '-created_date'),
+    enabled: !!groupId,
+    initialData: [],
   });
 
   useEffect(() => {
@@ -198,10 +278,8 @@ export default function SupportGroupDetail() {
 
   const sendMessageMutation = useMutation({
     mutationFn: async (content) => {
-      // 🤖 AI CONTENT ANALYSIS FOR GROUP MESSAGES
       setIsAnalyzing(true);
       const analysis = await analyzeContent(content, language, 'group_message');
-      
       const status = getContentStatus(analysis);
       const userMembership = membership[0];
       
@@ -211,27 +289,10 @@ export default function SupportGroupDetail() {
         sender_display_name: userMembership?.display_name || `Membre${Math.floor(Math.random() * 1000)}`,
         content,
         message_type: "text",
-        status,
-        ai_analysis: analysis
+        status
       });
 
-      // Create auto-moderation report if flagged
-      if (analysis.requiresReview) {
-        await base44.entities.ForumReport.create({
-          description: `🤖 SIGNALEMENT AUTO - Message Groupe\n\nGroupe: ${group.name}\nSévérité: ${analysis.severity}\nConfiance: ${(analysis.confidence * 100).toFixed(0)}%\n\nAnalyse: ${analysis.reasoning}\n\nViolations:\n${analysis.violations.map(v => `- ${v}`).join('\n')}`,
-          report_type: analysis.violations[0] || "other",
-          status: "pending",
-          created_by: "system_ai_moderator"
-        });
-      }
-
       setIsAnalyzing(false);
-      
-      // Show warning if high severity
-      if (analysis.severity === 'high') {
-        alert(`⚠️ Votre message a été signalé pour révision.\n\nRaison: ${analysis.reasoning}`);
-      }
-      
       return message;
     },
     onSuccess: () => {
@@ -240,10 +301,100 @@ export default function SupportGroupDetail() {
     },
   });
 
+  const createPollMutation = useMutation({
+    mutationFn: async (pollData) => {
+      const formattedOptions = pollData.options
+        .filter(opt => opt.trim())
+        .map(opt => ({
+          text: opt,
+          votes: 0,
+          voters: []
+        }));
+
+      await base44.entities.GroupPoll.create({
+        group_id: groupId,
+        title: pollData.title,
+        description: pollData.description,
+        options: formattedOptions,
+        poll_type: "single_choice",
+        is_active: true,
+        total_votes: 0
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['groupPolls'] });
+      setShowPollForm(false);
+      setNewPoll({ title: "", description: "", options: ["", ""] });
+    },
+  });
+
+  const votePollMutation = useMutation({
+    mutationFn: async ({ pollId, optionIndex }) => {
+      const poll = polls.find(p => p.id === pollId);
+      if (!poll) return;
+
+      const updatedOptions = poll.options.map((opt, idx) => {
+        if (idx === optionIndex) {
+          return {
+            ...opt,
+            votes: opt.votes + 1,
+            voters: [...(opt.voters || []), user.email]
+          };
+        }
+        return opt;
+      });
+
+      await base44.entities.GroupPoll.update(pollId, {
+        options: updatedOptions,
+        total_votes: poll.total_votes + 1
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['groupPolls'] });
+    },
+  });
+
+  const shareResourceMutation = useMutation({
+    mutationFn: async (resourceData) => {
+      await base44.entities.GroupResource.create({
+        group_id: groupId,
+        ...resourceData,
+        shared_by: user.email,
+        shared_by_name: user.full_name,
+        status: "approved", // Auto-approve for now
+        likes: 0,
+        views: 0
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['groupResources'] });
+      setShowResourceForm(false);
+      setNewResource({ title: "", url: "", description: "", resource_type: "link" });
+    },
+  });
+
   const handleSendMessage = (e) => {
     e.preventDefault();
     if (!messageText.trim()) return;
     sendMessageMutation.mutate(messageText);
+  };
+
+  const handleCreatePoll = (e) => {
+    e.preventDefault();
+    createPollMutation.mutate(newPoll);
+  };
+
+  const handleShareResource = (e) => {
+    e.preventDefault();
+    shareResourceMutation.mutate(newResource);
+  };
+
+  const handleVote = (pollId, optionIndex) => {
+    const poll = polls.find(p => p.id === pollId);
+    const hasVoted = poll?.options.some(opt => opt.voters?.includes(user.email));
+    if (hasVoted) return;
+    
+    votePollMutation.mutate({ pollId, optionIndex });
   };
 
   const isMember = membership.length > 0 && membership[0].status === 'active';
@@ -311,118 +462,370 @@ export default function SupportGroupDetail() {
       </div>
 
       <div className="max-w-7xl mx-auto p-4 md:p-8">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-6">
-          {/* Main Content */}
-          <div className="lg:col-span-2 space-y-4 md:space-y-6">
-            {/* Group Chat with AI Moderation */}
-            {isMember && (
-              <Card className="border-none shadow-xl">
-                <CardHeader className="pb-3">
-                  <div className="flex items-center justify-between">
-                    <CardTitle className="text-lg md:text-xl flex items-center gap-2">
-                      <MessageCircle className="w-5 h-5 text-purple-500" />
-                      {t.groupChat}
+        <Tabs defaultValue="chat" className="space-y-4 md:space-y-6">
+          <TabsList className="grid w-full grid-cols-4 bg-white shadow-lg rounded-xl h-auto p-1">
+            <TabsTrigger value="chat" className="text-xs md:text-sm py-2 md:py-3 rounded-lg">
+              <MessageCircle className="w-3 h-3 md:w-4 md:h-4 mr-1 md:mr-2" />
+              {t.chat}
+            </TabsTrigger>
+            <TabsTrigger value="polls" className="text-xs md:text-sm py-2 md:py-3 rounded-lg">
+              <BarChart3 className="w-3 h-3 md:w-4 md:h-4 mr-1 md:mr-2" />
+              {t.polls}
+            </TabsTrigger>
+            <TabsTrigger value="resources" className="text-xs md:text-sm py-2 md:py-3 rounded-lg">
+              <LinkIcon className="w-3 h-3 md:w-4 md:h-4 mr-1 md:mr-2" />
+              {t.resources}
+            </TabsTrigger>
+            <TabsTrigger value="about" className="text-xs md:text-sm py-2 md:py-3 rounded-lg">
+              <Shield className="w-3 h-3 md:w-4 md:h-4 mr-1 md:mr-2" />
+              {t.about}
+            </TabsTrigger>
+          </TabsList>
+
+          {/* Chat Tab */}
+          <TabsContent value="chat">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-6">
+              <div className="lg:col-span-2">
+                {isMember ? (
+                  <Card className="border-none shadow-xl">
+                    <CardHeader className="pb-3">
+                      <CardTitle className="text-lg md:text-xl flex items-center gap-2">
+                        <MessageCircle className="w-5 h-5 text-purple-500" />
+                        {t.groupChat}
+                        <Badge className="bg-green-100 text-green-800 text-xs ml-auto">
+                          🔴 En direct
+                        </Badge>
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="space-y-3 mb-4 max-h-[400px] md:max-h-[500px] overflow-y-auto p-2">
+                        {messages.length === 0 ? (
+                          <div className="text-center py-8 md:py-12">
+                            <MessageCircle className="w-12 h-12 md:w-16 md:h-16 text-gray-300 mx-auto mb-3 md:mb-4" />
+                            <p className="text-sm md:text-base text-gray-400">{t.noMessages}</p>
+                            <p className="text-xs md:text-sm text-gray-500 mt-2">{t.startConversation}</p>
+                          </div>
+                        ) : (
+                          messages.map((msg, idx) => {
+                            const isOwn = msg.sender_email === user?.email;
+                            return (
+                              <motion.div
+                                key={msg.id}
+                                initial={{ opacity: 0, y: 10 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                className={`flex ${isOwn ? 'justify-end' : 'justify-start'}`}
+                              >
+                                <div className={`max-w-[85%] md:max-w-[75%] ${
+                                  isOwn 
+                                    ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white' 
+                                    : 'bg-white border'
+                                } rounded-2xl p-3 shadow-sm`}>
+                                  {!isOwn && (
+                                    <p className="text-xs font-semibold text-purple-600 mb-1">
+                                      {msg.sender_display_name}
+                                    </p>
+                                  )}
+                                  <p className="text-sm">{msg.content}</p>
+                                  <p className={`text-xs mt-1 ${isOwn ? 'text-white/70' : 'text-gray-500'}`}>
+                                    {format(new Date(msg.created_date), 'HH:mm', { locale })}
+                                  </p>
+                                </div>
+                              </motion.div>
+                            );
+                          })
+                        )}
+                      </div>
+
+                      <form onSubmit={handleSendMessage} className="flex gap-2">
+                        <Input
+                          value={messageText}
+                          onChange={(e) => setMessageText(e.target.value)}
+                          placeholder={t.sendMessage}
+                          className="flex-1 text-sm md:text-base"
+                          disabled={sendMessageMutation.isPending || isAnalyzing}
+                        />
+                        <Button
+                          type="submit"
+                          disabled={!messageText.trim() || sendMessageMutation.isPending || isAnalyzing}
+                          className="bg-gradient-to-r from-purple-500 to-pink-500 text-white"
+                        >
+                          {isAnalyzing ? (
+                            <Loader2 className="w-4 h-4 animate-spin" />
+                          ) : (
+                            <Send className="w-4 h-4" />
+                          )}
+                        </Button>
+                      </form>
+                    </CardContent>
+                  </Card>
+                ) : (
+                  <Card className="border-none shadow-xl">
+                    <CardContent className="p-12 text-center">
+                      <Users className="w-16 h-16 text-gray-300 mx-auto mb-4" />
+                      <p className="text-gray-600 mb-4">Rejoignez le groupe pour participer au chat</p>
+                      <Button
+                        onClick={() => joinGroupMutation.mutate()}
+                        className="bg-gradient-to-r from-green-500 to-teal-500 text-white"
+                      >
+                        <UserPlus className="w-4 h-4 mr-2" />
+                        {t.join}
+                      </Button>
+                    </CardContent>
+                  </Card>
+                )}
+              </div>
+
+              {/* Meetings Sidebar */}
+              <div>
+                <Card className="border-none shadow-xl">
+                  <CardHeader>
+                    <CardTitle className="text-base md:text-lg flex items-center gap-2">
+                      <Calendar className="w-4 h-4 md:w-5 md:h-5 text-green-500" />
+                      {t.upcomingMeetings}
                     </CardTitle>
-                    <Badge className="bg-blue-100 text-blue-800 text-xs">
-                      <Shield className="w-3 h-3 mr-1" />
-                      🤖 Modéré IA
-                    </Badge>
-                  </div>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-3 mb-4 max-h-[400px] md:max-h-[500px] overflow-y-auto p-2">
-                    {messages.length === 0 ? (
-                      <div className="text-center py-8 md:py-12">
-                        <MessageCircle className="w-12 h-12 md:w-16 md:h-16 text-gray-300 mx-auto mb-3 md:mb-4" />
-                        <p className="text-sm md:text-base text-gray-400">{t.noMessages}</p>
-                        <p className="text-xs md:text-sm text-gray-500 mt-2">{t.startConversation}</p>
+                  </CardHeader>
+                  <CardContent>
+                    {upcomingMeetings.length === 0 ? (
+                      <div className="text-center py-6">
+                        <Calendar className="w-10 h-10 text-gray-300 mx-auto mb-2" />
+                        <p className="text-sm text-gray-400">{t.noMeetings}</p>
                       </div>
                     ) : (
-                      messages.map((msg, idx) => {
-                        const isOwn = msg.sender_email === user?.email;
-                        const isFlagged = msg.status === 'under_review';
-                        
-                        return (
-                          <motion.div
-                            key={msg.id}
-                            initial={{ opacity: 0, y: 10 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: idx * 0.03 }}
-                            className={`flex ${isOwn ? 'justify-end' : 'justify-start'}`}
+                      <div className="space-y-3">
+                        {upcomingMeetings.slice(0, 3).map((meeting) => (
+                          <div
+                            key={meeting.id}
+                            className="p-3 bg-gradient-to-r from-green-50 to-teal-50 rounded-xl"
                           >
-                            <div className={`max-w-[85%] md:max-w-[75%] ${
-                              isOwn 
-                                ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white' 
-                                : 'bg-white border'
-                            } rounded-2xl p-3 shadow-sm`}>
-                              {!isOwn && (
-                                <div className="flex items-center gap-2 mb-1">
-                                  <p className="text-xs font-semibold text-purple-600">
-                                    {msg.sender_display_name}
-                                  </p>
-                                  {isFlagged && (
-                                    <Badge className="bg-orange-100 text-orange-800 text-xs">
-                                      <AlertTriangle className="w-2 h-2 mr-1" />
-                                    </Badge>
-                                  )}
-                                </div>
-                              )}
-                              <p className="text-sm">{msg.content}</p>
-                              <div className="flex items-center justify-between mt-1">
-                                <p className={`text-xs ${isOwn ? 'text-white/70' : 'text-gray-500'}`}>
-                                  {format(new Date(msg.created_date), 'HH:mm', { locale })}
-                                </p>
-                                {isOwn && isFlagged && (
-                                  <AlertTriangle className="w-3 h-3 text-yellow-300" />
-                                )}
-                              </div>
+                            <h4 className="font-bold text-sm text-gray-900 mb-2">{meeting.title}</h4>
+                            <div className="space-y-1 text-xs text-gray-600">
+                              <p className="flex items-center gap-2">
+                                <Calendar className="w-3 h-3" />
+                                {format(new Date(meeting.meeting_date), "d MMM", { locale })}
+                              </p>
+                              <p className="flex items-center gap-2">
+                                <Clock className="w-3 h-3" />
+                                {format(new Date(meeting.meeting_date), "HH:mm", { locale })}
+                              </p>
                             </div>
-                          </motion.div>
-                        );
-                      })
+                          </div>
+                        ))}
+                      </div>
                     )}
-                  </div>
+                  </CardContent>
+                </Card>
+              </div>
+            </div>
+          </TabsContent>
 
-                  <form onSubmit={handleSendMessage} className="flex gap-2">
-                    <Input
-                      value={messageText}
-                      onChange={(e) => setMessageText(e.target.value)}
-                      placeholder={t.sendMessage}
-                      className="flex-1 text-sm md:text-base"
-                      disabled={sendMessageMutation.isPending || isAnalyzing}
-                    />
-                    <Button
-                      type="submit"
-                      disabled={!messageText.trim() || sendMessageMutation.isPending || isAnalyzing}
-                      className="bg-gradient-to-r from-purple-500 to-pink-500 text-white"
+          {/* Polls Tab */}
+          <TabsContent value="polls">
+            <div className="space-y-4 md:space-y-6">
+              {isMember && (
+                <div className="flex justify-end">
+                  <Button
+                    onClick={() => setShowPollForm(true)}
+                    className="bg-gradient-to-r from-blue-500 to-purple-500 text-white"
+                  >
+                    <Plus className="w-4 h-4 mr-2" />
+                    {t.createPoll}
+                  </Button>
+                </div>
+              )}
+
+              {polls.length === 0 ? (
+                <Card className="border-none shadow-xl">
+                  <CardContent className="p-12 text-center">
+                    <BarChart3 className="w-16 h-16 text-gray-300 mx-auto mb-4" />
+                    <p className="text-gray-400 mb-4">{t.noPolls}</p>
+                    {isMember && (
+                      <Button
+                        onClick={() => setShowPollForm(true)}
+                        className="bg-gradient-to-r from-blue-500 to-purple-500 text-white"
+                      >
+                        {t.createFirst}
+                      </Button>
+                    )}
+                  </CardContent>
+                </Card>
+              ) : (
+                <div className="space-y-4">
+                  {polls.map((poll, idx) => {
+                    const hasVoted = poll.options.some(opt => opt.voters?.includes(user?.email));
+                    return (
+                      <motion.div
+                        key={poll.id}
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: idx * 0.05 }}
+                      >
+                        <Card className="border-none shadow-lg">
+                          <CardHeader>
+                            <CardTitle className="text-base md:text-lg">{poll.title}</CardTitle>
+                            {poll.description && (
+                              <p className="text-sm text-gray-600">{poll.description}</p>
+                            )}
+                          </CardHeader>
+                          <CardContent className="space-y-3">
+                            {poll.options.map((option, optIdx) => {
+                              const percentage = poll.total_votes > 0 
+                                ? Math.round((option.votes / poll.total_votes) * 100)
+                                : 0;
+                              const userVoted = option.voters?.includes(user?.email);
+                              
+                              return (
+                                <button
+                                  key={optIdx}
+                                  onClick={() => !hasVoted && handleVote(poll.id, optIdx)}
+                                  disabled={hasVoted}
+                                  className={`w-full p-3 md:p-4 rounded-xl border-2 transition-all text-left ${
+                                    userVoted
+                                      ? 'border-blue-500 bg-blue-50'
+                                      : hasVoted
+                                      ? 'border-gray-200 bg-gray-50 cursor-default'
+                                      : 'border-gray-200 hover:border-blue-300 hover:bg-blue-50'
+                                  }`}
+                                >
+                                  <div className="flex items-center justify-between mb-2">
+                                    <span className="text-sm md:text-base font-medium text-gray-900">
+                                      {option.text}
+                                    </span>
+                                    {userVoted && (
+                                      <Badge className="bg-blue-500 text-white text-xs">
+                                        {t.voted}
+                                      </Badge>
+                                    )}
+                                  </div>
+                                  {hasVoted && (
+                                    <div>
+                                      <div className="w-full bg-gray-200 rounded-full h-2 mb-1">
+                                        <div 
+                                          className="bg-gradient-to-r from-blue-500 to-purple-500 h-2 rounded-full transition-all"
+                                          style={{ width: `${percentage}%` }}
+                                        />
+                                      </div>
+                                      <p className="text-xs text-gray-600">
+                                        {option.votes} {t.votes} ({percentage}%)
+                                      </p>
+                                    </div>
+                                  )}
+                                </button>
+                              );
+                            })}
+                            <p className="text-xs text-gray-500 text-center pt-2">
+                              {poll.total_votes} {t.votes} • {format(new Date(poll.created_date), "d MMM", { locale })}
+                            </p>
+                          </CardContent>
+                        </Card>
+                      </motion.div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </TabsContent>
+
+          {/* Resources Tab */}
+          <TabsContent value="resources">
+            <div className="space-y-4 md:space-y-6">
+              {isMember && (
+                <div className="flex justify-end">
+                  <Button
+                    onClick={() => setShowResourceForm(true)}
+                    className="bg-gradient-to-r from-purple-500 to-pink-500 text-white"
+                  >
+                    <Plus className="w-4 h-4 mr-2" />
+                    {t.shareResource}
+                  </Button>
+                </div>
+              )}
+
+              {groupResources.length === 0 ? (
+                <Card className="border-none shadow-xl">
+                  <CardContent className="p-12 text-center">
+                    <LinkIcon className="w-16 h-16 text-gray-300 mx-auto mb-4" />
+                    <p className="text-gray-400 mb-4">{t.noResources}</p>
+                    {isMember && (
+                      <Button
+                        onClick={() => setShowResourceForm(true)}
+                        className="bg-gradient-to-r from-purple-500 to-pink-500 text-white"
+                      >
+                        {t.shareFirst}
+                      </Button>
+                    )}
+                  </CardContent>
+                </Card>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {groupResources.map((resource, idx) => (
+                    <motion.div
+                      key={resource.id}
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: idx * 0.05 }}
                     >
-                      {isAnalyzing ? (
-                        <Loader2 className="w-4 h-4 animate-spin" />
-                      ) : (
-                        <Send className="w-4 h-4" />
-                      )}
-                    </Button>
-                  </form>
-                  {isAnalyzing && (
-                    <p className="text-xs text-blue-600 mt-2 flex items-center gap-1">
-                      <Loader2 className="w-3 h-3 animate-spin" />
-                      {t.analyzing}
-                    </p>
-                  )}
-                </CardContent>
-              </Card>
-            )}
+                      <Card className="border-none shadow-lg hover:shadow-xl transition-shadow h-full">
+                        <CardHeader>
+                          <div className="flex items-start justify-between">
+                            <div className="flex-1">
+                              <Badge className="bg-purple-100 text-purple-800 mb-2 text-xs">
+                                {t.types[resource.resource_type]}
+                              </Badge>
+                              <CardTitle className="text-base md:text-lg">{resource.title}</CardTitle>
+                            </div>
+                          </div>
+                        </CardHeader>
+                        <CardContent className="space-y-3">
+                          {resource.description && (
+                            <p className="text-sm text-gray-600">{resource.description}</p>
+                          )}
+                          
+                          <div className="flex items-center gap-2 text-xs text-gray-500">
+                            <Users className="w-3 h-3" />
+                            <span>{resource.shared_by_name}</span>
+                            <span>•</span>
+                            <span>{format(new Date(resource.created_date), "d MMM", { locale })}</span>
+                          </div>
 
-            {/* About */}
+                          <div className="flex items-center gap-2 text-xs text-gray-500">
+                            <Heart className="w-3 h-3" />
+                            <span>{resource.likes || 0}</span>
+                            <span>•</span>
+                            <Eye className="w-3 h-3" />
+                            <span>{resource.views || 0}</span>
+                          </div>
+
+                          {resource.url && (
+                            <a
+                              href={resource.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="flex items-center gap-2 p-3 bg-gradient-to-r from-blue-50 to-purple-50 rounded-lg hover:shadow-md transition-shadow group"
+                            >
+                              <ExternalLink className="w-4 h-4 text-blue-600" />
+                              <span className="text-sm font-medium text-blue-600">{t.openLink}</span>
+                            </a>
+                          )}
+                        </CardContent>
+                      </Card>
+                    </motion.div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </TabsContent>
+
+          {/* About Tab */}
+          <TabsContent value="about">
             <Card className="border-none shadow-xl">
               <CardHeader>
                 <CardTitle className="text-lg md:text-xl">{t.about}</CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="text-sm md:text-base text-gray-700 mb-4">{group.description}</p>
+                <p className="text-sm md:text-base text-gray-700 mb-6">{group.description}</p>
                 
                 {group.rules && group.rules.length > 0 && (
-                  <div className="mt-6">
+                  <div>
                     <h4 className="font-bold text-gray-900 mb-3 flex items-center gap-2">
                       <Shield className="w-4 h-4 md:w-5 md:h-5 text-blue-500" />
                       {t.rules}
@@ -434,120 +837,166 @@ export default function SupportGroupDetail() {
                           <span>{rule}</span>
                         </li>
                       ))}
-                      <li className="text-sm text-gray-700 flex items-start gap-2 mt-4 p-2 bg-blue-50 rounded">
-                        <Shield className="w-4 h-4 text-blue-600 flex-shrink-0 mt-0.5" />
-                        <span><strong>🤖 Modération automatique:</strong> Tous les messages sont analysés par IA pour garantir un espace sûr</span>
-                      </li>
                     </ul>
                   </div>
                 )}
+
+                <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div className="p-4 bg-gray-50 rounded-xl text-center">
+                    <Users className="w-8 h-8 text-purple-500 mx-auto mb-2" />
+                    <p className="text-2xl font-bold text-gray-900">{group.member_count}</p>
+                    <p className="text-sm text-gray-600">{t.members}</p>
+                  </div>
+                  <div className="p-4 bg-gray-50 rounded-xl text-center">
+                    <Calendar className="w-8 h-8 text-blue-500 mx-auto mb-2" />
+                    <p className="text-2xl font-bold text-gray-900">{meetings.length}</p>
+                    <p className="text-sm text-gray-600">{t.meetings}</p>
+                  </div>
+                  <div className="p-4 bg-gray-50 rounded-xl text-center">
+                    <MessageCircle className="w-8 h-8 text-green-500 mx-auto mb-2" />
+                    <p className="text-2xl font-bold text-gray-900">{messages.length}</p>
+                    <p className="text-sm text-gray-600">Messages</p>
+                  </div>
+                </div>
               </CardContent>
             </Card>
-          </div>
+          </TabsContent>
+        </Tabs>
+      </div>
 
-          {/* Sidebar */}
-          <div className="space-y-4 md:space-y-6">
-            {/* Upcoming Meetings */}
-            <Card className="border-none shadow-xl">
+      {/* Poll Creation Modal */}
+      {showPollForm && (
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <motion.div
+            initial={{ scale: 0.9, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            className="max-w-2xl w-full"
+          >
+            <Card className="border-none shadow-2xl">
               <CardHeader>
-                <CardTitle className="text-lg md:text-xl flex items-center gap-2">
-                  <Calendar className="w-5 h-5 text-green-500" />
-                  {t.upcomingMeetings}
-                </CardTitle>
+                <CardTitle className="text-lg md:text-xl">{t.createPoll}</CardTitle>
               </CardHeader>
               <CardContent>
-                {upcomingMeetings.length === 0 ? (
-                  <div className="text-center py-6 md:py-8">
-                    <Calendar className="w-10 h-10 md:w-12 md:h-12 text-gray-300 mx-auto mb-2 md:mb-3" />
-                    <p className="text-sm text-gray-400">{t.noMeetings}</p>
+                <form onSubmit={handleCreatePoll} className="space-y-4">
+                  <Input
+                    value={newPoll.title}
+                    onChange={(e) => setNewPoll({ ...newPoll, title: e.target.value })}
+                    placeholder={t.pollQuestion}
+                    required
+                  />
+                  <Textarea
+                    value={newPoll.description}
+                    onChange={(e) => setNewPoll({ ...newPoll, description: e.target.value })}
+                    placeholder={t.pollDescription}
+                  />
+                  {newPoll.options.map((option, idx) => (
+                    <Input
+                      key={idx}
+                      value={option}
+                      onChange={(e) => {
+                        const newOptions = [...newPoll.options];
+                        newOptions[idx] = e.target.value;
+                        setNewPoll({ ...newPoll, options: newOptions });
+                      }}
+                      placeholder={`${t.option} ${idx + 1}`}
+                      required
+                    />
+                  ))}
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => setNewPoll({ ...newPoll, options: [...newPoll.options, ""] })}
+                    className="w-full"
+                  >
+                    <Plus className="w-4 h-4 mr-2" />
+                    {t.addOption}
+                  </Button>
+                  <div className="flex gap-3">
+                    <Button 
+                      type="button" 
+                      variant="outline" 
+                      onClick={() => setShowPollForm(false)}
+                      className="flex-1"
+                    >
+                      {t.cancel}
+                    </Button>
+                    <Button
+                      type="submit"
+                      className="flex-1 bg-gradient-to-r from-blue-500 to-purple-500 text-white"
+                    >
+                      {t.create}
+                    </Button>
                   </div>
-                ) : (
-                  <div className="space-y-3">
-                    {upcomingMeetings.map((meeting, idx) => (
-                      <motion.div
-                        key={meeting.id}
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: idx * 0.05 }}
-                        className="p-3 md:p-4 bg-gradient-to-r from-green-50 to-teal-50 rounded-xl"
-                      >
-                        <div className="flex items-start justify-between mb-2">
-                          <h4 className="font-bold text-sm md:text-base text-gray-900">{meeting.title}</h4>
-                          <Badge className="bg-green-500 text-white text-xs">
-                            {meeting.meeting_type === 'virtual' && <Video className="w-3 h-3 mr-1" />}
-                            {meeting.meeting_type === 'in_person' && <MapPin className="w-3 h-3 mr-1" />}
-                            {t[meeting.meeting_type]}
-                          </Badge>
-                        </div>
-                        <div className="space-y-1 text-xs md:text-sm text-gray-600">
-                          <p className="flex items-center gap-2">
-                            <Calendar className="w-3 h-3 md:w-4 md:h-4" />
-                            {format(new Date(meeting.meeting_date), "EEEE d MMM yyyy", { locale })}
-                          </p>
-                          <p className="flex items-center gap-2">
-                            <Clock className="w-3 h-3 md:w-4 md:h-4" />
-                            {format(new Date(meeting.meeting_date), "HH:mm", { locale })} ({meeting.duration_minutes} min)
-                          </p>
-                        </div>
-                        {meeting.description && (
-                          <p className="text-xs md:text-sm text-gray-700 mt-2">{meeting.description}</p>
-                        )}
-                        <Button
-                          size="sm"
-                          className="w-full mt-3 bg-gradient-to-r from-green-500 to-teal-500 text-white"
-                        >
-                          <Bell className="w-3 h-3 md:w-4 md:h-4 mr-2" />
-                          {t.register}
-                        </Button>
-                      </motion.div>
-                    ))}
-                  </div>
-                )}
+                </form>
               </CardContent>
             </Card>
-
-            {/* Group Info */}
-            <Card className="border-none shadow-xl">
-              <CardHeader>
-                <CardTitle className="text-lg md:text-xl">{t.about}</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="flex items-center justify-between p-3 bg-gray-50 rounded-xl">
-                  <div className="flex items-center gap-2">
-                    <Users className="w-4 h-4 md:w-5 md:h-5 text-purple-500" />
-                    <span className="text-sm md:text-base text-gray-700">{t.members}</span>
-                  </div>
-                  <Badge variant="outline" className="text-sm">{group.member_count}</Badge>
-                </div>
-
-                {group.meeting_schedule && (
-                  <div className="p-3 bg-gray-50 rounded-xl">
-                    <div className="flex items-center gap-2 mb-2">
-                      <Calendar className="w-4 h-4 md:w-5 md:h-5 text-blue-500" />
-                      <span className="text-sm md:text-base font-semibold text-gray-900">
-                        {group.meeting_schedule.frequency}
-                      </span>
-                    </div>
-                    <p className="text-xs md:text-sm text-gray-600">
-                      {group.meeting_schedule.day} à {group.meeting_schedule.time}
-                    </p>
-                  </div>
-                )}
-
-                {group.tags && group.tags.length > 0 && (
-                  <div className="flex flex-wrap gap-2">
-                    {group.tags.map((tag, idx) => (
-                      <Badge key={idx} variant="outline" className="text-xs">
-                        #{tag}
-                      </Badge>
-                    ))}
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-          </div>
+          </motion.div>
         </div>
-      </div>
+      )}
+
+      {/* Resource Sharing Modal */}
+      {showResourceForm && (
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <motion.div
+            initial={{ scale: 0.9, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            className="max-w-2xl w-full"
+          >
+            <Card className="border-none shadow-2xl">
+              <CardHeader>
+                <CardTitle className="text-lg md:text-xl">{t.shareResource}</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <form onSubmit={handleShareResource} className="space-y-4">
+                  <Input
+                    value={newResource.title}
+                    onChange={(e) => setNewResource({ ...newResource, title: e.target.value })}
+                    placeholder={t.resourceTitle}
+                    required
+                  />
+                  <Input
+                    value={newResource.url}
+                    onChange={(e) => setNewResource({ ...newResource, url: e.target.value })}
+                    placeholder={t.resourceUrl}
+                    type="url"
+                    required
+                  />
+                  <Textarea
+                    value={newResource.description}
+                    onChange={(e) => setNewResource({ ...newResource, description: e.target.value })}
+                    placeholder={t.resourceDescription}
+                  />
+                  <select
+                    value={newResource.resource_type}
+                    onChange={(e) => setNewResource({ ...newResource, resource_type: e.target.value })}
+                    className="w-full p-2 border rounded-lg"
+                  >
+                    {Object.entries(t.types).map(([key, value]) => (
+                      <option key={key} value={key}>{value}</option>
+                    ))}
+                  </select>
+                  <div className="flex gap-3">
+                    <Button 
+                      type="button" 
+                      variant="outline" 
+                      onClick={() => setShowResourceForm(false)}
+                      className="flex-1"
+                    >
+                      {t.cancel}
+                    </Button>
+                    <Button
+                      type="submit"
+                      className="flex-1 bg-gradient-to-r from-purple-500 to-pink-500 text-white"
+                    >
+                      {t.share}
+                    </Button>
+                  </div>
+                </form>
+              </CardContent>
+            </Card>
+          </motion.div>
+        </div>
+      )}
     </div>
   );
 }
