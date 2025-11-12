@@ -1,294 +1,154 @@
-import React, { useState } from "react";
+import React from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { 
-  LineChart, 
-  Line, 
-  AreaChart,
-  Area,
-  XAxis, 
-  YAxis, 
-  CartesianGrid, 
-  Tooltip, 
-  ResponsiveContainer,
-  Legend
-} from "recharts";
+import { TrendingUp, TrendingDown, Target, Calendar, Award } from "lucide-react";
 import { format } from "date-fns";
 import { fr, enUS } from "date-fns/locale";
-import { TrendingDown, TrendingUp, Minus, Calendar } from "lucide-react";
 
 const translations = {
   fr: {
-    title: "Évolution de vos scores",
-    selectTest: "Sélectionner un test",
-    allTests: "Tous les tests",
-    score: "Score",
-    date: "Date",
+    title: "Suivi de Progression",
+    wellnessScore: "Score de Bien-être",
     improvement: "Amélioration",
+    decline: "Baisse",
     stable: "Stable",
-    needsAttention: "Nécessite attention",
-    trend: "Tendance",
-    lastScore: "Dernier score",
-    firstScore: "Premier score",
-    change: "Évolution",
-    noData: "Pas encore de données",
-    startAssessment: "Faire une évaluation",
-    sessions: "Sessions de thérapie",
-    sessionCount: "Nombre de sessions",
-    totalSessions: "Total de sessions"
+    lastAssessment: "Dernière évaluation",
+    sessionsCompleted: "Séances complétées",
+    nextSession: "Prochaine séance",
+    goalsProgress: "Progression des objectifs",
+    noData: "Aucune donnée de progression",
+    trends: "Tendances"
   },
   en: {
-    title: "Your Score Evolution",
-    selectTest: "Select a test",
-    allTests: "All tests",
-    score: "Score",
-    date: "Date",
+    title: "Progress Tracking",
+    wellnessScore: "Wellness Score",
     improvement: "Improvement",
+    decline: "Decline",
     stable: "Stable",
-    needsAttention: "Needs Attention",
-    trend: "Trend",
-    lastScore: "Last score",
-    firstScore: "First score",
-    change: "Change",
-    noData: "No data yet",
-    startAssessment: "Take an assessment",
-    sessions: "Therapy Sessions",
-    sessionCount: "Number of sessions",
-    totalSessions: "Total sessions"
+    lastAssessment: "Last assessment",
+    sessionsCompleted: "Sessions completed",
+    nextSession: "Next session",
+    goalsProgress: "Goals progress",
+    noData: "No progress data",
+    trends: "Trends"
   }
 };
 
-const testColors = {
-  "PHQ-9": "#3B82F6",
-  "PHQ-2": "#06B6D4",
-  "GAD-7": "#8B5CF6",
-  "DASS": "#EC4899",
-  "PCL-5": "#F59E0B",
-  "WHO-5": "#10B981",
-  "K10": "#EF4444",
-  "COPSOQ": "#6366F1",
-  "AUDIT": "#F97316"
-};
-
-export default function ProgressTracking({ assessments, sessions, language }) {
-  const [selectedTest, setSelectedTest] = useState("all");
+export default function ProgressTracking({ assessments, sessions, language = "fr" }) {
   const t = translations[language];
   const locale = language === "fr" ? fr : enUS;
 
-  const availableTests = [...new Set(assessments.map(a => a.assessment_type))];
-
-  const getFilteredAssessments = () => {
-    if (selectedTest === "all") return assessments;
-    return assessments.filter(a => a.assessment_type === selectedTest);
-  };
-
-  const filteredAssessments = getFilteredAssessments();
-
-  const chartData = filteredAssessments
-    .sort((a, b) => new Date(a.date) - new Date(b.date))
-    .map(assessment => ({
-      date: format(new Date(assessment.date), "dd MMM", { locale }),
-      score: assessment.total_score,
-      type: assessment.assessment_type,
-      severity: assessment.severity_level
-    }));
-
-  const sessionChartData = sessions
-    .filter(s => s.status === "completed")
-    .reduce((acc, session) => {
-      const monthYear = format(new Date(session.session_date), "MMM yyyy", { locale });
-      const existing = acc.find(item => item.month === monthYear);
-      if (existing) {
-        existing.count += 1;
-      } else {
-        acc.push({ month: monthYear, count: 1 });
-      }
-      return acc;
-    }, [])
-    .sort((a, b) => new Date(a.month) - new Date(b.month));
-
-  const getTrend = () => {
-    if (filteredAssessments.length < 2) return null;
+  // Calculate wellness trend
+  const getWellnessTrend = () => {
+    if (assessments.length < 2) return { trend: "stable", change: 0 };
     
-    const sorted = [...filteredAssessments].sort((a, b) => new Date(a.date) - new Date(b.date));
-    const first = sorted[0].total_score;
-    const last = sorted[sorted.length - 1].total_score;
-    const change = last - first;
-    const percentChange = ((change / first) * 100).toFixed(1);
-
-    return {
-      change,
-      percentChange,
-      direction: change < 0 ? "down" : change > 0 ? "up" : "stable",
-      first,
-      last
-    };
+    const latest = assessments[0];
+    const previous = assessments[1];
+    
+    const latestScore = 100 - latest.total_score;
+    const previousScore = 100 - previous.total_score;
+    const change = latestScore - previousScore;
+    
+    if (change > 5) return { trend: "improvement", change };
+    if (change < -5) return { trend: "decline", change: Math.abs(change) };
+    return { trend: "stable", change: 0 };
   };
 
-  const trend = getTrend();
-
-  const getTrendIcon = () => {
-    if (!trend) return null;
-    if (trend.direction === "down") return <TrendingDown className="w-5 h-5 text-green-500" />;
-    if (trend.direction === "up") return <TrendingUp className="w-5 h-5 text-red-500" />;
-    return <Minus className="w-5 h-5 text-gray-500" />;
-  };
-
-  const getTrendBadge = () => {
-    if (!trend) return null;
-    if (trend.direction === "down") {
-      return <Badge className="bg-green-100 text-green-800">{t.improvement}</Badge>;
-    }
-    if (trend.direction === "up") {
-      return <Badge className="bg-red-100 text-red-800">{t.needsAttention}</Badge>;
-    }
-    return <Badge className="bg-gray-100 text-gray-800">{t.stable}</Badge>;
-  };
+  const completedSessions = sessions.filter(s => s.status === 'completed').length;
+  const upcomingSessions = sessions.filter(s => s.status === 'scheduled');
+  const nextSession = upcomingSessions.length > 0 ? upcomingSessions[0] : null;
+  
+  const { trend, change } = getWellnessTrend();
+  const latestScore = assessments.length > 0 ? 100 - assessments[0].total_score : 0;
 
   return (
-    <div className="space-y-6">
-      <Card className="border-none shadow-xl">
-        <CardHeader>
-          <div className="flex items-center justify-between">
-            <CardTitle className="text-2xl font-bold text-gray-900">{t.title}</CardTitle>
-            <div className="flex gap-2">
-              <select
-                value={selectedTest}
-                onChange={(e) => setSelectedTest(e.target.value)}
-                className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-              >
-                <option value="all">{t.allTests}</option>
-                {availableTests.map(test => (
-                  <option key={test} value={test}>{test}</option>
-                ))}
-              </select>
+    <Card className="border-none shadow-xl">
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2">
+          <Target className="w-5 h-5 text-blue-500" />
+          {t.title}
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-6">
+        {/* Wellness Score with Trend */}
+        <div className="p-4 rounded-xl bg-gradient-to-br from-blue-50 to-cyan-50">
+          <div className="flex items-center justify-between mb-3">
+            <span className="text-sm font-medium text-gray-600">{t.wellnessScore}</span>
+            {trend !== "stable" && (
+              <Badge className={trend === "improvement" ? "bg-green-500" : "bg-orange-500"}>
+                {trend === "improvement" ? (
+                  <TrendingUp className="w-3 h-3 mr-1" />
+                ) : (
+                  <TrendingDown className="w-3 h-3 mr-1" />
+                )}
+                {change > 0 ? `+${change}%` : `${change}%`}
+              </Badge>
+            )}
+          </div>
+          <div className="flex items-end gap-3 mb-3">
+            <span className="text-4xl font-bold text-gray-900">{latestScore}%</span>
+            <span className="text-sm text-gray-500 mb-2">
+              {t[trend]}
+            </span>
+          </div>
+          <Progress value={latestScore} className="h-3" />
+          {assessments.length > 0 && (
+            <p className="text-xs text-gray-500 mt-2">
+              {t.lastAssessment}: {format(new Date(assessments[0].date), "d MMM yyyy", { locale })}
+            </p>
+          )}
+        </div>
+
+        {/* Sessions Stats */}
+        <div className="grid grid-cols-2 gap-4">
+          <div className="p-4 rounded-xl border-2 border-gray-100 hover:border-blue-200 transition-colors">
+            <div className="flex items-center gap-2 mb-2">
+              <Award className="w-5 h-5 text-purple-500" />
+              <span className="text-sm font-medium text-gray-600">{t.sessionsCompleted}</span>
+            </div>
+            <p className="text-3xl font-bold text-gray-900">{completedSessions}</p>
+          </div>
+
+          <div className="p-4 rounded-xl border-2 border-gray-100 hover:border-green-200 transition-colors">
+            <div className="flex items-center gap-2 mb-2">
+              <Calendar className="w-5 h-5 text-green-500" />
+              <span className="text-sm font-medium text-gray-600">{t.nextSession}</span>
+            </div>
+            {nextSession ? (
+              <p className="text-lg font-bold text-gray-900">
+                {format(new Date(nextSession.session_date), "d MMM", { locale })}
+              </p>
+            ) : (
+              <p className="text-sm text-gray-400">-</p>
+            )}
+          </div>
+        </div>
+
+        {/* Assessment History Mini Chart */}
+        {assessments.length >= 3 && (
+          <div>
+            <h4 className="text-sm font-semibold text-gray-700 mb-3">{t.trends}</h4>
+            <div className="flex items-end justify-between gap-2 h-20">
+              {assessments.slice(0, 5).reverse().map((assessment, index) => {
+                const score = 100 - assessment.total_score;
+                const height = (score / 100) * 100;
+                return (
+                  <div key={assessment.id} className="flex-1 flex flex-col items-center gap-1">
+                    <div 
+                      className="w-full bg-gradient-to-t from-blue-500 to-cyan-400 rounded-t-lg transition-all hover:opacity-80"
+                      style={{ height: `${height}%` }}
+                    />
+                    <span className="text-xs text-gray-400">
+                      {format(new Date(assessment.date), "dd/MM", { locale })}
+                    </span>
+                  </div>
+                );
+              })}
             </div>
           </div>
-        </CardHeader>
-        <CardContent>
-          {chartData.length > 0 ? (
-            <>
-              {trend && (
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-                  <div className="p-4 bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl">
-                    <p className="text-sm text-gray-600 mb-1">{t.firstScore}</p>
-                    <p className="text-3xl font-bold text-gray-900">{trend.first}</p>
-                  </div>
-                  <div className="p-4 bg-gradient-to-br from-purple-50 to-pink-50 rounded-xl">
-                    <p className="text-sm text-gray-600 mb-1">{t.lastScore}</p>
-                    <p className="text-3xl font-bold text-gray-900">{trend.last}</p>
-                  </div>
-                  <div className="p-4 bg-gradient-to-br from-green-50 to-emerald-50 rounded-xl">
-                    <div className="flex items-center justify-between mb-1">
-                      <p className="text-sm text-gray-600">{t.change}</p>
-                      {getTrendIcon()}
-                    </div>
-                    <p className="text-3xl font-bold text-gray-900">
-                      {trend.change > 0 ? '+' : ''}{trend.change}
-                    </p>
-                    <div className="mt-2">{getTrendBadge()}</div>
-                  </div>
-                </div>
-              )}
-
-              <ResponsiveContainer width="100%" height={300}>
-                <AreaChart data={chartData}>
-                  <defs>
-                    <linearGradient id="scoreGradient" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#8B5CF6" stopOpacity={0.3}/>
-                      <stop offset="95%" stopColor="#8B5CF6" stopOpacity={0}/>
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
-                  <XAxis 
-                    dataKey="date" 
-                    stroke="#6B7280"
-                    style={{ fontSize: '12px' }}
-                  />
-                  <YAxis 
-                    stroke="#6B7280"
-                    style={{ fontSize: '12px' }}
-                    label={{ value: t.score, angle: -90, position: 'insideLeft' }}
-                  />
-                  <Tooltip 
-                    contentStyle={{ 
-                      backgroundColor: 'rgba(255, 255, 255, 0.95)',
-                      border: 'none',
-                      borderRadius: '12px',
-                      boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)'
-                    }}
-                  />
-                  <Area 
-                    type="monotone" 
-                    dataKey="score" 
-                    stroke="#8B5CF6" 
-                    strokeWidth={3}
-                    fill="url(#scoreGradient)"
-                    dot={{ fill: '#8B5CF6', strokeWidth: 2, r: 5 }}
-                    activeDot={{ r: 7 }}
-                  />
-                </AreaChart>
-              </ResponsiveContainer>
-            </>
-          ) : (
-            <div className="text-center py-12">
-              <Calendar className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-              <p className="text-gray-400 text-lg mb-4">{t.noData}</p>
-              <Button className="bg-gradient-to-r from-purple-500 to-pink-500 text-white">
-                {t.startAssessment}
-              </Button>
-            </div>
-          )}
-        </CardContent>
-      </Card>
-
-      {sessionChartData.length > 0 && (
-        <Card className="border-none shadow-xl">
-          <CardHeader>
-            <CardTitle className="text-2xl font-bold text-gray-900">{t.sessions}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="mb-4 p-4 bg-gradient-to-br from-teal-50 to-cyan-50 rounded-xl">
-              <p className="text-sm text-gray-600 mb-1">{t.totalSessions}</p>
-              <p className="text-3xl font-bold text-gray-900">
-                {sessions.filter(s => s.status === "completed").length}
-              </p>
-            </div>
-            <ResponsiveContainer width="100%" height={250}>
-              <LineChart data={sessionChartData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
-                <XAxis 
-                  dataKey="month" 
-                  stroke="#6B7280"
-                  style={{ fontSize: '12px' }}
-                />
-                <YAxis 
-                  stroke="#6B7280"
-                  style={{ fontSize: '12px' }}
-                  label={{ value: t.sessionCount, angle: -90, position: 'insideLeft' }}
-                />
-                <Tooltip 
-                  contentStyle={{ 
-                    backgroundColor: 'rgba(255, 255, 255, 0.95)',
-                    border: 'none',
-                    borderRadius: '12px',
-                    boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)'
-                  }}
-                />
-                <Line 
-                  type="monotone" 
-                  dataKey="count" 
-                  stroke="#14B8A6" 
-                  strokeWidth={3}
-                  dot={{ fill: '#14B8A6', strokeWidth: 2, r: 5 }}
-                  activeDot={{ r: 7 }}
-                />
-              </LineChart>
-            </ResponsiveContainer>
-          </CardContent>
-        </Card>
-      )}
-    </div>
+        )}
+      </CardContent>
+    </Card>
   );
 }
