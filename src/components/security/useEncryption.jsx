@@ -1,12 +1,245 @@
 import { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
-import { 
-  generateKeyPair, 
-  storePrivateKey, 
-  retrievePrivateKey,
-  encryptForRecipient,
-  decryptFromSender
-} from "../utils/encryption";
+
+// Utility functions for encryption
+function arrayBufferToBase64(buffer) {
+  const bytes = new Uint8Array(buffer);
+  let binary = '';
+  for (let i = 0; i < bytes.byteLength; i++) {
+    binary += String.fromCharCode(bytes[i]);
+  }
+  return btoa(binary);
+}
+
+function base64ToArrayBuffer(base64) {
+  const binaryString = atob(base64);
+  const bytes = new Uint8Array(binaryString.length);
+  for (let i = 0; i < binaryString.length; i++) {
+    bytes[i] = binaryString.charCodeAt(i);
+  }
+  return bytes.buffer;
+}
+
+// Generate RSA key pair
+async function generateKeyPair() {
+  try {
+    const keyPair = await window.crypto.subtle.generateKey(
+      {
+        name: "RSA-OAEP",
+        modulusLength: 2048,
+        publicExponent: new Uint8Array([1, 0, 1]),
+        hash: "SHA-256",
+      },
+      true,
+      ["encrypt", "decrypt"]
+    );
+
+    const publicKey = await window.crypto.subtle.exportKey("spki", keyPair.publicKey);
+    const privateKey = await window.crypto.subtle.exportKey("pkcs8", keyPair.privateKey);
+
+    return {
+      publicKey: arrayBufferToBase64(publicKey),
+      privateKey: arrayBufferToBase64(privateKey),
+      keyPair
+    };
+  } catch (error) {
+    console.error("Error generating key pair:", error);
+    throw error;
+  }
+}
+
+// Generate AES key
+async function generateAESKey() {
+  return await window.crypto.subtle.generateKey(
+    {
+      name: "AES-GCM",
+      length: 256,
+    },
+    true,
+    ["encrypt", "decrypt"]
+  );
+}
+
+// Encrypt data with AES
+async function encryptDataAES(data, aesKey) {
+  try {
+    const encoder = new TextEncoder();
+    const dataBuffer = encoder.encode(JSON.stringify(data));
+    const iv = window.crypto.getRandomValues(new Uint8Array(12));
+    
+    const encryptedData = await window.crypto.subtle.encrypt(
+      { name: "AES-GCM", iv: iv },
+      aesKey,
+      dataBuffer
+    );
+
+    return {
+      encrypted: arrayBufferToBase64(encryptedData),
+      iv: arrayBufferToBase64(iv)
+    };
+  } catch (error) {
+    console.error("Error encrypting data with AES:", error);
+    throw error;
+  }
+}
+
+// Decrypt data with AES
+async function decryptDataAES(encryptedData, iv, aesKey) {
+  try {
+    const encryptedBuffer = base64ToArrayBuffer(encryptedData);
+    const ivBuffer = base64ToArrayBuffer(iv);
+
+    const decryptedData = await window.crypto.subtle.decrypt(
+      { name: "AES-GCM", iv: ivBuffer },
+      aesKey,
+      encryptedBuffer
+    );
+
+    const decoder = new TextDecoder();
+    return JSON.parse(decoder.decode(decryptedData));
+  } catch (error) {
+    console.error("Error decrypting data with AES:", error);
+    throw error;
+  }
+}
+
+// Encrypt AES key with RSA
+async function encryptAESKeyWithRSA(aesKey, publicKeyString) {
+  try {
+    const publicKeyBuffer = base64ToArrayBuffer(publicKeyString);
+    const publicKey = await window.crypto.subtle.importKey(
+      "spki",
+      publicKeyBuffer,
+      { name: "RSA-OAEP", hash: "SHA-256" },
+      true,
+      ["encrypt"]
+    );
+
+    const exportedAESKey = await window.crypto.subtle.exportKey("raw", aesKey);
+    const encryptedAESKey = await window.crypto.subtle.encrypt(
+      { name: "RSA-OAEP" },
+      publicKey,
+      exportedAESKey
+    );
+
+    return arrayBufferToBase64(encryptedAESKey);
+  } catch (error) {
+    console.error("Error encrypting AES key with RSA:", error);
+    throw error;
+  }
+}
+
+// Decrypt AES key with RSA
+async function decryptAESKeyWithRSA(encryptedAESKey, privateKeyString) {
+  try {
+    const privateKeyBuffer = base64ToArrayBuffer(privateKeyString);
+    const privateKey = await window.crypto.subtle.importKey(
+      "pkcs8",
+      privateKeyBuffer,
+      { name: "RSA-OAEP", hash: "SHA-256" },
+      true,
+      ["decrypt"]
+    );
+
+    const encryptedKeyBuffer = base64ToArrayBuffer(encryptedAESKey);
+    const decryptedAESKeyBuffer = await window.crypto.subtle.decrypt(
+      { name: "RSA-OAEP" },
+      privateKey,
+      encryptedKeyBuffer
+    );
+
+    return await window.crypto.subtle.importKey(
+      "raw",
+      decryptedAESKeyBuffer,
+      { name: "AES-GCM", length: 256 },
+      true,
+      ["encrypt", "decrypt"]
+    );
+  } catch (error) {
+    console.error("Error decrypting AES key with RSA:", error);
+    throw error;
+  }
+}
+
+// Complete encryption flow
+async function encryptForRecipient(data, recipientPublicKey) {
+  try {
+    const aesKey = await generateAESKey();
+    const { encrypted, iv } = await encryptDataAES(data, aesKey);
+    const encryptedKey = await encryptAESKeyWithRSA(aesKey, recipientPublicKey);
+    
+    return {
+      encrypted_data: encrypted,
+      encrypted_key: encryptedKey,
+      iv: iv,
+      version: 1
+    };
+  } catch (error) {
+    console.error("Error in encryption flow:", error);
+    throw error;
+  }
+}
+
+// Complete decryption flow
+async function decryptFromSender(encryptedPayload, privateKeyString) {
+  try {
+    const { encrypted_data, encrypted_key, iv } = encryptedPayload;
+    const aesKey = await decryptAESKeyWithRSA(encrypted_key, privateKeyString);
+    const data = await decryptDataAES(encrypted_data, iv, aesKey);
+    return data;
+  } catch (error) {
+    console.error("Error in decryption flow:", error);
+    throw error;
+  }
+}
+
+// Store private key in IndexedDB
+async function storePrivateKey(userEmail, privateKey) {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open('MonEspritSain_Secure', 1);
+    
+    request.onerror = () => reject(request.error);
+    
+    request.onupgradeneeded = (event) => {
+      const db = event.target.result;
+      if (!db.objectStoreNames.contains('keys')) {
+        db.createObjectStore('keys', { keyPath: 'userEmail' });
+      }
+    };
+    
+    request.onsuccess = (event) => {
+      const db = event.target.result;
+      const transaction = db.transaction(['keys'], 'readwrite');
+      const store = transaction.objectStore('keys');
+      store.put({ userEmail, privateKey, timestamp: Date.now() });
+      
+      transaction.oncomplete = () => resolve();
+      transaction.onerror = () => reject(transaction.error);
+    };
+  });
+}
+
+// Retrieve private key from IndexedDB
+async function retrievePrivateKey(userEmail) {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open('MonEspritSain_Secure', 1);
+    
+    request.onerror = () => reject(request.error);
+    
+    request.onsuccess = (event) => {
+      const db = event.target.result;
+      const transaction = db.transaction(['keys'], 'readonly');
+      const store = transaction.objectStore('keys');
+      const getRequest = store.get(userEmail);
+      
+      getRequest.onsuccess = () => {
+        resolve(getRequest.result ? getRequest.result.privateKey : null);
+      };
+      
+      getRequest.onerror = () => reject(getRequest.error);
+    };
+  });
+}
 
 export function useEncryption(userEmail) {
   const [publicKey, setPublicKey] = useState(null);
@@ -24,28 +257,22 @@ export function useEncryption(userEmail) {
     try {
       setIsLoading(true);
 
-      // Check if user already has keys in IndexedDB
       const storedPrivateKey = await retrievePrivateKey(userEmail);
       
       if (storedPrivateKey) {
-        // User has existing keys
         setPrivateKey(storedPrivateKey);
         
-        // Fetch public key from database
         const keys = await base44.entities.UserEncryptionKey.filter({ user_email: userEmail });
         if (keys && keys[0]) {
           setPublicKey(keys[0].public_key);
           setIsInitialized(true);
         }
       } else {
-        // Generate new key pair
         const { publicKey: newPublicKey, privateKey: newPrivateKey } = await generateKeyPair();
         
-        // Store private key locally
         await storePrivateKey(userEmail, newPrivateKey);
         setPrivateKey(newPrivateKey);
         
-        // Store public key in database
         await base44.entities.UserEncryptionKey.create({
           user_email: userEmail,
           public_key: newPublicKey,
@@ -66,10 +293,7 @@ export function useEncryption(userEmail) {
   const getRecipientPublicKey = async (recipientEmail) => {
     try {
       const keys = await base44.entities.UserEncryptionKey.filter({ user_email: recipientEmail });
-      if (keys && keys[0]) {
-        return keys[0].public_key;
-      }
-      return null;
+      return keys && keys[0] ? keys[0].public_key : null;
     } catch (error) {
       console.error("Error fetching recipient public key:", error);
       return null;
@@ -82,7 +306,6 @@ export function useEncryption(userEmail) {
       if (!recipientPublicKey) {
         throw new Error("Recipient public key not found");
       }
-      
       return await encryptForRecipient(message, recipientPublicKey);
     } catch (error) {
       console.error("Error encrypting message:", error);
@@ -95,7 +318,6 @@ export function useEncryption(userEmail) {
       if (!privateKey) {
         throw new Error("Private key not available");
       }
-      
       return await decryptFromSender(encryptedPayload, privateKey);
     } catch (error) {
       console.error("Error decrypting message:", error);
