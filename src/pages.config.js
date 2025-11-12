@@ -26,6 +26,7 @@ import MoodInsights from './pages/MoodInsights';
 import SupportGroupDetail from './pages/SupportGroupDetail';
 import Emergency from './pages/Emergency';
 import Agenda from './pages/Agenda';
+import PracticeManagement from './pages/PracticeManagement';
 import Layout from './Layout.jsx';
 
 
@@ -58,6 +59,7 @@ export const PAGES = {
     "SupportGroupDetail": SupportGroupDetail,
     "Emergency": Emergency,
     "Agenda": Agenda,
+    "PracticeManagement": PracticeManagement,
 }
 
 export const pagesConfig = {

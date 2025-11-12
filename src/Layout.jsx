@@ -24,7 +24,8 @@ import {
   Users,
   Bot,
   X,
-  Brain
+  Brain,
+  Settings // Added Settings icon
 } from "lucide-react";
 import {
   Sidebar,
@@ -70,7 +71,8 @@ const translations = {
     aiAssistant: "Assistant IA",
     moodInsights: "Insights Humeur",
     communityHub: "Centre Communauté",
-    agenda: "Agenda"
+    agenda: "Agenda",
+    practiceManagement: "Gestion Cabinet" // Added translation
   },
   en: {
     appTitle: "My Healthy Mind",
@@ -97,7 +99,8 @@ const translations = {
     aiAssistant: "AI Assistant",
     moodInsights: "Mood Insights",
     communityHub: "Community Hub",
-    agenda: "Schedule"
+    agenda: "Schedule",
+    practiceManagement: "Practice Management" // Added translation
   }
 };
 
@@ -204,6 +207,12 @@ export default function Layout({ children, currentPageName }) {
       title: t.specialistDash,
       url: createPageUrl("SpecialistDashboard"),
       icon: Briefcase,
+      show: isSpecialist
+    },
+    {
+      title: t.practiceManagement, // New navigation item
+      url: createPageUrl("PracticeManagement"),
+      icon: Settings,
       show: isSpecialist
     },
     {

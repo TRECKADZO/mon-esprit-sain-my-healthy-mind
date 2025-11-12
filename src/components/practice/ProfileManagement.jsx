@@ -1,0 +1,449 @@
+import React, { useState, useEffect } from "react";
+import { base44 } from "@/api/base44Client";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
+import { 
+  User, 
+  Save, 
+  CheckCircle, 
+  AlertCircle,
+  Star,
+  Award,
+  Briefcase,
+  MapPin,
+  DollarSign,
+  Video,
+  Phone,
+  MessageCircle,
+  Building
+} from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+
+const translations = {
+  fr: {
+    title: "Profil Professionnel",
+    subtitle: "Gérez vos informations professionnelles",
+    basicInfo: "Informations de base",
+    fullName: "Nom complet",
+    profession: "Profession",
+    specialties: "Spécialités",
+    title: "Titre",
+    titleFr: "Titre (Français)",
+    titleEn: "Titre (Anglais)",
+    bioFr: "Biographie (Français)",
+    bioEn: "Biographie (Anglais)",
+    education: "Formation",
+    certifications: "Certifications",
+    experience: "Années d'expérience",
+    pricing: "Tarification",
+    pricePerSession: "Prix par session",
+    sessionTypes: "Types de consultation",
+    availability: "Disponibilité",
+    available: "Disponible",
+    unavailable: "Indisponible",
+    saveChanges: "Enregistrer",
+    saved: "Modifications enregistrées",
+    error: "Erreur lors de l'enregistrement",
+    country: "Pays",
+    city: "Ville",
+    addSpecialty: "Ajouter une spécialité",
+    addCertification: "Ajouter une certification",
+    addEducation: "Ajouter une formation",
+    sessionTypeLabels: {
+      video: "Vidéo",
+      phone: "Téléphone",
+      chat: "Chat",
+      in_person: "Présentiel"
+    }
+  },
+  en: {
+    title: "Professional Profile",
+    subtitle: "Manage your professional information",
+    basicInfo: "Basic Information",
+    fullName: "Full name",
+    profession: "Profession",
+    specialties: "Specialties",
+    title: "Title",
+    titleFr: "Title (French)",
+    titleEn: "Title (English)",
+    bioFr: "Biography (French)",
+    bioEn: "Biography (English)",
+    education: "Education",
+    certifications: "Certifications",
+    experience: "Years of experience",
+    pricing: "Pricing",
+    pricePerSession: "Price per session",
+    sessionTypes: "Consultation types",
+    availability: "Availability",
+    available: "Available",
+    unavailable: "Unavailable",
+    saveChanges: "Save changes",
+    saved: "Changes saved",
+    error: "Error saving",
+    country: "Country",
+    city: "City",
+    addSpecialty: "Add specialty",
+    addCertification: "Add certification",
+    addEducation: "Add education",
+    sessionTypeLabels: {
+      video: "Video",
+      phone: "Phone",
+      chat: "Chat",
+      in_person: "In person"
+    }
+  }
+};
+
+const sessionTypeIcons = {
+  video: Video,
+  phone: Phone,
+  chat: MessageCircle,
+  in_person: MapPin
+};
+
+export default function ProfileManagement({ therapist, user, language = "fr" }) {
+  const [formData, setFormData] = useState({
+    full_name: "",
+    profession_type: "",
+    title_fr: "",
+    title_en: "",
+    bio_fr: "",
+    bio_en: "",
+    specialties: [],
+    certifications: [],
+    education: [],
+    years_experience: 0,
+    price_per_session: 0,
+    session_types: [],
+    is_available: true,
+    city: "",
+    country: ""
+  });
+  const [saveStatus, setSaveStatus] = useState(null);
+  const [newSpecialty, setNewSpecialty] = useState("");
+  const queryClient = useQueryClient();
+  const t = translations[language];
+
+  useEffect(() => {
+    if (therapist) {
+      setFormData({
+        full_name: therapist.full_name || "",
+        profession_type: therapist.profession_type || "",
+        title_fr: therapist.title_fr || "",
+        title_en: therapist.title_en || "",
+        bio_fr: therapist.bio_fr || "",
+        bio_en: therapist.bio_en || "",
+        specialties: therapist.specialties || [],
+        certifications: therapist.certifications || [],
+        education: therapist.education || [],
+        years_experience: therapist.years_experience || 0,
+        price_per_session: therapist.price_per_session || 0,
+        session_types: therapist.session_types || [],
+        is_available: therapist.is_available !== false,
+        city: therapist.city || "",
+        country: therapist.country || user?.country || "CI"
+      });
+    }
+  }, [therapist, user]);
+
+  const updateProfileMutation = useMutation({
+    mutationFn: async (data) => {
+      if (therapist) {
+        return await base44.entities.Therapist.update(therapist.id, data);
+      } else {
+        return await base44.entities.Therapist.create(data);
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['therapist'] });
+      setSaveStatus('success');
+      setTimeout(() => setSaveStatus(null), 3000);
+    },
+    onError: (error) => {
+      console.error("Error saving profile:", error);
+      setSaveStatus('error');
+      setTimeout(() => setSaveStatus(null), 3000);
+    }
+  });
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    updateProfileMutation.mutate(formData);
+  };
+
+  const handleChange = (field, value) => {
+    setFormData(prev => ({ ...prev, [field]: value }));
+  };
+
+  const addSpecialty = () => {
+    if (newSpecialty.trim()) {
+      setFormData(prev => ({
+        ...prev,
+        specialties: [...(prev.specialties || []), newSpecialty.trim()]
+      }));
+      setNewSpecialty("");
+    }
+  };
+
+  const removeSpecialty = (index) => {
+    setFormData(prev => ({
+      ...prev,
+      specialties: prev.specialties.filter((_, i) => i !== index)
+    }));
+  };
+
+  const toggleSessionType = (type) => {
+    setFormData(prev => ({
+      ...prev,
+      session_types: prev.session_types.includes(type)
+        ? prev.session_types.filter(t => t !== type)
+        : [...prev.session_types, type]
+    }));
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-6">
+      {/* Save Status */}
+      <AnimatePresence>
+        {saveStatus && (
+          <motion.div
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -20 }}
+          >
+            <Card className={`border-none ${saveStatus === 'success' ? 'bg-green-50' : 'bg-red-50'}`}>
+              <CardContent className="p-4 flex items-center gap-3">
+                {saveStatus === 'success' ? (
+                  <>
+                    <CheckCircle className="w-5 h-5 text-green-600" />
+                    <p className="text-green-800 font-medium">{t.saved}</p>
+                  </>
+                ) : (
+                  <>
+                    <AlertCircle className="w-5 h-5 text-red-600" />
+                    <p className="text-red-800 font-medium">{t.error}</p>
+                  </>
+                )}
+              </CardContent>
+            </Card>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Basic Information */}
+        <Card className="border-none shadow-xl">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <User className="w-5 h-5 text-blue-500" />
+              {t.basicInfo}
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div>
+              <Label>{t.fullName}</Label>
+              <Input
+                value={formData.full_name}
+                onChange={(e) => handleChange('full_name', e.target.value)}
+                placeholder="Dr. Jean Dupont"
+              />
+            </div>
+
+            <div>
+              <Label>{t.profession}</Label>
+              <Input
+                value={formData.profession_type}
+                onChange={(e) => handleChange('profession_type', e.target.value)}
+                placeholder="Psychologue, Psychiatre..."
+              />
+            </div>
+
+            <div>
+              <Label>{t.titleFr}</Label>
+              <Input
+                value={formData.title_fr}
+                onChange={(e) => handleChange('title_fr', e.target.value)}
+                placeholder="Psychologue clinicien"
+              />
+            </div>
+
+            <div>
+              <Label>{t.titleEn}</Label>
+              <Input
+                value={formData.title_en}
+                onChange={(e) => handleChange('title_en', e.target.value)}
+                placeholder="Clinical Psychologist"
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <Label>{t.city}</Label>
+                <Input
+                  value={formData.city}
+                  onChange={(e) => handleChange('city', e.target.value)}
+                  placeholder="Abidjan"
+                />
+              </div>
+              <div>
+                <Label>{t.experience}</Label>
+                <Input
+                  type="number"
+                  value={formData.years_experience}
+                  onChange={(e) => handleChange('years_experience', parseInt(e.target.value))}
+                  placeholder="0"
+                />
+              </div>
+            </div>
+
+            <div>
+              <Label className="flex items-center gap-2">
+                <Building className="w-4 h-4" />
+                {t.availability}
+              </Label>
+              <div className="flex items-center gap-4 mt-2">
+                <Button
+                  type="button"
+                  onClick={() => handleChange('is_available', true)}
+                  variant={formData.is_available ? "default" : "outline"}
+                  className={formData.is_available ? "bg-green-500 hover:bg-green-600" : ""}
+                >
+                  {t.available}
+                </Button>
+                <Button
+                  type="button"
+                  onClick={() => handleChange('is_available', false)}
+                  variant={!formData.is_available ? "default" : "outline"}
+                  className={!formData.is_available ? "bg-red-500 hover:bg-red-600" : ""}
+                >
+                  {t.unavailable}
+                </Button>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Specialties & Pricing */}
+        <Card className="border-none shadow-xl">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Award className="w-5 h-5 text-purple-500" />
+              {t.specialties} & {t.pricing}
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div>
+              <Label>{t.specialties}</Label>
+              <div className="flex gap-2 mb-2">
+                <Input
+                  value={newSpecialty}
+                  onChange={(e) => setNewSpecialty(e.target.value)}
+                  placeholder="Anxiété, Dépression..."
+                  onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addSpecialty())}
+                />
+                <Button type="button" onClick={addSpecialty}>
+                  {t.addSpecialty}
+                </Button>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {formData.specialties?.map((specialty, index) => (
+                  <Badge 
+                    key={index}
+                    className="bg-purple-100 text-purple-800 cursor-pointer hover:bg-purple-200"
+                    onClick={() => removeSpecialty(index)}
+                  >
+                    {specialty} ×
+                  </Badge>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <Label className="flex items-center gap-2">
+                <DollarSign className="w-4 h-4" />
+                {t.pricePerSession}
+              </Label>
+              <Input
+                type="number"
+                value={formData.price_per_session}
+                onChange={(e) => handleChange('price_per_session', parseFloat(e.target.value))}
+                placeholder="50000"
+              />
+              <p className="text-xs text-gray-500 mt-1">FCFA</p>
+            </div>
+
+            <div>
+              <Label>{t.sessionTypes}</Label>
+              <div className="grid grid-cols-2 gap-2 mt-2">
+                {Object.keys(sessionTypeIcons).map(type => {
+                  const Icon = sessionTypeIcons[type];
+                  const isSelected = formData.session_types?.includes(type);
+                  return (
+                    <Button
+                      key={type}
+                      type="button"
+                      onClick={() => toggleSessionType(type)}
+                      variant={isSelected ? "default" : "outline"}
+                      className="justify-start"
+                    >
+                      <Icon className="w-4 h-4 mr-2" />
+                      {t.sessionTypeLabels[type]}
+                    </Button>
+                  );
+                })}
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Biography */}
+        <Card className="border-none shadow-xl lg:col-span-2">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Briefcase className="w-5 h-5 text-orange-500" />
+              Biographie
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div>
+              <Label>{t.bioFr}</Label>
+              <Textarea
+                value={formData.bio_fr}
+                onChange={(e) => handleChange('bio_fr', e.target.value)}
+                placeholder="Décrivez votre parcours, votre approche thérapeutique..."
+                rows={4}
+              />
+            </div>
+
+            <div>
+              <Label>{t.bioEn}</Label>
+              <Textarea
+                value={formData.bio_en}
+                onChange={(e) => handleChange('bio_en', e.target.value)}
+                placeholder="Describe your background, therapeutic approach..."
+                rows={4}
+              />
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Save Button */}
+      <div className="flex justify-end">
+        <Button
+          type="submit"
+          disabled={updateProfileMutation.isPending}
+          className="bg-gradient-to-r from-blue-500 to-purple-500 hover:opacity-90 text-white px-8 py-6 text-lg"
+        >
+          <Save className="w-5 h-5 mr-2" />
+          {t.saveChanges}
+        </Button>
+      </div>
+    </form>
+  );
+}
