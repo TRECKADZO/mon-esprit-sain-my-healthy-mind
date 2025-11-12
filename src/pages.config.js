@@ -21,6 +21,8 @@ import PatientPortal from './pages/PatientPortal';
 import TherapeuticPathways from './pages/TherapeuticPathways';
 import Collaboration from './pages/Collaboration';
 import AIAssistant from './pages/AIAssistant';
+import CommunityHub from './pages/CommunityHub';
+import MoodInsights from './pages/MoodInsights';
 import Layout from './Layout.jsx';
 
 
@@ -48,6 +50,8 @@ export const PAGES = {
     "TherapeuticPathways": TherapeuticPathways,
     "Collaboration": Collaboration,
     "AIAssistant": AIAssistant,
+    "CommunityHub": CommunityHub,
+    "MoodInsights": MoodInsights,
 }
 
 export const pagesConfig = {
