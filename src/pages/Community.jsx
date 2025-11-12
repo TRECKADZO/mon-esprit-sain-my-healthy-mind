@@ -24,6 +24,8 @@ import {
   CheckCircle,
   Loader2
 } from "lucide-react";
+import VoiceCommentRecorder from "../components/community/VoiceCommentRecorder";
+import VoiceCommentPlayer from "../components/community/VoiceCommentPlayer";
 import { motion } from "framer-motion";
 import { format } from "date-fns";
 import { fr, enUS } from "date-fns/locale";
@@ -220,6 +222,13 @@ export default function Community() {
     },
   });
 
+  const uploadAudioMutation = useMutation({
+    mutationFn: async (audioFile) => {
+      const response = await base44.integrations.Core.UploadFile({ file: audioFile });
+      return response.file_url;
+    },
+  });
+
   const createCommentMutation = useMutation({
     mutationFn: async (commentData) => {
       // 🤖 AI CONTENT ANALYSIS FOR COMMENTS
@@ -284,13 +293,31 @@ export default function Community() {
     createPostMutation.mutate(newPost);
   };
 
-  const handleCreateComment = (e) => {
-    e.preventDefault();
-    if (!newComment.trim()) return;
+  const handleCreateComment = async (audioBlob = null, audioDuration = 0) => {
+    if (!newComment.trim() && !audioBlob) return;
+    
+    let audioUrl = null;
+    if (audioBlob) {
+      try {
+        audioUrl = await uploadAudioMutation.mutateAsync(audioBlob);
+      } catch (error) {
+        console.error("Error uploading audio:", error);
+        return;
+      }
+    }
+
     createCommentMutation.mutate({
       post_id: selectedPost.id,
-      content: newComment
+      content: audioBlob ? (newComment || "[Message vocal]") : newComment,
+      audio_url: audioUrl,
+      audio_duration: audioDuration,
+      has_audio: !!audioUrl
     });
+  };
+
+  const handleTextCommentSubmit = (e) => {
+    e.preventDefault();
+    handleCreateComment();
   };
 
   const filteredPosts = posts.filter(post => {
@@ -379,33 +406,41 @@ export default function Community() {
             </CardHeader>
             <CardContent>
               {!selectedPost.is_locked ? (
-                <form onSubmit={handleCreateComment} className="mb-6">
-                  <div className="flex gap-3">
-                    <Input
-                      value={newComment}
-                      onChange={(e) => setNewComment(e.target.value)}
-                      placeholder={t.writeComment}
-                      disabled={isAnalyzing}
-                      className="flex-1"
-                    />
-                    <Button 
-                      type="submit" 
-                      disabled={!newComment.trim() || isAnalyzing}
-                      className="bg-gradient-to-r from-purple-500 to-pink-500 text-white"
-                    >
-                      {isAnalyzing ? (
-                        <>
-                          <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                          {t.analyzing}
-                        </>
-                      ) : (
-                        <>
-                          <Send className="w-4 h-4" />
-                        </>
-                      )}
-                    </Button>
-                  </div>
-                </form>
+                <div className="mb-6 space-y-4">
+                  <form onSubmit={handleTextCommentSubmit}>
+                    <div className="flex gap-3">
+                      <Input
+                        value={newComment}
+                        onChange={(e) => setNewComment(e.target.value)}
+                        placeholder={t.writeComment}
+                        disabled={isAnalyzing || uploadAudioMutation.isPending}
+                        className="flex-1"
+                      />
+                      <Button 
+                        type="submit" 
+                        disabled={!newComment.trim() || isAnalyzing}
+                        className="bg-gradient-to-r from-purple-500 to-pink-500 text-white"
+                      >
+                        {isAnalyzing ? (
+                          <>
+                            <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                            {t.analyzing}
+                          </>
+                        ) : (
+                          <>
+                            <Send className="w-4 h-4" />
+                          </>
+                        )}
+                      </Button>
+                    </div>
+                  </form>
+                  
+                  <VoiceCommentRecorder
+                    onSend={handleCreateComment}
+                    language={language}
+                    disabled={isAnalyzing || uploadAudioMutation.isPending || createCommentMutation.isPending}
+                  />
+                </div>
               ) : (
                 <div className="mb-6 p-4 bg-gray-100 rounded-lg flex items-center gap-2 text-gray-600">
                   <Lock className="w-4 h-4" />
@@ -436,6 +471,17 @@ export default function Community() {
                         {format(new Date(comment.created_date), "HH:mm", { locale })}
                       </p>
                     </div>
+                    
+                    {comment.has_audio && comment.audio_url ? (
+                      <div className="mb-3">
+                        <VoiceCommentPlayer 
+                          audioUrl={comment.audio_url}
+                          duration={comment.audio_duration || 0}
+                          compact={true}
+                        />
+                      </div>
+                    ) : null}
+                    
                     <p className="text-gray-700">{comment.content}</p>
                     {user?.role === 'admin' && (
                       <div className="mt-2 pt-2 border-t flex gap-2">
