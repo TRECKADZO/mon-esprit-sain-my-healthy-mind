@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { createPageUrl } from "@/utils";
@@ -23,7 +22,9 @@ import {
   Award,
   ChevronRight,
   Menu,
-  X
+  X,
+  LogOut,
+  User
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -33,6 +34,8 @@ const translations = {
     subtitle: "Une plateforme complète pour prendre soin de votre santé mentale en Côte d'Ivoire et en Afrique",
     cta: "Commencer maintenant",
     login: "Se connecter",
+    dashboard: "Mon Tableau de bord",
+    logout: "Déconnexion",
     features: "Fonctionnalités",
     pricing: "Tarifs",
     about: "À propos",
@@ -114,6 +117,8 @@ const translations = {
     subtitle: "A comprehensive platform to take care of your mental health in Côte d'Ivoire and Africa",
     cta: "Get Started",
     login: "Login",
+    dashboard: "My Dashboard",
+    logout: "Logout",
     features: "Features",
     pricing: "Pricing",
     about: "About",
@@ -196,7 +201,28 @@ export default function Home() {
   const [language, setLanguage] = useState("fr");
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [user, setUser] = useState(null);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
   const t = translations[language];
+
+  useEffect(() => {
+    const checkAuth = async () => {
+      try {
+        const authenticated = await base44.auth.isAuthenticated();
+        setIsAuthenticated(authenticated);
+        
+        if (authenticated) {
+          const currentUser = await base44.auth.me();
+          setUser(currentUser);
+        }
+      } catch (error) {
+        console.error("Error checking auth:", error);
+        setIsAuthenticated(false);
+        setUser(null);
+      }
+    };
+    checkAuth();
+  }, []);
 
   const slides = [
     {
@@ -233,8 +259,15 @@ export default function Home() {
   }, []);
 
   const handleLogin = () => {
-    // Redirect to Base44 login, then back to Dashboard after success
     base44.auth.redirectToLogin('/Dashboard');
+  };
+
+  const handleDashboard = () => {
+    window.location.href = createPageUrl("Dashboard");
+  };
+
+  const handleLogout = () => {
+    base44.auth.logout();
   };
 
   const features = [
@@ -267,12 +300,36 @@ export default function Home() {
               <Link to={createPageUrl("Pricing")} className="text-gray-700 hover:text-blue-600 font-medium">
                 {t.pricing}
               </Link>
-              <Button onClick={handleLogin} variant="outline">
-                {t.login}
-              </Button>
-              <Button onClick={handleLogin} className="bg-gradient-to-r from-blue-500 to-cyan-500 hover:opacity-90 text-white">
-                {t.cta}
-              </Button>
+              
+              {isAuthenticated ? (
+                <>
+                  <div className="flex items-center gap-2 px-3 py-2 bg-blue-50 rounded-lg">
+                    <div className="w-8 h-8 bg-gradient-to-br from-blue-400 to-purple-500 rounded-full flex items-center justify-center">
+                      <span className="text-white font-bold text-sm">
+                        {user?.full_name?.[0]?.toUpperCase()}
+                      </span>
+                    </div>
+                    <span className="text-sm font-medium text-gray-700">{user?.full_name}</span>
+                  </div>
+                  <Button onClick={handleDashboard} className="bg-gradient-to-r from-blue-500 to-cyan-500 hover:opacity-90 text-white">
+                    <User className="w-4 h-4 mr-2" />
+                    {t.dashboard}
+                  </Button>
+                  <Button onClick={handleLogout} variant="outline">
+                    <LogOut className="w-4 h-4 mr-2" />
+                    {t.logout}
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <Button onClick={handleLogin} variant="outline">
+                    {t.login}
+                  </Button>
+                  <Button onClick={handleLogin} className="bg-gradient-to-r from-blue-500 to-cyan-500 hover:opacity-90 text-white">
+                    {t.cta}
+                  </Button>
+                </>
+              )}
             </div>
 
             {/* Mobile Menu Button */}
@@ -295,12 +352,36 @@ export default function Home() {
                 <Link to={createPageUrl("Pricing")} className="block py-2 text-gray-700">
                   {t.pricing}
                 </Link>
-                <Button onClick={handleLogin} variant="outline" className="w-full">
-                  {t.login}
-                </Button>
-                <Button onClick={handleLogin} className="w-full bg-gradient-to-r from-blue-500 to-cyan-500 text-white">
-                  {t.cta}
-                </Button>
+                
+                {isAuthenticated ? (
+                  <>
+                    <div className="flex items-center gap-2 px-3 py-2 bg-blue-50 rounded-lg mb-2">
+                      <div className="w-8 h-8 bg-gradient-to-br from-blue-400 to-purple-500 rounded-full flex items-center justify-center">
+                        <span className="text-white font-bold text-sm">
+                          {user?.full_name?.[0]?.toUpperCase()}
+                        </span>
+                      </div>
+                      <span className="text-sm font-medium text-gray-700">{user?.full_name}</span>
+                    </div>
+                    <Button onClick={handleDashboard} className="w-full bg-gradient-to-r from-blue-500 to-cyan-500 text-white">
+                      <User className="w-4 h-4 mr-2" />
+                      {t.dashboard}
+                    </Button>
+                    <Button onClick={handleLogout} variant="outline" className="w-full">
+                      <LogOut className="w-4 h-4 mr-2" />
+                      {t.logout}
+                    </Button>
+                  </>
+                ) : (
+                  <>
+                    <Button onClick={handleLogin} variant="outline" className="w-full">
+                      {t.login}
+                    </Button>
+                    <Button onClick={handleLogin} className="w-full bg-gradient-to-r from-blue-500 to-cyan-500 text-white">
+                      {t.cta}
+                    </Button>
+                  </>
+                )}
               </div>
             </motion.div>
           )}
@@ -319,22 +400,47 @@ export default function Home() {
                 {t.subtitle}
               </p>
               <div className="flex flex-col sm:flex-row gap-4">
-                <Button 
-                  onClick={handleLogin}
-                  size="lg"
-                  className="bg-gradient-to-r from-blue-500 to-cyan-500 hover:opacity-90 text-white text-lg px-8 py-6"
-                >
-                  {t.cta}
-                  <ArrowRight className="w-5 h-5 ml-2" />
-                </Button>
-                <Button 
-                  onClick={handleLogin}
-                  variant="outline"
-                  size="lg"
-                  className="text-lg px-8 py-6"
-                >
-                  {t.login}
-                </Button>
+                {isAuthenticated ? (
+                  <>
+                    <Button 
+                      onClick={handleDashboard}
+                      size="lg"
+                      className="bg-gradient-to-r from-blue-500 to-cyan-500 hover:opacity-90 text-white text-lg px-8 py-6"
+                    >
+                      <User className="w-5 h-5 mr-2" />
+                      {t.dashboard}
+                      <ArrowRight className="w-5 h-5 ml-2" />
+                    </Button>
+                    <Button 
+                      onClick={handleLogout}
+                      variant="outline"
+                      size="lg"
+                      className="text-lg px-8 py-6"
+                    >
+                      <LogOut className="w-5 h-5 mr-2" />
+                      {t.logout}
+                    </Button>
+                  </>
+                ) : (
+                  <>
+                    <Button 
+                      onClick={handleLogin}
+                      size="lg"
+                      className="bg-gradient-to-r from-blue-500 to-cyan-500 hover:opacity-90 text-white text-lg px-8 py-6"
+                    >
+                      {t.cta}
+                      <ArrowRight className="w-5 h-5 ml-2" />
+                    </Button>
+                    <Button 
+                      onClick={handleLogin}
+                      variant="outline"
+                      size="lg"
+                      className="text-lg px-8 py-6"
+                    >
+                      {t.login}
+                    </Button>
+                  </>
+                )}
               </div>
             </div>
             
@@ -525,14 +631,26 @@ export default function Home() {
           <p className="text-xl text-white/90 mb-8">
             {t.ctaText}
           </p>
-          <Button 
-            onClick={handleLogin}
-            size="lg" 
-            className="bg-white text-blue-600 hover:bg-gray-100 text-lg px-8 py-6 shadow-2xl"
-          >
-            {t.cta}
-            <ArrowRight className="w-5 h-5 ml-2" />
-          </Button>
+          {isAuthenticated ? (
+            <Button 
+              onClick={handleDashboard}
+              size="lg" 
+              className="bg-white text-blue-600 hover:bg-gray-100 text-lg px-8 py-6 shadow-2xl"
+            >
+              <User className="w-5 h-5 mr-2" />
+              {t.dashboard}
+              <ArrowRight className="w-5 h-5 ml-2" />
+            </Button>
+          ) : (
+            <Button 
+              onClick={handleLogin}
+              size="lg" 
+              className="bg-white text-blue-600 hover:bg-gray-100 text-lg px-8 py-6 shadow-2xl"
+            >
+              {t.cta}
+              <ArrowRight className="w-5 h-5 ml-2" />
+            </Button>
+          )}
         </div>
       </section>
 
