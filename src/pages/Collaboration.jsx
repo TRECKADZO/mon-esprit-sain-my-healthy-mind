@@ -3,28 +3,62 @@ import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { AlertCircle, Users, MessageSquare, BookOpen, Shield } from "lucide-react";
-import SpecialistCollaboration from "../components/specialist/SpecialistCollaboration";
+import { 
+  Users, 
+  FileText, 
+  MessageSquare, 
+  UserPlus,
+  AlertCircle,
+  Shield,
+  Award
+} from "lucide-react";
+import CaseStudySharing from "../components/collaboration/CaseStudySharing";
+import SpecialistForum from "../components/collaboration/SpecialistForum";
+import ReferralSystem from "../components/collaboration/ReferralSystem";
 import PeerReviewSystem from "../components/specialist/PeerReviewSystem";
+import { motion } from "framer-motion";
 
 const translations = {
   fr: {
-    accessDenied: "Accès restreint",
-    specialistsOnly: "Cette section est réservée aux spécialistes.",
-    collaboration: "Collaboration",
-    peerReview: "Revue par Pairs"
+    title: "Centre de Collaboration",
+    subtitle: "Collaborez avec vos pairs pour offrir les meilleurs soins",
+    caseStudies: "Cas Cliniques",
+    forum: "Forum Pro",
+    referrals: "Référencements",
+    peerReview: "Révision par Pairs",
+    accessDenied: "Accès Restreint",
+    specialistsOnly: "Cette section est réservée aux professionnels de santé mentale vérifiés.",
+    benefits: {
+      title: "Avantages de la Collaboration",
+      learning: "Apprentissage continu",
+      expertise: "Partage d'expertise",
+      support: "Soutien professionnel",
+      quality: "Amélioration qualité soins"
+    }
   },
   en: {
+    title: "Collaboration Hub",
+    subtitle: "Collaborate with peers to provide the best care",
+    caseStudies: "Case Studies",
+    forum: "Pro Forum",
+    referrals: "Referrals",
+    peerReview: "Peer Review",
     accessDenied: "Access Restricted",
-    specialistsOnly: "This section is reserved for specialists.",
-    collaboration: "Collaboration",
-    peerReview: "Peer Review"
+    specialistsOnly: "This section is reserved for verified mental health professionals.",
+    benefits: {
+      title: "Benefits of Collaboration",
+      learning: "Continuous learning",
+      expertise: "Expertise sharing",
+      support: "Professional support",
+      quality: "Care quality improvement"
+    }
   }
 };
 
 export default function Collaboration() {
   const [language, setLanguage] = useState("fr");
   const [user, setUser] = useState(null);
+  const t = translations[language];
 
   useEffect(() => {
     const loadUser = async () => {
@@ -50,7 +84,6 @@ export default function Collaboration() {
     }
   }, [settings]);
 
-  const t = translations[language];
   const isSpecialist = user?.profile_type === 'specialist';
 
   if (user && !isSpecialist) {
@@ -72,32 +105,88 @@ export default function Collaboration() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50 p-4 md:p-8">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 p-4 md:p-8">
       <div className="max-w-7xl mx-auto">
-        <Tabs defaultValue="collab" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-2 bg-white shadow-lg max-w-md mx-auto">
-            <TabsTrigger value="collab" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-indigo-500 data-[state=active]:to-purple-500 data-[state=active]:text-white">
-              <Users className="w-4 h-4 mr-2" />
-              {t.collaboration}
+        <div className="mb-8">
+          <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-2 flex items-center gap-3">
+            <Users className="w-10 h-10 text-blue-500" />
+            {t.title}
+          </h1>
+          <p className="text-lg text-gray-600">{t.subtitle}</p>
+        </div>
+
+        {/* Benefits Section */}
+        <Card className="border-none shadow-xl mb-8 bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500 text-white">
+          <CardContent className="p-6">
+            <h3 className="font-bold text-lg mb-4">{t.benefits.title}</h3>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              <div className="text-center">
+                <Award className="w-8 h-8 mx-auto mb-2" />
+                <p className="text-sm font-semibold">{t.benefits.learning}</p>
+              </div>
+              <div className="text-center">
+                <Users className="w-8 h-8 mx-auto mb-2" />
+                <p className="text-sm font-semibold">{t.benefits.expertise}</p>
+              </div>
+              <div className="text-center">
+                <MessageSquare className="w-8 h-8 mx-auto mb-2" />
+                <p className="text-sm font-semibold">{t.benefits.support}</p>
+              </div>
+              <div className="text-center">
+                <Shield className="w-8 h-8 mx-auto mb-2" />
+                <p className="text-sm font-semibold">{t.benefits.quality}</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Main Tabs */}
+        <Tabs defaultValue="cases" className="space-y-6">
+          <TabsList className="grid w-full grid-cols-4 bg-white shadow-lg">
+            <TabsTrigger 
+              value="cases"
+              className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-500 data-[state=active]:to-purple-500 data-[state=active]:text-white"
+            >
+              <FileText className="w-4 h-4 mr-2" />
+              {t.caseStudies}
             </TabsTrigger>
-            <TabsTrigger value="peer" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-500 data-[state=active]:to-cyan-500 data-[state=active]:text-white">
-              <Shield className="w-4 h-4 mr-2" />
+            <TabsTrigger 
+              value="forum"
+              className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-purple-500 data-[state=active]:to-pink-500 data-[state=active]:text-white"
+            >
+              <MessageSquare className="w-4 h-4 mr-2" />
+              {t.forum}
+            </TabsTrigger>
+            <TabsTrigger 
+              value="referrals"
+              className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-green-500 data-[state=active]:to-emerald-500 data-[state=active]:text-white"
+            >
+              <UserPlus className="w-4 h-4 mr-2" />
+              {t.referrals}
+            </TabsTrigger>
+            <TabsTrigger 
+              value="peerReview"
+              className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-orange-500 data-[state=active]:to-red-500 data-[state=active]:text-white"
+            >
+              <Award className="w-4 h-4 mr-2" />
               {t.peerReview}
             </TabsTrigger>
           </TabsList>
 
-          <TabsContent value="collab">
-            <SpecialistCollaboration
-              specialistEmail={user?.email}
-              language={language}
-            />
+          <TabsContent value="cases">
+            <CaseStudySharing language={language} user={user} />
           </TabsContent>
 
-          <TabsContent value="peer">
-            <PeerReviewSystem
-              specialistEmail={user?.email}
-              language={language}
-            />
+          <TabsContent value="forum">
+            <SpecialistForum language={language} user={user} />
+          </TabsContent>
+
+          <TabsContent value="referrals">
+            <ReferralSystem language={language} user={user} />
+          </TabsContent>
+
+          <TabsContent value="peerReview">
+            <PeerReviewSystem language={language} />
           </TabsContent>
         </Tabs>
       </div>
