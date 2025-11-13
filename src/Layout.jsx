@@ -75,7 +75,8 @@ const translations = {
     moodInsights: "Insights Humeur",
     communityHub: "Centre Communauté",
     agenda: "Agenda",
-    practiceManagement: "Gestion Cabinet"
+    practiceManagement: "Gestion Cabinet",
+    profile: "Profil"
   },
   en: {
     appTitle: "My Healthy Mind",
@@ -103,7 +104,8 @@ const translations = {
     moodInsights: "Mood Insights",
     communityHub: "Community Hub",
     agenda: "Schedule",
-    practiceManagement: "Practice Management"
+    practiceManagement: "Practice Management",
+    profile: "Profile"
   }
 };
 
@@ -192,137 +194,162 @@ export default function Layout({ children, currentPageName }) {
       title: t.home,
       url: createPageUrl("Home"),
       icon: Home,
-      show: !isSpecialist
+      show: true,
+      showInMobile: true
     },
     {
       title: t.dashboard,
       url: createPageUrl("Dashboard"),
       icon: LayoutDashboard,
-      show: isPatient || !user?.profile_type
+      show: isPatient || !user?.profile_type,
+      showInMobile: true
     },
     {
       title: t.portal,
       url: createPageUrl("PatientPortal"),
       icon: User,
-      show: isPatient
+      show: isPatient,
+      showInMobile: true
     },
     {
       title: t.specialistDash,
       url: createPageUrl("SpecialistDashboard"),
       icon: Briefcase,
-      show: isSpecialist
+      show: isSpecialist,
+      showInMobile: true
     },
     {
       title: t.practiceManagement,
       url: createPageUrl("PracticeManagement"),
       icon: Settings,
-      show: isSpecialist
+      show: isSpecialist,
+      showInMobile: false
     },
     {
       title: t.agenda,
       url: createPageUrl("Agenda"),
       icon: Calendar,
-      show: isSpecialist
+      show: isSpecialist,
+      showInMobile: true
     },
     {
       title: t.collaboration,
       url: createPageUrl("Collaboration"),
       icon: Users,
-      show: isSpecialist
+      show: isSpecialist,
+      showInMobile: false
     },
     {
       title: t.aiAssistant,
       url: createPageUrl("AIAssistant"),
       icon: Bot,
       show: true,
-      badge: "NEW"
+      badge: "NEW",
+      showInMobile: true
     },
     {
       title: t.messages,
       url: createPageUrl("Messages"),
       icon: MessageCircle,
       show: true,
-      badge: unreadCount
+      badge: unreadCount,
+      showInMobile: true
     },
     {
       title: t.appointments,
       url: createPageUrl("Appointments"),
       icon: Calendar,
-      show: true
+      show: true,
+      showInMobile: true
     },
     {
       title: t.moodJournal,
       url: createPageUrl("MoodJournal"),
       icon: Heart,
-      show: isPatient
+      show: isPatient,
+      showInMobile: true
     },
     {
       title: t.moodInsights,
       url: createPageUrl("MoodInsights"),
       icon: Brain,
-      show: isPatient
+      show: isPatient,
+      showInMobile: false
     },
     {
       title: t.assessments,
       url: createPageUrl("Assessments"),
       icon: ClipboardCheck,
-      show: isPatient
+      show: isPatient,
+      showInMobile: false
     },
     {
       title: t.goals,
       url: createPageUrl("Goals"),
       icon: Target,
-      show: isPatient
+      show: isPatient,
+      showInMobile: false
     },
     {
       title: t.treatmentPlans,
       url: createPageUrl("TreatmentPlans"),
       icon: Sparkles,
-      show: isPatient
+      show: isPatient,
+      showInMobile: false
     },
     {
       title: t.pathways,
       url: createPageUrl("TherapeuticPathways"),
       icon: Sparkles,
-      show: isPatient
+      show: isPatient,
+      showInMobile: false
     },
     {
       title: t.analytics,
       url: createPageUrl("MoodAnalytics"),
       icon: BarChart3,
-      show: isPatient
+      show: isPatient,
+      showInMobile: false
     },
     {
       title: t.resources,
       url: createPageUrl("Resources"),
       icon: BookOpen,
-      show: !isSpecialist
+      show: !isSpecialist,
+      showInMobile: false
     },
     {
       title: t.therapy,
       url: createPageUrl("Therapy"),
       icon: Stethoscope,
-      show: !isSpecialist
+      show: !isSpecialist,
+      showInMobile: false
     },
     {
       title: t.community,
       url: createPageUrl("Community"),
       icon: MessageCircle,
-      show: true
+      show: true,
+      showInMobile: false
     },
     {
       title: t.communityHub,
       url: createPageUrl("CommunityHub"),
       icon: Users,
-      show: true
+      show: true,
+      showInMobile: true
     },
     {
       title: t.emergency,
       url: createPageUrl("Emergency"),
       icon: Phone,
-      show: true
+      show: true,
+      showInMobile: true
     }
   ].filter(item => item.show);
+
+  // Items pour le menu mobile (limités aux plus importants)
+  const mobileNavigationItems = navigationItems.filter(item => item.showInMobile);
 
   return (
     <SidebarProvider>
@@ -629,7 +656,7 @@ export default function Layout({ children, currentPageName }) {
           {/* Mobile Bottom Navigation */}
           <nav className="mobile-bottom-nav md:hidden">
             <div className="mobile-nav-scroll relative">
-              {navigationItems.map((item) => {
+              {mobileNavigationItems.map((item) => {
                 const isActive = location.pathname === item.url;
                 const Icon = item.icon;
                 
