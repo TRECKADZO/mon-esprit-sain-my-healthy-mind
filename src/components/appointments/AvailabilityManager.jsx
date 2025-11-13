@@ -18,7 +18,9 @@ import {
   MessageCircle,
   MapPin,
   Save,
-  X
+  X,
+  CheckCircle,
+  AlertCircle
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -54,7 +56,9 @@ const translations = {
       chat: "Chat",
       in_person: "Présentiel"
     },
-    saved: "Disponibilités enregistrées"
+    saved: "Créneau enregistré avec succès !",
+    error: "Erreur lors de l'enregistrement",
+    selectAtLeastOne: "Sélectionnez au moins un type de consultation"
   },
   en: {
     title: "Availability Management",
@@ -87,7 +91,9 @@ const translations = {
       chat: "Chat",
       in_person: "In-person"
     },
-    saved: "Availability saved"
+    saved: "Slot saved successfully!",
+    error: "Error saving",
+    selectAtLeastOne: "Select at least one session type"
   }
 };
 
@@ -103,6 +109,7 @@ const dayOrder = ["monday", "tuesday", "wednesday", "thursday", "friday", "satur
 export default function AvailabilityManager({ specialistEmail, language = "fr" }) {
   const [showForm, setShowForm] = useState(false);
   const [editingSlot, setEditingSlot] = useState(null);
+  const [saveStatus, setSaveStatus] = useState(null);
   const [formData, setFormData] = useState({
     day_of_week: "monday",
     start_time: "09:00",
@@ -117,27 +124,51 @@ export default function AvailabilityManager({ specialistEmail, language = "fr" }
 
   const { data: availabilitySlots } = useQuery({
     queryKey: ['availability', specialistEmail],
-    queryFn: () => base44.entities.SpecialistAvailability.filter({ specialist_email: specialistEmail }),
+    queryFn: async () => {
+      console.log("🔍 Fetching availability for:", specialistEmail);
+      const slots = await base44.entities.SpecialistAvailability.filter({ 
+        specialist_email: specialistEmail 
+      });
+      console.log("📋 Availability slots found:", slots);
+      return slots;
+    },
     enabled: !!specialistEmail,
     initialData: [],
   });
 
   const createSlotMutation = useMutation({
     mutationFn: async (slotData) => {
+      console.log("💾 Saving slot data:", slotData);
+      console.log("📧 Specialist email:", specialistEmail);
+      
       if (editingSlot) {
+        console.log("✏️ Updating existing slot:", editingSlot.id);
         return await base44.entities.SpecialistAvailability.update(editingSlot.id, slotData);
       }
-      return await base44.entities.SpecialistAvailability.create({
+      
+      const dataToCreate = {
         ...slotData,
         specialist_email: specialistEmail
-      });
+      };
+      console.log("➕ Creating new slot:", dataToCreate);
+      return await base44.entities.SpecialistAvailability.create(dataToCreate);
     },
-    onSuccess: () => {
+    onSuccess: (savedSlot) => {
+      console.log("✅ Slot saved successfully:", savedSlot);
       queryClient.invalidateQueries({ queryKey: ['availability'] });
-      setShowForm(false);
-      setEditingSlot(null);
-      resetForm();
+      setSaveStatus('success');
+      setTimeout(() => {
+        setShowForm(false);
+        setEditingSlot(null);
+        resetForm();
+        setSaveStatus(null);
+      }, 2000);
     },
+    onError: (error) => {
+      console.error("❌ Error saving slot:", error);
+      setSaveStatus('error');
+      setTimeout(() => setSaveStatus(null), 3000);
+    }
   });
 
   const deleteSlotMutation = useMutation({
@@ -175,6 +206,14 @@ export default function AvailabilityManager({ specialistEmail, language = "fr" }
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    console.log("📝 Form submitted with data:", formData);
+    
+    if (formData.session_types_allowed.length === 0) {
+      console.warn("⚠️ No session types selected");
+      alert(t.selectAtLeastOne);
+      return;
+    }
+    
     createSlotMutation.mutate(formData);
   };
 
@@ -195,8 +234,39 @@ export default function AvailabilityManager({ specialistEmail, language = "fr" }
     )
   }));
 
+  const canSave = formData.session_types_allowed.length > 0 && 
+                  formData.start_time && 
+                  formData.end_time;
+
   return (
     <div className="space-y-6">
+      {/* Save Status Notification */}
+      <AnimatePresence>
+        {saveStatus && (
+          <motion.div
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -20 }}
+          >
+            <Card className={`border-none ${saveStatus === 'success' ? 'bg-green-50' : 'bg-red-50'}`}>
+              <CardContent className="p-4 flex items-center gap-3">
+                {saveStatus === 'success' ? (
+                  <>
+                    <CheckCircle className="w-5 h-5 text-green-600" />
+                    <p className="text-green-800 font-medium">{t.saved}</p>
+                  </>
+                ) : (
+                  <>
+                    <AlertCircle className="w-5 h-5 text-red-600" />
+                    <p className="text-red-800 font-medium">{t.error}</p>
+                  </>
+                )}
+              </CardContent>
+            </Card>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-2xl font-bold text-gray-900">{t.title}</h2>
@@ -204,6 +274,7 @@ export default function AvailabilityManager({ specialistEmail, language = "fr" }
         </div>
         <Button
           onClick={() => {
+            console.log("🆕 Opening new slot form");
             setEditingSlot(null);
             resetForm();
             setShowForm(true);
@@ -315,7 +386,14 @@ export default function AvailabilityManager({ specialistEmail, language = "fr" }
                   </div>
 
                   <div>
-                    <Label className="mb-3 block">{t.sessionTypes} *</Label>
+                    <Label className="mb-3 block">
+                      {t.sessionTypes} *
+                      {formData.session_types_allowed.length === 0 && (
+                        <span className="text-red-500 text-sm ml-2">
+                          ({t.selectAtLeastOne})
+                        </span>
+                      )}
+                    </Label>
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                       {['video', 'phone', 'chat', 'in_person'].map(type => {
                         const Icon = sessionTypeIcons[type];
@@ -325,7 +403,10 @@ export default function AvailabilityManager({ specialistEmail, language = "fr" }
                             key={type}
                             type="button"
                             variant={isSelected ? "default" : "outline"}
-                            onClick={() => toggleSessionType(type)}
+                            onClick={() => {
+                              console.log(`🔘 Toggling session type: ${type}`);
+                              toggleSessionType(type);
+                            }}
                             className={`flex items-center gap-2 ${isSelected ? 'bg-blue-500 hover:bg-blue-600' : ''}`}
                           >
                             <Icon className="w-4 h-4" />
@@ -341,6 +422,7 @@ export default function AvailabilityManager({ specialistEmail, language = "fr" }
                       type="button" 
                       variant="outline" 
                       onClick={() => {
+                        console.log("❌ Canceling form");
                         setShowForm(false);
                         setEditingSlot(null);
                         resetForm();
@@ -352,11 +434,15 @@ export default function AvailabilityManager({ specialistEmail, language = "fr" }
                     </Button>
                     <Button 
                       type="submit" 
-                      disabled={createSlotMutation.isPending || formData.session_types_allowed.length === 0}
-                      className="flex-1 bg-gradient-to-r from-blue-500 to-purple-500 text-white"
+                      disabled={!canSave || createSlotMutation.isPending}
+                      className={`flex-1 ${
+                        canSave 
+                          ? 'bg-gradient-to-r from-blue-500 to-purple-500 text-white' 
+                          : 'bg-gray-300 cursor-not-allowed'
+                      }`}
                     >
                       <Save className="w-4 h-4 mr-2" />
-                      {t.save}
+                      {createSlotMutation.isPending ? 'Enregistrement...' : t.save}
                     </Button>
                   </div>
                 </form>
