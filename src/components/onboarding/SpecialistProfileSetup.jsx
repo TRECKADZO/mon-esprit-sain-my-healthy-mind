@@ -12,14 +12,26 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Stethoscope, ArrowRight } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Stethoscope, ArrowRight, User } from "lucide-react";
 
 const translations = {
   fr: {
     title: "Finaliser votre profil professionnel",
     subtitle: "Ces informations seront visibles par les patients",
+    basicInfo: "Informations de base",
+    fullName: "Nom complet",
+    fullNamePlaceholder: "Ex: Dr. Sophie Martin",
+    profession: "Profession",
+    professionSelect: "Sélectionnez votre profession",
+    professions: {
+      Psychologue: "Psychologue",
+      Psychiatre: "Psychiatre",
+      Thérapeute: "Thérapeute",
+      Conseiller: "Conseiller"
+    },
     specialty: "Spécialité",
-    specialtyPlaceholder: "Ex: Psychologue clinicien, Psychiatre...",
+    specialtyPlaceholder: "Ex: TCC, Psychanalyse, Thérapie de couple...",
     license: "Numéro de licence professionnelle",
     licensePlaceholder: "Votre numéro d'ordre ou de licence",
     bio: "Biographie professionnelle",
@@ -33,8 +45,19 @@ const translations = {
   en: {
     title: "Complete your professional profile",
     subtitle: "This information will be visible to patients",
+    basicInfo: "Basic information",
+    fullName: "Full name",
+    fullNamePlaceholder: "E.g: Dr. Sophie Martin",
+    profession: "Profession",
+    professionSelect: "Select your profession",
+    professions: {
+      Psychologue: "Psychologist",
+      Psychiatre: "Psychiatrist",
+      Thérapeute: "Therapist",
+      Conseiller: "Counselor"
+    },
     specialty: "Specialty",
-    specialtyPlaceholder: "E.g: Clinical Psychologist, Psychiatrist...",
+    specialtyPlaceholder: "E.g: CBT, Psychoanalysis, Couple therapy...",
     license: "Professional license number",
     licensePlaceholder: "Your license or registration number",
     bio: "Professional biography",
@@ -49,6 +72,8 @@ const translations = {
 
 export default function SpecialistProfileSetup({ open, language = "fr", country }) {
   const [formData, setFormData] = useState({
+    fullName: "",
+    profession: "",
     specialty: "",
     license: "",
     bio: "",
@@ -62,6 +87,8 @@ export default function SpecialistProfileSetup({ open, language = "fr", country 
     mutationFn: async () => {
       // Update user profile
       await base44.auth.updateMe({ 
+        full_name: formData.fullName,
+        profession_type: formData.profession,
         specialty: formData.specialty,
         license_number: formData.license,
         bio: formData.bio,
@@ -73,14 +100,14 @@ export default function SpecialistProfileSetup({ open, language = "fr", country 
       // Create therapist profile
       const user = await base44.auth.me();
       await base44.entities.Therapist.create({
-        full_name: user.full_name,
-        profession_type: "Psychologue",
+        full_name: formData.fullName,
+        profession_type: formData.profession,
         country: country || "CI",
-        title_fr: formData.specialty,
-        title_en: formData.specialty,
+        title_fr: `${formData.profession} - ${formData.specialty}`,
+        title_en: `${formData.profession} - ${formData.specialty}`,
         bio_fr: formData.bio,
         bio_en: formData.bio,
-        specialties: [formData.specialty],
+        specialties: formData.specialty.split(',').map(s => s.trim()),
         price_per_session: parseFloat(formData.price),
         is_available: true,
         session_types: ["video", "phone"],
@@ -99,6 +126,8 @@ export default function SpecialistProfileSetup({ open, language = "fr", country 
 
   const validate = () => {
     const newErrors = {};
+    if (!formData.fullName.trim()) newErrors.fullName = t.required;
+    if (!formData.profession) newErrors.profession = t.required;
     if (!formData.specialty.trim()) newErrors.specialty = t.required;
     if (!formData.license.trim()) newErrors.license = t.required;
     if (!formData.bio.trim()) newErrors.bio = t.required;
@@ -131,6 +160,61 @@ export default function SpecialistProfileSetup({ open, language = "fr", country 
         </DialogHeader>
 
         <div className="space-y-6 py-6">
+          {/* Basic Information Section */}
+          <div className="bg-blue-50 p-4 rounded-lg border-l-4 border-blue-500">
+            <div className="flex items-center gap-2 mb-3">
+              <User className="w-5 h-5 text-blue-600" />
+              <h3 className="font-bold text-gray-900">{t.basicInfo}</h3>
+            </div>
+            
+            <div className="space-y-4">
+              {/* Full Name */}
+              <div>
+                <Label className="text-base font-semibold text-gray-900 mb-2 block">
+                  {t.fullName} *
+                </Label>
+                <Input
+                  value={formData.fullName}
+                  onChange={(e) => setFormData({...formData, fullName: e.target.value})}
+                  placeholder={t.fullNamePlaceholder}
+                  className={errors.fullName ? "border-red-500" : ""}
+                />
+                {errors.fullName && <p className="text-red-500 text-sm mt-1">{errors.fullName}</p>}
+              </div>
+
+              {/* Profession - Now a Select */}
+              <div>
+                <Label className="text-base font-semibold text-gray-900 mb-2 block">
+                  {t.profession} *
+                </Label>
+                <Select 
+                  value={formData.profession} 
+                  onValueChange={(value) => setFormData({...formData, profession: value})}
+                >
+                  <SelectTrigger className={errors.profession ? "border-red-500" : ""}>
+                    <SelectValue placeholder={t.professionSelect} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="Psychologue">
+                      {t.professions.Psychologue}
+                    </SelectItem>
+                    <SelectItem value="Psychiatre">
+                      {t.professions.Psychiatre}
+                    </SelectItem>
+                    <SelectItem value="Thérapeute">
+                      {t.professions.Thérapeute}
+                    </SelectItem>
+                    <SelectItem value="Conseiller">
+                      {t.professions.Conseiller}
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
+                {errors.profession && <p className="text-red-500 text-sm mt-1">{errors.profession}</p>}
+              </div>
+            </div>
+          </div>
+
+          {/* Specialty */}
           <div>
             <Label className="text-base font-semibold text-gray-900 mb-2 block">
               {t.specialty} *
@@ -144,6 +228,7 @@ export default function SpecialistProfileSetup({ open, language = "fr", country 
             {errors.specialty && <p className="text-red-500 text-sm mt-1">{errors.specialty}</p>}
           </div>
 
+          {/* License */}
           <div>
             <Label className="text-base font-semibold text-gray-900 mb-2 block">
               {t.license} *
@@ -157,6 +242,7 @@ export default function SpecialistProfileSetup({ open, language = "fr", country 
             {errors.license && <p className="text-red-500 text-sm mt-1">{errors.license}</p>}
           </div>
 
+          {/* Bio */}
           <div>
             <Label className="text-base font-semibold text-gray-900 mb-2 block">
               {t.bio} *
@@ -170,6 +256,7 @@ export default function SpecialistProfileSetup({ open, language = "fr", country 
             {errors.bio && <p className="text-red-500 text-sm mt-1">{errors.bio}</p>}
           </div>
 
+          {/* Price */}
           <div>
             <Label className="text-base font-semibold text-gray-900 mb-2 block">
               {t.price} *
