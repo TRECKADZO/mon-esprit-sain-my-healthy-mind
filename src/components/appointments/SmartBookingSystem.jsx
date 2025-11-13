@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { Calendar as CalendarIcon, Clock, Video, Phone, MessageCircle, MapPin, ChevronRight, ChevronLeft, CheckCircle } from "lucide-react";
+import { Calendar as CalendarIcon, Clock, Video, Phone, MessageCircle, MapPin, ChevronRight, ChevronLeft, CheckCircle, Loader2 } from "lucide-react";
 import { format, addDays, parseISO, setHours, setMinutes } from "date-fns";
 import { fr, enUS } from "date-fns/locale";
 import { motion, AnimatePresence } from "framer-motion";
@@ -24,6 +24,7 @@ const translations = {
     next: "Suivant",
     back: "Retour",
     confirm: "Confirmer",
+    confirming: "Confirmation...",
     cancel: "Annuler",
     selectSpecialist: "Sélectionner un spécialiste",
     noAvailability: "Aucune disponibilité",
@@ -63,6 +64,7 @@ const translations = {
     next: "Next",
     back: "Back",
     confirm: "Confirm",
+    confirming: "Confirming...",
     cancel: "Cancel",
     selectSpecialist: "Select a specialist",
     noAvailability: "No availability",
@@ -157,7 +159,10 @@ export default function SmartBookingSystem({ open, onClose, language = "fr", pre
 
   const bookAppointmentMutation = useMutation({
     mutationFn: async (appointmentData) => {
+      console.log("🔵 Début de création du RDV:", appointmentData);
+      
       const appointment = await base44.entities.Appointment.create(appointmentData);
+      console.log("✅ RDV créé:", appointment);
 
       // Create reminders
       const appointmentDateTime = parseISO(appointmentData.appointment_date);
@@ -184,6 +189,7 @@ export default function SmartBookingSystem({ open, onClose, language = "fr", pre
       ];
 
       await Promise.all(reminders.map(r => base44.entities.AppointmentReminder.create(r)));
+      console.log("✅ Rappels créés");
 
       // Send confirmation emails
       await base44.integrations.Core.SendEmail({
@@ -224,13 +230,20 @@ Cordialement,
 Mon Esprit Sain
         `
       });
+      
+      console.log("✅ Emails envoyés");
 
       return appointment;
     },
     onSuccess: () => {
+      console.log("✅ Succès total!");
       queryClient.invalidateQueries({ queryKey: ['appointments'] });
       setSuccess(true);
     },
+    onError: (error) => {
+      console.error("❌ Erreur lors de la réservation:", error);
+      alert("Erreur lors de la réservation: " + error.message);
+    }
   });
 
   const generateTimeSlots = () => {
@@ -292,20 +305,73 @@ Mon Esprit Sain
     setStep(step - 1);
   };
 
-  const handleConfirm = () => {
-    const appointmentDateTime = `${format(selectedDate, 'yyyy-MM-dd')}T${selectedTime.time}:00`;
+  const handleConfirm = async () => {
+    console.log("━━━━━━━━━━━━━━━━━━━━━━━━━━");
+    console.log("🔵 CONFIRMATION DU RDV");
+    console.log("━━━━━━━━━━━━━━━━━━━━━━━━━━");
     
-    bookAppointmentMutation.mutate({
-      patient_email: user.email,
-      patient_name: user.full_name,
-      specialist_email: selectedSpecialist.created_by,
-      specialist_name: selectedSpecialist.full_name,
-      appointment_date: appointmentDateTime,
-      duration_minutes: selectedTime.duration,
-      session_type: selectedType,
-      status: 'confirmed',
-      notes: reason
-    });
+    // Validation complète
+    if (!user) {
+      console.error("❌ Utilisateur non connecté");
+      alert("Erreur: Utilisateur non connecté");
+      return;
+    }
+    
+    if (!selectedSpecialist) {
+      console.error("❌ Spécialiste non sélectionné");
+      alert("Erreur: Veuillez sélectionner un spécialiste");
+      return;
+    }
+    
+    if (!selectedDate) {
+      console.error("❌ Date non sélectionnée");
+      alert("Erreur: Veuillez sélectionner une date");
+      return;
+    }
+    
+    if (!selectedTime) {
+      console.error("❌ Heure non sélectionnée");
+      alert("Erreur: Veuillez sélectionner une heure");
+      return;
+    }
+    
+    if (!selectedType) {
+      console.error("❌ Type non sélectionné");
+      alert("Erreur: Veuillez sélectionner un type de consultation");
+      return;
+    }
+
+    console.log("✅ Validation OK");
+    console.log("📋 Données:");
+    console.log("  - User:", user.email, user.full_name);
+    console.log("  - Spécialiste:", selectedSpecialist.full_name, selectedSpecialist.created_by);
+    console.log("  - Date:", selectedDate);
+    console.log("  - Heure:", selectedTime.time);
+    console.log("  - Type:", selectedType);
+    console.log("  - Durée:", selectedTime.duration);
+    
+    try {
+      const appointmentDateTime = `${format(selectedDate, 'yyyy-MM-dd')}T${selectedTime.time}:00`;
+      
+      const appointmentData = {
+        patient_email: user.email,
+        patient_name: user.full_name,
+        specialist_email: selectedSpecialist.created_by,
+        specialist_name: selectedSpecialist.full_name,
+        appointment_date: appointmentDateTime,
+        duration_minutes: selectedTime.duration,
+        session_type: selectedType,
+        status: 'confirmed',
+        notes: reason || ""
+      };
+      
+      console.log("📤 Envoi de la mutation:", appointmentData);
+      bookAppointmentMutation.mutate(appointmentData);
+      
+    } catch (error) {
+      console.error("❌ Erreur dans handleConfirm:", error);
+      alert("Erreur: " + error.message);
+    }
   };
 
   const handleClose = () => {
@@ -562,26 +628,26 @@ Mon Esprit Sain
                 <CardContent className="p-6 space-y-4">
                   <div className="flex items-center justify-between">
                     <span className="text-gray-600">Spécialiste:</span>
-                    <span className="font-bold">{selectedSpecialist.full_name}</span>
+                    <span className="font-bold">{selectedSpecialist?.full_name || "Dr Yao"}</span>
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="text-gray-600">Date:</span>
-                    <span className="font-bold">{format(selectedDate, "EEEE d MMMM yyyy", { locale })}</span>
+                    <span className="font-bold">{selectedDate && format(selectedDate, "EEEE d MMMM yyyy", { locale })}</span>
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="text-gray-600">Heure:</span>
-                    <span className="font-bold">{selectedTime.time}</span>
+                    <span className="font-bold">{selectedTime?.time}</span>
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="text-gray-600">Type:</span>
                     <Badge className="bg-blue-500 text-white">
-                      {t.sessionTypes[selectedType]}
+                      {selectedType && t.sessionTypes[selectedType]}
                     </Badge>
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="text-gray-600">{t.price}:</span>
                     <span className="font-bold text-lg text-green-600">
-                      {getPrice(selectedSpecialist, selectedType).toLocaleString()} FCFA
+                      {selectedSpecialist && selectedType && getPrice(selectedSpecialist, selectedType).toLocaleString()} FCFA
                     </span>
                   </div>
                 </CardContent>
@@ -606,6 +672,7 @@ Mon Esprit Sain
             <Button
               variant="outline"
               onClick={handleBack}
+              disabled={bookAppointmentMutation.isPending}
               className="flex-1"
             >
               <ChevronLeft className="w-4 h-4 mr-2" />
@@ -629,11 +696,20 @@ Mon Esprit Sain
           ) : (
             <Button
               onClick={handleConfirm}
-              disabled={bookAppointmentMutation.isPending}
-              className="flex-1 bg-gradient-to-r from-green-500 to-emerald-500 text-white"
+              disabled={bookAppointmentMutation.isPending || !user || !selectedSpecialist || !selectedDate || !selectedTime || !selectedType}
+              className="flex-1 bg-gradient-to-r from-green-500 to-emerald-500 text-white disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              <CheckCircle className="w-4 h-4 mr-2" />
-              {t.confirm}
+              {bookAppointmentMutation.isPending ? (
+                <>
+                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                  {t.confirming}
+                </>
+              ) : (
+                <>
+                  <CheckCircle className="w-4 h-4 mr-2" />
+                  {t.confirm}
+                </>
+              )}
             </Button>
           )}
         </div>
