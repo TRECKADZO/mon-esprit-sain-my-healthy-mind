@@ -1,47 +1,59 @@
 import React, { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Mic, Square, Play, Pause, Trash2, Send, Volume2 } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Mic, Square, Play, Pause, Trash2, Send, Volume2, Loader2, Edit } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { base44 } from "@/api/base44Client";
 
 const translations = {
   fr: {
-    recordVoice: "Enregistrer un message vocal",
+    recordVoice: "💬 Enregistrer un commentaire vocal",
     recording: "Enregistrement en cours...",
     stopRecording: "Arrêter",
+    transcribing: "🤖 Transcription en cours...",
     playback: "Écouter",
     pause: "Pause",
     delete: "Supprimer",
     send: "Envoyer",
+    editTranscription: "Modifier",
+    transcriptionLabel: "Transcription",
     maxDuration: "Durée max: 2 minutes",
     recordingTime: "Temps:",
     errorMic: "Impossible d'accéder au microphone",
     errorPermission: "Autorisation microphone refusée",
     tooShort: "Enregistrement trop court (min 1 sec)",
-    tooLong: "Durée maximale atteinte (2 min)"
+    tooLong: "Durée maximale atteinte (2 min)",
+    tip: "L'IA va transcrire automatiquement votre message"
   },
   en: {
-    recordVoice: "Record a voice message",
+    recordVoice: "💬 Record a voice comment",
     recording: "Recording...",
     stopRecording: "Stop",
+    transcribing: "🤖 Transcribing...",
     playback: "Play",
     pause: "Pause",
     delete: "Delete",
     send: "Send",
+    editTranscription: "Edit",
+    transcriptionLabel: "Transcription",
     maxDuration: "Max duration: 2 minutes",
     recordingTime: "Time:",
     errorMic: "Cannot access microphone",
     errorPermission: "Microphone permission denied",
     tooShort: "Recording too short (min 1 sec)",
-    tooLong: "Maximum duration reached (2 min)"
+    tooLong: "Maximum duration reached (2 min)",
+    tip: "AI will automatically transcribe your message"
   }
 };
 
 export default function VoiceCommentRecorder({ onSend, language = "fr", disabled = false }) {
   const [isRecording, setIsRecording] = useState(false);
-  const [isPaused, setIsPaused] = useState(false);
   const [audioBlob, setAudioBlob] = useState(null);
   const [audioUrl, setAudioUrl] = useState(null);
+  const [uploadedAudioUrl, setUploadedAudioUrl] = useState(null);
+  const [transcription, setTranscription] = useState("");
+  const [isTranscribing, setIsTranscribing] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [recordingTime, setRecordingTime] = useState(0);
   const [error, setError] = useState(null);
@@ -50,6 +62,7 @@ export default function VoiceCommentRecorder({ onSend, language = "fr", disabled
   const audioChunksRef = useRef([]);
   const timerRef = useRef(null);
   const audioPlayerRef = useRef(null);
+  const streamRef = useRef(null);
   
   const t = translations[language];
   const MAX_DURATION = 120; // 2 minutes in seconds
@@ -58,6 +71,9 @@ export default function VoiceCommentRecorder({ onSend, language = "fr", disabled
     return () => {
       if (timerRef.current) clearInterval(timerRef.current);
       if (audioUrl) URL.revokeObjectURL(audioUrl);
+      if (streamRef.current) {
+        streamRef.current.getTracks().forEach(track => track.stop());
+      }
     };
   }, [audioUrl]);
 
@@ -65,6 +81,7 @@ export default function VoiceCommentRecorder({ onSend, language = "fr", disabled
     try {
       setError(null);
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      streamRef.current = stream;
       
       mediaRecorderRef.current = new MediaRecorder(stream);
       audioChunksRef.current = [];
@@ -75,11 +92,14 @@ export default function VoiceCommentRecorder({ onSend, language = "fr", disabled
         }
       };
 
-      mediaRecorderRef.current.onstop = () => {
+      mediaRecorderRef.current.onstop = async () => {
         const blob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
         setAudioBlob(blob);
         const url = URL.createObjectURL(blob);
         setAudioUrl(url);
+        
+        // Auto-process: upload + transcribe
+        await processAudio(blob);
         
         // Stop all tracks
         stream.getTracks().forEach(track => track.stop());
@@ -125,6 +145,33 @@ export default function VoiceCommentRecorder({ onSend, language = "fr", disabled
     }
   };
 
+  const processAudio = async (blob) => {
+    try {
+      // 1. Upload audio
+      const audioFile = new File([blob], `voice-comment-${Date.now()}.webm`, { type: 'audio/webm' });
+      const uploadResult = await base44.integrations.Core.UploadFile({ file: audioFile });
+      setUploadedAudioUrl(uploadResult.file_url);
+      
+      // 2. Transcribe
+      setIsTranscribing(true);
+      const transcriptPrompt = language === "fr" 
+        ? "Transcris précisément cet audio en français. Retourne uniquement le texte transcrit, sans introduction ni conclusion. Ajoute la ponctuation appropriée."
+        : "Transcribe this audio accurately in English. Return only the transcribed text, without introduction or conclusion. Add appropriate punctuation.";
+
+      const transcriptResult = await base44.integrations.Core.InvokeLLM({
+        prompt: transcriptPrompt,
+        file_urls: [uploadResult.file_url]
+      });
+
+      setTranscription(transcriptResult || "");
+      setIsTranscribing(false);
+    } catch (error) {
+      console.error("Error processing audio:", error);
+      setTranscription(language === "fr" ? "[Erreur de transcription]" : "[Transcription error]");
+      setIsTranscribing(false);
+    }
+  };
+
   const togglePlayback = () => {
     if (!audioPlayerRef.current || !audioUrl) return;
 
@@ -143,14 +190,17 @@ export default function VoiceCommentRecorder({ onSend, language = "fr", disabled
     }
     setAudioUrl(null);
     setAudioBlob(null);
+    setUploadedAudioUrl(null);
+    setTranscription("");
     setRecordingTime(0);
     setIsPlaying(false);
     setError(null);
+    setIsTranscribing(false);
   };
 
   const handleSend = () => {
-    if (audioBlob && onSend) {
-      onSend(audioBlob, recordingTime);
+    if (transcription.trim() && uploadedAudioUrl && onSend) {
+      onSend(transcription, uploadedAudioUrl, recordingTime);
       deleteRecording();
     }
   };
@@ -189,7 +239,9 @@ export default function VoiceCommentRecorder({ onSend, language = "fr", disabled
               <Mic className="w-5 h-5 mr-2" />
               {t.recordVoice}
             </Button>
-            <p className="text-xs text-gray-500 text-center mt-2">{t.maxDuration}</p>
+            <p className="text-xs text-gray-500 text-center mt-2">
+              {t.maxDuration} • {t.tip}
+            </p>
           </motion.div>
         ) : isRecording ? (
           <motion.div
@@ -256,8 +308,8 @@ export default function VoiceCommentRecorder({ onSend, language = "fr", disabled
             exit={{ opacity: 0, scale: 0.95 }}
           >
             <Card className="border-2 border-green-500 bg-green-50">
-              <CardContent className="p-4">
-                <div className="flex items-center justify-between mb-3">
+              <CardContent className="p-4 space-y-4">
+                <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <Volume2 className="w-5 h-5 text-green-600" />
                     <div>
@@ -286,6 +338,7 @@ export default function VoiceCommentRecorder({ onSend, language = "fr", disabled
                   <Button
                     onClick={togglePlayback}
                     variant="outline"
+                    size="sm"
                     className="flex-1"
                   >
                     {isPlaying ? (
@@ -300,14 +353,45 @@ export default function VoiceCommentRecorder({ onSend, language = "fr", disabled
                       </>
                     )}
                   </Button>
+                </div>
+
+                {/* Transcription Section */}
+                {isTranscribing ? (
+                  <div className="flex flex-col items-center gap-2 p-4 bg-blue-50 rounded-lg">
+                    <Loader2 className="w-6 h-6 text-blue-500 animate-spin" />
+                    <p className="text-sm text-blue-600 font-medium">{t.transcribing}</p>
+                  </div>
+                ) : transcription ? (
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between">
+                      <label className="text-sm font-semibold text-gray-700">
+                        {t.transcriptionLabel}
+                      </label>
+                      <span className="text-xs text-green-600 flex items-center gap-1">
+                        <Edit className="w-3 h-3" />
+                        {t.editTranscription}
+                      </span>
+                    </div>
+                    <Input
+                      value={transcription}
+                      onChange={(e) => setTranscription(e.target.value)}
+                      className="text-sm"
+                      placeholder="Transcription automatique..."
+                    />
+                  </div>
+                ) : null}
+
+                {/* Send Button */}
+                {!isTranscribing && transcription && (
                   <Button
                     onClick={handleSend}
-                    className="flex-1 bg-gradient-to-r from-green-500 to-emerald-500 hover:opacity-90 text-white"
+                    disabled={!transcription.trim()}
+                    className="w-full bg-gradient-to-r from-green-500 to-emerald-500 hover:opacity-90 text-white"
                   >
                     <Send className="w-4 h-4 mr-2" />
                     {t.send}
                   </Button>
-                </div>
+                )}
               </CardContent>
             </Card>
           </motion.div>
