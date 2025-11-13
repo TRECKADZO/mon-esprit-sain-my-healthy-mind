@@ -1,4 +1,3 @@
-
 import React from "react";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -34,7 +33,9 @@ const translations = {
     yearsExp: "ans d'expérience",
     languages: "Langues",
     from: "À partir de",
-    testimonials: "témoignages"
+    testimonials: "témoignages",
+    fcfa: "FCFA",
+    session: "/séance"
   },
   en: {
     bookAppointment: "Book Appointment",
@@ -42,7 +43,9 @@ const translations = {
     yearsExp: "years experience",
     languages: "Languages",
     from: "From",
-    testimonials: "testimonials"
+    testimonials: "testimonials",
+    fcfa: "FCFA",
+    session: "/session"
   }
 };
 
@@ -52,6 +55,19 @@ export default function TherapistCard({ therapist, onSelect, onViewProfile, lang
   const title = language === "fr" ? therapist.title_fr : therapist.title_en;
   const ProfessionIcon = professionIcons[therapist.profession_type] || Brain;
   const professionColor = professionColors[therapist.profession_type] || "from-blue-400 to-indigo-500";
+
+  // Get the lowest price from session_prices or fall back to price_per_session
+  const getLowestPrice = () => {
+    if (therapist.session_prices) {
+      const prices = Object.values(therapist.session_prices).filter(p => p > 0);
+      if (prices.length > 0) {
+        return Math.min(...prices);
+      }
+    }
+    return therapist.price_per_session || null;
+  };
+
+  const lowestPrice = getLowestPrice();
 
   return (
     <motion.div
@@ -149,10 +165,14 @@ export default function TherapistCard({ therapist, onSelect, onViewProfile, lang
 
         <CardFooter className="p-6 pt-0">
           <div className="w-full space-y-3">
-            {therapist.price_per_session && (
-              <div className="flex items-center justify-between">
-                <span className="text-sm text-gray-600">{t.from}</span>
-                <span className="text-2xl font-bold text-gray-900">${therapist.price_per_session}</span>
+            {lowestPrice && lowestPrice > 0 && (
+              <div className="flex items-center justify-between p-3 bg-gradient-to-r from-green-50 to-emerald-50 rounded-xl">
+                <span className="text-sm font-medium text-gray-700">{t.from}</span>
+                <div className="text-right">
+                  <span className="text-2xl font-bold text-gray-900">{lowestPrice.toLocaleString()}</span>
+                  <span className="text-sm text-gray-600 ml-1">{t.fcfa}</span>
+                  <p className="text-xs text-gray-500">{t.session}</p>
+                </div>
               </div>
             )}
             <div className="grid grid-cols-2 gap-2">
