@@ -59,7 +59,9 @@ const translations = {
       phone: "Téléphone",
       chat: "Chat",
       in_person: "Présentiel"
-    }
+    },
+    priceByType: "Prix par type de consultation",
+    fcfa: "FCFA"
   },
   en: {
     pageTitle: "Professional Profile",
@@ -95,7 +97,9 @@ const translations = {
       phone: "Phone",
       chat: "Chat",
       in_person: "In person"
-    }
+    },
+    priceByType: "Price by consultation type",
+    fcfa: "XOF"
   }
 };
 
@@ -119,6 +123,12 @@ export default function ProfileManagement({ therapist, user, language = "fr" }) 
     education: [],
     years_experience: 0,
     price_per_session: 0,
+    session_prices: {
+      video: 0,
+      phone: 0,
+      chat: 0,
+      in_person: 0
+    },
     session_types: [],
     is_available: true,
     city: "",
@@ -143,6 +153,12 @@ export default function ProfileManagement({ therapist, user, language = "fr" }) 
         education: therapist.education || [],
         years_experience: therapist.years_experience || 0,
         price_per_session: therapist.price_per_session || 0,
+        session_prices: therapist.session_prices || {
+          video: therapist.price_per_session || 0,
+          phone: therapist.price_per_session || 0,
+          chat: therapist.price_per_session || 0,
+          in_person: therapist.price_per_session || 0
+        },
         session_types: therapist.session_types || [],
         is_available: therapist.is_available !== false,
         city: therapist.city || "",
@@ -178,6 +194,16 @@ export default function ProfileManagement({ therapist, user, language = "fr" }) 
 
   const handleChange = (field, value) => {
     setFormData(prev => ({ ...prev, [field]: value }));
+  };
+
+  const handleSessionPriceChange = (sessionType, value) => {
+    setFormData(prev => ({
+      ...prev,
+      session_prices: {
+        ...prev.session_prices,
+        [sessionType]: parseFloat(value) || 0
+      }
+    }));
   };
 
   const addSpecialty = () => {
@@ -328,12 +354,12 @@ export default function ProfileManagement({ therapist, user, language = "fr" }) 
           </CardContent>
         </Card>
 
-        {/* Specialties & Pricing */}
+        {/* Specialties & Session Types */}
         <Card className="border-none shadow-xl">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Award className="w-5 h-5 text-purple-500" />
-              {t.specialties} & {t.pricing}
+              {t.specialties} & {t.sessionTypes}
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -347,7 +373,7 @@ export default function ProfileManagement({ therapist, user, language = "fr" }) 
                   onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addSpecialty())}
                 />
                 <Button type="button" onClick={addSpecialty}>
-                  {t.addSpecialty}
+                  +
                 </Button>
               </div>
               <div className="flex flex-wrap gap-2">
@@ -364,20 +390,6 @@ export default function ProfileManagement({ therapist, user, language = "fr" }) 
             </div>
 
             <div>
-              <Label className="flex items-center gap-2">
-                <DollarSign className="w-4 h-4" />
-                {t.pricePerSession}
-              </Label>
-              <Input
-                type="number"
-                value={formData.price_per_session}
-                onChange={(e) => handleChange('price_per_session', parseFloat(e.target.value))}
-                placeholder="50000"
-              />
-              <p className="text-xs text-gray-500 mt-1">FCFA</p>
-            </div>
-
-            <div>
               <Label>{t.sessionTypes}</Label>
               <div className="grid grid-cols-2 gap-2 mt-2">
                 {Object.keys(sessionTypeIcons).map(type => {
@@ -389,7 +401,7 @@ export default function ProfileManagement({ therapist, user, language = "fr" }) 
                       type="button"
                       onClick={() => toggleSessionType(type)}
                       variant={isSelected ? "default" : "outline"}
-                      className="justify-start"
+                      className={`justify-start ${isSelected ? 'bg-gradient-to-r from-blue-500 to-purple-500 text-white' : ''}`}
                     >
                       <Icon className="w-4 h-4 mr-2" />
                       {t.sessionTypeLabels[type]}
@@ -397,6 +409,75 @@ export default function ProfileManagement({ therapist, user, language = "fr" }) 
                   );
                 })}
               </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Pricing by Session Type */}
+        <Card className="border-none shadow-xl lg:col-span-2">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <DollarSign className="w-5 h-5 text-green-500" />
+              {t.priceByType}
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+              {Object.keys(sessionTypeIcons).map(type => {
+                const Icon = sessionTypeIcons[type];
+                const isActive = formData.session_types?.includes(type);
+                
+                return (
+                  <div 
+                    key={type}
+                    className={`p-4 rounded-xl border-2 transition-all ${
+                      isActive 
+                        ? 'border-blue-500 bg-blue-50' 
+                        : 'border-gray-200 bg-gray-50 opacity-50'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2 mb-3">
+                      <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${
+                        isActive 
+                          ? 'bg-gradient-to-br from-blue-500 to-purple-500' 
+                          : 'bg-gray-300'
+                      }`}>
+                        <Icon className="w-5 h-5 text-white" />
+                      </div>
+                      <span className="font-semibold text-gray-900">
+                        {t.sessionTypeLabels[type]}
+                      </span>
+                    </div>
+                    
+                    <div>
+                      <Label className="text-xs text-gray-600 mb-1 block">
+                        Prix ({t.fcfa})
+                      </Label>
+                      <Input
+                        type="number"
+                        value={formData.session_prices[type] || 0}
+                        onChange={(e) => handleSessionPriceChange(type, e.target.value)}
+                        placeholder="25000"
+                        disabled={!isActive}
+                        className={`text-lg font-bold ${!isActive ? 'cursor-not-allowed' : ''}`}
+                      />
+                    </div>
+
+                    {!isActive && (
+                      <p className="text-xs text-gray-500 mt-2 italic">
+                        Activez ce type de consultation pour définir le prix
+                      </p>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="mt-4 p-4 bg-blue-50 rounded-lg border-l-4 border-blue-500">
+              <p className="text-sm text-blue-800">
+                💡 <strong>Astuce:</strong> Vous pouvez définir des prix différents pour chaque type de consultation. 
+                Activez d'abord le type de consultation souhaité ci-dessus, puis définissez son prix.
+              </p>
             </div>
           </CardContent>
         </Card>
