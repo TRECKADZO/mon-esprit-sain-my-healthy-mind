@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -42,7 +43,7 @@ const translations = {
     startTime: "Début",
     endTime: "Fin",
     saveChanges: "Enregistrer les modifications",
-    saved: "Modifications enregistrées",
+    saved: "Modifications enregistrées ✓",
     error: "Erreur lors de l'enregistrement",
     sessionTypeLabels: {
       video: "Consultation vidéo",
@@ -50,11 +51,13 @@ const translations = {
       chat: "Consultation par chat",
       in_person: "Consultation en personne"
     },
-    noProfile: "Profil spécialiste non trouvé",
-    createProfile: "Créer mon profil",
+    noProfile: "Profil spécialiste requis",
+    createProfile: "Veuillez créer votre profil spécialiste d'abord",
+    goToProfile: "Aller au profil",
     accessDenied: "Accès restreint",
     specialistsOnly: "Cette page est réservée aux spécialistes.",
-    instructions: "Définissez vos horaires de disponibilité pour chaque jour de la semaine. Les patients pourront voir ces créneaux lors de la prise de rendez-vous."
+    instructions: "Définissez vos horaires de disponibilité pour chaque jour de la semaine. Les patients pourront voir ces créneaux lors de la prise de rendez-vous.",
+    selectAtLeastOne: "Sélectionnez au moins un type de consultation"
   },
   en: {
     title: "My Schedule",
@@ -75,7 +78,7 @@ const translations = {
     startTime: "Start",
     endTime: "End",
     saveChanges: "Save changes",
-    saved: "Changes saved",
+    saved: "Changes saved ✓",
     error: "Error saving",
     sessionTypeLabels: {
       video: "Video consultation",
@@ -83,11 +86,13 @@ const translations = {
       chat: "Chat consultation",
       in_person: "In-person consultation"
     },
-    noProfile: "Specialist profile not found",
-    createProfile: "Create my profile",
+    noProfile: "Specialist profile required",
+    createProfile: "Please create your specialist profile first",
+    goToProfile: "Go to profile",
     accessDenied: "Access Restricted",
     specialistsOnly: "This page is for specialists only.",
-    instructions: "Set your availability hours for each day of the week. Patients will see these time slots when booking appointments."
+    instructions: "Set your availability hours for each day of the week. Patients will see these time slots when booking appointments.",
+    selectAtLeastOne: "Select at least one consultation type"
   }
 };
 
@@ -157,10 +162,10 @@ export default function Agenda() {
       if (therapist.availability && Array.isArray(therapist.availability)) {
         therapist.availability.forEach(dayAvail => {
           if (dayAvail.day && Array.isArray(dayAvail.slots)) {
-            initialAvailability[dayAvail.day] = dayAvail.slots.map(slot => ({
-              start: slot,
-              end: slot
-            }));
+            initialAvailability[dayAvail.day] = dayAvail.slots.map(slotStr => {
+              const [start, end] = slotStr.split('-');
+              return { start: start || "09:00", end: end || "10:00" };
+            });
           }
         });
       }
@@ -187,6 +192,15 @@ export default function Agenda() {
 
   const updateAvailabilityMutation = useMutation({
     mutationFn: async ({ availability, sessionTypes }) => {
+      if (!therapist) {
+        throw new Error(t.noProfile);
+      }
+
+      // Validate at least one session type
+      if (sessionTypes.length === 0) {
+        throw new Error(t.selectAtLeastOne);
+      }
+
       // Transform availability to the format expected by the database
       const formattedAvailability = daysOrder.map(day => ({
         day,
@@ -195,24 +209,10 @@ export default function Agenda() {
           .map(slot => `${slot.start}-${slot.end}`)
       })).filter(dayAvail => dayAvail.slots.length > 0);
 
-      if (therapist) {
-        return await base44.entities.Therapist.update(therapist.id, {
-          availability: formattedAvailability,
-          session_types: sessionTypes
-        });
-      } else {
-        // Create new therapist profile
-        return await base44.entities.Therapist.create({
-          full_name: user.full_name,
-          profession_type: user.profession_type || "Thérapeute",
-          country: user.country || "CI",
-          title_fr: `${user.profession_type || "Thérapeute"}`,
-          title_en: `${user.profession_type || "Therapist"}`,
-          availability: formattedAvailability,
-          session_types: sessionTypes,
-          is_available: true
-        });
-      }
+      return await base44.entities.Therapist.update(therapist.id, {
+        availability: formattedAvailability,
+        session_types: sessionTypes
+      });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['therapist'] });
@@ -221,8 +221,12 @@ export default function Agenda() {
     },
     onError: (error) => {
       console.error("Error saving availability:", error);
-      setSaveStatus('error');
-      setTimeout(() => setSaveStatus(null), 3000);
+      let errorMessage = t.error;
+      if (error.message === t.selectAtLeastOne) {
+        errorMessage = t.selectAtLeastOne;
+      }
+      setSaveStatus({ type: 'error', message: errorMessage });
+      setTimeout(() => setSaveStatus(null), 5000);
     }
   });
 
@@ -258,6 +262,11 @@ export default function Agenda() {
   };
 
   const handleSave = () => {
+    if (sessionTypes.length === 0) {
+      setSaveStatus({ type: 'error', message: t.selectAtLeastOne });
+      setTimeout(() => setSaveStatus(null), 3000);
+      return;
+    }
     updateAvailabilityMutation.mutate({ availability, sessionTypes });
   };
 
@@ -301,6 +310,32 @@ export default function Agenda() {
     );
   }
 
+  // If no therapist profile, show message to create one first
+  if (!therapist) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 p-4 md:p-8">
+        <div className="max-w-2xl mx-auto">
+          <Card className="border-none shadow-2xl">
+            <CardContent className="p-12 text-center">
+              <div className="w-20 h-20 bg-gradient-to-br from-blue-100 to-purple-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                <AlertCircle className="w-10 h-10 text-blue-500" />
+              </div>
+              <h2 className="text-3xl font-bold text-gray-900 mb-4">{t.noProfile}</h2>
+              <p className="text-gray-600 text-lg mb-6">{t.createProfile}</p>
+              <Button 
+                onClick={() => window.location.href = '/PracticeManagement'}
+                className="bg-gradient-to-r from-blue-500 to-purple-500 hover:opacity-90 text-white"
+              >
+                <Settings className="w-5 h-5 mr-2" />
+                {t.goToProfile}
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 p-4 md:p-8">
       <div className="max-w-7xl mx-auto">
@@ -321,9 +356,9 @@ export default function Agenda() {
               exit={{ opacity: 0, y: -20 }}
               className="mb-6"
             >
-              <Card className={`border-none ${saveStatus === 'success' ? 'bg-green-50' : 'bg-red-50'}`}>
+              <Card className={`border-none ${saveStatus.type === 'success' ? 'bg-green-50 border-l-4 border-green-500' : 'bg-red-50 border-l-4 border-red-500'}`}>
                 <CardContent className="p-4 flex items-center gap-3">
-                  {saveStatus === 'success' ? (
+                  {saveStatus.type === 'success' ? (
                     <>
                       <CheckCircle className="w-5 h-5 text-green-600" />
                       <p className="text-green-800 font-medium">{t.saved}</p>
@@ -331,7 +366,12 @@ export default function Agenda() {
                   ) : (
                     <>
                       <AlertCircle className="w-5 h-5 text-red-600" />
-                      <p className="text-red-800 font-medium">{t.error}</p>
+                      <div>
+                        <p className="text-red-800 font-medium">{t.error}</p>
+                        {saveStatus.message === t.selectAtLeastOne && (
+                          <p className="text-red-700 text-sm mt-1">{t.selectAtLeastOne}</p>
+                        )}
+                      </div>
                     </>
                   )}
                 </CardContent>
@@ -486,14 +526,23 @@ export default function Agenda() {
                     </motion.div>
                   );
                 })}
+
+                {sessionTypes.length === 0 && (
+                  <div className="p-3 bg-orange-50 border border-orange-200 rounded-lg">
+                    <p className="text-orange-800 text-xs flex items-center gap-2">
+                      <AlertCircle className="w-4 h-4" />
+                      {t.selectAtLeastOne}
+                    </p>
+                  </div>
+                )}
               </CardContent>
             </Card>
 
             {/* Save Button */}
             <Button
               onClick={handleSave}
-              disabled={updateAvailabilityMutation.isPending}
-              className="w-full mt-6 bg-gradient-to-r from-green-500 to-emerald-500 hover:opacity-90 text-white h-12 text-lg shadow-xl"
+              disabled={updateAvailabilityMutation.isPending || sessionTypes.length === 0}
+              className="w-full mt-6 bg-gradient-to-r from-green-500 to-emerald-500 hover:opacity-90 text-white h-12 text-lg shadow-xl disabled:opacity-50"
             >
               {updateAvailabilityMutation.isPending ? (
                 <Settings className="w-5 h-5 animate-spin mr-2" />
