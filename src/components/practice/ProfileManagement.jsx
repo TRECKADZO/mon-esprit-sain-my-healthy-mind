@@ -186,8 +186,17 @@ export default function ProfileManagement({ therapist, user, language = "fr" }) 
         return await base44.entities.Therapist.create(processedData);
       }
     },
-    onSuccess: () => {
+    onSuccess: (updatedTherapist) => {
+      // Revalidate all relevant queries
       queryClient.invalidateQueries({ queryKey: ['therapist'] });
+      queryClient.invalidateQueries({ queryKey: ['therapists'] });
+      
+      // Force refetch of therapist data
+      queryClient.refetchQueries({ 
+        queryKey: ['therapist', user?.email],
+        exact: true 
+      });
+
       setSaveStatus('success');
       setTimeout(() => setSaveStatus(null), 3000);
     },
