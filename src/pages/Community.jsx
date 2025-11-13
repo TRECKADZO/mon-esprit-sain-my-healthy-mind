@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -6,12 +7,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { 
-  MessageCircle, 
-  Send, 
-  Heart, 
-  Plus, 
-  ArrowLeft, 
+import {
+  MessageCircle,
+  Send,
+  Heart,
+  Plus,
+  ArrowLeft,
   Pin,
   Lock,
   Unlock,
@@ -22,16 +23,20 @@ import {
   Shield,
   AlertTriangle,
   CheckCircle,
-  Loader2
+  Loader2,
+  Mic // Added Mic icon
 } from "lucide-react";
 import VoiceCommentRecorder from "../components/community/VoiceCommentRecorder";
 import VoiceCommentPlayer from "../components/community/VoiceCommentPlayer";
+import VoicePostRecorder from "../components/community/VoicePostRecorder"; // New import
+import VoiceMessagePlayer from "../components/community/VoiceMessagePlayer"; // New import
 import { motion } from "framer-motion";
 import { format } from "date-fns";
 import { fr, enUS } from "date-fns/locale";
 import ModerationTools from "../components/community/ModerationTools";
 import ReportDialog from "../components/community/ReportDialog";
 import { analyzeContent, createAutoModerationReport, getContentStatus } from "../components/community/ContentAnalyzer";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"; // New imports
 
 const translations = {
   fr: {
@@ -136,7 +141,11 @@ export default function Community() {
     content: "",
     category: "general",
     tags: [],
-    is_anonymous: true
+    is_anonymous: true,
+    has_audio: false,
+    audio_url: null,
+    audio_duration: 0,
+    audio_transcription: null,
   });
 
   const queryClient = useQueryClient();
@@ -184,7 +193,7 @@ export default function Community() {
     mutationFn: async (postData) => {
       // 🤖 AI CONTENT ANALYSIS
       setIsAnalyzing(true);
-      const fullContent = `${postData.title}\n\n${postData.content}`;
+      const fullContent = postData.audio_transcription || `${postData.title}\n\n${postData.content}`;
       const analysis = await analyzeContent(fullContent, language, 'post');
       
       // Determine initial status based on AI analysis
@@ -210,7 +219,7 @@ export default function Community() {
     onSuccess: ({ post, analysis }) => {
       queryClient.invalidateQueries({ queryKey: ['forumPosts'] });
       setShowNewPost(false);
-      setNewPost({ title: "", content: "", category: "general", tags: [], is_anonymous: true });
+      setNewPost({ title: "", content: "", category: "general", tags: [], is_anonymous: true, has_audio: false, audio_url: null, audio_duration: 0, audio_transcription: null });
       
       // Show notification if flagged
       if (analysis.requiresReview) {
@@ -233,7 +242,7 @@ export default function Community() {
     mutationFn: async (commentData) => {
       // 🤖 AI CONTENT ANALYSIS FOR COMMENTS
       setIsAnalyzing(true);
-      const analysis = await analyzeContent(commentData.content, language, 'comment');
+      const analysis = await analyzeContent(commentData.audio_transcription || commentData.content, language, 'comment');
       
       const status = getContentStatus(analysis);
       
@@ -287,37 +296,42 @@ export default function Community() {
     },
   });
 
-  const handleCreatePost = (e) => {
+  const handleTextPostSubmit = (e) => {
     e.preventDefault();
     if (!newPost.title.trim() || !newPost.content.trim()) return;
     createPostMutation.mutate(newPost);
   };
 
-  const handleCreateComment = async (audioBlob = null, audioDuration = 0) => {
-    if (!newComment.trim() && !audioBlob) return;
-    
-    let audioUrl = null;
-    if (audioBlob) {
-      try {
-        audioUrl = await uploadAudioMutation.mutateAsync(audioBlob);
-      } catch (error) {
-        console.error("Error uploading audio:", error);
-        return;
-      }
-    }
+  const handleVoicePostSubmit = (voicePostData) => {
+    createPostMutation.mutate({
+      title: voicePostData.title,
+      content: voicePostData.transcription,
+      category: newPost.category, // Use category from `newPost` state, which is updated by select.
+      tags: [],
+      is_anonymous: newPost.is_anonymous, // Use anonymity from `newPost` state.
+      has_audio: true,
+      audio_url: voicePostData.audioUrl,
+      audio_duration: voicePostData.duration,
+      audio_transcription: voicePostData.transcription,
+    });
+  };
+
+  const handleCreateComment = async (transcription, audioUrl = null, audioDuration = 0) => {
+    if (!transcription.trim() && !audioUrl) return; // Ensure there's content or audio
 
     createCommentMutation.mutate({
       post_id: selectedPost.id,
-      content: audioBlob ? (newComment || "[Message vocal]") : newComment,
+      content: transcription,
       audio_url: audioUrl,
       audio_duration: audioDuration,
+      audio_transcription: audioUrl ? transcription : null,
       has_audio: !!audioUrl
     });
   };
 
   const handleTextCommentSubmit = (e) => {
     e.preventDefault();
-    handleCreateComment();
+    handleCreateComment(newComment);
   };
 
   const filteredPosts = posts.filter(post => {
@@ -343,7 +357,7 @@ export default function Community() {
             <CardHeader>
               <div className="flex items-start justify-between mb-4">
                 <div className="flex-1">
-                  <div className="flex items-center gap-2 mb-3">
+                  <div className="flex items-center gap-2 mb-3 flex-wrap">
                     <Badge className={`${categoryColors[selectedPost.category]} text-white`}>
                       {t.categories[selectedPost.category]}
                     </Badge>
@@ -351,6 +365,12 @@ export default function Community() {
                       <Badge className="bg-yellow-100 text-yellow-800">
                         <Pin className="w-3 h-3 mr-1" />
                         Épinglé
+                      </Badge>
+                    )}
+                    {selectedPost.has_audio && (
+                      <Badge className="bg-purple-100 text-purple-800">
+                        <Mic className="w-3 h-3 mr-1" />
+                        Vocal
                       </Badge>
                     )}
                     {selectedPost.status === 'under_review' && (
@@ -375,7 +395,20 @@ export default function Community() {
               </div>
             </CardHeader>
             <CardContent>
-              <p className="text-gray-700 whitespace-pre-wrap mb-6">{selectedPost.content}</p>
+              {selectedPost.has_audio && selectedPost.audio_url && (
+                <div className="mb-6">
+                  <VoiceMessagePlayer
+                    audioUrl={selectedPost.audio_url}
+                    duration={selectedPost.audio_duration || 0}
+                    transcription={selectedPost.audio_transcription || selectedPost.content}
+                    language={language}
+                  />
+                </div>
+              )}
+              
+              {(!selectedPost.has_audio || selectedPost.audio_transcription) && (
+                <p className="text-gray-700 whitespace-pre-wrap mb-6">{selectedPost.content}</p>
+              )}
               
               <div className="flex items-center gap-4 pt-4 border-t">
                 <Button
@@ -413,12 +446,12 @@ export default function Community() {
                         value={newComment}
                         onChange={(e) => setNewComment(e.target.value)}
                         placeholder={t.writeComment}
-                        disabled={isAnalyzing || uploadAudioMutation.isPending}
+                        disabled={isAnalyzing || uploadAudioMutation.isPending || createCommentMutation.isPending}
                         className="flex-1"
                       />
                       <Button 
                         type="submit" 
-                        disabled={!newComment.trim() || isAnalyzing}
+                        disabled={!newComment.trim() || isAnalyzing || createCommentMutation.isPending}
                         className="bg-gradient-to-r from-purple-500 to-pink-500 text-white"
                       >
                         {isAnalyzing ? (
@@ -438,7 +471,7 @@ export default function Community() {
                   <VoiceCommentRecorder
                     onSend={handleCreateComment}
                     language={language}
-                    disabled={isAnalyzing || uploadAudioMutation.isPending || createCommentMutation.isPending}
+                    disabled={isAnalyzing || createCommentMutation.isPending}
                   />
                 </div>
               ) : (
@@ -460,6 +493,12 @@ export default function Community() {
                     <div className="flex items-start justify-between mb-2">
                       <div className="flex items-center gap-2">
                         <p className="font-semibold text-gray-900">{comment.author_display_name}</p>
+                        {comment.has_audio && (
+                          <Badge className="bg-purple-100 text-purple-800 text-xs">
+                            <Mic className="w-3 h-3 mr-1" />
+                            Vocal
+                          </Badge>
+                        )}
                         {comment.status === 'under_review' && (
                           <Badge className="bg-orange-100 text-orange-800 text-xs">
                             <AlertTriangle className="w-2 h-2 mr-1" />
@@ -587,6 +626,11 @@ export default function Community() {
                                 <Pin className="w-3 h-3 mr-1" />
                               </Badge>
                             )}
+                            {post.has_audio && (
+                              <Badge className="bg-purple-100 text-purple-800">
+                                <Mic className="w-3 h-3 mr-1" />
+                              </Badge>
+                            )}
                             {post.is_locked && (
                               <Badge className="bg-gray-100 text-gray-800">
                                 <Lock className="w-3 h-3 mr-1" />
@@ -675,76 +719,147 @@ export default function Community() {
           <motion.div
             initial={{ scale: 0.9, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
-            className="max-w-2xl w-full"
+            className="max-w-2xl w-full max-h-[90vh] overflow-y-auto"
           >
             <Card className="border-none shadow-2xl">
               <CardHeader>
                 <CardTitle>{t.newDiscussion}</CardTitle>
               </CardHeader>
               <CardContent>
-                <form onSubmit={handleCreatePost} className="space-y-4">
-                  <Input
-                    value={newPost.title}
-                    onChange={(e) => setNewPost({ ...newPost, title: e.target.value })}
-                    placeholder={t.title_placeholder}
-                    required
-                    disabled={isAnalyzing}
-                  />
-                  <Textarea
-                    value={newPost.content}
-                    onChange={(e) => setNewPost({ ...newPost, content: e.target.value })}
-                    placeholder={t.content_placeholder}
-                    className="min-h-[200px]"
-                    required
-                    disabled={isAnalyzing}
-                  />
-                  <select
-                    value={newPost.category}
-                    onChange={(e) => setNewPost({ ...newPost, category: e.target.value })}
-                    className="w-full p-2 border rounded-lg"
-                    disabled={isAnalyzing}
-                  >
-                    {Object.entries(t.categories).map(([key, value]) => (
-                      <option key={key} value={key}>{value}</option>
-                    ))}
-                  </select>
-                  <div className="flex items-center gap-2">
-                    <input
-                      type="checkbox"
-                      id="anonymous"
-                      checked={newPost.is_anonymous}
-                      onChange={(e) => setNewPost({ ...newPost, is_anonymous: e.target.checked })}
-                      disabled={isAnalyzing}
-                    />
-                    <label htmlFor="anonymous" className="text-sm text-gray-700">
-                      {t.anonymous}
-                    </label>
-                  </div>
-                  {isAnalyzing && (
-                    <div className="flex items-center gap-2 text-blue-600 bg-blue-50 p-3 rounded-lg">
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                      <span className="text-sm">🤖 Analyse du contenu en cours...</span>
+                <Tabs defaultValue="text" className="space-y-6">
+                  <TabsList className="grid w-full grid-cols-2">
+                    <TabsTrigger value="text">✍️ Texte</TabsTrigger>
+                    <TabsTrigger value="voice">🎤 Vocal</TabsTrigger>
+                  </TabsList>
+
+                  <TabsContent value="text">
+                    <form onSubmit={handleTextPostSubmit} className="space-y-4">
+                      <Input
+                        value={newPost.title}
+                        onChange={(e) => setNewPost({ ...newPost, title: e.target.value })}
+                        placeholder={t.title_placeholder}
+                        required
+                        disabled={isAnalyzing || createPostMutation.isPending}
+                      />
+                      <Textarea
+                        value={newPost.content}
+                        onChange={(e) => setNewPost({ ...newPost, content: e.target.value })}
+                        placeholder={t.content_placeholder}
+                        className="min-h-[200px]"
+                        required
+                        disabled={isAnalyzing || createPostMutation.isPending}
+                      />
+                      <select
+                        value={newPost.category}
+                        onChange={(e) => setNewPost({ ...newPost, category: e.target.value })}
+                        className="w-full p-2 border rounded-lg"
+                        disabled={isAnalyzing || createPostMutation.isPending}
+                      >
+                        {Object.entries(t.categories).map(([key, value]) => (
+                          <option key={key} value={key}>{value}</option>
+                        ))}
+                      </select>
+                      <div className="flex items-center gap-2">
+                        <input
+                          type="checkbox"
+                          id="anonymous"
+                          checked={newPost.is_anonymous}
+                          onChange={(e) => setNewPost({ ...newPost, is_anonymous: e.target.checked })}
+                          disabled={isAnalyzing || createPostMutation.isPending}
+                        />
+                        <label htmlFor="anonymous" className="text-sm text-gray-700">
+                          {t.anonymous}
+                        </label>
+                      </div>
+                      {isAnalyzing && (
+                        <div className="flex items-center gap-2 text-blue-600 bg-blue-50 p-3 rounded-lg">
+                          <Loader2 className="w-4 h-4 animate-spin" />
+                          <span className="text-sm">🤖 Analyse du contenu en cours...</span>
+                        </div>
+                      )}
+                      <div className="flex gap-3">
+                        <Button 
+                          type="button" 
+                          variant="outline" 
+                          onClick={() => setShowNewPost(false)}
+                          className="flex-1"
+                          disabled={isAnalyzing || createPostMutation.isPending}
+                        >
+                          {t.cancel}
+                        </Button>
+                        <Button
+                          type="submit"
+                          disabled={createPostMutation.isPending || isAnalyzing}
+                          className="flex-1 bg-gradient-to-r from-purple-500 to-pink-500 text-white"
+                        >
+                          {isAnalyzing ? t.analyzing : t.post}
+                        </Button>
+                      </div>
+                    </form>
+                  </TabsContent>
+
+                  <TabsContent value="voice">
+                    <div className="space-y-4">
+                      <div className="p-4 bg-blue-50 rounded-lg">
+                        <p className="text-sm text-blue-800">
+                          💡 <strong>Enregistrement vocal intelligent:</strong>
+                        </p>
+                        <ul className="text-sm text-blue-700 mt-2 space-y-1 list-disc list-inside">
+                          <li>Transcription automatique de votre message</li>
+                          <li>Génération automatique du titre par IA</li>
+                          <li>Édition possible avant publication</li>
+                        </ul>
+                      </div>
+
+                      <select
+                        value={newPost.category}
+                        onChange={(e) => setNewPost({ ...newPost, category: e.target.value })}
+                        className="w-full p-2 border rounded-lg"
+                        disabled={isAnalyzing || createPostMutation.isPending}
+                      >
+                        {Object.entries(t.categories).map(([key, value]) => (
+                          <option key={key} value={key}>{value}</option>
+                        ))}
+                      </select>
+
+                      <div className="flex items-center gap-2 mb-4">
+                        <input
+                          type="checkbox"
+                          id="anonymous-voice"
+                          checked={newPost.is_anonymous}
+                          onChange={(e) => setNewPost({ ...newPost, is_anonymous: e.target.checked })}
+                          disabled={isAnalyzing || createPostMutation.isPending}
+                        />
+                        <label htmlFor="anonymous-voice" className="text-sm text-gray-700">
+                          {t.anonymous}
+                        </label>
+                      </div>
+
+                      <VoicePostRecorder
+                        onSubmit={handleVoicePostSubmit}
+                        language={language}
+                        category={newPost.category} // Pass category to potentially inform AI title generation
+                        disabled={isAnalyzing || createPostMutation.isPending}
+                      />
+
+                      {isAnalyzing && (
+                        <div className="flex items-center gap-2 text-blue-600 bg-blue-50 p-3 rounded-lg">
+                          <Loader2 className="w-4 h-4 animate-spin" />
+                          <span className="text-sm">🤖 Analyse du contenu en cours...</span>
+                        </div>
+                      )}
+
+                      <Button
+                        variant="outline"
+                        onClick={() => setShowNewPost(false)}
+                        className="w-full"
+                        disabled={isAnalyzing || createPostMutation.isPending}
+                      >
+                        {t.cancel}
+                      </Button>
                     </div>
-                  )}
-                  <div className="flex gap-3">
-                    <Button 
-                      type="button" 
-                      variant="outline" 
-                      onClick={() => setShowNewPost(false)}
-                      className="flex-1"
-                      disabled={isAnalyzing}
-                    >
-                      {t.cancel}
-                    </Button>
-                    <Button
-                      type="submit"
-                      disabled={createPostMutation.isPending || isAnalyzing}
-                      className="flex-1 bg-gradient-to-r from-purple-500 to-pink-500 text-white"
-                    >
-                      {isAnalyzing ? t.analyzing : t.post}
-                    </Button>
-                  </div>
-                </form>
+                  </TabsContent>
+                </Tabs>
               </CardContent>
             </Card>
           </motion.div>
