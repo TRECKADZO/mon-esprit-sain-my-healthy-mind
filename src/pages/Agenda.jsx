@@ -3,11 +3,13 @@ import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Calendar, Clock, Settings, Bell, AlertCircle } from "lucide-react";
+import { Calendar, Clock, Settings, Bell, AlertCircle, Info } from "lucide-react";
 import AvailabilityManager from "../components/appointments/AvailabilityManager";
 import AppointmentManagement from "../components/appointments/AppointmentManagement";
 import ReminderManager from "../components/appointments/ReminderManager";
 import { motion } from "framer-motion";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 
 const translations = {
   fr: {
@@ -18,7 +20,10 @@ const translations = {
     reminders: "Rappels",
     accessDenied: "Accès Restreint",
     specialistsOnly: "Cette page est réservée aux spécialistes.",
-    loading: "Chargement..."
+    loading: "Chargement...",
+    profileTip: "Astuce",
+    profileTipText: "Complétez votre profil professionnel pour permettre aux patients de mieux vous connaître et augmenter vos réservations.",
+    completeProfile: "Compléter mon profil"
   },
   en: {
     title: "My Schedule",
@@ -28,7 +33,10 @@ const translations = {
     reminders: "Reminders",
     accessDenied: "Access Restricted",
     specialistsOnly: "This page is for specialists only.",
-    loading: "Loading..."
+    loading: "Loading...",
+    profileTip: "Tip",
+    profileTipText: "Complete your professional profile to help patients know you better and increase bookings.",
+    completeProfile: "Complete my profile"
   }
 };
 
@@ -53,6 +61,16 @@ export default function Agenda() {
     queryKey: ['userSettings'],
     queryFn: () => base44.entities.UserSettings.list(),
     initialData: [],
+  });
+
+  const { data: therapist } = useQuery({
+    queryKey: ['therapist', user?.email],
+    queryFn: async () => {
+      if (!user?.email) return null;
+      const therapists = await base44.entities.Therapist.filter({ created_by: user.email });
+      return therapists[0] || null;
+    },
+    enabled: !!user?.email,
   });
 
   useEffect(() => {
@@ -82,6 +100,12 @@ export default function Agenda() {
               </div>
               <h2 className="text-3xl font-bold text-gray-900 mb-4">{t.accessDenied}</h2>
               <p className="text-gray-600 text-lg">{t.specialistsOnly}</p>
+              <Button 
+                onClick={() => window.location.href = '/Dashboard'}
+                className="mt-6 bg-gradient-to-r from-blue-500 to-cyan-500 hover:opacity-90 text-white"
+              >
+                Retour au tableau de bord
+              </Button>
             </CardContent>
           </Card>
         </div>
@@ -99,6 +123,41 @@ export default function Agenda() {
           </h1>
           <p className="text-lg text-gray-600">{t.subtitle}</p>
         </div>
+
+        {/* Profile Completion Tip */}
+        {!therapist && (
+          <motion.div
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="mb-6"
+          >
+            <Card className="border-none shadow-lg bg-gradient-to-r from-blue-50 to-purple-50 border-l-4 border-blue-500">
+              <CardContent className="p-6">
+                <div className="flex items-start gap-4">
+                  <div className="w-12 h-12 bg-gradient-to-br from-blue-400 to-purple-500 rounded-xl flex items-center justify-center flex-shrink-0">
+                    <Info className="w-6 h-6 text-white" />
+                  </div>
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2 mb-2">
+                      <h3 className="font-bold text-gray-900">{t.profileTip}</h3>
+                      <Badge className="bg-blue-500 text-white">Optionnel</Badge>
+                    </div>
+                    <p className="text-gray-700 text-sm mb-3">
+                      {t.profileTipText}
+                    </p>
+                    <Button
+                      size="sm"
+                      onClick={() => window.location.href = '/PracticeManagement'}
+                      className="bg-gradient-to-r from-blue-500 to-purple-500 text-white"
+                    >
+                      {t.completeProfile}
+                    </Button>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </motion.div>
+        )}
 
         <Tabs defaultValue="availability" className="space-y-6">
           <TabsList className="grid w-full max-w-2xl grid-cols-3 bg-white shadow-lg">
