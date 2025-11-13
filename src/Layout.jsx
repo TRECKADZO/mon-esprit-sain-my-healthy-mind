@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { createPageUrl } from "@/utils";
@@ -6,7 +5,7 @@ import { base44 } from "@/api/base44Client";
 import PWAInstallPrompt from "@/components/pwa/PWAInstallPrompt";
 import PWAUpdateNotification from "@/components/pwa/PWAUpdateNotification";
 import PWAManager from "@/components/pwa/PWAManager";
-import PWAInstallButton from "@/components/pwa/PWAInstallButton"; // Added import
+import PWAInstallButton from "@/components/pwa/PWAInstallButton";
 import {
   LayoutDashboard,
   Heart,
@@ -29,7 +28,7 @@ import {
   Bot,
   X,
   Brain,
-  Settings // Added Settings icon
+  Settings
 } from "lucide-react";
 import {
   Sidebar,
@@ -76,7 +75,7 @@ const translations = {
     moodInsights: "Insights Humeur",
     communityHub: "Centre Communauté",
     agenda: "Agenda",
-    practiceManagement: "Gestion Cabinet" // Added translation
+    practiceManagement: "Gestion Cabinet"
   },
   en: {
     appTitle: "My Healthy Mind",
@@ -104,7 +103,7 @@ const translations = {
     moodInsights: "Mood Insights",
     communityHub: "Community Hub",
     agenda: "Schedule",
-    practiceManagement: "Practice Management" // Added translation
+    practiceManagement: "Practice Management"
   }
 };
 
@@ -214,7 +213,7 @@ export default function Layout({ children, currentPageName }) {
       show: isSpecialist
     },
     {
-      title: t.practiceManagement, // New navigation item
+      title: t.practiceManagement,
       url: createPageUrl("PracticeManagement"),
       icon: Settings,
       show: isSpecialist
@@ -350,17 +349,170 @@ export default function Layout({ children, currentPageName }) {
         }
 
         .glass-effect {
-          background: rgba(255, 255, 255, 0.9);
-          backdrop-filter: blur(10px);
+          background: rgba(255, 255, 255, 0.95);
+          backdrop-filter: blur(20px);
+          -webkit-backdrop-filter: blur(20px);
         }
 
+        /* Mobile Bottom Navigation Styles */
+        .mobile-bottom-nav {
+          position: fixed;
+          bottom: 0;
+          left: 0;
+          right: 0;
+          z-index: 50;
+          background: rgba(255, 255, 255, 0.98);
+          backdrop-filter: blur(20px);
+          -webkit-backdrop-filter: blur(20px);
+          border-top: 1px solid rgba(226, 232, 240, 0.8);
+          box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.08);
+          padding-bottom: env(safe-area-inset-bottom);
+        }
+
+        .mobile-nav-scroll {
+          display: flex;
+          overflow-x: auto;
+          overflow-y: hidden;
+          scroll-snap-type: x mandatory;
+          -webkit-overflow-scrolling: touch;
+          scrollbar-width: none;
+          -ms-overflow-style: none;
+          padding: 0.75rem 0.5rem;
+          gap: 0.25rem;
+        }
+
+        .mobile-nav-scroll::-webkit-scrollbar {
+          display: none;
+        }
+
+        .mobile-nav-item {
+          flex: 0 0 auto;
+          scroll-snap-align: center;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          min-width: 72px;
+          padding: 0.5rem 0.75rem;
+          border-radius: 16px;
+          transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+          text-decoration: none;
+          position: relative;
+          -webkit-tap-highlight-color: transparent;
+        }
+
+        .mobile-nav-item:active {
+          transform: scale(0.95);
+        }
+
+        .mobile-nav-item-active {
+          background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+          box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+
+        .mobile-nav-icon {
+          width: 24px;
+          height: 24px;
+          margin-bottom: 4px;
+          transition: transform 0.3s ease;
+        }
+
+        .mobile-nav-item-active .mobile-nav-icon {
+          color: white;
+          transform: scale(1.1);
+        }
+
+        .mobile-nav-label {
+          font-size: 10px;
+          font-weight: 600;
+          text-align: center;
+          white-space: nowrap;
+          color: #64748B;
+          letter-spacing: 0.02em;
+        }
+
+        .mobile-nav-item-active .mobile-nav-label {
+          color: white;
+        }
+
+        .mobile-nav-badge {
+          position: absolute;
+          top: 4px;
+          right: 8px;
+          min-width: 18px;
+          height: 18px;
+          background: #ef4444;
+          color: white;
+          font-size: 10px;
+          font-weight: 700;
+          border-radius: 9px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          padding: 0 4px;
+          box-shadow: 0 2px 8px rgba(239, 68, 68, 0.4);
+          animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+          0%, 100% { transform: scale(1); }
+          50% { transform: scale(1.1); }
+        }
+
+        .mobile-nav-new-badge {
+          position: absolute;
+          top: 2px;
+          right: 4px;
+          background: #10b981;
+          color: white;
+          font-size: 8px;
+          font-weight: 700;
+          padding: 2px 4px;
+          border-radius: 6px;
+          box-shadow: 0 2px 6px rgba(16, 185, 129, 0.3);
+        }
+
+        /* Scroll indicators */
+        .mobile-nav-scroll::before,
+        .mobile-nav-scroll::after {
+          content: '';
+          position: absolute;
+          top: 0;
+          bottom: 0;
+          width: 20px;
+          pointer-events: none;
+          z-index: 1;
+        }
+
+        .mobile-nav-scroll::before {
+          left: 0;
+          background: linear-gradient(to right, rgba(255,255,255,0.98) 0%, transparent 100%);
+        }
+
+        .mobile-nav-scroll::after {
+          right: 0;
+          background: linear-gradient(to left, rgba(255,255,255,0.98) 0%, transparent 100%);
+        }
+
+        /* Content padding for bottom nav */
         @media (max-width: 768px) {
+          .main-content-with-bottom-nav {
+            padding-bottom: calc(72px + env(safe-area-inset-bottom));
+          }
+
           * {
             -webkit-tap-highlight-color: transparent;
           }
           
           input, textarea, button {
             font-size: 16px !important;
+          }
+        }
+
+        /* Desktop adjustments */
+        @media (min-width: 769px) {
+          .mobile-bottom-nav {
+            display: none;
           }
         }
       `}</style>
@@ -420,7 +572,7 @@ export default function Layout({ children, currentPageName }) {
           </SidebarContent>
 
           <SidebarFooter className="border-t border-gray-200 p-3 lg:p-4 space-y-2 lg:space-y-3">
-            <PWAInstallButton language={language} /> {/* Added PWAInstallButton */}
+            <PWAInstallButton language={language} />
             <Button
               variant="outline"
               size="sm"
@@ -443,137 +595,75 @@ export default function Layout({ children, currentPageName }) {
         </Sidebar>
 
         <main className="flex-1 flex flex-col overflow-hidden">
-          {/* Mobile Header */}
+          {/* Mobile Header - Simplified */}
           <header className="bg-white border-b border-gray-200 px-4 py-3 md:hidden glass-effect sticky top-0 z-20">
             <div className="flex items-center justify-between">
-              <button 
-                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="hover:bg-gray-100 p-2 rounded-lg transition-colors active:scale-95"
-              >
-                <Menu className="w-5 h-5" />
-              </button>
               <div className="flex items-center gap-2">
                 <div className="w-8 h-8 gradient-bg rounded-xl flex items-center justify-center">
                   <Heart className="w-4 h-4 text-white" />
                 </div>
                 <h1 className="text-base font-bold text-gray-900">{t.appTitle}</h1>
               </div>
-              {unreadCount > 0 && (
-                <Badge className="bg-red-500 text-white min-w-[24px] h-[24px] flex items-center justify-center px-1 text-xs">
-                  {unreadCount > 99 ? '99+' : unreadCount}
-                </Badge>
-              )}
+              <div className="flex items-center gap-2">
+                {unreadCount > 0 && (
+                  <Badge className="bg-red-500 text-white min-w-[24px] h-[24px] flex items-center justify-center px-1 text-xs">
+                    {unreadCount > 99 ? '99+' : unreadCount}
+                  </Badge>
+                )}
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={toggleLanguage}
+                  className="h-8 w-8"
+                >
+                  <Globe className="w-4 h-4" />
+                </Button>
+              </div>
             </div>
           </header>
 
-          {/* Mobile Menu Overlay */}
-          <AnimatePresence>
-            {mobileMenuOpen && (
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                className="fixed inset-0 bg-black/50 z-50 md:hidden"
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                <motion.div
-                  initial={{ x: -300 }}
-                  animate={{ x: 0 }}
-                  exit={{ x: -300 }}
-                  className="bg-white h-full w-80 shadow-2xl overflow-y-auto"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  <div className="p-4 border-b flex items-center justify-between sticky top-0 bg-white z-10">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 gradient-bg rounded-xl flex items-center justify-center">
-                        <Heart className="w-5 h-5 text-white" />
-                      </div>
-                      <div>
-                        <h2 className="font-bold text-base">{t.appTitle}</h2>
-                        <p className="text-xs text-gray-500">{t.appSubtitle}</p>
-                      </div>
-                    </div>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => setMobileMenuOpen(false)}
-                      className="h-8 w-8"
-                    >
-                      <X className="w-5 h-5" />
-                    </Button>
-                  </div>
-
-                  <div className="p-3">
-                    <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider px-3 py-2">
-                      {t.navigation}
-                    </p>
-                    <div className="space-y-1">
-                      {navigationItems.map((item) => (
-                        <Link
-                          key={item.title}
-                          to={item.url}
-                          onClick={() => setMobileMenuOpen(false)}
-                          className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all active:scale-95 ${
-                            location.pathname === item.url 
-                              ? 'bg-gradient-to-r from-blue-50 to-teal-50 text-blue-700 shadow-sm' 
-                              : 'hover:bg-gray-50'
-                          }`}
-                        >
-                          <div className="relative">
-                            <item.icon className="w-5 h-5" />
-                            {typeof item.badge === 'number' && item.badge > 0 && (
-                              <span className="absolute -top-2 -right-2 w-5 h-5 bg-red-500 text-white text-xs rounded-full flex items-center justify-center">
-                                {item.badge > 9 ? '9+' : item.badge}
-                              </span>
-                            )}
-                            {item.badge === "NEW" && (
-                              <span className="absolute -top-2 -right-2 px-1.5 py-0.5 bg-green-500 text-white text-xs rounded-full">
-                                NEW
-                              </span>
-                            )}
-                          </div>
-                          <span className="font-medium text-sm">{item.title}</span>
-                        </Link>
-                      ))}
-                    </div>
-
-                    <div className="mt-6 pt-6 border-t space-y-2">
-                      <PWAInstallButton language={language} /> {/* Added PWAInstallButton */}
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={toggleLanguage}
-                        className="w-full justify-start gap-2"
-                      >
-                        <Globe className="w-4 h-4" />
-                        {language === "fr" ? "English" : "Français"}
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => base44.auth.logout()}
-                        className="w-full justify-start gap-2 text-gray-600 hover:text-red-600"
-                      >
-                        <LogOut className="w-4 h-4" />
-                        {t.logout}
-                      </Button>
-                    </div>
-                  </div>
-                </motion.div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-
-          <div className="flex-1 overflow-auto bg-gray-50">
+          <div className="flex-1 overflow-auto bg-gray-50 main-content-with-bottom-nav">
             {children}
           </div>
+
+          {/* Mobile Bottom Navigation */}
+          <nav className="mobile-bottom-nav md:hidden">
+            <div className="mobile-nav-scroll relative">
+              {navigationItems.map((item) => {
+                const isActive = location.pathname === item.url;
+                const Icon = item.icon;
+                
+                return (
+                  <Link
+                    key={item.title}
+                    to={item.url}
+                    className={`mobile-nav-item ${isActive ? 'mobile-nav-item-active' : ''}`}
+                  >
+                    <div className="relative">
+                      <Icon className="mobile-nav-icon" />
+                      {typeof item.badge === 'number' && item.badge > 0 && (
+                        <span className="mobile-nav-badge">
+                          {item.badge > 99 ? '99+' : item.badge}
+                        </span>
+                      )}
+                      {item.badge === "NEW" && (
+                        <span className="mobile-nav-new-badge">
+                          NEW
+                        </span>
+                      )}
+                    </div>
+                    <span className="mobile-nav-label">{item.title}</span>
+                  </Link>
+                );
+              })}
+            </div>
+          </nav>
         </main>
       </div>
 
       {currentPageName !== "AIAssistant" && <ChatBotEnhanced language={language} />}
       
       <PWAManager />
-      <PWAInstallPrompt language={language} />
       <PWAUpdateNotification language={language} />
     </SidebarProvider>
   );
