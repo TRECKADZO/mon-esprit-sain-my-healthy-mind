@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -24,14 +25,15 @@ import {
   TrendingUp,
   BarChart3,
   Settings,
-  UserPlus
+  UserPlus,
+  Mic // Added Mic icon
 } from "lucide-react";
 import { motion } from "framer-motion";
 import { format } from "date-fns";
 import { fr, enUS } from "date-fns/locale";
 import { createPageUrl } from "@/utils";
-import VoiceCommentRecorder from "../components/community/VoiceCommentRecorder";
-import VoiceCommentPlayer from "../components/community/VoiceCommentPlayer";
+import VoiceMessageRecorder from "../components/community/VoiceMessageRecorder"; // Changed import
+import VoiceMessagePlayer from "../components/community/VoiceMessagePlayer";   // Changed import
 import { analyzeContent, getContentStatus } from "../components/community/ContentAnalyzer";
 
 const translations = {
@@ -209,7 +211,9 @@ export default function SupportGroupDetail() {
         content,
         audio_url: audioUrl,
         audio_duration: audioDuration,
+        audio_transcription: audioUrl ? content : null, // Added audio_transcription
         has_audio: !!audioUrl,
+        message_type: audioUrl ? 'voice' : 'text', // Added message_type
         status,
         ai_analysis: analysis
       });
@@ -226,36 +230,20 @@ export default function SupportGroupDetail() {
     },
   });
 
-  const uploadAudioMutation = useMutation({
-    mutationFn: async (audioFile) => {
-      const response = await base44.integrations.Core.UploadFile({ file: audioFile });
-      return response.file_url;
-    },
-  });
+  // Removed uploadAudioMutation as VoiceMessageRecorder handles upload
 
-  const handleSendMessage = async (audioBlob = null, audioDuration = 0) => {
-    if (!newMessage.trim() && !audioBlob) return;
-    
-    let audioUrl = null;
-    if (audioBlob) {
-      try {
-        audioUrl = await uploadAudioMutation.mutateAsync(audioBlob);
-      } catch (error) {
-        console.error("Error uploading audio:", error);
-        return;
-      }
-    }
-
-    sendMessageMutation.mutate({
-      content: audioBlob ? (newMessage || "[Message vocal]") : newMessage,
-      audioUrl,
-      audioDuration
-    });
+  const handleSendTextMessage = (e) => {
+    e.preventDefault();
+    if (!newMessage.trim()) return;
+    sendMessageMutation.mutate({ content: newMessage });
   };
 
-  const handleTextSubmit = (e) => {
-    e.preventDefault();
-    handleSendMessage();
+  const handleSendVoiceMessage = async (transcription, audioUrl, duration) => {
+    sendMessageMutation.mutate({
+      content: transcription || "[Message vocal]", // Use transcription for content, or a placeholder
+      audioUrl,
+      audioDuration: duration
+    });
   };
 
   if (!group) {
@@ -398,7 +386,7 @@ export default function SupportGroupDetail() {
                     {isMember ? (
                       <>
                         <div className="mb-6 space-y-4">
-                          <form onSubmit={handleTextSubmit}>
+                          <form onSubmit={handleSendTextMessage}> {/* Changed onSubmit handler */}
                             <div className="flex gap-3">
                               <Textarea
                                 value={newMessage}
@@ -417,10 +405,10 @@ export default function SupportGroupDetail() {
                             </div>
                           </form>
                           
-                          <VoiceCommentRecorder
-                            onSend={handleSendMessage}
+                          <VoiceMessageRecorder // Changed component
+                            onSend={handleSendVoiceMessage} // Changed onSend handler
                             language={language}
-                            disabled={sendMessageMutation.isPending || uploadAudioMutation.isPending}
+                            disabled={sendMessageMutation.isPending}
                           />
                         </div>
 
@@ -447,19 +435,30 @@ export default function SupportGroupDetail() {
                                     </p>
                                   </div>
                                 </div>
+                                {message.message_type === 'voice' && ( // Added badge for voice messages
+                                  <Badge className="bg-purple-100 text-purple-800">
+                                    <Mic className="w-3 h-3 mr-1" />
+                                    Vocal
+                                  </Badge>
+                                )}
                               </div>
                               
                               {message.has_audio && message.audio_url && (
                                 <div className="mb-3">
-                                  <VoiceCommentPlayer 
+                                  <VoiceMessagePlayer // Changed component
                                     audioUrl={message.audio_url}
                                     duration={message.audio_duration || 0}
+                                    transcription={message.audio_transcription || message.content} // Added transcription prop
                                     compact={true}
+                                    language={language}
                                   />
                                 </div>
                               )}
                               
-                              <p className="text-gray-700">{message.content}</p>
+                              {/* Display text content only if it's not an audio message */}
+                              {!message.has_audio && (
+                                <p className="text-gray-700">{message.content}</p>
+                              )}
                             </motion.div>
                           ))}
                         </div>
