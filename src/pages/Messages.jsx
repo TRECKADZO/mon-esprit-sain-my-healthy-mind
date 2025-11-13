@@ -1,28 +1,31 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { 
   MessageCircle, 
-  Send, 
   ArrowLeft, 
   Search, 
-  Paperclip, 
   MoreVertical, 
   ShieldCheck,
-  Video
+  Calendar,
+  CheckCheck,
+  Check
 } from "lucide-react";
-import { format, formatDistanceToNow } from "date-fns";
+import { format, formatDistanceToNow, parseISO } from "date-fns";
 import { fr, enUS } from "date-fns/locale";
 import { motion, AnimatePresence } from "framer-motion";
 import StartConversationModal from "../components/messages/StartConversationModal";
 import VideoCallButton from "../components/video/VideoCallButton";
 import { useEncryption } from "../components/security/useEncryption";
 import EncryptionIndicator, { EncryptionBanner } from "../components/security/EncryptionIndicator";
+import EnhancedMessageInput from "../components/messages/EnhancedMessageInput";
+import FileAttachment from "../components/messages/FileAttachment";
+import AppointmentReminderCard from "../components/messages/AppointmentReminderCard";
+import MessageNotifications from "../components/messages/MessageNotifications";
 
 const translations = {
   fr: {
@@ -39,7 +42,10 @@ const translations = {
     unread: "non lu(s)",
     you: "Vous",
     attachment: "Pièce jointe",
-    startVideoCall: "Démarrer un appel vidéo"
+    startVideoCall: "Démarrer un appel vidéo",
+    read: "Lu",
+    delivered: "Distribué",
+    upcomingAppointment: "Prochain RDV"
   },
   en: {
     title: "Messages",
@@ -55,7 +61,10 @@ const translations = {
     unread: "unread",
     you: "You",
     attachment: "Attachment",
-    startVideoCall: "Start video call"
+    startVideoCall: "Start video call",
+    read: "Read",
+    delivered: "Delivered",
+    upcomingAppointment: "Upcoming appointment"
   }
 };
 
@@ -66,6 +75,8 @@ export default function Messages() {
   const [messageText, setMessageText] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
   const [showNewConversation, setShowNewConversation] = useState(false);
+  const [attachedFiles, setAttachedFiles] = useState([]);
+  const messagesEndRef = useRef(null);
   const queryClient = useQueryClient();
   const t = translations[language];
   const locale = language === "fr" ? fr : enUS;
@@ -101,6 +112,7 @@ export default function Messages() {
     },
     enabled: !!user?.email,
     initialData: [],
+    refetchInterval: 5000, // Refresh every 5 seconds
   });
 
   const { data: messages } = useQuery({
@@ -108,7 +120,34 @@ export default function Messages() {
     queryFn: () => base44.entities.Message.filter({ conversation_id: selectedConversation.id }),
     enabled: !!selectedConversation,
     initialData: [],
-    refetchInterval: 3000,
+    refetchInterval: 3000, // Refresh every 3 seconds
+  });
+
+  const { data: upcomingAppointment } = useQuery({
+    queryKey: ['upcomingAppointmentInConv', selectedConversation?.id],
+    queryFn: async () => {
+      if (!selectedConversation || !user?.email) return null;
+      
+      const isPatient = user.profile_type === 'patient';
+      const otherEmail = isPatient ? selectedConversation.specialist_email : selectedConversation.patient_email;
+      
+      const apts = await base44.entities.Appointment.list();
+      const relevantApts = apts.filter(apt => 
+        ((apt.patient_email === user.email && apt.specialist_email === otherEmail) ||
+         (apt.specialist_email === user.email && apt.patient_email === otherEmail)) &&
+        apt.status === 'confirmed'
+      );
+      
+      // Get next upcoming appointment
+      const now = new Date();
+      const upcoming = relevantApts
+        .filter(apt => new Date(apt.appointment_date) > now)
+        .sort((a, b) => new Date(a.appointment_date) - new Date(b.appointment_date))[0];
+      
+      return upcoming || null;
+    },
+    enabled: !!selectedConversation && !!user?.email,
+    initialData: null,
   });
 
   useEffect(() => {
@@ -117,6 +156,10 @@ export default function Messages() {
     }
   }, [settings]);
 
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages]);
+
   const sendMessageMutation = useMutation({
     mutationFn: async (messageData) => {
       let finalMessageData = { ...messageData };
@@ -124,7 +167,10 @@ export default function Messages() {
       if (isInitialized) {
         try {
           const encryptedPayload = await encryptMessage(
-            { content: messageData.content },
+            { 
+              content: messageData.content,
+              attachments: attachedFiles 
+            },
             messageData.recipient_email
           );
           
@@ -136,6 +182,11 @@ export default function Messages() {
         }
       } else {
         finalMessageData.is_encrypted = false;
+      }
+
+      // Add attachment URL if files attached
+      if (attachedFiles.length > 0 && !finalMessageData.is_encrypted) {
+        finalMessageData.attachment_url = JSON.stringify(attachedFiles);
       }
 
       const message = await base44.entities.Message.create(finalMessageData);
@@ -155,6 +206,7 @@ export default function Messages() {
       queryClient.invalidateQueries({ queryKey: ['messages', selectedConversation?.id] });
       queryClient.invalidateQueries({ queryKey: ['conversations'] });
       setMessageText("");
+      setAttachedFiles([]);
     },
   });
 
@@ -191,7 +243,8 @@ export default function Messages() {
 
   const handleSendMessage = (e) => {
     e.preventDefault();
-    if (!messageText.trim() || !selectedConversation) return;
+    if (!messageText.trim() && attachedFiles.length === 0) return;
+    if (!selectedConversation) return;
 
     const isPatient = user.profile_type === 'patient';
     const recipientEmail = isPatient ? selectedConversation.specialist_email : selectedConversation.patient_email;
@@ -217,13 +270,28 @@ export default function Messages() {
         try {
           const encryptedPayload = JSON.parse(msg.content);
           const decrypted = decryptMessage(encryptedPayload);
-          return { ...msg, content: decrypted.content || msg.content };
+          return { 
+            ...msg, 
+            content: decrypted.content || msg.content,
+            attachments: decrypted.attachments || []
+          };
         } catch (error) {
           console.error("Decryption failed:", error);
           return { ...msg, content: "[Message crypté - impossible de déchiffrer]" };
         }
       }
-      return msg;
+      
+      // Parse attachments if not encrypted
+      if (msg.attachment_url) {
+        try {
+          const attachments = JSON.parse(msg.attachment_url);
+          return { ...msg, attachments: attachments || [] };
+        } catch {
+          return { ...msg, attachments: [] };
+        }
+      }
+      
+      return { ...msg, attachments: [] };
     });
   }, [messages, isInitialized, decryptMessage]);
 
@@ -243,20 +311,14 @@ export default function Messages() {
     return isPatient ? conv.specialist_name : conv.patient_name;
   };
 
-  const getOtherPersonEmail = (conv) => {
-    const isPatient = user?.profile_type === 'patient';
-    return isPatient ? conv.specialist_email : conv.patient_email;
-  };
-
   const isPatient = user?.profile_type === 'patient';
 
   if (selectedConversation) {
     const otherPersonName = getOtherPersonName(selectedConversation);
-    const otherPersonEmail = getOtherPersonEmail(selectedConversation);
 
     return (
       <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50 p-4 md:p-8">
-        <div className="max-w-4xl mx-auto">
+        <div className="max-w-5xl mx-auto">
           <Button
             variant="ghost"
             onClick={() => setSelectedConversation(null)}
@@ -268,18 +330,10 @@ export default function Messages() {
 
           <EncryptionBanner language={language} />
 
-          <Card className="border-none shadow-xl">
-            <CardHeader className="border-b">
+          <Card className="border-none shadow-xl flex flex-col h-[calc(100vh-250px)]">
+            <CardHeader className="border-b flex-shrink-0">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-4">
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => setSelectedConversation(null)}
-                    className="lg:hidden"
-                  >
-                    <ArrowLeft className="w-5 h-5" />
-                  </Button>
                   <div className="w-12 h-12 bg-gradient-to-br from-purple-400 to-pink-500 rounded-full flex items-center justify-center shadow-lg">
                     <span className="text-white font-bold text-lg">
                       {otherPersonName?.[0]?.toUpperCase()}
@@ -317,6 +371,16 @@ export default function Messages() {
 
             <CardContent className="flex-1 overflow-y-auto p-6">
               <div className="space-y-4">
+                {/* Upcoming Appointment Reminder */}
+                {upcomingAppointment && (
+                  <AppointmentReminderCard 
+                    appointment={upcomingAppointment}
+                    language={language}
+                    userType={user?.profile_type}
+                  />
+                )}
+
+                {/* Messages */}
                 {decryptedMessages.map((message, index) => {
                   const isOwn = message.sender_email === user?.email;
                   
@@ -328,48 +392,62 @@ export default function Messages() {
                       transition={{ delay: index * 0.05 }}
                       className={`flex ${isOwn ? 'justify-end' : 'justify-start'}`}
                     >
-                      <div className={`max-w-[70%] ${isOwn ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white' : 'bg-gray-100 text-gray-900'} rounded-2xl p-4 shadow-md`}>
+                      <div className={`max-w-[70%] ${isOwn ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white' : 'bg-white text-gray-900 shadow-md'} rounded-2xl p-4`}>
                         <div className="flex items-center gap-2 mb-1">
-                          <p className="flex-1">{message.content}</p>
+                          <p className="flex-1 whitespace-pre-wrap break-words">{message.content}</p>
                           {message.is_encrypted && (
                             <ShieldCheck className="w-3 h-3 flex-shrink-0" />
                           )}
                         </div>
-                        <p className={`text-xs ${isOwn ? 'text-white/70' : 'text-gray-500'}`}>
-                          {format(new Date(message.created_date), "HH:mm", { locale })}
-                        </p>
+                        
+                        {/* File Attachments */}
+                        {message.attachments && message.attachments.length > 0 && (
+                          <div className="mt-3 space-y-2">
+                            {message.attachments.map((file, idx) => (
+                              <FileAttachment
+                                key={idx}
+                                fileUri={file.uri}
+                                fileName={file.name}
+                                fileType={file.type}
+                                fileSize={file.size}
+                                language={language}
+                              />
+                            ))}
+                          </div>
+                        )}
+                        
+                        <div className="flex items-center justify-between mt-2">
+                          <p className={`text-xs ${isOwn ? 'text-white/70' : 'text-gray-500'}`}>
+                            {format(new Date(message.created_date), "HH:mm", { locale })}
+                          </p>
+                          {isOwn && (
+                            <div className="flex items-center gap-1">
+                              {message.is_read ? (
+                                <CheckCheck className="w-4 h-4 text-white/70" />
+                              ) : (
+                                <Check className="w-4 h-4 text-white/50" />
+                              )}
+                            </div>
+                          )}
+                        </div>
                       </div>
                     </motion.div>
                   );
                 })}
+                <div ref={messagesEndRef} />
               </div>
             </CardContent>
 
-            <CardContent className="border-t p-4">
-              <form onSubmit={handleSendMessage} className="flex gap-3">
-                <Button type="button" variant="ghost" size="icon" className="flex-shrink-0">
-                  <Paperclip className="w-5 h-5" />
-                </Button>
-                <Textarea
-                  value={messageText}
-                  onChange={(e) => setMessageText(e.target.value)}
-                  placeholder={t.typeMessage}
-                  className="flex-1 min-h-[50px] max-h-[150px]"
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' && !e.shiftKey) {
-                      e.preventDefault();
-                      handleSendMessage(e);
-                    }
-                  }}
-                />
-                <Button 
-                  type="submit" 
-                  disabled={!messageText.trim() || sendMessageMutation.isPending}
-                  className="bg-gradient-to-r from-purple-500 to-pink-500 hover:opacity-90 text-white flex-shrink-0"
-                >
-                  <Send className="w-5 h-5" />
-                </Button>
-              </form>
+            <CardContent className="border-t p-4 flex-shrink-0">
+              <EnhancedMessageInput
+                value={messageText}
+                onChange={setMessageText}
+                onSend={handleSendMessage}
+                disabled={sendMessageMutation.isPending}
+                language={language}
+                isEncrypted={isInitialized}
+                onFilesChange={setAttachedFiles}
+              />
             </CardContent>
           </Card>
         </div>
@@ -437,21 +515,21 @@ export default function Messages() {
                         onClick={() => setSelectedConversation(conv)}
                       >
                         <div className="flex items-start justify-between mb-2">
-                          <div className="flex items-center gap-3">
-                            <div className="w-12 h-12 bg-gradient-to-br from-purple-400 to-pink-500 rounded-full flex items-center justify-center shadow-lg">
+                          <div className="flex items-center gap-3 flex-1 min-w-0">
+                            <div className="w-12 h-12 bg-gradient-to-br from-purple-400 to-pink-500 rounded-full flex items-center justify-center shadow-lg flex-shrink-0">
                               <span className="text-white font-bold text-lg">
                                 {otherName?.[0]?.toUpperCase() || 'U'}
                               </span>
                             </div>
-                            <div className="flex-1">
-                              <p className="font-bold text-gray-900">{otherName}</p>
+                            <div className="flex-1 min-w-0">
+                              <p className="font-bold text-gray-900 truncate">{otherName}</p>
                               <p className="text-sm text-gray-600 line-clamp-1">
                                 {conv.last_message || "Aucun message"}
                               </p>
                             </div>
                           </div>
                           {unreadCount > 0 && (
-                            <Badge className="bg-red-500 text-white">
+                            <Badge className="bg-red-500 text-white flex-shrink-0 ml-2">
                               {unreadCount}
                             </Badge>
                           )}
@@ -477,6 +555,13 @@ export default function Messages() {
           </Card>
         </div>
       </div>
+
+      {/* Notification System */}
+      <MessageNotifications 
+        userEmail={user?.email}
+        language={language}
+        position="bottom-right"
+      />
 
       {showNewConversation && (
         <StartConversationModal
