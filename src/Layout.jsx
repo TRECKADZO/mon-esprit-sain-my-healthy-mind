@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { createPageUrl } from "@/utils";
@@ -5,6 +6,7 @@ import { base44 } from "@/api/base44Client";
 import PWAInstallPrompt from "@/components/pwa/PWAInstallPrompt";
 import PWAUpdateNotification from "@/components/pwa/PWAUpdateNotification";
 import PWAManager from "@/components/pwa/PWAManager";
+import PWAInstallButton from "@/components/pwa/PWAInstallButton"; // Added import
 import {
   LayoutDashboard,
   Heart,
@@ -418,6 +420,7 @@ export default function Layout({ children, currentPageName }) {
           </SidebarContent>
 
           <SidebarFooter className="border-t border-gray-200 p-3 lg:p-4 space-y-2 lg:space-y-3">
+            <PWAInstallButton language={language} /> {/* Added PWAInstallButton */}
             <Button
               variant="outline"
               size="sm"
@@ -443,19 +446,17 @@ export default function Layout({ children, currentPageName }) {
           {/* Mobile Header */}
           <header className="bg-white border-b border-gray-200 px-4 py-3 md:hidden glass-effect sticky top-0 z-20">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <button 
-                  onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                  className="hover:bg-gray-100 p-2 rounded-lg transition-colors active:scale-95"
-                >
-                  <Menu className="w-5 h-5" />
-                </button>
-                <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 gradient-bg rounded-xl flex items-center justify-center">
-                    <Heart className="w-4 h-4 text-white" />
-                  </div>
-                  <h1 className="text-base font-bold text-gray-900">{t.appTitle}</h1>
+              <button 
+                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                className="hover:bg-gray-100 p-2 rounded-lg transition-colors active:scale-95"
+              >
+                <Menu className="w-5 h-5" />
+              </button>
+              <div className="flex items-center gap-2">
+                <div className="w-8 h-8 gradient-bg rounded-xl flex items-center justify-center">
+                  <Heart className="w-4 h-4 text-white" />
                 </div>
+                <h1 className="text-base font-bold text-gray-900">{t.appTitle}</h1>
               </div>
               {unreadCount > 0 && (
                 <Badge className="bg-red-500 text-white min-w-[24px] h-[24px] flex items-center justify-center px-1 text-xs">
@@ -537,6 +538,7 @@ export default function Layout({ children, currentPageName }) {
                     </div>
 
                     <div className="mt-6 pt-6 border-t space-y-2">
+                      <PWAInstallButton language={language} /> {/* Added PWAInstallButton */}
                       <Button
                         variant="outline"
                         size="sm"
