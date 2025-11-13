@@ -1,0 +1,643 @@
+import React, { useState, useEffect } from "react";
+import { base44 } from "@/api/base44Client";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
+import { Calendar as CalendarIcon, Clock, Video, Phone, MessageCircle, MapPin, ChevronRight, ChevronLeft, CheckCircle } from "lucide-react";
+import { format, addDays, parseISO, setHours, setMinutes } from "date-fns";
+import { fr, enUS } from "date-fns/locale";
+import { motion, AnimatePresence } from "framer-motion";
+
+const translations = {
+  fr: {
+    title: "Réserver un rendez-vous",
+    step1: "Sélectionner le spécialiste",
+    step2: "Choisir la date",
+    step3: "Choisir l'heure",
+    step4: "Type de consultation",
+    step5: "Confirmer",
+    next: "Suivant",
+    back: "Retour",
+    confirm: "Confirmer",
+    cancel: "Annuler",
+    selectSpecialist: "Sélectionner un spécialiste",
+    noAvailability: "Aucune disponibilité",
+    selectDate: "Sélectionnez une date",
+    selectTime: "Sélectionnez un créneau",
+    reason: "Motif de consultation (optionnel)",
+    success: "Rendez-vous confirmé !",
+    confirmationSent: "Une confirmation a été envoyée par email",
+    viewAppointments: "Voir mes rendez-vous",
+    price: "Tarif",
+    duration: "Durée",
+    available: "Disponible",
+    booked: "Réservé",
+    sessionTypes: {
+      video: "Consultation vidéo",
+      phone: "Consultation téléphonique",
+      chat: "Consultation par chat",
+      in_person: "Consultation en présentiel"
+    },
+    days: {
+      monday: "Lundi",
+      tuesday: "Mardi",
+      wednesday: "Mercredi",
+      thursday: "Jeudi",
+      friday: "Vendredi",
+      saturday: "Samedi",
+      sunday: "Dimanche"
+    }
+  },
+  en: {
+    title: "Book an appointment",
+    step1: "Select specialist",
+    step2: "Choose date",
+    step3: "Choose time",
+    step4: "Consultation type",
+    step5: "Confirm",
+    next: "Next",
+    back: "Back",
+    confirm: "Confirm",
+    cancel: "Cancel",
+    selectSpecialist: "Select a specialist",
+    noAvailability: "No availability",
+    selectDate: "Select a date",
+    selectTime: "Select a time slot",
+    reason: "Reason for consultation (optional)",
+    success: "Appointment confirmed!",
+    confirmationSent: "A confirmation has been sent by email",
+    viewAppointments: "View my appointments",
+    price: "Price",
+    duration: "Duration",
+    available: "Available",
+    booked: "Booked",
+    sessionTypes: {
+      video: "Video consultation",
+      phone: "Phone consultation",
+      chat: "Chat consultation",
+      in_person: "In-person consultation"
+    },
+    days: {
+      monday: "Monday",
+      tuesday: "Tuesday",
+      wednesday: "Wednesday",
+      thursday: "Thursday",
+      friday: "Friday",
+      saturday: "Saturday",
+      sunday: "Sunday"
+    }
+  }
+};
+
+const sessionTypeIcons = {
+  video: Video,
+  phone: Phone,
+  chat: MessageCircle,
+  in_person: MapPin
+};
+
+export default function SmartBookingSystem({ open, onClose, language = "fr", preSelectedSpecialist = null }) {
+  const [step, setStep] = useState(1);
+  const [selectedSpecialist, setSelectedSpecialist] = useState(preSelectedSpecialist);
+  const [selectedDate, setSelectedDate] = useState(null);
+  const [selectedTime, setSelectedTime] = useState(null);
+  const [selectedType, setSelectedType] = useState(null);
+  const [reason, setReason] = useState("");
+  const [user, setUser] = useState(null);
+  const [success, setSuccess] = useState(false);
+  const queryClient = useQueryClient();
+  const t = translations[language];
+  const locale = language === "fr" ? fr : enUS;
+
+  useEffect(() => {
+    const loadUser = async () => {
+      const currentUser = await base44.auth.me();
+      setUser(currentUser);
+    };
+    loadUser();
+  }, []);
+
+  const { data: specialists } = useQuery({
+    queryKey: ['specialists'],
+    queryFn: () => base44.entities.Therapist.filter({ is_available: true }),
+    initialData: [],
+  });
+
+  const { data: availability } = useQuery({
+    queryKey: ['availability', selectedSpecialist?.created_by],
+    queryFn: () => base44.entities.SpecialistAvailability.filter({ 
+      specialist_email: selectedSpecialist.created_by,
+      is_active: true 
+    }),
+    enabled: !!selectedSpecialist,
+    initialData: [],
+  });
+
+  const { data: existingAppointments } = useQuery({
+    queryKey: ['existingAppointments', selectedSpecialist?.created_by, selectedDate],
+    queryFn: async () => {
+      if (!selectedSpecialist || !selectedDate) return [];
+      const dateStr = format(selectedDate, 'yyyy-MM-dd');
+      const all = await base44.entities.Appointment.filter({ 
+        specialist_email: selectedSpecialist.created_by 
+      });
+      return all.filter(apt => {
+        const aptDate = format(parseISO(apt.appointment_date), 'yyyy-MM-dd');
+        return aptDate === dateStr && (apt.status === 'confirmed' || apt.status === 'pending');
+      });
+    },
+    enabled: !!selectedSpecialist && !!selectedDate,
+    initialData: [],
+  });
+
+  const bookAppointmentMutation = useMutation({
+    mutationFn: async (appointmentData) => {
+      const appointment = await base44.entities.Appointment.create(appointmentData);
+
+      // Create reminders
+      const appointmentDateTime = parseISO(appointmentData.appointment_date);
+      
+      const reminders = [
+        {
+          appointment_id: appointment.id,
+          patient_email: appointmentData.patient_email,
+          specialist_email: appointmentData.specialist_email,
+          reminder_type: '24h_before',
+          scheduled_send_time: new Date(appointmentDateTime.getTime() - 24 * 60 * 60 * 1000).toISOString(),
+          status: 'scheduled',
+          delivery_method: 'email'
+        },
+        {
+          appointment_id: appointment.id,
+          patient_email: appointmentData.patient_email,
+          specialist_email: appointmentData.specialist_email,
+          reminder_type: '1h_before',
+          scheduled_send_time: new Date(appointmentDateTime.getTime() - 60 * 60 * 1000).toISOString(),
+          status: 'scheduled',
+          delivery_method: 'email'
+        }
+      ];
+
+      await Promise.all(reminders.map(r => base44.entities.AppointmentReminder.create(r)));
+
+      // Send confirmation emails
+      await base44.integrations.Core.SendEmail({
+        to: appointmentData.patient_email,
+        subject: `Confirmation de rendez-vous - ${format(appointmentDateTime, "d MMM yyyy 'à' HH:mm", { locale })}`,
+        body: `
+Bonjour ${appointmentData.patient_name},
+
+Votre rendez-vous a été confirmé:
+
+📅 Date: ${format(appointmentDateTime, "EEEE d MMMM yyyy", { locale })}
+⏰ Heure: ${format(appointmentDateTime, "HH:mm", { locale })}
+👨‍⚕️ Spécialiste: ${appointmentData.specialist_name}
+💬 Type: ${t.sessionTypes[appointmentData.session_type]}
+
+Vous recevrez des rappels automatiques 24h et 1h avant le rendez-vous.
+
+Cordialement,
+Mon Esprit Sain
+        `
+      });
+
+      await base44.integrations.Core.SendEmail({
+        to: appointmentData.specialist_email,
+        subject: `Nouveau rendez-vous - ${format(appointmentDateTime, "d MMM yyyy 'à' HH:mm", { locale })}`,
+        body: `
+Bonjour ${appointmentData.specialist_name},
+
+Nouveau rendez-vous confirmé:
+
+📅 Date: ${format(appointmentDateTime, "EEEE d MMMM yyyy", { locale })}
+⏰ Heure: ${format(appointmentDateTime, "HH:mm", { locale })}
+👤 Patient: ${appointmentData.patient_name}
+💬 Type: ${t.sessionTypes[appointmentData.session_type]}
+${appointmentData.notes ? `\n📝 Motif: ${appointmentData.notes}` : ''}
+
+Cordialement,
+Mon Esprit Sain
+        `
+      });
+
+      return appointment;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['appointments'] });
+      setSuccess(true);
+    },
+  });
+
+  const generateTimeSlots = () => {
+    if (!selectedDate || !availability || availability.length === 0) return [];
+
+    const dayName = format(selectedDate, 'EEEE', { locale: enUS }).toLowerCase();
+    const dayAvailability = availability.filter(a => a.day_of_week === dayName);
+
+    if (dayAvailability.length === 0) return [];
+
+    const slots = [];
+    dayAvailability.forEach(avail => {
+      const [startHour, startMin] = avail.start_time.split(':').map(Number);
+      const [endHour, endMin] = avail.end_time.split(':').map(Number);
+      
+      let currentTime = setMinutes(setHours(selectedDate, startHour), startMin);
+      const endTime = setMinutes(setHours(selectedDate, endHour), endMin);
+
+      while (currentTime < endTime) {
+        const slotTime = format(currentTime, 'HH:mm');
+        const slotDateTime = format(currentTime, "yyyy-MM-dd'T'HH:mm:ss");
+        
+        // Check if slot is already booked
+        const isBooked = existingAppointments.some(apt => {
+          const aptTime = format(parseISO(apt.appointment_date), 'HH:mm');
+          return aptTime === slotTime;
+        });
+
+        // Only show future slots
+        const isFuture = currentTime > new Date();
+
+        if (isFuture && !isBooked) {
+          slots.push({
+            time: slotTime,
+            dateTime: slotDateTime,
+            duration: avail.session_duration_minutes,
+            sessionTypes: avail.session_types_allowed || ['video']
+          });
+        }
+
+        // Move to next slot
+        currentTime = new Date(currentTime.getTime() + (avail.session_duration_minutes + avail.buffer_time_minutes) * 60 * 1000);
+      }
+    });
+
+    return slots;
+  };
+
+  const availableSlots = generateTimeSlots();
+
+  const handleNext = () => {
+    if (step === 1 && selectedSpecialist) setStep(2);
+    if (step === 2 && selectedDate) setStep(3);
+    if (step === 3 && selectedTime) setStep(4);
+    if (step === 4 && selectedType) setStep(5);
+  };
+
+  const handleBack = () => {
+    setStep(step - 1);
+  };
+
+  const handleConfirm = () => {
+    const appointmentDateTime = `${format(selectedDate, 'yyyy-MM-dd')}T${selectedTime.time}:00`;
+    
+    bookAppointmentMutation.mutate({
+      patient_email: user.email,
+      patient_name: user.full_name,
+      specialist_email: selectedSpecialist.created_by,
+      specialist_name: selectedSpecialist.full_name,
+      appointment_date: appointmentDateTime,
+      duration_minutes: selectedTime.duration,
+      session_type: selectedType,
+      status: 'confirmed',
+      notes: reason
+    });
+  };
+
+  const handleClose = () => {
+    if (!success) {
+      onClose();
+    } else {
+      window.location.href = '/Appointments';
+    }
+  };
+
+  const getPrice = (specialist, sessionType) => {
+    if (specialist.session_prices && specialist.session_prices[sessionType]) {
+      return specialist.session_prices[sessionType];
+    }
+    return specialist.price_per_session || 0;
+  };
+
+  if (success) {
+    return (
+      <Dialog open={open} onOpenChange={handleClose}>
+        <DialogContent className="max-w-md">
+          <motion.div
+            initial={{ scale: 0.8, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            className="text-center py-8"
+          >
+            <div className="w-20 h-20 bg-gradient-to-br from-green-400 to-emerald-500 rounded-full flex items-center justify-center mx-auto mb-6">
+              <CheckCircle className="w-10 h-10 text-white" />
+            </div>
+            <h3 className="text-2xl font-bold text-gray-900 mb-2">{t.success}</h3>
+            <p className="text-gray-600 mb-6">{t.confirmationSent}</p>
+            <Button
+              onClick={handleClose}
+              className="bg-gradient-to-r from-blue-500 to-purple-500 text-white"
+            >
+              {t.viewAppointments}
+            </Button>
+          </motion.div>
+        </DialogContent>
+      </Dialog>
+    );
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={onClose}>
+      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle className="text-2xl">{t.title}</DialogTitle>
+          
+          {/* Progress Steps */}
+          <div className="flex items-center justify-between mt-4">
+            {[1, 2, 3, 4, 5].map(s => (
+              <div key={s} className="flex items-center">
+                <div className={`w-10 h-10 rounded-full flex items-center justify-center font-bold ${
+                  s < step ? 'bg-green-500 text-white' :
+                  s === step ? 'bg-blue-500 text-white' :
+                  'bg-gray-200 text-gray-400'
+                }`}>
+                  {s < step ? <CheckCircle className="w-5 h-5" /> : s}
+                </div>
+                {s < 5 && (
+                  <div className={`w-12 h-1 mx-1 ${
+                    s < step ? 'bg-green-500' : 'bg-gray-200'
+                  }`} />
+                )}
+              </div>
+            ))}
+          </div>
+        </DialogHeader>
+
+        <AnimatePresence mode="wait">
+          {/* Step 1: Select Specialist */}
+          {step === 1 && (
+            <motion.div
+              key="step1"
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -20 }}
+              className="space-y-4"
+            >
+              <h3 className="font-bold text-lg mb-4">{t.step1}</h3>
+              <div className="grid grid-cols-1 gap-4 max-h-96 overflow-y-auto">
+                {specialists.map(spec => (
+                  <Card
+                    key={spec.id}
+                    className={`cursor-pointer transition-all ${
+                      selectedSpecialist?.id === spec.id
+                        ? 'ring-2 ring-blue-500 shadow-lg'
+                        : 'hover:shadow-md'
+                    }`}
+                    onClick={() => setSelectedSpecialist(spec)}
+                  >
+                    <CardContent className="p-4">
+                      <div className="flex items-start gap-4">
+                        <div className="w-16 h-16 bg-gradient-to-br from-blue-400 to-purple-500 rounded-full flex items-center justify-center flex-shrink-0">
+                          <span className="text-white font-bold text-xl">
+                            {spec.full_name?.[0]?.toUpperCase()}
+                          </span>
+                        </div>
+                        <div className="flex-1">
+                          <h4 className="font-bold text-gray-900">{spec.full_name}</h4>
+                          <p className="text-sm text-gray-600 mb-2">{spec.profession_type}</p>
+                          {spec.specialties && (
+                            <div className="flex flex-wrap gap-1">
+                              {spec.specialties.slice(0, 3).map((s, i) => (
+                                <Badge key={i} variant="outline" className="text-xs">{s}</Badge>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            </motion.div>
+          )}
+
+          {/* Step 2: Select Date */}
+          {step === 2 && (
+            <motion.div
+              key="step2"
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -20 }}
+              className="space-y-4"
+            >
+              <h3 className="font-bold text-lg mb-4">{t.step2}</h3>
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                {[...Array(14)].map((_, i) => {
+                  const date = addDays(new Date(), i + 1);
+                  const dayName = format(date, 'EEEE', { locale: enUS }).toLowerCase();
+                  const hasAvailability = availability.some(a => a.day_of_week === dayName);
+                  
+                  return (
+                    <Button
+                      key={i}
+                      variant={selectedDate && format(selectedDate, 'yyyy-MM-dd') === format(date, 'yyyy-MM-dd') ? "default" : "outline"}
+                      onClick={() => hasAvailability && setSelectedDate(date)}
+                      disabled={!hasAvailability}
+                      className="h-auto py-3 flex flex-col items-center"
+                    >
+                      <span className="text-xs font-medium">
+                        {format(date, 'EEE', { locale })}
+                      </span>
+                      <span className="text-lg font-bold">
+                        {format(date, 'd')}
+                      </span>
+                      <span className="text-xs">
+                        {format(date, 'MMM', { locale })}
+                      </span>
+                      {!hasAvailability && (
+                        <Badge variant="secondary" className="text-xs mt-1">
+                          {t.noAvailability}
+                        </Badge>
+                      )}
+                    </Button>
+                  );
+                })}
+              </div>
+            </motion.div>
+          )}
+
+          {/* Step 3: Select Time */}
+          {step === 3 && (
+            <motion.div
+              key="step3"
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -20 }}
+              className="space-y-4"
+            >
+              <h3 className="font-bold text-lg mb-4">
+                {t.step3} - {format(selectedDate, "EEEE d MMMM", { locale })}
+              </h3>
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 max-h-96 overflow-y-auto">
+                {availableSlots.map((slot, i) => (
+                  <Button
+                    key={i}
+                    variant={selectedTime?.time === slot.time ? "default" : "outline"}
+                    onClick={() => setSelectedTime(slot)}
+                    className="h-auto py-3 flex flex-col"
+                  >
+                    <Clock className="w-4 h-4 mb-1" />
+                    <span className="font-bold">{slot.time}</span>
+                    <span className="text-xs">{slot.duration} min</span>
+                  </Button>
+                ))}
+              </div>
+              {availableSlots.length === 0 && (
+                <div className="text-center py-8 text-gray-400">
+                  <CalendarIcon className="w-12 h-12 mx-auto mb-2" />
+                  <p>{t.noAvailability}</p>
+                </div>
+              )}
+            </motion.div>
+          )}
+
+          {/* Step 4: Select Type */}
+          {step === 4 && (
+            <motion.div
+              key="step4"
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -20 }}
+              className="space-y-4"
+            >
+              <h3 className="font-bold text-lg mb-4">{t.step4}</h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {selectedTime?.sessionTypes.map(type => {
+                  const Icon = sessionTypeIcons[type];
+                  const price = getPrice(selectedSpecialist, type);
+                  
+                  return (
+                    <Card
+                      key={type}
+                      className={`cursor-pointer transition-all ${
+                        selectedType === type
+                          ? 'ring-2 ring-blue-500 shadow-lg'
+                          : 'hover:shadow-md'
+                      }`}
+                      onClick={() => setSelectedType(type)}
+                    >
+                      <CardContent className="p-6 text-center">
+                        <div className="w-16 h-16 bg-gradient-to-br from-blue-400 to-purple-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                          <Icon className="w-8 h-8 text-white" />
+                        </div>
+                        <h4 className="font-bold text-gray-900 mb-2">
+                          {t.sessionTypes[type]}
+                        </h4>
+                        <Badge className="bg-green-100 text-green-800">
+                          {price.toLocaleString()} FCFA
+                        </Badge>
+                      </CardContent>
+                    </Card>
+                  );
+                })}
+              </div>
+            </motion.div>
+          )}
+
+          {/* Step 5: Confirm */}
+          {step === 5 && (
+            <motion.div
+              key="step5"
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -20 }}
+              className="space-y-4"
+            >
+              <h3 className="font-bold text-lg mb-4">{t.step5}</h3>
+              
+              <Card className="border-2 border-blue-500 bg-blue-50">
+                <CardContent className="p-6 space-y-4">
+                  <div className="flex items-center justify-between">
+                    <span className="text-gray-600">Spécialiste:</span>
+                    <span className="font-bold">{selectedSpecialist.full_name}</span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-gray-600">Date:</span>
+                    <span className="font-bold">{format(selectedDate, "EEEE d MMMM yyyy", { locale })}</span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-gray-600">Heure:</span>
+                    <span className="font-bold">{selectedTime.time}</span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-gray-600">Type:</span>
+                    <Badge className="bg-blue-500 text-white">
+                      {t.sessionTypes[selectedType]}
+                    </Badge>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-gray-600">{t.price}:</span>
+                    <span className="font-bold text-lg text-green-600">
+                      {getPrice(selectedSpecialist, selectedType).toLocaleString()} FCFA
+                    </span>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <div>
+                <Label>{t.reason}</Label>
+                <Textarea
+                  value={reason}
+                  onChange={(e) => setReason(e.target.value)}
+                  placeholder="Décrivez brièvement la raison de votre consultation..."
+                  rows={4}
+                />
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Navigation Buttons */}
+        <div className="flex gap-3 mt-6">
+          {step > 1 && (
+            <Button
+              variant="outline"
+              onClick={handleBack}
+              className="flex-1"
+            >
+              <ChevronLeft className="w-4 h-4 mr-2" />
+              {t.back}
+            </Button>
+          )}
+          {step < 5 ? (
+            <Button
+              onClick={handleNext}
+              disabled={
+                (step === 1 && !selectedSpecialist) ||
+                (step === 2 && !selectedDate) ||
+                (step === 3 && !selectedTime) ||
+                (step === 4 && !selectedType)
+              }
+              className="flex-1 bg-gradient-to-r from-blue-500 to-purple-500 text-white"
+            >
+              {t.next}
+              <ChevronRight className="w-4 h-4 ml-2" />
+            </Button>
+          ) : (
+            <Button
+              onClick={handleConfirm}
+              disabled={bookAppointmentMutation.isPending}
+              className="flex-1 bg-gradient-to-r from-green-500 to-emerald-500 text-white"
+            >
+              <CheckCircle className="w-4 h-4 mr-2" />
+              {t.confirm}
+            </Button>
+          )}
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}

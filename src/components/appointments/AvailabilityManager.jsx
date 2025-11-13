@@ -1,0 +1,473 @@
+import React, { useState } from "react";
+import { base44 } from "@/api/base44Client";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Badge } from "@/components/ui/badge";
+import { Switch } from "@/components/ui/switch";
+import { 
+  Clock, 
+  Plus, 
+  Trash2, 
+  Calendar,
+  Video,
+  Phone,
+  MessageCircle,
+  MapPin,
+  Save,
+  X
+} from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+
+const translations = {
+  fr: {
+    title: "Gestion des Disponibilités",
+    subtitle: "Définissez vos créneaux horaires disponibles",
+    addSlot: "Ajouter un créneau",
+    day: "Jour",
+    startTime: "Heure début",
+    endTime: "Heure fin",
+    duration: "Durée session (min)",
+    sessionTypes: "Types de consultation",
+    active: "Actif",
+    save: "Enregistrer",
+    cancel: "Annuler",
+    delete: "Supprimer",
+    noSlots: "Aucun créneau défini",
+    addFirstSlot: "Ajoutez votre premier créneau de disponibilité",
+    buffer: "Pause entre RDV (min)",
+    days: {
+      monday: "Lundi",
+      tuesday: "Mardi",
+      wednesday: "Mercredi",
+      thursday: "Jeudi",
+      friday: "Vendredi",
+      saturday: "Samedi",
+      sunday: "Dimanche"
+    },
+    sessionTypeLabels: {
+      video: "Visio",
+      phone: "Téléphone",
+      chat: "Chat",
+      in_person: "Présentiel"
+    },
+    saved: "Disponibilités enregistrées"
+  },
+  en: {
+    title: "Availability Management",
+    subtitle: "Set your available time slots",
+    addSlot: "Add slot",
+    day: "Day",
+    startTime: "Start time",
+    endTime: "End time",
+    duration: "Session duration (min)",
+    sessionTypes: "Session types",
+    active: "Active",
+    save: "Save",
+    cancel: "Cancel",
+    delete: "Delete",
+    noSlots: "No slots defined",
+    addFirstSlot: "Add your first availability slot",
+    buffer: "Buffer between appointments (min)",
+    days: {
+      monday: "Monday",
+      tuesday: "Tuesday",
+      wednesday: "Wednesday",
+      thursday: "Thursday",
+      friday: "Friday",
+      saturday: "Saturday",
+      sunday: "Sunday"
+    },
+    sessionTypeLabels: {
+      video: "Video",
+      phone: "Phone",
+      chat: "Chat",
+      in_person: "In-person"
+    },
+    saved: "Availability saved"
+  }
+};
+
+const sessionTypeIcons = {
+  video: Video,
+  phone: Phone,
+  chat: MessageCircle,
+  in_person: MapPin
+};
+
+const dayOrder = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
+
+export default function AvailabilityManager({ specialistEmail, language = "fr" }) {
+  const [showForm, setShowForm] = useState(false);
+  const [editingSlot, setEditingSlot] = useState(null);
+  const [formData, setFormData] = useState({
+    day_of_week: "monday",
+    start_time: "09:00",
+    end_time: "17:00",
+    session_duration_minutes: 60,
+    session_types_allowed: ["video"],
+    buffer_time_minutes: 0,
+    is_active: true
+  });
+  const queryClient = useQueryClient();
+  const t = translations[language];
+
+  const { data: availabilitySlots } = useQuery({
+    queryKey: ['availability', specialistEmail],
+    queryFn: () => base44.entities.SpecialistAvailability.filter({ specialist_email: specialistEmail }),
+    enabled: !!specialistEmail,
+    initialData: [],
+  });
+
+  const createSlotMutation = useMutation({
+    mutationFn: async (slotData) => {
+      if (editingSlot) {
+        return await base44.entities.SpecialistAvailability.update(editingSlot.id, slotData);
+      }
+      return await base44.entities.SpecialistAvailability.create({
+        ...slotData,
+        specialist_email: specialistEmail
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['availability'] });
+      setShowForm(false);
+      setEditingSlot(null);
+      resetForm();
+    },
+  });
+
+  const deleteSlotMutation = useMutation({
+    mutationFn: (slotId) => base44.entities.SpecialistAvailability.delete(slotId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['availability'] });
+    },
+  });
+
+  const resetForm = () => {
+    setFormData({
+      day_of_week: "monday",
+      start_time: "09:00",
+      end_time: "17:00",
+      session_duration_minutes: 60,
+      session_types_allowed: ["video"],
+      buffer_time_minutes: 0,
+      is_active: true
+    });
+  };
+
+  const handleEdit = (slot) => {
+    setEditingSlot(slot);
+    setFormData({
+      day_of_week: slot.day_of_week,
+      start_time: slot.start_time,
+      end_time: slot.end_time,
+      session_duration_minutes: slot.session_duration_minutes,
+      session_types_allowed: slot.session_types_allowed || ["video"],
+      buffer_time_minutes: slot.buffer_time_minutes || 0,
+      is_active: slot.is_active
+    });
+    setShowForm(true);
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    createSlotMutation.mutate(formData);
+  };
+
+  const toggleSessionType = (type) => {
+    setFormData(prev => ({
+      ...prev,
+      session_types_allowed: prev.session_types_allowed.includes(type)
+        ? prev.session_types_allowed.filter(t => t !== type)
+        : [...prev.session_types_allowed, type]
+    }));
+  };
+
+  // Group slots by day
+  const slotsByDay = dayOrder.map(day => ({
+    day,
+    slots: availabilitySlots.filter(slot => slot.day_of_week === day).sort((a, b) => 
+      a.start_time.localeCompare(b.start_time)
+    )
+  }));
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <div>
+          <h2 className="text-2xl font-bold text-gray-900">{t.title}</h2>
+          <p className="text-gray-600">{t.subtitle}</p>
+        </div>
+        <Button
+          onClick={() => {
+            setEditingSlot(null);
+            resetForm();
+            setShowForm(true);
+          }}
+          className="bg-gradient-to-r from-blue-500 to-purple-500 text-white"
+        >
+          <Plus className="w-4 h-4 mr-2" />
+          {t.addSlot}
+        </Button>
+      </div>
+
+      <AnimatePresence>
+        {showForm && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+          >
+            <Card className="border-2 border-blue-500 shadow-xl">
+              <CardContent className="p-6">
+                <form onSubmit={handleSubmit} className="space-y-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <Label>{t.day} *</Label>
+                      <Select 
+                        value={formData.day_of_week}
+                        onValueChange={(value) => setFormData({...formData, day_of_week: value})}
+                      >
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {dayOrder.map(day => (
+                            <SelectItem key={day} value={day}>
+                              {t.days[day]}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <Switch
+                        checked={formData.is_active}
+                        onCheckedChange={(checked) => setFormData({...formData, is_active: checked})}
+                        id="active"
+                      />
+                      <Label htmlFor="active">{t.active}</Label>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div>
+                      <Label>{t.startTime} *</Label>
+                      <Input
+                        type="time"
+                        value={formData.start_time}
+                        onChange={(e) => setFormData({...formData, start_time: e.target.value})}
+                        required
+                      />
+                    </div>
+
+                    <div>
+                      <Label>{t.endTime} *</Label>
+                      <Input
+                        type="time"
+                        value={formData.end_time}
+                        onChange={(e) => setFormData({...formData, end_time: e.target.value})}
+                        required
+                      />
+                    </div>
+
+                    <div>
+                      <Label>{t.duration} *</Label>
+                      <Select 
+                        value={formData.session_duration_minutes.toString()}
+                        onValueChange={(value) => setFormData({...formData, session_duration_minutes: parseInt(value)})}
+                      >
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="30">30 min</SelectItem>
+                          <SelectItem value="45">45 min</SelectItem>
+                          <SelectItem value="60">60 min</SelectItem>
+                          <SelectItem value="90">90 min</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+
+                  <div>
+                    <Label>{t.buffer}</Label>
+                    <Select 
+                      value={formData.buffer_time_minutes.toString()}
+                      onValueChange={(value) => setFormData({...formData, buffer_time_minutes: parseInt(value)})}
+                    >
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="0">0 min</SelectItem>
+                        <SelectItem value="5">5 min</SelectItem>
+                        <SelectItem value="10">10 min</SelectItem>
+                        <SelectItem value="15">15 min</SelectItem>
+                        <SelectItem value="30">30 min</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div>
+                    <Label className="mb-3 block">{t.sessionTypes} *</Label>
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                      {['video', 'phone', 'chat', 'in_person'].map(type => {
+                        const Icon = sessionTypeIcons[type];
+                        const isSelected = formData.session_types_allowed.includes(type);
+                        return (
+                          <Button
+                            key={type}
+                            type="button"
+                            variant={isSelected ? "default" : "outline"}
+                            onClick={() => toggleSessionType(type)}
+                            className={`flex items-center gap-2 ${isSelected ? 'bg-blue-500 hover:bg-blue-600' : ''}`}
+                          >
+                            <Icon className="w-4 h-4" />
+                            {t.sessionTypeLabels[type]}
+                          </Button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div className="flex gap-3 pt-4">
+                    <Button 
+                      type="button" 
+                      variant="outline" 
+                      onClick={() => {
+                        setShowForm(false);
+                        setEditingSlot(null);
+                        resetForm();
+                      }}
+                      className="flex-1"
+                    >
+                      <X className="w-4 h-4 mr-2" />
+                      {t.cancel}
+                    </Button>
+                    <Button 
+                      type="submit" 
+                      disabled={createSlotMutation.isPending || formData.session_types_allowed.length === 0}
+                      className="flex-1 bg-gradient-to-r from-blue-500 to-purple-500 text-white"
+                    >
+                      <Save className="w-4 h-4 mr-2" />
+                      {t.save}
+                    </Button>
+                  </div>
+                </form>
+              </CardContent>
+            </Card>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Availability Schedule Display */}
+      <div className="grid grid-cols-1 gap-4">
+        {slotsByDay.map(({ day, slots }) => (
+          <Card key={day} className="border-none shadow-lg">
+            <CardHeader className="pb-3">
+              <CardTitle className="text-lg flex items-center gap-2">
+                <Calendar className="w-5 h-5 text-blue-500" />
+                {t.days[day]}
+                <Badge className="ml-auto">{slots.length}</Badge>
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              {slots.length > 0 ? (
+                <div className="space-y-3">
+                  {slots.map((slot, idx) => (
+                    <motion.div
+                      key={slot.id}
+                      initial={{ opacity: 0, x: -10 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: idx * 0.05 }}
+                      className={`p-4 rounded-lg border-l-4 ${
+                        slot.is_active 
+                          ? 'border-green-500 bg-green-50' 
+                          : 'border-gray-300 bg-gray-50'
+                      }`}
+                    >
+                      <div className="flex items-start justify-between">
+                        <div className="flex-1">
+                          <div className="flex items-center gap-3 mb-2">
+                            <Badge variant={slot.is_active ? "default" : "secondary"}>
+                              {slot.start_time} - {slot.end_time}
+                            </Badge>
+                            <Badge variant="outline">
+                              <Clock className="w-3 h-3 mr-1" />
+                              {slot.session_duration_minutes} min
+                            </Badge>
+                            {slot.buffer_time_minutes > 0 && (
+                              <Badge variant="outline" className="text-xs">
+                                +{slot.buffer_time_minutes}min pause
+                              </Badge>
+                            )}
+                          </div>
+                          <div className="flex flex-wrap gap-2">
+                            {slot.session_types_allowed?.map(type => {
+                              const Icon = sessionTypeIcons[type];
+                              return (
+                                <Badge key={type} className="bg-blue-100 text-blue-800">
+                                  <Icon className="w-3 h-3 mr-1" />
+                                  {t.sessionTypeLabels[type]}
+                                </Badge>
+                              );
+                            })}
+                          </div>
+                        </div>
+                        <div className="flex gap-2">
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={() => handleEdit(slot)}
+                          >
+                            <Clock className="w-4 h-4" />
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={() => deleteSlotMutation.mutate(slot.id)}
+                            className="text-red-500 hover:text-red-700"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </Button>
+                        </div>
+                      </div>
+                    </motion.div>
+                  ))}
+                </div>
+              ) : (
+                <div className="text-center py-6 text-gray-400">
+                  <Clock className="w-8 h-8 mx-auto mb-2 text-gray-300" />
+                  <p className="text-sm">Aucun créneau ce jour</p>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
+      {availabilitySlots.length === 0 && (
+        <Card className="border-none shadow-xl">
+          <CardContent className="p-12 text-center">
+            <Calendar className="w-16 h-16 text-gray-300 mx-auto mb-4" />
+            <p className="text-gray-400 mb-2">{t.noSlots}</p>
+            <p className="text-sm text-gray-500 mb-4">{t.addFirstSlot}</p>
+            <Button
+              onClick={() => setShowForm(true)}
+              className="bg-gradient-to-r from-blue-500 to-purple-500 text-white"
+            >
+              <Plus className="w-4 h-4 mr-2" />
+              {t.addSlot}
+            </Button>
+          </CardContent>
+        </Card>
+      )}
+    </div>
+  );
+}
