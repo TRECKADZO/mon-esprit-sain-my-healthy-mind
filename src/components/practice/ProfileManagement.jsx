@@ -124,10 +124,10 @@ export default function ProfileManagement({ therapist, user, language = "fr" }) 
     years_experience: 0,
     price_per_session: 0,
     session_prices: {
-      video: 0,
-      phone: 0,
-      chat: 0,
-      in_person: 0
+      video: "",
+      phone: "",
+      chat: "",
+      in_person: ""
     },
     session_types: [],
     is_available: true,
@@ -153,11 +153,11 @@ export default function ProfileManagement({ therapist, user, language = "fr" }) 
         education: therapist.education || [],
         years_experience: therapist.years_experience || 0,
         price_per_session: therapist.price_per_session || 0,
-        session_prices: therapist.session_prices || {
-          video: therapist.price_per_session || 0,
-          phone: therapist.price_per_session || 0,
-          chat: therapist.price_per_session || 0,
-          in_person: therapist.price_per_session || 0
+        session_prices: {
+          video: therapist.session_prices?.video || "",
+          phone: therapist.session_prices?.phone || "",
+          chat: therapist.session_prices?.chat || "",
+          in_person: therapist.session_prices?.in_person || ""
         },
         session_types: therapist.session_types || [],
         is_available: therapist.is_available !== false,
@@ -169,10 +169,21 @@ export default function ProfileManagement({ therapist, user, language = "fr" }) 
 
   const updateProfileMutation = useMutation({
     mutationFn: async (data) => {
+      // Convert empty strings to 0 for session prices
+      const processedData = {
+        ...data,
+        session_prices: {
+          video: parseFloat(data.session_prices.video) || 0,
+          phone: parseFloat(data.session_prices.phone) || 0,
+          chat: parseFloat(data.session_prices.chat) || 0,
+          in_person: parseFloat(data.session_prices.in_person) || 0
+        }
+      };
+
       if (therapist) {
-        return await base44.entities.Therapist.update(therapist.id, data);
+        return await base44.entities.Therapist.update(therapist.id, processedData);
       } else {
-        return await base44.entities.Therapist.create(data);
+        return await base44.entities.Therapist.create(processedData);
       }
     },
     onSuccess: () => {
@@ -201,7 +212,7 @@ export default function ProfileManagement({ therapist, user, language = "fr" }) 
       ...prev,
       session_prices: {
         ...prev.session_prices,
-        [sessionType]: parseFloat(value) || 0
+        [sessionType]: value
       }
     }));
   };
@@ -455,7 +466,7 @@ export default function ProfileManagement({ therapist, user, language = "fr" }) 
                       </Label>
                       <Input
                         type="number"
-                        value={formData.session_prices[type] || 0}
+                        value={formData.session_prices[type]}
                         onChange={(e) => handleSessionPriceChange(type, e.target.value)}
                         placeholder="25000"
                         disabled={!isActive}
