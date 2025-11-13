@@ -58,7 +58,8 @@ const translations = {
     },
     saved: "Créneau enregistré avec succès !",
     error: "Erreur lors de l'enregistrement",
-    selectAtLeastOne: "Sélectionnez au moins un type de consultation"
+    selectAtLeastOne: "Sélectionnez au moins un type de consultation",
+    errorDetails: "Détails de l'erreur"
   },
   en: {
     title: "Availability Management",
@@ -93,7 +94,8 @@ const translations = {
     },
     saved: "Slot saved successfully!",
     error: "Error saving",
-    selectAtLeastOne: "Select at least one session type"
+    selectAtLeastOne: "Select at least one session type",
+    errorDetails: "Error details"
   }
 };
 
@@ -110,6 +112,7 @@ export default function AvailabilityManager({ specialistEmail, language = "fr" }
   const [showForm, setShowForm] = useState(false);
   const [editingSlot, setEditingSlot] = useState(null);
   const [saveStatus, setSaveStatus] = useState(null);
+  const [errorMessage, setErrorMessage] = useState("");
   const [formData, setFormData] = useState({
     day_of_week: "monday",
     start_time: "09:00",
@@ -138,25 +141,59 @@ export default function AvailabilityManager({ specialistEmail, language = "fr" }
 
   const createSlotMutation = useMutation({
     mutationFn: async (slotData) => {
-      console.log("💾 Saving slot data:", slotData);
-      console.log("📧 Specialist email:", specialistEmail);
+      console.log("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
+      console.log("💾 DÉBUT ENREGISTREMENT CRÉNEAU");
+      console.log("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
+      console.log("📧 Email spécialiste:", specialistEmail);
+      console.log("📋 Données du créneau:", JSON.stringify(slotData, null, 2));
       
-      if (editingSlot) {
-        console.log("✏️ Updating existing slot:", editingSlot.id);
-        return await base44.entities.SpecialistAvailability.update(editingSlot.id, slotData);
+      if (!specialistEmail) {
+        const error = new Error("Email du spécialiste manquant");
+        console.error("❌ ERREUR:", error.message);
+        throw error;
       }
       
-      const dataToCreate = {
-        ...slotData,
-        specialist_email: specialistEmail
-      };
-      console.log("➕ Creating new slot:", dataToCreate);
-      return await base44.entities.SpecialistAvailability.create(dataToCreate);
+      try {
+        if (editingSlot) {
+          console.log("✏️ MODE: Mise à jour du créneau existant");
+          console.log("🆔 ID du créneau:", editingSlot.id);
+          const result = await base44.entities.SpecialistAvailability.update(editingSlot.id, slotData);
+          console.log("✅ Mise à jour réussie:", result);
+          return result;
+        }
+        
+        const dataToCreate = {
+          ...slotData,
+          specialist_email: specialistEmail
+        };
+        console.log("➕ MODE: Création d'un nouveau créneau");
+        console.log("📦 Données complètes à créer:", JSON.stringify(dataToCreate, null, 2));
+        
+        const result = await base44.entities.SpecialistAvailability.create(dataToCreate);
+        console.log("✅ Création réussie:", result);
+        return result;
+      } catch (error) {
+        console.error("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
+        console.error("❌ ERREUR DÉTAILLÉE:");
+        console.error("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
+        console.error("Type:", error.name);
+        console.error("Message:", error.message);
+        console.error("Détails:", error);
+        console.error("Stack:", error.stack);
+        console.error("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
+        throw error;
+      }
     },
     onSuccess: (savedSlot) => {
-      console.log("✅ Slot saved successfully:", savedSlot);
+      console.log("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
+      console.log("✅ SUCCÈS - Créneau enregistré");
+      console.log("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
+      console.log("Résultat:", savedSlot);
+      
       queryClient.invalidateQueries({ queryKey: ['availability'] });
       setSaveStatus('success');
+      setErrorMessage("");
+      
       setTimeout(() => {
         setShowForm(false);
         setEditingSlot(null);
@@ -165,9 +202,28 @@ export default function AvailabilityManager({ specialistEmail, language = "fr" }
       }, 2000);
     },
     onError: (error) => {
-      console.error("❌ Error saving slot:", error);
+      console.error("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
+      console.error("❌ ÉCHEC - Erreur lors de l'enregistrement");
+      console.error("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
+      console.error("Erreur complète:", error);
+      
+      let errorMsg = error.message || "Erreur inconnue";
+      
+      // Analyser les erreurs courantes
+      if (error.message?.includes("permission")) {
+        errorMsg = "Erreur de permissions. Vérifiez que vous êtes bien connecté en tant que spécialiste.";
+      } else if (error.message?.includes("validation")) {
+        errorMsg = "Données invalides. Vérifiez tous les champs requis.";
+      } else if (error.message?.includes("network")) {
+        errorMsg = "Erreur réseau. Vérifiez votre connexion internet.";
+      }
+      
       setSaveStatus('error');
-      setTimeout(() => setSaveStatus(null), 3000);
+      setErrorMessage(errorMsg);
+      
+      setTimeout(() => {
+        setSaveStatus(null);
+      }, 5000);
     }
   });
 
@@ -188,6 +244,7 @@ export default function AvailabilityManager({ specialistEmail, language = "fr" }
       buffer_time_minutes: 0,
       is_active: true
     });
+    setErrorMessage("");
   };
 
   const handleEdit = (slot) => {
@@ -206,10 +263,17 @@ export default function AvailabilityManager({ specialistEmail, language = "fr" }
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    console.log("📝 Form submitted with data:", formData);
+    console.log("📝 Soumission du formulaire");
+    console.log("📧 Email spécialiste disponible:", specialistEmail);
+    
+    if (!specialistEmail) {
+      console.error("❌ Email du spécialiste manquant!");
+      alert("Erreur: Email du spécialiste non défini. Veuillez vous reconnecter.");
+      return;
+    }
     
     if (formData.session_types_allowed.length === 0) {
-      console.warn("⚠️ No session types selected");
+      console.warn("⚠️ Aucun type de consultation sélectionné");
       alert(t.selectAtLeastOne);
       return;
     }
@@ -236,7 +300,11 @@ export default function AvailabilityManager({ specialistEmail, language = "fr" }
 
   const canSave = formData.session_types_allowed.length > 0 && 
                   formData.start_time && 
-                  formData.end_time;
+                  formData.end_time &&
+                  !!specialistEmail;
+
+  // Debug info at component mount
+  console.log("🔧 AvailabilityManager - Props:", { specialistEmail, language });
 
   return (
     <div className="space-y-6">
@@ -248,24 +316,49 @@ export default function AvailabilityManager({ specialistEmail, language = "fr" }
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
           >
-            <Card className={`border-none ${saveStatus === 'success' ? 'bg-green-50' : 'bg-red-50'}`}>
-              <CardContent className="p-4 flex items-center gap-3">
-                {saveStatus === 'success' ? (
-                  <>
-                    <CheckCircle className="w-5 h-5 text-green-600" />
-                    <p className="text-green-800 font-medium">{t.saved}</p>
-                  </>
-                ) : (
-                  <>
-                    <AlertCircle className="w-5 h-5 text-red-600" />
-                    <p className="text-red-800 font-medium">{t.error}</p>
-                  </>
-                )}
+            <Card className={`border-none ${saveStatus === 'success' ? 'bg-green-50 border-l-4 border-green-500' : 'bg-red-50 border-l-4 border-red-500'}`}>
+              <CardContent className="p-4">
+                <div className="flex items-start gap-3">
+                  {saveStatus === 'success' ? (
+                    <CheckCircle className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" />
+                  ) : (
+                    <AlertCircle className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />
+                  )}
+                  <div className="flex-1">
+                    <p className={`font-medium ${saveStatus === 'success' ? 'text-green-800' : 'text-red-800'}`}>
+                      {saveStatus === 'success' ? t.saved : t.error}
+                    </p>
+                    {errorMessage && (
+                      <p className="text-sm text-red-700 mt-1">
+                        {errorMessage}
+                      </p>
+                    )}
+                  </div>
+                </div>
               </CardContent>
             </Card>
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* Warning if no email */}
+      {!specialistEmail && (
+        <Card className="border-none bg-yellow-50 border-l-4 border-yellow-500">
+          <CardContent className="p-4">
+            <div className="flex items-start gap-3">
+              <AlertCircle className="w-5 h-5 text-yellow-600 flex-shrink-0 mt-0.5" />
+              <div>
+                <p className="font-medium text-yellow-800">
+                  Attention: Email du spécialiste non défini
+                </p>
+                <p className="text-sm text-yellow-700 mt-1">
+                  Vous devez être connecté en tant que spécialiste pour gérer vos disponibilités.
+                </p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       <div className="flex items-center justify-between">
         <div>
@@ -274,12 +367,14 @@ export default function AvailabilityManager({ specialistEmail, language = "fr" }
         </div>
         <Button
           onClick={() => {
-            console.log("🆕 Opening new slot form");
+            console.log("🆕 Ouverture du formulaire nouveau créneau");
+            console.log("📧 Email actuel:", specialistEmail);
             setEditingSlot(null);
             resetForm();
             setShowForm(true);
           }}
-          className="bg-gradient-to-r from-blue-500 to-purple-500 text-white"
+          disabled={!specialistEmail}
+          className="bg-gradient-to-r from-blue-500 to-purple-500 text-white disabled:opacity-50 disabled:cursor-not-allowed"
         >
           <Plus className="w-4 h-4 mr-2" />
           {t.addSlot}
@@ -404,7 +499,7 @@ export default function AvailabilityManager({ specialistEmail, language = "fr" }
                             type="button"
                             variant={isSelected ? "default" : "outline"}
                             onClick={() => {
-                              console.log(`🔘 Toggling session type: ${type}`);
+                              console.log(`🔘 Toggle type: ${type}, currently ${isSelected ? 'selected' : 'not selected'}`);
                               toggleSessionType(type);
                             }}
                             className={`flex items-center gap-2 ${isSelected ? 'bg-blue-500 hover:bg-blue-600' : ''}`}
@@ -422,7 +517,7 @@ export default function AvailabilityManager({ specialistEmail, language = "fr" }
                       type="button" 
                       variant="outline" 
                       onClick={() => {
-                        console.log("❌ Canceling form");
+                        console.log("❌ Annulation du formulaire");
                         setShowForm(false);
                         setEditingSlot(null);
                         resetForm();
@@ -445,6 +540,13 @@ export default function AvailabilityManager({ specialistEmail, language = "fr" }
                       {createSlotMutation.isPending ? 'Enregistrement...' : t.save}
                     </Button>
                   </div>
+
+                  {!canSave && (
+                    <p className="text-sm text-red-600 text-center">
+                      {!specialistEmail && "⚠️ Email du spécialiste manquant"}
+                      {specialistEmail && formData.session_types_allowed.length === 0 && "⚠️ Sélectionnez au moins un type"}
+                    </p>
+                  )}
                 </form>
               </CardContent>
             </Card>
@@ -546,7 +648,8 @@ export default function AvailabilityManager({ specialistEmail, language = "fr" }
             <p className="text-sm text-gray-500 mb-4">{t.addFirstSlot}</p>
             <Button
               onClick={() => setShowForm(true)}
-              className="bg-gradient-to-r from-blue-500 to-purple-500 text-white"
+              disabled={!specialistEmail}
+              className="bg-gradient-to-r from-blue-500 to-purple-500 text-white disabled:opacity-50"
             >
               <Plus className="w-4 h-4 mr-2" />
               {t.addSlot}
