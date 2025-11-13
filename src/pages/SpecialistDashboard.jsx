@@ -1,15 +1,15 @@
 
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Calendar, MessageSquare, Users, TrendingUp, AlertCircle, Settings, MessageCircle } from "lucide-react";
+import { Calendar, MessageSquare, Users, TrendingUp, AlertCircle, Settings, MessageCircle, ArrowLeft, ArrowRight } from "lucide-react";
 import UpcomingAppointments from "../components/specialist/UpcomingAppointments";
 import PatientInvitations from "../components/specialist/PatientInvitations";
 import PracticeStats from "../components/specialist/PracticeStats";
 import AvailabilityCalendar from "../components/specialist/AvailabilityCalendar";
-import PatientManagement from "../components/specialist/PatientManagement";
+import PatientManagement from "../components/specialist/PatientManagement"; // This component might be partially replaced
 import PerformanceAnalytics from "../components/specialist/PerformanceAnalytics";
 import ReminderSettings from "../components/specialist/ReminderSettings";
 import PatientInvitationGenerator from "../components/specialist/PatientInvitationGenerator";
@@ -17,6 +17,10 @@ import AdvancedAnalytics from "../components/specialist/AdvancedAnalytics";
 import PatientProgressOverview from "../components/specialist/PatientProgressOverview";
 import AISessionNotesGenerator from "../components/specialist/AISessionNotesGenerator";
 import SpecialistCollaboration from "../components/specialist/SpecialistCollaboration";
+import PatientTracking from "../components/specialist/PatientTracking";
+import { fr, enUS } from "date-fns/locale";
+import { format } from "date-fns";
+import { motion } from "framer-motion";
 
 const translations = {
   fr: {
@@ -32,7 +36,8 @@ const translations = {
     viewMessages: "Voir les messages",
     viewCommunity: "Voir la communauté",
     manageProfile: "Gérer mon profil",
-    community: "Communauté"
+    community: "Communauté",
+    myPatients: "Mes patients"
   },
   en: {
     welcome: "Welcome",
@@ -47,14 +52,17 @@ const translations = {
     viewMessages: "View messages",
     viewCommunity: "View community",
     manageProfile: "Manage my profile",
-    community: "Community"
+    community: "Community",
+    myPatients: "My Patients"
   }
 };
 
 export default function SpecialistDashboard() {
   const [language, setLanguage] = useState("fr");
   const [user, setUser] = useState(null);
-
+  const [selectedPatient, setSelectedPatient] = useState(null);
+  const queryClient = useQueryClient();
+  
   const { data: settings } = useQuery({
     queryKey: ['userSettings'],
     queryFn: () => base44.entities.UserSettings.list(),
@@ -119,6 +127,9 @@ export default function SpecialistDashboard() {
   }, [settings]);
 
   const t = translations[language];
+  const locale = language === "fr" ? fr : enUS;
+
+  // Access control
   const isSpecialist = user?.profile_type === 'specialist';
 
   if (user && !isSpecialist) {
@@ -151,6 +162,36 @@ export default function SpecialistDashboard() {
   const activePatients = patientLinks.filter(link => link.status === 'active');
 
   const unreadMessages = conversations.reduce((sum, conv) => sum + (conv.unread_count_specialist || 0), 0);
+
+  // If a patient is selected, show patient tracking
+  if (selectedPatient) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 p-4 md:p-8">
+        <div className="max-w-7xl mx-auto">
+          <Button
+            variant="ghost"
+            onClick={() => setSelectedPatient(null)}
+            className="mb-6"
+          >
+            <ArrowLeft className="w-4 h-4 mr-2" />
+            Retour au tableau de bord
+          </Button>
+
+          <div className="mb-6">
+            <h1 className="text-3xl font-bold text-gray-900 mb-2">
+              Suivi de {selectedPatient.patient_name}
+            </h1>
+            <p className="text-gray-600">{selectedPatient.patient_email}</p>
+          </div>
+
+          <PatientTracking 
+            patientEmail={selectedPatient.patient_email}
+            language={language}
+          />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50 p-4 md:p-8">
@@ -293,10 +334,54 @@ export default function SpecialistDashboard() {
               language={language}
             />
             
-            <PatientManagement
-              language={language}
-              specialistEmail={user?.email}
-            />
+            {/* Patient Management - Now clickable */}
+            <Card className="border-none shadow-xl">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Users className="w-5 h-5 text-blue-500" />
+                  {t.myPatients}
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-3">
+                  {patientLinks.slice(0, 5).map((link, idx) => (
+                    <motion.div
+                      key={link.id}
+                      initial={{ opacity: 0, x: -10 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: idx * 0.05 }}
+                      onClick={() => setSelectedPatient(link)}
+                      className="flex items-center justify-between p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-all cursor-pointer"
+                    >
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 bg-gradient-to-br from-blue-400 to-purple-500 rounded-full flex items-center justify-center">
+                          <span className="text-white font-bold">
+                            {link.patient_name?.[0]?.toUpperCase()}
+                          </span>
+                        </div>
+                        <div>
+                          <p className="font-semibold text-gray-900">{link.patient_name || link.patient_email}</p>
+                          <p className="text-sm text-gray-600">
+                            {format(new Date(link.linked_date), "d MMM yyyy", { locale })}
+                          </p>
+                        </div>
+                      </div>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSelectedPatient(link);
+                        }}
+                      >
+                        Voir suivi
+                        <ArrowRight className="w-4 h-4 ml-2" />
+                      </Button>
+                    </motion.div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
           </div>
 
           <div className="space-y-6">

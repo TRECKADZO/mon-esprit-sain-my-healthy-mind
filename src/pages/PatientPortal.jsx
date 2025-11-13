@@ -1,6 +1,7 @@
+
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -23,13 +24,15 @@ import { format } from "date-fns";
 import { fr, enUS } from "date-fns/locale";
 import { motion } from "framer-motion";
 import AppointmentCard from "../components/appointments/AppointmentCard";
-import AppointmentBookingModal from "../components/appointments/AppointmentBookingModal";
+import PatientAppointmentCalendar from "../components/appointments/PatientAppointmentCalendar";
+import EnhancedBookingModal from "../components/appointments/EnhancedBookingModal";
 
 const translations = {
   fr: {
     title: "Mon Portail Patient",
     subtitle: "Votre espace santé mentale personnalisé",
     overview: "Vue d'ensemble",
+    calendar: "Calendrier",
     appointments: "Rendez-vous",
     healthRecords: "Dossier Santé",
     messages: "Messages",
@@ -64,6 +67,7 @@ const translations = {
     title: "My Patient Portal",
     subtitle: "Your personalized mental health space",
     overview: "Overview",
+    calendar: "Calendar",
     appointments: "Appointments",
     healthRecords: "Health Records",
     messages: "Messages",
@@ -99,7 +103,8 @@ const translations = {
 export default function PatientPortal() {
   const [language, setLanguage] = useState("fr");
   const [user, setUser] = useState(null);
-  const [showBooking, setShowBooking] = useState(false);
+  const [showBookingModal, setShowBookingModal] = useState(false);
+  const queryClient = useQueryClient();
   const t = translations[language];
   const locale = language === "fr" ? fr : enUS;
 
@@ -172,11 +177,11 @@ export default function PatientPortal() {
   }, [settings]);
 
   const upcomingAppointments = appointments
-    .filter(apt => new Date(apt.appointment_date) > new Date() && apt.status !== 'cancelled')
+    .filter(apt => apt.status === 'confirmed' && new Date(apt.appointment_date) > new Date())
     .sort((a, b) => new Date(a.appointment_date) - new Date(b.appointment_date));
 
   const pastAppointments = appointments
-    .filter(apt => new Date(apt.appointment_date) <= new Date() || apt.status === 'completed')
+    .filter(apt => apt.status === 'completed')
     .sort((a, b) => new Date(b.appointment_date) - new Date(a.appointment_date));
 
   const cancelledAppointments = appointments
@@ -186,6 +191,7 @@ export default function PatientPortal() {
   const completedSessions = appointments.filter(apt => apt.status === 'completed').length;
   const nextSession = upcomingAppointments[0];
   const activeGoals = goals.filter(g => g.status === 'active');
+  const completedGoals = goals.filter(g => g.status === 'completed');
   const activePlan = treatmentPlans.find(p => p.status === 'active');
 
   const avgMood = moodEntries.length > 0 
@@ -213,7 +219,7 @@ export default function PatientPortal() {
     .slice(0, 3);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 p-4 md:p-8">
       {/* Header */}
       <div className="sticky top-0 z-10 bg-white/80 backdrop-blur-lg border-b border-gray-200 px-4 py-4 md:px-8 md:py-6">
         <div className="flex items-center justify-between max-w-7xl mx-auto">
@@ -232,7 +238,7 @@ export default function PatientPortal() {
         </div>
       </div>
 
-      <div className="p-4 md:p-8 max-w-7xl mx-auto">
+      <div className="max-w-7xl mx-auto">
         {/* Stats Grid */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
           <Card className="border-none shadow-lg bg-gradient-to-br from-blue-50 to-cyan-50">
@@ -288,13 +294,13 @@ export default function PatientPortal() {
 
         {/* Tabs */}
         <Tabs defaultValue="overview" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-3 md:grid-cols-6 bg-white shadow-lg rounded-xl h-auto p-1">
+          <TabsList className="grid w-full grid-cols-6 bg-white shadow-lg rounded-xl h-auto p-1">
             <TabsTrigger value="overview" className="text-xs md:text-sm py-2">{t.overview}</TabsTrigger>
+            <TabsTrigger value="calendar" className="text-xs md:text-sm py-2">{t.calendar}</TabsTrigger>
             <TabsTrigger value="appointments" className="text-xs md:text-sm py-2">{t.appointments}</TabsTrigger>
-            <TabsTrigger value="healthRecords" className="text-xs md:text-sm py-2">{t.healthRecords}</TabsTrigger>
+            <TabsTrigger value="health" className="text-xs md:text-sm py-2">{t.healthRecords}</TabsTrigger>
             <TabsTrigger value="messages" className="text-xs md:text-sm py-2">{t.messages}</TabsTrigger>
             <TabsTrigger value="goals" className="text-xs md:text-sm py-2">{t.goals}</TabsTrigger>
-            <TabsTrigger value="resources" className="text-xs md:text-sm py-2">{t.resources}</TabsTrigger>
           </TabsList>
 
           {/* Overview Tab */}
@@ -308,7 +314,7 @@ export default function PatientPortal() {
                       <Calendar className="w-5 h-5 text-blue-500" />
                       {t.upcomingAppointments}
                     </CardTitle>
-                    <Button size="sm" variant="ghost" onClick={() => setShowBooking(true)}>
+                    <Button size="sm" variant="ghost" onClick={() => setShowBookingModal(true)}>
                       <ChevronRight className="w-4 h-4" />
                     </Button>
                   </div>
@@ -324,7 +330,7 @@ export default function PatientPortal() {
                     <div className="text-center py-8">
                       <Calendar className="w-12 h-12 text-gray-300 mx-auto mb-3" />
                       <p className="text-gray-400 mb-4">{t.noAppointments}</p>
-                      <Button onClick={() => setShowBooking(true)} size="sm" className="bg-gradient-to-r from-blue-500 to-cyan-500 text-white">
+                      <Button onClick={() => setShowBookingModal(true)} size="sm" className="bg-gradient-to-r from-blue-500 to-cyan-500 text-white">
                         {t.bookAppointment}
                       </Button>
                     </div>
@@ -459,11 +465,19 @@ export default function PatientPortal() {
             </div>
           </TabsContent>
 
+          {/* NEW: Calendar Tab */}
+          <TabsContent value="calendar">
+            <PatientAppointmentCalendar 
+              language={language}
+              onBookAppointment={() => setShowBookingModal(true)}
+            />
+          </TabsContent>
+
           {/* Appointments Tab */}
           <TabsContent value="appointments" className="space-y-6">
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-2xl font-bold text-gray-900">Mes Rendez-vous</h2>
-              <Button onClick={() => setShowBooking(true)} className="bg-gradient-to-r from-blue-500 to-cyan-500 text-white">
+              <Button onClick={() => setShowBookingModal(true)} className="bg-gradient-to-r from-blue-500 to-cyan-500 text-white">
                 <Calendar className="w-4 h-4 mr-2" />
                 {t.bookAppointment}
               </Button>
@@ -530,7 +544,7 @@ export default function PatientPortal() {
           </TabsContent>
 
           {/* Health Records Tab */}
-          <TabsContent value="healthRecords" className="space-y-6">
+          <TabsContent value="health" className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {/* Mood Journal */}
               <Card className="border-none shadow-xl hover:shadow-2xl transition-all cursor-pointer" onClick={() => window.location.href = '/MoodJournal'}>
@@ -665,10 +679,11 @@ export default function PatientPortal() {
         </Tabs>
       </div>
 
-      {showBooking && (
-        <AppointmentBookingModal
-          open={showBooking}
-          onClose={() => setShowBooking(false)}
+      {/* Enhanced Booking Modal */}
+      {showBookingModal && (
+        <EnhancedBookingModal
+          open={showBookingModal}
+          onClose={() => setShowBookingModal(false)}
           language={language}
         />
       )}
