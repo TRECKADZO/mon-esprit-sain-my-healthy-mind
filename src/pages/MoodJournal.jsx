@@ -33,7 +33,9 @@ const translations = {
     totalEntries: "Entrées totales",
     sleepHours: "Heures de sommeil",
     energyLevel: "Niveau d'énergie",
-    optional: "Optionnel"
+    optional: "Optionnel",
+    intensity: "Intensité",
+    notRecorded: "Non enregistré"
   },
   en: {
     title: "Mood Journal",
@@ -54,7 +56,32 @@ const translations = {
     totalEntries: "Total entries",
     sleepHours: "Sleep hours",
     energyLevel: "Energy level",
-    optional: "Optional"
+    optional: "Optional",
+    intensity: "Intensity",
+    notRecorded: "Not recorded"
+  }
+};
+
+const moodLabels = {
+  fr: {
+    joyful: "Joyeux",
+    happy: "Heureux",
+    calm: "Calme",
+    neutral: "Neutre",
+    anxious: "Anxieux",
+    sad: "Triste",
+    stressed: "Stressé",
+    angry: "En colère"
+  },
+  en: {
+    joyful: "Joyful",
+    happy: "Happy",
+    calm: "Calm",
+    neutral: "Neutral",
+    anxious: "Anxious",
+    sad: "Sad",
+    stressed: "Stressed",
+    angry: "Angry"
   }
 };
 
@@ -276,7 +303,7 @@ export default function MoodJournal() {
                 <div>
                   <p className="text-sm text-gray-600 mb-1">{t.today}</p>
                   <p className="text-2xl font-bold text-gray-900 capitalize">
-                    {todayEntry ? (language === "fr" ? moodLabels.fr[todayEntry.mood] : moodLabels.en[todayEntry.mood]) : "Non enregistré"}
+                    {todayEntry ? (language === "fr" ? moodLabels.fr[todayEntry.mood] : moodLabels.en[todayEntry.mood]) : t.notRecorded}
                   </p>
                   {todayEntry && (
                     <p className="text-sm text-gray-600 mt-1">

@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { format } from "date-fns";
 import { fr, enUS } from "date-fns/locale";
-import { Smile, Frown, Meh, Zap, CloudRain, Sun, Cloud, Pencil } from "lucide-react";
+import { Smile, Frown, Meh, Zap, CloudRain, Sun, Cloud, Pencil, Heart } from "lucide-react";
 import { motion } from "framer-motion";
 
 const translations = {
