@@ -4,27 +4,28 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Calendar, Heart, TrendingUp, ArrowLeft, Sparkles } from "lucide-react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Calendar, Heart, TrendingUp, ArrowLeft, Sparkles, Image as ImageIcon, Mic } from "lucide-react";
 import { format } from "date-fns";
 import { fr, enUS } from "date-fns/locale";
 import { motion } from "framer-motion";
 import MoodSelector from "../components/mood/MoodSelector";
 import IntensitySlider from "../components/mood/IntensitySlider";
-import MoodNotes from "../components/mood/MoodNotes";
 import MoodHistory from "../components/mood/MoodHistory";
+import MultiEmotionSelector from "../components/mood/MultiEmotionSelector";
+import DailySummary from "../components/mood/DailySummary";
+import MediaAttachments from "../components/mood/MediaAttachments";
+import EnhancedMoodNotes from "../components/mood/EnhancedMoodNotes";
 
 const translations = {
   fr: {
     title: "Journal d'humeur",
-    subtitle: "Suivez votre état émotionnel",
+    subtitle: "Suivez votre état émotionnel en détail",
     today: "Aujourd'hui",
     saveEntry: "Enregistrer",
     cancel: "Annuler",
-    history: "Historique",
-    analytics: "Analyses",
     newEntry: "Nouvelle entrée",
     editEntry: "Modifier l'entrée",
-    entrySaved: "Entrée enregistrée avec succès",
     viewAnalytics: "Voir les analyses",
     howAreYou: "Comment vous sentez-vous ?",
     recordToday: "Enregistrez votre humeur quotidienne pour suivre votre bien-être",
@@ -32,22 +33,26 @@ const translations = {
     editToday: "Modifier aujourd'hui",
     totalEntries: "Entrées totales",
     sleepHours: "Heures de sommeil",
+    sleepQuality: "Qualité du sommeil",
     energyLevel: "Niveau d'énergie",
     optional: "Optionnel",
     intensity: "Intensité",
-    notRecorded: "Non enregistré"
+    notRecorded: "Non enregistré",
+    primaryMood: "Humeur principale",
+    emotions: "Émotions détaillées",
+    dailySummary: "Résumé quotidien",
+    media: "Médias",
+    notesActivities: "Notes & Activités",
+    wellbeing: "Bien-être"
   },
   en: {
     title: "Mood Journal",
-    subtitle: "Track your emotional state",
+    subtitle: "Track your emotional state in detail",
     today: "Today",
     saveEntry: "Save",
     cancel: "Cancel",
-    history: "History",
-    analytics: "Analytics",
     newEntry: "New entry",
     editEntry: "Edit entry",
-    entrySaved: "Entry saved successfully",
     viewAnalytics: "View analytics",
     howAreYou: "How are you feeling?",
     recordToday: "Record your daily mood to track your wellbeing",
@@ -55,10 +60,17 @@ const translations = {
     editToday: "Edit today",
     totalEntries: "Total entries",
     sleepHours: "Sleep hours",
+    sleepQuality: "Sleep quality",
     energyLevel: "Energy level",
     optional: "Optional",
     intensity: "Intensity",
-    notRecorded: "Not recorded"
+    notRecorded: "Not recorded",
+    primaryMood: "Primary mood",
+    emotions: "Detailed emotions",
+    dailySummary: "Daily summary",
+    media: "Media",
+    notesActivities: "Notes & Activities",
+    wellbeing: "Wellbeing"
   }
 };
 
@@ -90,13 +102,20 @@ export default function MoodJournal() {
   const [user, setUser] = useState(null);
   const [currentEntry, setCurrentEntry] = useState({
     date: new Date().toISOString().split('T')[0],
-    mood: "neutral",
-    intensity: 5,
+    primary_mood: "neutral",
+    emotions: [],
+    overall_intensity: 5,
     activities: [],
+    custom_activity_tags: [],
     triggers: [],
+    custom_trigger_tags: [],
     notes: "",
     sleep_hours: 7,
-    energy_level: 5
+    sleep_quality: 5,
+    energy_level: 5,
+    images: [],
+    voice_notes: [],
+    daily_summary: {}
   });
   const [showForm, setShowForm] = useState(false);
   const [editingEntry, setEditingEntry] = useState(null);
@@ -154,13 +173,20 @@ export default function MoodJournal() {
   const resetEntry = () => {
     setCurrentEntry({
       date: new Date().toISOString().split('T')[0],
-      mood: "neutral",
-      intensity: 5,
+      primary_mood: "neutral",
+      emotions: [],
+      overall_intensity: 5,
       activities: [],
+      custom_activity_tags: [],
       triggers: [],
+      custom_trigger_tags: [],
       notes: "",
       sleep_hours: 7,
-      energy_level: 5
+      sleep_quality: 5,
+      energy_level: 5,
+      images: [],
+      voice_notes: [],
+      daily_summary: {}
     });
   };
 
@@ -170,7 +196,15 @@ export default function MoodJournal() {
 
   const handleEdit = (entry) => {
     setEditingEntry(entry);
-    setCurrentEntry(entry);
+    setCurrentEntry({
+      ...entry,
+      emotions: entry.emotions || [],
+      images: entry.images || [],
+      voice_notes: entry.voice_notes || [],
+      daily_summary: entry.daily_summary || {},
+      custom_activity_tags: entry.custom_activity_tags || [],
+      custom_trigger_tags: entry.custom_trigger_tags || []
+    });
     setShowForm(true);
   };
 
@@ -189,7 +223,7 @@ export default function MoodJournal() {
   if (showForm) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-pink-50 via-purple-50 to-blue-50 p-4 md:p-8">
-        <div className="max-w-3xl mx-auto">
+        <div className="max-w-5xl mx-auto">
           <Button
             variant="ghost"
             onClick={handleCancel}
@@ -208,60 +242,108 @@ export default function MoodJournal() {
                 {format(new Date(currentEntry.date), "EEEE d MMMM yyyy", { locale })}
               </p>
             </CardHeader>
-            <CardContent className="p-6 space-y-8">
-              <div>
-                <h3 className="text-lg font-bold text-gray-900 mb-4">Comment vous sentez-vous ?</h3>
-                <MoodSelector
-                  selectedMood={currentEntry.mood}
-                  onSelect={(mood) => handleFieldChange('mood', mood)}
-                  language={language}
-                />
-              </div>
+            <CardContent className="p-6">
+              <Tabs defaultValue="mood" className="space-y-6">
+                <TabsList className="grid w-full grid-cols-4 bg-gray-100">
+                  <TabsTrigger value="mood">{t.primaryMood}</TabsTrigger>
+                  <TabsTrigger value="emotions">{t.emotions}</TabsTrigger>
+                  <TabsTrigger value="notes">{t.notesActivities}</TabsTrigger>
+                  <TabsTrigger value="summary">{t.dailySummary}</TabsTrigger>
+                </TabsList>
 
-              <IntensitySlider
-                value={currentEntry.intensity}
-                onChange={(value) => handleFieldChange('intensity', value)}
-                language={language}
-                type="intensity"
-              />
+                <TabsContent value="mood" className="space-y-6">
+                  <div>
+                    <h3 className="text-lg font-bold text-gray-900 mb-4">{t.primaryMood}</h3>
+                    <MoodSelector
+                      selectedMood={currentEntry.primary_mood}
+                      onSelect={(mood) => handleFieldChange('primary_mood', mood)}
+                      language={language}
+                    />
+                  </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div>
-                  <label className="text-sm font-medium text-gray-700 mb-2 block">
-                    {t.sleepHours} <span className="text-gray-400">({t.optional})</span>
-                  </label>
-                  <Input
-                    type="number"
-                    step="0.5"
-                    min="0"
-                    max="12"
-                    value={currentEntry.sleep_hours || ""}
-                    onChange={(e) => handleFieldChange('sleep_hours', parseFloat(e.target.value))}
-                    placeholder="7"
-                    className="w-full"
-                  />
-                </div>
-
-                <div>
                   <IntensitySlider
-                    value={currentEntry.energy_level}
-                    onChange={(value) => handleFieldChange('energy_level', value)}
+                    value={currentEntry.overall_intensity}
+                    onChange={(value) => handleFieldChange('overall_intensity', value)}
                     language={language}
-                    type="energy_level"
+                    type="intensity"
                   />
-                </div>
-              </div>
 
-              <MoodNotes
-                notes={currentEntry.notes}
-                activities={currentEntry.activities}
-                triggers={currentEntry.triggers}
-                onChange={handleFieldChange}
-                language={language}
-                userEmail={user?.email}
-              />
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div>
+                      <label className="text-sm font-medium text-gray-700 mb-2 block">
+                        {t.sleepHours} <span className="text-gray-400">({t.optional})</span>
+                      </label>
+                      <Input
+                        type="number"
+                        step="0.5"
+                        min="0"
+                        max="12"
+                        value={currentEntry.sleep_hours || ""}
+                        onChange={(e) => handleFieldChange('sleep_hours', parseFloat(e.target.value))}
+                        placeholder="7"
+                      />
+                    </div>
 
-              <div className="flex gap-3 pt-6 border-t">
+                    <div>
+                      <IntensitySlider
+                        value={currentEntry.sleep_quality || 5}
+                        onChange={(value) => handleFieldChange('sleep_quality', value)}
+                        language={language}
+                        type="intensity"
+                      />
+                      <p className="text-xs text-gray-500 mt-1">{t.sleepQuality}</p>
+                    </div>
+
+                    <div>
+                      <IntensitySlider
+                        value={currentEntry.energy_level}
+                        onChange={(value) => handleFieldChange('energy_level', value)}
+                        language={language}
+                        type="energy_level"
+                      />
+                    </div>
+                  </div>
+
+                  <MediaAttachments
+                    images={currentEntry.images}
+                    voiceNotes={currentEntry.voice_notes}
+                    onImagesChange={(images) => handleFieldChange('images', images)}
+                    onVoiceNotesChange={(notes) => handleFieldChange('voice_notes', notes)}
+                    language={language}
+                  />
+                </TabsContent>
+
+                <TabsContent value="emotions">
+                  <MultiEmotionSelector
+                    selectedEmotions={currentEntry.emotions}
+                    onChange={(emotions) => handleFieldChange('emotions', emotions)}
+                    language={language}
+                  />
+                </TabsContent>
+
+                <TabsContent value="notes">
+                  <EnhancedMoodNotes
+                    notes={currentEntry.notes}
+                    activities={currentEntry.activities}
+                    triggers={currentEntry.triggers}
+                    customActivityTags={currentEntry.custom_activity_tags}
+                    customTriggerTags={currentEntry.custom_trigger_tags}
+                    onChange={handleFieldChange}
+                    language={language}
+                    userEmail={user?.email}
+                  />
+                </TabsContent>
+
+                <TabsContent value="summary">
+                  <DailySummary
+                    summary={currentEntry.daily_summary}
+                    onChange={(summary) => handleFieldChange('daily_summary', summary)}
+                    language={language}
+                  />
+                </TabsContent>
+              </Tabs>
+
+              <div className="flex gap-3 pt-6 border-t mt-6">
                 <Button
                   variant="outline"
                   onClick={handleCancel}
@@ -303,11 +385,11 @@ export default function MoodJournal() {
                 <div>
                   <p className="text-sm text-gray-600 mb-1">{t.today}</p>
                   <p className="text-2xl font-bold text-gray-900 capitalize">
-                    {todayEntry ? (language === "fr" ? moodLabels.fr[todayEntry.mood] : moodLabels.en[todayEntry.mood]) : t.notRecorded}
+                    {todayEntry ? (language === "fr" ? moodLabels.fr[todayEntry.primary_mood] : moodLabels.en[todayEntry.primary_mood]) : t.notRecorded}
                   </p>
-                  {todayEntry && (
-                    <p className="text-sm text-gray-600 mt-1">
-                      {t.intensity}: {todayEntry.intensity}/10
+                  {todayEntry && todayEntry.emotions && todayEntry.emotions.length > 0 && (
+                    <p className="text-xs text-gray-600 mt-1">
+                      +{todayEntry.emotions.length} émotions
                     </p>
                   )}
                 </div>
@@ -369,14 +451,14 @@ export default function MoodJournal() {
                 <h3 className="text-2xl font-bold text-gray-900 mb-2">
                   {t.howAreYou}
                 </h3>
-                <p className="text-gray-600 mb-6">
+                <p className="text-gray-600 mb-6 text-sm">
                   {t.recordToday}
                 </p>
                 <Button
                   onClick={() => setShowForm(true)}
                   className="w-full bg-gradient-to-r from-pink-500 to-purple-500 hover:opacity-90 text-white text-lg py-6"
                 >
-                  <Heart className="w-5 h-5 mr-2" />
+                  <Sparkles className="w-5 h-5 mr-2" />
                   {todayEntry ? t.editToday : t.recordNow}
                 </Button>
               </CardContent>
