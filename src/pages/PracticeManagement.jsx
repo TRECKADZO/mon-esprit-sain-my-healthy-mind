@@ -37,7 +37,8 @@ const translations = {
       minutes: "min"
     },
     accessDenied: "Accès restreint",
-    specialistsOnly: "Cette page est réservée aux spécialistes."
+    specialistsOnly: "Cette page est réservée aux spécialistes.",
+    loading: "Chargement des données..."
   },
   en: {
     title: "Practice Management",
@@ -56,7 +57,8 @@ const translations = {
       minutes: "min"
     },
     accessDenied: "Access Restricted",
-    specialistsOnly: "This page is for specialists only."
+    specialistsOnly: "This page is for specialists only.",
+    loading: "Loading data..."
   }
 };
 
@@ -70,6 +72,7 @@ export default function PracticeManagement() {
       try {
         const currentUser = await base44.auth.me();
         setUser(currentUser);
+        console.log("🔍 Current User:", currentUser);
       } catch (error) {
         console.error("Error loading user:", error);
       }
@@ -94,14 +97,22 @@ export default function PracticeManagement() {
     initialData: [],
   });
 
-  const { data: therapist } = useQuery({
+  const { data: therapist, isLoading: isLoadingTherapist } = useQuery({
     queryKey: ['therapist', user?.email],
     queryFn: async () => {
       if (!user?.email) return null;
+      
+      console.log("🔍 Fetching therapist for email:", user.email);
+      
+      // Try to find by created_by
       const therapists = await base44.entities.Therapist.filter({ created_by: user.email });
+      console.log("📋 Therapists found:", therapists);
+      
       return therapists[0] || null;
     },
     enabled: !!user?.email,
+    refetchOnMount: true,
+    refetchOnWindowFocus: false,
   });
 
   useEffect(() => {
@@ -112,7 +123,15 @@ export default function PracticeManagement() {
 
   const isSpecialist = user?.profile_type === 'specialist';
 
-  if (user && !isSpecialist) {
+  if (!user) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 p-8 flex items-center justify-center">
+        <p className="text-gray-600">{t.loading}</p>
+      </div>
+    );
+  }
+
+  if (!isSpecialist) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-red-50 via-orange-50 to-yellow-50 p-4 md:p-8">
         <div className="max-w-2xl mx-auto">
@@ -187,6 +206,9 @@ export default function PracticeManagement() {
     }
   ];
 
+  console.log("📊 Therapist data:", therapist);
+  console.log("📊 Is loading therapist:", isLoadingTherapist);
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 p-4 md:p-8">
       <div className="max-w-7xl mx-auto">
@@ -254,11 +276,19 @@ export default function PracticeManagement() {
           </TabsList>
 
           <TabsContent value="profile">
-            <ProfileManagement 
-              therapist={therapist}
-              user={user}
-              language={language}
-            />
+            {isLoadingTherapist ? (
+              <Card className="border-none shadow-xl">
+                <CardContent className="p-12 text-center">
+                  <p className="text-gray-500">{t.loading}</p>
+                </CardContent>
+              </Card>
+            ) : (
+              <ProfileManagement 
+                therapist={therapist}
+                user={user}
+                language={language}
+              />
+            )}
           </TabsContent>
 
           <TabsContent value="appointments">
