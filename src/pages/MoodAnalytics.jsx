@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect, useMemo } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
@@ -190,7 +189,6 @@ export default function MoodAnalytics() {
   const locale = language === "fr" ? fr : enUS;
   const isPatient = user?.profile_type === 'patient';
 
-  // Filtrer les entrées selon la période
   const moodEntries = useMemo(() => {
     if (timeRange === "all") return allMoodEntries;
     const days = parseInt(timeRange);
@@ -200,7 +198,6 @@ export default function MoodAnalytics() {
 
   const hasEnoughData = moodEntries.length >= 7;
 
-  // Calcul de la série actuelle
   const currentStreak = useMemo(() => {
     if (moodEntries.length === 0) return 0;
     let streak = 0;
@@ -218,23 +215,21 @@ export default function MoodAnalytics() {
     return streak;
   }, [moodEntries]);
 
-  // Données pour le graphique d'évolution
   const evolutionData = useMemo(() => {
     return moodEntries.map(entry => ({
       date: format(new Date(entry.date), 'dd/MM', { locale }),
       fullDate: entry.date,
-      mood: t.moodLabels[entry.mood],
-      value: moodValues[entry.mood],
-      intensity: entry.intensity,
+      mood: t.moodLabels[entry.primary_mood],
+      value: moodValues[entry.primary_mood],
+      intensity: entry.overall_intensity,
       energy: entry.energy_level
     })).reverse();
   }, [moodEntries, language]);
 
-  // Distribution des humeurs
   const moodDistribution = useMemo(() => {
     const dist = {};
     moodEntries.forEach(entry => {
-      dist[entry.mood] = (dist[entry.mood] || 0) + 1;
+      dist[entry.primary_mood] = (dist[entry.primary_mood] || 0) + 1;
     });
     return Object.entries(dist).map(([mood, count]) => ({
       name: t.moodLabels[mood],
@@ -243,19 +238,18 @@ export default function MoodAnalytics() {
     }));
   }, [moodEntries, language]);
 
-  // Schéma hebdomadaire
   const weeklyPattern = useMemo(() => {
     const days = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
     const pattern = {};
     
     moodEntries.forEach(entry => {
       const dayOfWeek = new Date(entry.date).getDay();
-      const dayName = days[(dayOfWeek + 6) % 7]; // Adjust to start with Monday
+      const dayName = days[(dayOfWeek + 6) % 7];
       if (!pattern[dayName]) {
         pattern[dayName] = { count: 0, totalValue: 0 };
       }
       pattern[dayName].count++;
-      pattern[dayName].totalValue += moodValues[entry.mood];
+      pattern[dayName].totalValue += moodValues[entry.primary_mood];
     });
 
     return days.map(day => ({
@@ -265,20 +259,18 @@ export default function MoodAnalytics() {
     }));
   }, [moodEntries]);
 
-  // Corrélation sommeil
   const sleepCorrelation = useMemo(() => {
     const data = moodEntries
       .filter(e => e.sleep_hours)
       .map(entry => ({
         sleep: entry.sleep_hours,
-        mood: moodValues[entry.mood],
-        intensity: entry.intensity
+        mood: moodValues[entry.primary_mood],
+        intensity: entry.overall_intensity
       }));
     
     return data;
   }, [moodEntries]);
 
-  // Analyse des activités
   const activityAnalysis = useMemo(() => {
     const activityImpact = {};
     
@@ -289,7 +281,7 @@ export default function MoodAnalytics() {
             activityImpact[activity] = { count: 0, totalValue: 0 };
           }
           activityImpact[activity].count++;
-          activityImpact[activity].totalValue += moodValues[entry.mood];
+          activityImpact[activity].totalValue += moodValues[entry.primary_mood];
         });
       }
     });
@@ -304,7 +296,6 @@ export default function MoodAnalytics() {
       .slice(0, 10);
   }, [moodEntries]);
 
-  // Analyse des déclencheurs
   const triggerAnalysis = useMemo(() => {
     const triggerImpact = {};
     
@@ -315,7 +306,7 @@ export default function MoodAnalytics() {
             triggerImpact[trigger] = { count: 0, totalValue: 0 };
           }
           triggerImpact[trigger].count++;
-          triggerImpact[trigger].totalValue += moodValues[entry.mood];
+          triggerImpact[trigger].totalValue += moodValues[entry.primary_mood];
         });
       }
     });
@@ -330,10 +321,9 @@ export default function MoodAnalytics() {
       .slice(0, 10);
   }, [moodEntries]);
 
-  // Calcul humeur moyenne
   const avgMoodValue = useMemo(() => {
     if (moodEntries.length === 0) return 0;
-    const total = moodEntries.reduce((sum, entry) => sum + moodValues[entry.mood], 0);
+    const total = moodEntries.reduce((sum, entry) => sum + moodValues[entry.primary_mood], 0);
     return (total / moodEntries.length).toFixed(1);
   }, [moodEntries]);
 
@@ -421,7 +411,6 @@ export default function MoodAnalytics() {
                 </div>
               </ScaleIn>
 
-              {/* Filtres de période */}
               <ScaleIn delay={0.1}>
                 <div className="flex gap-2">
                   {[
@@ -444,7 +433,6 @@ export default function MoodAnalytics() {
               </ScaleIn>
             </div>
 
-            {/* Stats Overview */}
             <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
               <ScaleIn delay={0.2}>
                 <Card className="border-none shadow-xl bg-gradient-to-br from-blue-50 to-cyan-50">
@@ -502,7 +490,7 @@ export default function MoodAnalytics() {
                         <Calendar className="w-7 h-7 text-white" />
                       </div>
                       <div>
-                        <p className="text-3xl font-bold text-gray-900">{Math.round((currentStreak / timeRange) * 100)}%</p>
+                        <p className="text-3xl font-bold text-gray-900">{Math.round((currentStreak / parseInt(timeRange)) * 100)}%</p>
                         <p className="text-sm text-gray-600">Régularité</p>
                       </div>
                     </div>
@@ -511,9 +499,7 @@ export default function MoodAnalytics() {
               </ScaleIn>
             </div>
 
-            {/* Graphiques principaux */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-              {/* Évolution de l'humeur */}
               <ScaleIn delay={0.6}>
                 <Card className="border-none shadow-xl">
                   <CardHeader>
@@ -549,7 +535,6 @@ export default function MoodAnalytics() {
                 </Card>
               </ScaleIn>
 
-              {/* Répartition des humeurs */}
               <ScaleIn delay={0.7}>
                 <Card className="border-none shadow-xl">
                   <CardHeader>
@@ -583,7 +568,6 @@ export default function MoodAnalytics() {
               </ScaleIn>
             </div>
 
-            {/* Schéma hebdomadaire */}
             <ScaleIn delay={0.8}>
               <Card className="border-none shadow-xl mb-8">
                 <CardHeader>
@@ -608,14 +592,12 @@ export default function MoodAnalytics() {
                       />
                       <Bar dataKey="avgMood" fill="#8B5CF6" radius={[8, 8, 0, 0]} />
                     </BarChart>
-                  </CardContent>
-                </Card>
-              </ScaleIn>
+                  </ResponsiveContainer>
+                </CardContent>
+              </Card>
             </ScaleIn>
 
-            {/* Corrélations */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-              {/* Corrélation sommeil */}
               <ScaleIn delay={0.9}>
                 <Card className="border-none shadow-xl">
                   <CardHeader>
@@ -638,7 +620,6 @@ export default function MoodAnalytics() {
                 </Card>
               </ScaleIn>
 
-              {/* Activités positives */}
               <ScaleIn delay={1.0}>
                 <Card className="border-none shadow-xl">
                   <CardHeader>
@@ -679,7 +660,6 @@ export default function MoodAnalytics() {
               </ScaleIn>
             </div>
 
-            {/* Déclencheurs négatifs */}
             <ScaleIn delay={1.1}>
               <Card className="border-none shadow-xl">
                 <CardHeader>
