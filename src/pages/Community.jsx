@@ -24,19 +24,25 @@ import {
   AlertTriangle,
   CheckCircle,
   Loader2,
-  Mic // Added Mic icon
+  Mic
 } from "lucide-react";
 import VoiceCommentRecorder from "../components/community/VoiceCommentRecorder";
 import VoiceCommentPlayer from "../components/community/VoiceCommentPlayer";
-import VoicePostRecorder from "../components/community/VoicePostRecorder"; // New import
-import VoiceMessagePlayer from "../components/community/VoiceMessagePlayer"; // New import
+import VoicePostRecorder from "../components/community/VoicePostRecorder";
+import VoiceMessagePlayer from "../components/community/VoiceMessagePlayer";
 import { motion } from "framer-motion";
 import { format } from "date-fns";
 import { fr, enUS } from "date-fns/locale";
 import ModerationTools from "../components/community/ModerationTools";
 import ReportDialog from "../components/community/ReportDialog";
 import { analyzeContent, createAutoModerationReport, getContentStatus } from "../components/community/ContentAnalyzer";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"; // New imports
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import PageTransition from "../components/ui/animations/PageTransition"; // New import
+import PullToRefresh from "../components/ui/PullToRefresh"; // New import
+import ScaleIn from "../components/ui/animations/ScaleIn"; // New import
+import ListItemTransition from "../components/ui/animations/ListItemTransition"; // New import
+import PressableCard from "../components/ui/PressableCard"; // New import
+import SlideInBottom from "../components/ui/animations/SlideInBottom"; // New import
 
 const translations = {
   fr: {
@@ -342,376 +348,393 @@ export default function Community() {
 
   if (selectedPost) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50 p-4 md:p-8">
-        <div className="max-w-4xl mx-auto">
-          <Button
-            variant="ghost"
-            onClick={() => setSelectedPost(null)}
-            className="mb-6"
-          >
-            <ArrowLeft className="w-4 h-4 mr-2" />
-            {t.cancel}
-          </Button>
+      <PageTransition variant="slideLeft">
+        <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50 p-4 md:p-8 safe-bottom">
+          <PullToRefresh onRefresh={async () => {
+            await queryClient.invalidateQueries({ queryKey: ['forumComments'] });
+          }}>
+            <div className="max-w-4xl mx-auto">
+              <Button
+                variant="ghost"
+                onClick={() => setSelectedPost(null)}
+                className="mb-6 active:scale-95"
+              >
+                <ArrowLeft className="w-4 h-4 mr-2" />
+                {t.cancel}
+              </Button>
 
-          <Card className="border-none shadow-xl mb-6">
-            <CardHeader>
-              <div className="flex items-start justify-between mb-4">
-                <div className="flex-1">
-                  <div className="flex items-center gap-2 mb-3 flex-wrap">
-                    <Badge className={`${categoryColors[selectedPost.category]} text-white`}>
-                      {t.categories[selectedPost.category]}
-                    </Badge>
-                    {selectedPost.is_pinned && (
-                      <Badge className="bg-yellow-100 text-yellow-800">
-                        <Pin className="w-3 h-3 mr-1" />
-                        Épinglé
-                      </Badge>
-                    )}
-                    {selectedPost.has_audio && (
-                      <Badge className="bg-purple-100 text-purple-800">
-                        <Mic className="w-3 h-3 mr-1" />
-                        Vocal
-                      </Badge>
-                    )}
-                    {selectedPost.status === 'under_review' && (
-                      <Badge className="bg-orange-100 text-orange-800">
-                        <AlertTriangle className="w-3 h-3 mr-1" />
-                        {t.contentFlagged}
-                      </Badge>
-                    )}
-                  </div>
-                  <CardTitle className="text-2xl md:text-3xl mb-2">{selectedPost.title}</CardTitle>
-                  <p className="text-sm text-gray-500">
-                    {selectedPost.author_display_name} • {format(new Date(selectedPost.created_date), "d MMMM yyyy 'à' HH:mm", { locale })}
-                  </p>
-                </div>
-                {user?.role === 'admin' && (
-                  <ModerationTools 
-                    post={selectedPost} 
-                    onModerate={(action, data) => moderatePostMutation.mutate({ postId: selectedPost.id, action, data })}
-                    language={language}
-                  />
-                )}
-              </div>
-            </CardHeader>
-            <CardContent>
-              {selectedPost.has_audio && selectedPost.audio_url && (
-                <div className="mb-6">
-                  <VoiceMessagePlayer
-                    audioUrl={selectedPost.audio_url}
-                    duration={selectedPost.audio_duration || 0}
-                    transcription={selectedPost.audio_transcription || selectedPost.content}
-                    language={language}
-                  />
-                </div>
-              )}
-              
-              {(!selectedPost.has_audio || selectedPost.audio_transcription) && (
-                <p className="text-gray-700 whitespace-pre-wrap mb-6">{selectedPost.content}</p>
-              )}
-              
-              <div className="flex items-center gap-4 pt-4 border-t">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => likePostMutation.mutate(selectedPost.id)}
-                  className="flex items-center gap-2"
-                >
-                  <Heart className={`w-4 h-4 ${selectedPost.likes > 0 ? 'fill-red-500 text-red-500' : ''}`} />
-                  <span>{selectedPost.likes || 0}</span>
-                </Button>
-                <span className="text-gray-400">•</span>
-                <span className="text-sm text-gray-500">
-                  {selectedPost.comment_count || 0} {t.comments}
-                </span>
-                <ReportDialog
-                  contentType="post"
-                  contentId={selectedPost.id}
-                  language={language}
-                />
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="border-none shadow-xl">
-            <CardHeader>
-              <CardTitle>{t.comments}</CardTitle>
-            </CardHeader>
-            <CardContent>
-              {!selectedPost.is_locked ? (
-                <div className="mb-6 space-y-4">
-                  <form onSubmit={handleTextCommentSubmit}>
-                    <div className="flex gap-3">
-                      <Input
-                        value={newComment}
-                        onChange={(e) => setNewComment(e.target.value)}
-                        placeholder={t.writeComment}
-                        disabled={isAnalyzing || uploadAudioMutation.isPending || createCommentMutation.isPending}
-                        className="flex-1"
-                      />
-                      <Button 
-                        type="submit" 
-                        disabled={!newComment.trim() || isAnalyzing || createCommentMutation.isPending}
-                        className="bg-gradient-to-r from-purple-500 to-pink-500 text-white"
-                      >
-                        {isAnalyzing ? (
-                          <>
-                            <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                            {t.analyzing}
-                          </>
-                        ) : (
-                          <>
-                            <Send className="w-4 h-4" />
-                          </>
+              <Card className="border-none shadow-xl mb-6">
+                <CardHeader>
+                  <div className="flex items-start justify-between mb-4">
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2 mb-3 flex-wrap">
+                        <Badge className={`${categoryColors[selectedPost.category]} text-white`}>
+                          {t.categories[selectedPost.category]}
+                        </Badge>
+                        {selectedPost.is_pinned && (
+                          <Badge className="bg-yellow-100 text-yellow-800">
+                            <Pin className="w-3 h-3 mr-1" />
+                            Épinglé
+                          </Badge>
                         )}
-                      </Button>
-                    </div>
-                  </form>
-                  
-                  <VoiceCommentRecorder
-                    onSend={handleCreateComment}
-                    language={language}
-                    disabled={isAnalyzing || createCommentMutation.isPending}
-                  />
-                </div>
-              ) : (
-                <div className="mb-6 p-4 bg-gray-100 rounded-lg flex items-center gap-2 text-gray-600">
-                  <Lock className="w-4 h-4" />
-                  Les commentaires sont verrouillés
-                </div>
-              )}
-
-              <div className="space-y-4">
-                {comments.map((comment, idx) => (
-                  <motion.div
-                    key={comment.id}
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: idx * 0.05 }}
-                    className="p-4 bg-gray-50 rounded-xl"
-                  >
-                    <div className="flex items-start justify-between mb-2">
-                      <div className="flex items-center gap-2">
-                        <p className="font-semibold text-gray-900">{comment.author_display_name}</p>
-                        {comment.has_audio && (
-                          <Badge className="bg-purple-100 text-purple-800 text-xs">
+                        {selectedPost.has_audio && (
+                          <Badge className="bg-purple-100 text-purple-800">
                             <Mic className="w-3 h-3 mr-1" />
                             Vocal
                           </Badge>
                         )}
-                        {comment.status === 'under_review' && (
-                          <Badge className="bg-orange-100 text-orange-800 text-xs">
-                            <AlertTriangle className="w-2 h-2 mr-1" />
-                            Révision
+                        {selectedPost.status === 'under_review' && (
+                          <Badge className="bg-orange-100 text-orange-800">
+                            <AlertTriangle className="w-3 h-3 mr-1" />
+                            {t.contentFlagged}
                           </Badge>
                         )}
                       </div>
-                      <p className="text-xs text-gray-500">
-                        {format(new Date(comment.created_date), "HH:mm", { locale })}
+                      <CardTitle className="text-2xl md:text-3xl mb-2">{selectedPost.title}</CardTitle>
+                      <p className="text-sm text-gray-500">
+                        {selectedPost.author_display_name} • {format(new Date(selectedPost.created_date), "d MMMM yyyy 'à' HH:mm", { locale })}
                       </p>
                     </div>
-                    
-                    {comment.has_audio && comment.audio_url ? (
-                      <div className="mb-3">
-                        <VoiceCommentPlayer 
-                          audioUrl={comment.audio_url}
-                          duration={comment.audio_duration || 0}
-                          compact={true}
-                        />
-                      </div>
-                    ) : null}
-                    
-                    <p className="text-gray-700">{comment.content}</p>
                     {user?.role === 'admin' && (
-                      <div className="mt-2 pt-2 border-t flex gap-2">
-                        <ReportDialog
-                          contentType="comment"
-                          contentId={comment.id}
-                          language={language}
-                          asButton
-                        />
-                      </div>
+                      <ModerationTools 
+                        post={selectedPost} 
+                        onModerate={(action, data) => moderatePostMutation.mutate({ postId: selectedPost.id, action, data })}
+                        language={language}
+                      />
                     )}
-                  </motion.div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
+                  </div>
+                </CardHeader>
+                <CardContent>
+                  {selectedPost.has_audio && selectedPost.audio_url && (
+                    <div className="mb-6">
+                      <VoiceMessagePlayer
+                        audioUrl={selectedPost.audio_url}
+                        duration={selectedPost.audio_duration || 0}
+                        transcription={selectedPost.audio_transcription || selectedPost.content}
+                        language={language}
+                      />
+                    </div>
+                  )}
+                  
+                  {(!selectedPost.has_audio || selectedPost.audio_transcription) && (
+                    <p className="text-gray-700 whitespace-pre-wrap mb-6">{selectedPost.content}</p>
+                  )}
+                  
+                  <div className="flex items-center gap-4 pt-4 border-t">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => likePostMutation.mutate(selectedPost.id)}
+                      className="flex items-center gap-2"
+                    >
+                      <Heart className={`w-4 h-4 ${selectedPost.likes > 0 ? 'fill-red-500 text-red-500' : ''}`} />
+                      <span>{selectedPost.likes || 0}</span>
+                    </Button>
+                    <span className="text-gray-400">•</span>
+                    <span className="text-sm text-gray-500">
+                      {selectedPost.comment_count || 0} {t.comments}
+                    </span>
+                    <ReportDialog
+                      contentType="post"
+                      contentId={selectedPost.id}
+                      language={language}
+                    />
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card className="border-none shadow-xl">
+                <CardHeader>
+                  <CardTitle>{t.comments}</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  {!selectedPost.is_locked ? (
+                    <div className="mb-6 space-y-4">
+                      <form onSubmit={handleTextCommentSubmit}>
+                        <div className="flex gap-3">
+                          <Input
+                            value={newComment}
+                            onChange={(e) => setNewComment(e.target.value)}
+                            placeholder={t.writeComment}
+                            disabled={isAnalyzing || uploadAudioMutation.isPending || createCommentMutation.isPending}
+                            className="flex-1"
+                          />
+                          <Button 
+                            type="submit" 
+                            disabled={!newComment.trim() || isAnalyzing || createCommentMutation.isPending}
+                            className="bg-gradient-to-r from-purple-500 to-pink-500 text-white"
+                          >
+                            {isAnalyzing ? (
+                              <>
+                                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                                {t.analyzing}
+                              </>
+                            ) : (
+                              <>
+                                <Send className="w-4 h-4" />
+                              </>
+                            )}
+                          </Button>
+                        </div>
+                      </form>
+                      
+                      <VoiceCommentRecorder
+                        onSend={handleCreateComment}
+                        language={language}
+                        disabled={isAnalyzing || createCommentMutation.isPending}
+                      />
+                    </div>
+                  ) : (
+                    <div className="mb-6 p-4 bg-gray-100 rounded-lg flex items-center gap-2 text-gray-600">
+                      <Lock className="w-4 h-4" />
+                      Les commentaires sont verrouillés
+                    </div>
+                  )}
+
+                  <div className="space-y-4">
+                    {comments.map((comment, idx) => (
+                      <motion.div
+                        key={comment.id}
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: idx * 0.05 }}
+                        className="p-4 bg-gray-50 rounded-xl"
+                      >
+                        <div className="flex items-start justify-between mb-2">
+                          <div className="flex items-center gap-2">
+                            <p className="font-semibold text-gray-900">{comment.author_display_name}</p>
+                            {comment.has_audio && (
+                              <Badge className="bg-purple-100 text-purple-800 text-xs">
+                                <Mic className="w-3 h-3 mr-1" />
+                                Vocal
+                              </Badge>
+                            )}
+                            {comment.status === 'under_review' && (
+                              <Badge className="bg-orange-100 text-orange-800 text-xs">
+                                <AlertTriangle className="w-2 h-2 mr-1" />
+                                Révision
+                              </Badge>
+                            )}
+                          </div>
+                          <p className="text-xs text-gray-500">
+                            {format(new Date(comment.created_date), "HH:mm", { locale })}
+                          </p>
+                        </div>
+                        
+                        {comment.has_audio && comment.audio_url ? (
+                          <div className="mb-3">
+                            <VoiceCommentPlayer 
+                              audioUrl={comment.audio_url}
+                              duration={comment.audio_duration || 0}
+                              compact={true}
+                            />
+                          </div>
+                        ) : null}
+                        
+                        <p className="text-gray-700">{comment.content}</p>
+                        {user?.role === 'admin' && (
+                          <div className="mt-2 pt-2 border-t flex gap-2">
+                            <ReportDialog
+                              contentType="comment"
+                              contentId={comment.id}
+                              language={language}
+                              asButton
+                            />
+                          </div>
+                        )}
+                      </motion.div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          </PullToRefresh>
         </div>
-      </div>
+      </PageTransition>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50 p-4 md:p-8">
-      <div className="max-w-7xl mx-auto">
-        <div className="mb-8 flex items-center justify-between">
-          <div>
-            <h1 className="text-4xl md:text-5xl font-bold text-gray-900 flex items-center gap-3">
-              <MessageCircle className="w-10 h-10 text-purple-500" />
-              {t.title}
-            </h1>
-            <p className="text-lg text-gray-600">{t.subtitle}</p>
-          </div>
-          <Button
-            onClick={() => setShowNewPost(true)}
-            className="bg-gradient-to-r from-purple-500 to-pink-500 hover:opacity-90 text-white"
-          >
-            <Plus className="w-5 h-5 mr-2" />
-            {t.newDiscussion}
-          </Button>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div className="lg:col-span-2 space-y-6">
-            <Card className="border-none shadow-lg">
-              <CardContent className="p-4">
-                <div className="flex gap-2 overflow-x-auto pb-2">
-                  <Button
-                    variant={selectedCategory === "all" ? "default" : "outline"}
-                    size="sm"
-                    onClick={() => setSelectedCategory("all")}
-                  >
-                    {t.all}
-                  </Button>
-                  {Object.keys(t.categories).map((cat) => (
-                    <Button
-                      key={cat}
-                      variant={selectedCategory === cat ? "default" : "outline"}
-                      size="sm"
-                      onClick={() => setSelectedCategory(cat)}
-                      className="whitespace-nowrap"
-                    >
-                      {t.categories[cat]}
-                    </Button>
-                  ))}
+    <PageTransition variant="fade">
+      <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50 p-4 md:p-8 pb-24 safe-bottom">
+        <PullToRefresh onRefresh={async () => {
+          await queryClient.invalidateQueries({ queryKey: ['forumPosts'] });
+        }}>
+          <div className="max-w-7xl mx-auto">
+            <ScaleIn>
+              <div className="mb-8 flex items-center justify-between">
+                <div>
+                  <h1 className="text-4xl md:text-5xl font-bold text-gray-900 flex items-center gap-3">
+                    <MessageCircle className="w-10 h-10 text-purple-500" />
+                    {t.title}
+                  </h1>
+                  <p className="text-lg text-gray-600">{t.subtitle}</p>
                 </div>
-              </CardContent>
-            </Card>
+                <Button
+                  onClick={() => setShowNewPost(true)}
+                  className="bg-gradient-to-r from-purple-500 to-pink-500 hover:opacity-90 text-white active:scale-95"
+                >
+                  <Plus className="w-5 h-5 mr-2" />
+                  {t.newDiscussion}
+                </Button>
+              </div>
+            </ScaleIn>
 
-            {filteredPosts.length === 0 ? (
-              <Card className="border-none shadow-xl">
-                <CardContent className="p-12 text-center">
-                  <MessageCircle className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-                  <p className="text-gray-400 text-lg mb-4">{t.noDiscussions}</p>
-                  <Button
-                    onClick={() => setShowNewPost(true)}
-                    className="bg-gradient-to-r from-purple-500 to-pink-500 text-white"
-                  >
-                    {t.startFirst}
-                  </Button>
-                </CardContent>
-              </Card>
-            ) : (
-              <div className="space-y-4">
-                {filteredPosts.map((post, idx) => (
-                  <motion.div
-                    key={post.id}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: idx * 0.05 }}
-                  >
-                    <Card 
-                      className="border-none shadow-lg hover:shadow-xl transition-shadow cursor-pointer"
-                      onClick={() => setSelectedPost(post)}
-                    >
-                      <CardContent className="p-6">
-                        <div className="flex items-start justify-between mb-3">
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <Badge className={`${categoryColors[post.category]} text-white`}>
-                              {t.categories[post.category]}
-                            </Badge>
-                            {post.is_pinned && (
-                              <Badge className="bg-yellow-100 text-yellow-800">
-                                <Pin className="w-3 h-3 mr-1" />
-                              </Badge>
-                            )}
-                            {post.has_audio && (
-                              <Badge className="bg-purple-100 text-purple-800">
-                                <Mic className="w-3 h-3 mr-1" />
-                              </Badge>
-                            )}
-                            {post.is_locked && (
-                              <Badge className="bg-gray-100 text-gray-800">
-                                <Lock className="w-3 h-3 mr-1" />
-                              </Badge>
-                            )}
-                            {post.status === 'under_review' && (
-                              <Badge className="bg-orange-100 text-orange-800">
-                                <AlertTriangle className="w-3 h-3 mr-1" />
-                                IA
-                              </Badge>
-                            )}
-                          </div>
-                          {user?.role === 'admin' && (
-                            <div onClick={(e) => e.stopPropagation()}>
-                              <ModerationTools 
-                                post={post}
-                                onModerate={(action, data) => moderatePostMutation.mutate({ postId: post.id, action, data })}
-                                language={language}
-                              />
-                            </div>
-                          )}
-                        </div>
-                        <h3 className="font-bold text-xl text-gray-900 mb-2">{post.title}</h3>
-                        <p className="text-gray-600 line-clamp-2 mb-4">{post.content}</p>
-                        <div className="flex items-center gap-4 text-sm text-gray-500">
-                          <span>{post.author_display_name}</span>
-                          <span>•</span>
-                          <span>{format(new Date(post.created_date), "d MMM", { locale })}</span>
-                          <span>•</span>
-                          <div className="flex items-center gap-1">
-                            <Heart className="w-4 h-4" />
-                            {post.likes || 0}
-                          </div>
-                          <div className="flex items-center gap-1">
-                            <MessageCircle className="w-4 h-4" />
-                            {post.comment_count || 0}
-                          </div>
-                        </div>
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <div className="lg:col-span-2 space-y-6">
+                <ScaleIn delay={0.1}>
+                  <Card className="border-none shadow-lg overflow-hidden">
+                    <CardContent className="p-4">
+                      <div className="flex gap-2 overflow-x-auto pb-2 no-scrollbar">
+                        <Button
+                          variant={selectedCategory === "all" ? "default" : "outline"}
+                          size="sm"
+                          onClick={() => setSelectedCategory("all")}
+                          className="active:scale-95 flex-shrink-0"
+                        >
+                          {t.all}
+                        </Button>
+                        {Object.keys(t.categories).map((cat) => (
+                          <Button
+                            key={cat}
+                            variant={selectedCategory === cat ? "default" : "outline"}
+                            size="sm"
+                            onClick={() => setSelectedCategory(cat)}
+                            className="whitespace-nowrap active:scale-95 flex-shrink-0"
+                          >
+                            {t.categories[cat]}
+                          </Button>
+                        ))}
+                      </div>
+                    </CardContent>
+                  </Card>
+                </ScaleIn>
+
+                {filteredPosts.length === 0 ? (
+                  <ScaleIn delay={0.2}>
+                    <Card className="border-none shadow-xl overflow-hidden">
+                      <CardContent className="p-12 text-center empty-state">
+                        <MessageCircle className="w-16 h-16 text-gray-300 mx-auto mb-4" />
+                        <p className="text-gray-400 text-lg mb-4">{t.noDiscussions}</p>
+                        <Button
+                          onClick={() => setShowNewPost(true)}
+                          className="bg-gradient-to-r from-purple-500 to-pink-500 text-white active:scale-95"
+                        >
+                          {t.startFirst}
+                        </Button>
                       </CardContent>
                     </Card>
-                  </motion.div>
-                ))}
+                  </ScaleIn>
+                ) : (
+                  <div className="space-y-4 momentum-scroll">
+                    {filteredPosts.map((post, idx) => (
+                      <ListItemTransition key={post.id} index={idx}>
+                        <PressableCard onPress={() => setSelectedPost(post)}>
+                          <Card 
+                            className="border-none shadow-lg hover:shadow-xl transition-all card-pressable overflow-hidden"
+                          >
+                            <CardContent className="p-6">
+                              <div className="flex items-start justify-between mb-3">
+                                <div className="flex items-center gap-2 flex-wrap">
+                                  <Badge className={`${categoryColors[post.category]} text-white`}>
+                                    {t.categories[post.category]}
+                                  </Badge>
+                                  {post.is_pinned && (
+                                    <Badge className="bg-yellow-100 text-yellow-800">
+                                      <Pin className="w-3 h-3 mr-1" />
+                                    </Badge>
+                                  )}
+                                  {post.has_audio && (
+                                    <Badge className="bg-purple-100 text-purple-800">
+                                      <Mic className="w-3 h-3 mr-1" />
+                                    </Badge>
+                                  )}
+                                  {post.is_locked && (
+                                    <Badge className="bg-gray-100 text-gray-800">
+                                      <Lock className="w-3 h-3 mr-1" />
+                                    </Badge>
+                                  )}
+                                  {post.status === 'under_review' && (
+                                    <Badge className="bg-orange-100 text-orange-800">
+                                      <AlertTriangle className="w-3 h-3 mr-1" />
+                                      IA
+                                    </Badge>
+                                  )}
+                                </div>
+                                {user?.role === 'admin' && (
+                                  <div onClick={(e) => e.stopPropagation()}>
+                                    <ModerationTools 
+                                      post={post}
+                                      onModerate={(action, data) => moderatePostMutation.mutate({ postId: post.id, action, data })}
+                                      language={language}
+                                    />
+                                  </div>
+                                )}
+                              </div>
+                              <h3 className="font-bold text-xl text-gray-900 mb-2">{post.title}</h3>
+                              <p className="text-gray-600 line-clamp-2 mb-4">{post.content}</p>
+                              <div className="flex items-center gap-4 text-sm text-gray-500">
+                                <span>{post.author_display_name}</span>
+                                <span>•</span>
+                                <span>{format(new Date(post.created_date), "d MMM", { locale })}</span>
+                                <span>•</span>
+                                <div className="flex items-center gap-1">
+                                  <Heart className="w-4 h-4" />
+                                  {post.likes || 0}
+                                </div>
+                                <div className="flex items-center gap-1">
+                                  <MessageCircle className="w-4 h-4" />
+                                  {post.comment_count || 0}
+                                </div>
+                              </div>
+                            </CardContent>
+                          </Card>
+                        </PressableCard>
+                      </ListItemTransition>
+                    ))}
+                  </div>
+                )}
               </div>
-            )}
-          </div>
 
-          <div className="space-y-6">
-            <Card className="border-none shadow-lg">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Shield className="w-5 h-5 text-blue-500" />
-                  Règles de la communauté
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <ul className="space-y-3 text-sm text-gray-700">
-                  <li className="flex items-start gap-2">
-                    <CheckCircle className="w-4 h-4 text-green-500 flex-shrink-0 mt-0.5" />
-                    <span>Soyez respectueux et bienveillant</span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <CheckCircle className="w-4 h-4 text-green-500 flex-shrink-0 mt-0.5" />
-                    <span>Protégez votre vie privée</span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <CheckCircle className="w-4 h-4 text-green-500 flex-shrink-0 mt-0.5" />
-                    <span>Pas de conseils médicaux</span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <CheckCircle className="w-4 h-4 text-green-500 flex-shrink-0 mt-0.5" />
-                    <span>Signalez les contenus inappropriés</span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <Shield className="w-4 h-4 text-blue-500 flex-shrink-0 mt-0.5" />
-                    <span><strong>🤖 Modération IA:</strong> Tous les posts sont analysés automatiquement</span>
-                  </li>
-                </ul>
-              </CardContent>
-            </Card>
+              <div className="space-y-6">
+                <SlideInBottom delay={0.3}>
+                  <Card className="border-none shadow-lg overflow-hidden">
+                    <CardHeader>
+                      <CardTitle className="flex items-center gap-2">
+                        <Shield className="w-5 h-5 text-blue-500" />
+                        Règles de la communauté
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <ul className="space-y-3 text-sm text-gray-700">
+                        <li className="flex items-start gap-2">
+                          <CheckCircle className="w-4 h-4 text-green-500 flex-shrink-0 mt-0.5" />
+                          <span>Soyez respectueux et bienveillant</span>
+                        </li>
+                        <li className="flex items-start gap-2">
+                          <CheckCircle className="w-4 h-4 text-green-500 flex-shrink-0 mt-0.5" />
+                          <span>Protégez votre vie privée</span>
+                        </li>
+                        <li className="flex items-start gap-2">
+                          <CheckCircle className="w-4 h-4 text-green-500 flex-shrink-0 mt-0.5" />
+                          <span>Pas de conseils médicaux</span>
+                        </li>
+                        <li className="flex items-start gap-2">
+                          <CheckCircle className="w-4 h-4 text-green-500 flex-shrink-0 mt-0.5" />
+                          <span>Signalez les contenus inappropriés</span>
+                        </li>
+                        <li className="flex items-start gap-2">
+                          <Shield className="w-4 h-4 text-blue-500 flex-shrink-0 mt-0.5" />
+                          <span><strong>🤖 Modération IA:</strong> Tous les posts sont analysés automatiquement</span>
+                        </li>
+                      </ul>
+                    </CardContent>
+                  </Card>
+                </SlideInBottom>
+              </div>
+            </div>
           </div>
-        </div>
+        </PullToRefresh>
       </div>
 
       {showNewPost && (
@@ -865,6 +888,6 @@ export default function Community() {
           </motion.div>
         </div>
       )}
-    </div>
+    </PageTransition>
   );
 }

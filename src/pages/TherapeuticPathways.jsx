@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -12,6 +13,121 @@ import {
   Award, Calendar
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+
+// --- Custom Components (PLACEHOLDERS for full functionality as requested) ---
+// These components provide animations and interactivity as implied by the outline.
+// A real application would likely have these defined in separate files.
+
+/**
+ * PageTransition component for animating page entries and exits.
+ * Uses framer-motion for smooth transitions.
+ * @param {object} props - Component props.
+ * @param {React.ReactNode} props.children - The content to be animated.
+ * @param {'fade' | 'slideUp'} [props.variant='fade'] - The type of animation.
+ */
+const PageTransition = ({ children, variant = "fade" }) => {
+  const variants = {
+    fade: {
+      initial: { opacity: 0 },
+      animate: { opacity: 1 },
+      exit: { opacity: 0 }
+    },
+    slideUp: {
+      initial: { opacity: 0, y: 20 },
+      animate: { opacity: 1, y: 0 },
+      exit: { opacity: 0, y: 20 }
+    }
+  };
+  return (
+    <AnimatePresence mode="wait">
+      <motion.div
+        initial="initial"
+        animate="animate"
+        exit="exit"
+        variants={variants[variant]}
+        transition={{ duration: 0.3 }}
+        className="h-full w-full"
+      >
+        {children}
+      </motion.div>
+    </AnimatePresence>
+  );
+};
+
+/**
+ * PullToRefresh component. This is a simplified placeholder.
+ * A real pull-to-refresh would involve touch/scroll listeners and state management for refresh indicators.
+ * For the purpose of providing a functional file, it just renders children and passes the onRefresh prop.
+ * @param {object} props - Component props.
+ * @param {React.ReactNode} props.children - The content to be wrapped.
+ * @param {function} props.onRefresh - Function to call when refresh is triggered.
+ */
+const PullToRefresh = ({ children, onRefresh }) => {
+  // In a real implementation, you'd add touch/scroll event listeners
+  // to detect a "pull down" gesture and trigger `onRefresh`.
+  // For this placeholder, it just renders children.
+  return (
+    <div className="relative">
+      {children}
+      {/* Example: <button onClick={onRefresh}>Manual Refresh (for placeholder)</button> */}
+    </div>
+  );
+};
+
+/**
+ * ScaleIn component for animating elements to scale into view.
+ * @param {object} props - Component props.
+ * @param {React.ReactNode} props.children - The content to be animated.
+ * @param {number} [props.delay=0] - Delay before the animation starts.
+ */
+const ScaleIn = ({ children, delay = 0 }) => {
+  return (
+    <motion.div
+      initial={{ opacity: 0, scale: 0.95 }}
+      animate={{ opacity: 1, scale: 1 }}
+      transition={{ duration: 0.4, delay: delay, ease: "easeOut" }}
+    >
+      {children}
+    </motion.div>
+  );
+};
+
+/**
+ * ListItemTransition component for animating list items.
+ * @param {object} props - Component props.
+ * @param {React.ReactNode} props.children - The list item content.
+ * @param {number} props.index - The index of the item for staggered animations.
+ */
+const ListItemTransition = ({ children, index }) => {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: index * 0.08 + 0.3, duration: 0.4, ease: "easeOut" }}
+    >
+      {children}
+    </motion.div>
+  );
+};
+
+/**
+ * PressableCard component for adding press animations and an onClick handler to cards.
+ * @param {object} props - Component props.
+ * @param {React.ReactNode} props.children - The card content.
+ * @param {function} props.onPress - Function to call on press/click.
+ */
+const PressableCard = ({ children, onPress }) => {
+  return (
+    <motion.div
+      whileTap={{ scale: 0.98 }}
+      onClick={onPress}
+      className="cursor-pointer"
+    >
+      {children}
+    </motion.div>
+  );
+};
+// --- End Custom Components ---
 
 const translations = {
   fr: {
@@ -287,6 +403,10 @@ export default function TherapeuticPathways() {
     }
   });
 
+  const handleRefresh = async () => {
+    await queryClient.invalidateQueries({ queryKey: ['therapeuticPathways'] });
+  };
+
   const getStatusColor = (status) => {
     switch(status) {
       case 'completed': return 'bg-green-100 text-green-700';
@@ -323,236 +443,245 @@ export default function TherapeuticPathways() {
     const Icon = pathway.icon;
     
     return (
-      <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50 p-4 md:p-8">
-        <div className="max-w-5xl mx-auto">
-          <Button
-            variant="ghost"
-            onClick={() => setSelectedPathway(null)}
-            className="mb-6"
-          >
-            <ArrowLeft className="w-4 h-4 mr-2" />
-            Retour
-          </Button>
+      <PageTransition variant="slideUp">
+        <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50 p-4 md:p-8 safe-bottom">
+          <div className="max-w-5xl mx-auto">
+            <Button
+              variant="ghost"
+              onClick={() => setSelectedPathway(null)}
+              className="mb-6 active:scale-95"
+            >
+              <ArrowLeft className="w-4 h-4 mr-2" />
+              Retour
+            </Button>
 
-          <Card className="border-none shadow-2xl overflow-hidden">
-            <div className={`bg-gradient-to-r ${pathway.gradient} p-8 text-white`}>
-              <div className="flex items-start gap-4 mb-4">
-                <div className="w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center backdrop-blur-sm">
-                  <Icon className="w-8 h-8 text-white" />
+            <Card className="border-none shadow-2xl overflow-hidden">
+              <div className={`bg-gradient-to-r ${pathway.gradient} p-8 text-white`}>
+                <div className="flex items-start gap-4 mb-4">
+                  <div className="w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center backdrop-blur-sm">
+                    <Icon className="w-8 h-8 text-white" />
+                  </div>
+                  <div className="flex-1">
+                    <h1 className="text-3xl font-bold mb-2">
+                      {language === "fr" ? pathway.title_fr : pathway.title_en}
+                    </h1>
+                    <p className="text-white/90 text-lg">
+                      {language === "fr" ? pathway.description_fr : pathway.description_en}
+                    </p>
+                  </div>
                 </div>
-                <div className="flex-1">
-                  <h1 className="text-3xl font-bold mb-2">
-                    {language === "fr" ? pathway.title_fr : pathway.title_en}
-                  </h1>
-                  <p className="text-white/90 text-lg">
-                    {language === "fr" ? pathway.description_fr : pathway.description_en}
-                  </p>
+
+                <div className="flex flex-wrap gap-3">
+                  <Badge className="bg-white/20 text-white border-white/30">
+                    <Clock className="w-3 h-3 mr-1" />
+                    {pathway.duration_weeks} {t.weeks}
+                  </Badge>
+                  <Badge className="bg-white/20 text-white border-white/30">
+                    <BookOpen className="w-3 h-3 mr-1" />
+                    {pathway.total_modules} {t.modules}
+                  </Badge>
+                  <Badge className="bg-white/20 text-white border-white/30">
+                    <Dumbbell className="w-3 h-3 mr-1" />
+                    {pathway.total_exercises} {t.exercises}
+                  </Badge>
+                  <Badge className="bg-white/20 text-white border-white/30">
+                    {t.difficulty[pathway.difficulty]}
+                  </Badge>
                 </div>
               </div>
 
-              <div className="flex flex-wrap gap-3">
-                <Badge className="bg-white/20 text-white border-white/30">
-                  <Clock className="w-3 h-3 mr-1" />
-                  {pathway.duration_weeks} {t.weeks}
-                </Badge>
-                <Badge className="bg-white/20 text-white border-white/30">
-                  <BookOpen className="w-3 h-3 mr-1" />
-                  {pathway.total_modules} {t.modules}
-                </Badge>
-                <Badge className="bg-white/20 text-white border-white/30">
-                  <Dumbbell className="w-3 h-3 mr-1" />
-                  {pathway.total_exercises} {t.exercises}
-                </Badge>
-                <Badge className="bg-white/20 text-white border-white/30">
-                  {t.difficulty[pathway.difficulty]}
-                </Badge>
-              </div>
-            </div>
-
-            <CardContent className="p-8">
-              <div className="mb-8">
-                <h2 className="text-2xl font-bold text-gray-900 mb-4">Programme</h2>
-                <div className="space-y-3">
-                  {pathway.modules.map((module, idx) => (
-                    <motion.div
-                      key={idx}
-                      initial={{ opacity: 0, x: -10 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: idx * 0.1 }}
-                      className="flex items-center gap-4 p-4 bg-gray-50 rounded-xl hover:bg-gray-100 transition-colors"
-                    >
-                      <div className="w-10 h-10 bg-gradient-to-br from-purple-400 to-pink-500 rounded-lg flex items-center justify-center text-white font-bold">
-                        {idx + 1}
-                      </div>
-                      <div className="flex-1">
-                        <h3 className="font-bold text-gray-900">
-                          {language === "fr" ? module.title_fr : module.title_en}
-                        </h3>
-                        <div className="flex items-center gap-2 mt-1">
-                          <Badge variant="outline" className="text-xs">
-                            {t.pathwayTypes[module.type]}
-                          </Badge>
-                          <span className="text-xs text-gray-500 flex items-center gap-1">
-                            <Clock className="w-3 h-3" />
-                            {module.duration} min
-                          </span>
+              <CardContent className="p-8">
+                <div className="mb-8">
+                  <h2 className="text-2xl font-bold text-gray-900 mb-4">Programme</h2>
+                  <div className="space-y-3">
+                    {pathway.modules.map((module, idx) => (
+                      <motion.div
+                        key={idx}
+                        initial={{ opacity: 0, x: -10 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ delay: idx * 0.1 }}
+                        className="flex items-center gap-4 p-4 bg-gray-50 rounded-xl hover:bg-gray-100 transition-colors"
+                      >
+                        <div className="w-10 h-10 bg-gradient-to-br from-purple-400 to-pink-500 rounded-lg flex items-center justify-center text-white font-bold">
+                          {idx + 1}
                         </div>
-                      </div>
-                      <ChevronRight className="w-5 h-5 text-gray-400" />
-                    </motion.div>
-                  ))}
+                        <div className="flex-1">
+                          <h3 className="font-bold text-lg text-gray-900">
+                            {language === "fr" ? module.title_fr : module.title_en}
+                          </h3>
+                          <div className="flex items-center gap-2 mt-1">
+                            <Badge variant="outline" className="text-xs">
+                              {t.pathwayTypes[module.type]}
+                            </Badge>
+                            <span className="text-xs text-gray-500 flex items-center gap-1">
+                              <Clock className="w-3 h-3" />
+                              {module.duration} min
+                            </span>
+                          </div>
+                        </div>
+                        <ChevronRight className="w-5 h-5 text-gray-400" />
+                      </motion.div>
+                    ))}
+                  </div>
                 </div>
-              </div>
 
-              <Button
-                onClick={() => startPathwayMutation.mutate(pathway)}
-                disabled={startPathwayMutation.isPending}
-                className={`w-full bg-gradient-to-r ${pathway.gradient} text-white text-lg py-6`}
-              >
-                <Play className="w-5 h-5 mr-2" />
-                {startPathwayMutation.isPending ? "Démarrage..." : t.start}
-              </Button>
-            </CardContent>
-          </Card>
+                <Button
+                  onClick={() => startPathwayMutation.mutate(pathway)}
+                  disabled={startPathwayMutation.isPending}
+                  className={`w-full bg-gradient-to-r ${pathway.gradient} text-white text-lg py-6`}
+                >
+                  <Play className="w-5 h-5 mr-2" />
+                  {startPathwayMutation.isPending ? "Démarrage..." : t.start}
+                </Button>
+              </CardContent>
+            </Card>
+          </div>
         </div>
-      </div>
+      </PageTransition>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50 p-4 md:p-8">
-      <div className="max-w-7xl mx-auto">
-        <div className="mb-8">
-          <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-2 flex items-center gap-3">
-            <Sparkles className="w-10 h-10 text-purple-500" />
-            {t.title}
-          </h1>
-          <p className="text-lg text-gray-600">{t.subtitle}</p>
-        </div>
-
-        {/* Mes Parcours Actifs */}
-        {userPathways.length > 0 && (
-          <Card className="border-none shadow-xl mb-8">
-            <CardHeader>
-              <CardTitle className="text-2xl flex items-center gap-2">
-                <TrendingUp className="w-6 h-6 text-blue-500" />
-                {t.myPathways}
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {userPathways.map((pathway) => {
-                  const StatusIcon = getStatusIcon(pathway.status);
-                  return (
-                    <Card key={pathway.id} className="border-none shadow-lg">
-                      <CardContent className="p-6">
-                        <div className="flex items-start justify-between mb-4">
-                          <h3 className="font-bold text-lg text-gray-900">{pathway.title}</h3>
-                          <Badge className={getStatusColor(pathway.status)}>
-                            <StatusIcon className="w-3 h-3 mr-1" />
-                            {t[pathway.status.replace('_', '')]}
-                          </Badge>
-                        </div>
-                        
-                        <div className="space-y-2 mb-4">
-                          <div className="flex items-center justify-between text-sm text-gray-600">
-                            <span>{pathway.current_step}/{pathway.total_steps} {t.steps}</span>
-                            <span>{pathway.completion_percentage}%</span>
-                          </div>
-                          <Progress value={pathway.completion_percentage} className="h-2" />
-                        </div>
-
-                        <Button className="w-full bg-gradient-to-r from-purple-500 to-pink-500 text-white">
-                          {t.continue}
-                        </Button>
-                      </CardContent>
-                    </Card>
-                  );
-                })}
+    <PageTransition variant="fade">
+      <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50 p-4 md:p-8 pb-24 safe-bottom">
+        <PullToRefresh onRefresh={handleRefresh}>
+          <div className="max-w-7xl mx-auto">
+            <ScaleIn>
+              <div className="mb-8">
+                <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-2 flex items-center gap-3">
+                  <Sparkles className="w-10 h-10 text-purple-500" />
+                  {t.title}
+                </h1>
+                <p className="text-lg text-gray-600">{t.subtitle}</p>
               </div>
-            </CardContent>
-          </Card>
-        )}
+            </ScaleIn>
 
-        {/* Filtres */}
-        <div className="flex flex-wrap gap-2 mb-6">
-          <Button
-            variant={filter === "all" ? "default" : "outline"}
-            onClick={() => setFilter("all")}
-            className={filter === "all" ? "bg-gradient-to-r from-purple-500 to-pink-500 text-white" : ""}
-          >
-            {t.allPathways}
-          </Button>
-          {Object.entries(t.categories).map(([key, label]) => (
-            <Button
-              key={key}
-              variant={filter === key ? "default" : "outline"}
-              onClick={() => setFilter(key)}
-              className={filter === key ? "bg-gradient-to-r from-purple-500 to-pink-500 text-white" : ""}
-            >
-              {label}
-            </Button>
-          ))}
-        </div>
+            {/* Mes Parcours Actifs */}
+            {userPathways.length > 0 && (
+              <ScaleIn delay={0.1}>
+                <Card className="border-none shadow-xl mb-8 overflow-hidden">
+                  <CardHeader>
+                    <CardTitle className="text-2xl flex items-center gap-2">
+                      <TrendingUp className="w-6 h-6 text-blue-500" />
+                      {t.myPathways}
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      {userPathways.map((pathway) => {
+                        const StatusIcon = getStatusIcon(pathway.status);
+                        return (
+                          <Card key={pathway.id} className="border-none shadow-lg">
+                            <CardContent className="p-6">
+                              <div className="flex items-start justify-between mb-4">
+                                <h3 className="font-bold text-lg text-gray-900">{pathway.title}</h3>
+                                <Badge className={getStatusColor(pathway.status)}>
+                                  <StatusIcon className="w-3 h-3 mr-1" />
+                                  {t[pathway.status.replace('_', '')]}
+                                </Badge>
+                              </div>
+                              
+                              <div className="space-y-2 mb-4">
+                                <div className="flex items-center justify-between text-sm text-gray-600">
+                                  <span>{pathway.current_step}/{pathway.total_steps} {t.steps}</span>
+                                  <span>{pathway.completion_percentage}%</span>
+                                </div>
+                                <Progress value={pathway.completion_percentage} className="h-2" />
+                              </div>
 
-        {/* Parcours Disponibles */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredPredefined.map((pathway, index) => {
-            const Icon = pathway.icon;
-            return (
-              <motion.div
-                key={pathway.id}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: index * 0.1 }}
-              >
-                <Card className="border-none shadow-lg hover:shadow-xl transition-all cursor-pointer group" onClick={() => setSelectedPathway(pathway)}>
-                  <div className={`h-2 bg-gradient-to-r ${pathway.gradient}`} />
-                  <CardContent className="p-6">
-                    <div className="flex items-start gap-4 mb-4">
-                      <div className={`w-12 h-12 bg-gradient-to-br ${pathway.gradient} rounded-xl flex items-center justify-center shadow-lg`}>
-                        <Icon className="w-6 h-6 text-white" />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <h3 className="font-bold text-lg text-gray-900 mb-1 group-hover:text-purple-600 transition-colors">
-                          {language === "fr" ? pathway.title_fr : pathway.title_en}
-                        </h3>
-                        <Badge className={getDifficultyColor(pathway.difficulty)}>
-                          {t.difficulty[pathway.difficulty]}
-                        </Badge>
-                      </div>
+                              <Button className="w-full bg-gradient-to-r from-purple-500 to-pink-500 text-white">
+                                {t.continue}
+                              </Button>
+                            </CardContent>
+                          </Card>
+                        );
+                      })}
                     </div>
-
-                    <p className="text-sm text-gray-600 mb-4 line-clamp-2">
-                      {language === "fr" ? pathway.description_fr : pathway.description_en}
-                    </p>
-
-                    <div className="flex flex-wrap gap-2 mb-4">
-                      <Badge variant="outline" className="text-xs">
-                        <Clock className="w-3 h-3 mr-1" />
-                        {pathway.duration_weeks} {t.weeks}
-                      </Badge>
-                      <Badge variant="outline" className="text-xs">
-                        <BookOpen className="w-3 h-3 mr-1" />
-                        {pathway.total_modules} {t.modules}
-                      </Badge>
-                      <Badge variant="outline" className="text-xs">
-                        <Dumbbell className="w-3 h-3 mr-1" />
-                        {pathway.total_exercises} {t.exercises}
-                      </Badge>
-                    </div>
-
-                    <Button className="w-full bg-gradient-to-r from-purple-500 to-pink-500 text-white group-hover:opacity-90 transition-opacity">
-                      {t.viewDetails}
-                      <ChevronRight className="w-4 h-4 ml-2" />
-                    </Button>
                   </CardContent>
                 </Card>
-              </motion.div>
-            );
-          })}
-        </div>
+              </ScaleIn>
+            )}
+
+            {/* Filtres */}
+            <ScaleIn delay={0.2}>
+              <div className="flex flex-wrap gap-2 mb-6 overflow-x-auto pb-2 -mx-4 px-4 no-scrollbar">
+                <Button
+                  variant={filter === "all" ? "default" : "outline"}
+                  onClick={() => setFilter("all")}
+                  className={`${filter === "all" ? "bg-gradient-to-r from-purple-500 to-pink-500 text-white" : ""} active:scale-95 flex-shrink-0`}
+                >
+                  {t.allPathways}
+                </Button>
+                {Object.entries(t.categories).map(([key, label]) => (
+                  <Button
+                    key={key}
+                    variant={filter === key ? "default" : "outline"}
+                    onClick={() => setFilter(key)}
+                    className={`${filter === key ? "bg-gradient-to-r from-purple-500 to-pink-500 text-white" : ""} active:scale-95 flex-shrink-0`}
+                  >
+                    {label}
+                  </Button>
+                ))}
+              </div>
+            </ScaleIn>
+
+            {/* Parcours Disponibles */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {filteredPredefined.map((pathway, index) => {
+                const Icon = pathway.icon;
+                return (
+                  <ListItemTransition key={pathway.id} index={index}>
+                    <PressableCard onPress={() => setSelectedPathway(pathway)}>
+                      <Card className="border-none shadow-lg hover:shadow-xl transition-all group overflow-hidden card-pressable h-full">
+                        <div className={`h-2 bg-gradient-to-r ${pathway.gradient}`} />
+                        <CardContent className="p-6">
+                          <div className="flex items-start gap-4 mb-4">
+                            <div className={`w-12 h-12 bg-gradient-to-br ${pathway.gradient} rounded-xl flex items-center justify-center shadow-lg`}>
+                              <Icon className="w-6 h-6 text-white" />
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <h3 className="font-bold text-lg text-gray-900 mb-1 group-hover:text-purple-600 transition-colors">
+                                {language === "fr" ? pathway.title_fr : pathway.title_en}
+                              </h3>
+                              <Badge className={getDifficultyColor(pathway.difficulty)}>
+                                {t.difficulty[pathway.difficulty]}
+                              </Badge>
+                            </div>
+                          </div>
+
+                          <p className="text-sm text-gray-600 mb-4 line-clamp-2">
+                            {language === "fr" ? pathway.description_fr : pathway.description_en}
+                          </p>
+
+                          <div className="flex flex-wrap gap-2 mb-4">
+                            <Badge variant="outline" className="text-xs">
+                              <Clock className="w-3 h-3 mr-1" />
+                              {pathway.duration_weeks} {t.weeks}
+                            </Badge>
+                            <Badge variant="outline" className="text-xs">
+                              <BookOpen className="w-3 h-3 mr-1" />
+                              {pathway.total_modules} {t.modules}
+                            </Badge>
+                            <Badge variant="outline" className="text-xs">
+                              <Dumbbell className="w-3 h-3 mr-1" />
+                              {pathway.total_exercises} {t.exercises}
+                            </Badge>
+                          </div>
+
+                          <Button className="w-full bg-gradient-to-r from-purple-500 to-pink-500 text-white group-hover:opacity-90 transition-opacity">
+                            {t.viewDetails}
+                            <ChevronRight className="w-4 h-4 ml-2" />
+                          </Button>
+                        </CardContent>
+                      </Card>
+                    </PressableCard>
+                  </ListItemTransition>
+                );
+              })}
+            </div>
+          </div>
+        </PullToRefresh>
       </div>
-    </div>
+    </PageTransition>
   );
 }

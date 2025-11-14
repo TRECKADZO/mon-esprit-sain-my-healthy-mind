@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -28,6 +29,9 @@ import RecentActivityWidget from "../components/specialist/widgets/RecentActivit
 import { fr, enUS } from "date-fns/locale";
 import { format } from "date-fns";
 import { motion } from "framer-motion";
+import { PageTransition, ScaleIn, ListItemTransition } from "../components/ui/page-transition";
+import { SkeletonCard } from "../components/ui/skeleton";
+import { PullToRefresh } from "../components/ui/pull-to-refresh";
 
 const translations = {
   fr: {
@@ -99,28 +103,28 @@ export default function SpecialistDashboard() {
     initialData: [],
   });
 
-  const { data: appointments } = useQuery({
+  const { data: appointments, refetch: refetchAppointments, isLoading: loadingAppointments } = useQuery({
     queryKey: ['myAppointments', user?.email],
     queryFn: () => base44.entities.Appointment.filter({ specialist_email: user?.email }),
     enabled: !!user?.email,
     initialData: [],
   });
 
-  const { data: patientLinks } = useQuery({
+  const { data: patientLinks, refetch: refetchLinks } = useQuery({
     queryKey: ['patientLinks', user?.email],
     queryFn: () => base44.entities.PatientTherapistLink.filter({ therapist_email: user?.email }),
     enabled: !!user?.email,
     initialData: [],
   });
 
-  const { data: invitations } = useQuery({
+  const { data: invitations, refetch: refetchInvitations } = useQuery({
     queryKey: ['invitations', user?.email],
     queryFn: () => base44.entities.PatientInvitation.filter({ therapist_email: user?.email }),
     enabled: !!user?.email,
     initialData: [],
   });
 
-  const { data: conversations } = useQuery({
+  const { data: conversations, refetch: refetchConversations } = useQuery({
     queryKey: ['conversations', user?.email],
     queryFn: async () => {
       if (!user?.email) return [];
@@ -156,6 +160,15 @@ export default function SpecialistDashboard() {
   const locale = language === "fr" ? fr : enUS;
 
   const isSpecialist = user?.profile_type === 'specialist';
+
+  const handleRefresh = async () => {
+    await Promise.all([
+      refetchAppointments(),
+      refetchLinks(),
+      refetchInvitations(),
+      refetchConversations()
+    ]);
+  };
 
   if (user && !isSpecialist) {
     return (
@@ -199,30 +212,32 @@ export default function SpecialistDashboard() {
 
   if (selectedPatient) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 p-4 md:p-8">
-        <div className="max-w-7xl mx-auto">
-          <Button
-            variant="ghost"
-            onClick={() => setSelectedPatient(null)}
-            className="mb-6"
-          >
-            <ArrowLeft className="w-4 h-4 mr-2" />
-            Retour au tableau de bord
-          </Button>
+      <PageTransition variant="slideLeft">
+        <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 p-4 md:p-8 safe-bottom">
+          <div className="max-w-7xl mx-auto">
+            <Button
+              variant="ghost"
+              onClick={() => setSelectedPatient(null)}
+              className="mb-6 active:scale-95"
+            >
+              <ArrowLeft className="w-4 h-4 mr-2" />
+              Retour au tableau de bord
+            </Button>
 
-          <div className="mb-6">
-            <h1 className="text-3xl font-bold text-gray-900 mb-2">
-              Suivi de {selectedPatient.patient_name}
-            </h1>
-            <p className="text-gray-600">{selectedPatient.patient_email}</p>
+            <div className="mb-6">
+              <h1 className="text-3xl font-bold text-gray-900 mb-2">
+                Suivi de {selectedPatient.patient_name}
+              </h1>
+              <p className="text-gray-600">{selectedPatient.patient_email}</p>
+            </div>
+
+            <PatientTracking 
+              patientEmail={selectedPatient.patient_email}
+              language={language}
+            />
           </div>
-
-          <PatientTracking 
-            patientEmail={selectedPatient.patient_email}
-            language={language}
-          />
         </div>
-      </div>
+      </PageTransition>
     );
   }
 
@@ -392,77 +407,90 @@ export default function SpecialistDashboard() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50 p-4 md:p-8">
-      <div className="max-w-7xl mx-auto">
-        <div className="mb-8">
-          <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-2">
-            {t.welcome} {user?.full_name ? `, Dr. ${user.full_name.split(' ')[0]}` : ''} 👨‍⚕️
-          </h1>
-          <p className="text-lg text-gray-600">{t.subtitle}</p>
-        </div>
+    <PageTransition variant="fade">
+      <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50 p-4 md:p-8 pb-24 safe-bottom">
+        <PullToRefresh onRefresh={handleRefresh}>
+          <div className="max-w-7xl mx-auto">
+            <ScaleIn>
+              <div className="mb-8">
+                <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-2">
+                  {t.welcome} {user?.full_name ? `, Dr. ${user.full_name.split(' ')[0]}` : ''} 👨‍⚕️
+                </h1>
+                <p className="text-lg text-gray-600">{t.subtitle}</p>
+              </div>
+            </ScaleIn>
 
-        {/* Dashboard Customizer */}
-        <DashboardCustomizer
-          language={language}
-          onLayoutChange={setWidgetLayout}
-        />
-
-        {/* Quick Actions */}
-        <Card className="border-none shadow-xl mb-8">
-          <CardHeader>
-            <CardTitle className="text-xl font-bold">{t.quickActions}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="flex flex-wrap gap-3">
-              <Button
-                onClick={() => window.location.href = '/Messages'}
-                className="flex-1 bg-gradient-to-r from-purple-500 to-pink-500 hover:opacity-90 text-white min-w-[150px]"
-              >
-                <MessageCircle className="w-5 h-5 mr-2" />
-                {t.messages}
-              </Button>
-              <Button
-                onClick={() => window.location.href = '/Agenda'}
-                className="flex-1 bg-gradient-to-r from-blue-500 to-cyan-500 hover:opacity-90 text-white min-w-[150px]"
-              >
-                <Calendar className="w-5 h-5 mr-2" />
-                Agenda
-              </Button>
-              <Button
-                onClick={() => window.location.href = '/PracticeManagement'}
-                className="flex-1 bg-gradient-to-r from-green-500 to-emerald-500 hover:opacity-90 text-white min-w-[150px]"
-              >
-                <Settings className="w-5 h-5 mr-2" />
-                Gestion
-              </Button>
-              <PatientInvitationGenerator
+            {/* Dashboard Customizer */}
+            <ScaleIn delay={0.1}>
+              <DashboardCustomizer
                 language={language}
-                user={user}
-                therapistProfile={therapistProfile[0]}
+                onLayoutChange={setWidgetLayout}
               />
-            </div>
-          </CardContent>
-        </Card>
+            </ScaleIn>
 
-        {/* Customizable Widgets Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {visibleWidgets.map((widget) => {
-            const widgetComponent = renderWidget(widget.id);
-            
-            if (widget.id === 'quickStats') {
-              return <div key={widget.id} className="lg:col-span-3">{widgetComponent}</div>;
-            }
-            if (widget.id === 'analytics') {
-              return <div key={widget.id} className="lg:col-span-3">{widgetComponent}</div>;
-            }
-            if (widget.id === 'patientList') {
-              return <div key={widget.id} className="lg:col-span-2">{widgetComponent}</div>;
-            }
-            
-            return widgetComponent;
-          })}
-        </div>
+            {/* Quick Actions */}
+            <ScaleIn delay={0.2}>
+              <Card className="border-none shadow-xl mb-8 overflow-hidden">
+                <CardHeader>
+                  <CardTitle className="text-xl font-bold">{t.quickActions}</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="flex flex-wrap gap-3">
+                    <Button
+                      onClick={() => window.location.href = '/Messages'}
+                      className="flex-1 bg-gradient-to-r from-purple-500 to-pink-500 hover:opacity-90 text-white min-w-[150px] active:scale-95"
+                    >
+                      <MessageCircle className="w-5 h-5 mr-2" />
+                      {t.messages}
+                    </Button>
+                    <Button
+                      onClick={() => window.location.href = '/Agenda'}
+                      className="flex-1 bg-gradient-to-r from-blue-500 to-cyan-500 hover:opacity-90 text-white min-w-[150px] active:scale-95"
+                    >
+                      <Calendar className="w-5 h-5 mr-2" />
+                      Agenda
+                    </Button>
+                    <Button
+                      onClick={() => window.location.href = '/PracticeManagement'}
+                      className="flex-1 bg-gradient-to-r from-green-500 to-emerald-500 hover:opacity-90 text-white min-w-[150px] active:scale-95"
+                    >
+                      <Settings className="w-5 h-5 mr-2" />
+                      Gestion
+                    </Button>
+                    <PatientInvitationGenerator
+                      language={language}
+                      user={user}
+                      therapistProfile={therapistProfile[0]}
+                    />
+                  </div>
+                </CardContent>
+              </Card>
+            </ScaleIn>
+
+            {/* Customizable Widgets Grid */}
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              {visibleWidgets.map((widget, index) => {
+                const widgetComponent = renderWidget(widget.id);
+                
+                return (
+                  <ScaleIn key={widget.id} delay={0.3 + (index * 0.05)}>
+                    {widget.id === 'quickStats' && (
+                      <div className="lg:col-span-3">{widgetComponent}</div>
+                    )}
+                    {widget.id === 'analytics' && (
+                      <div className="lg:col-span-3">{widgetComponent}</div>
+                    )}
+                    {widget.id === 'patientList' && (
+                      <div className="lg:col-span-2">{widgetComponent}</div>
+                    )}
+                    {!['quickStats', 'analytics', 'patientList'].includes(widget.id) && widgetComponent}
+                  </ScaleIn>
+                );
+              })}
+            </div>
+          </div>
+        </PullToRefresh>
       </div>
-    </div>
+    </PageTransition>
   );
 }

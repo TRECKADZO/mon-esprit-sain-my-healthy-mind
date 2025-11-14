@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -8,6 +9,10 @@ import AssessmentCard from "../components/assessment/AssessmentCard";
 import AssessmentTest from "../components/assessment/AssessmentTest";
 import AssessmentResults from "../components/assessment/AssessmentResults";
 import AssessmentHistory from "../components/assessment/AssessmentHistory";
+import PageTransition from "@/components/animations/PageTransition";
+import PullToRefresh from "@/components/PullToRefresh";
+import ScaleIn from "@/components/animations/ScaleIn";
+import ListItemTransition from "@/components/animations/ListItemTransition";
 
 const translations = {
   fr: {
@@ -129,7 +134,7 @@ export default function Assessments() {
     initialData: [],
   });
 
-  const { data: assessments } = useQuery({
+  const { data: assessments, refetch: refetchAssessments } = useQuery({
     queryKey: ['assessments'],
     queryFn: () => base44.entities.WellnessAssessment.list('-date'),
     initialData: [],
@@ -231,73 +236,88 @@ export default function Assessments() {
 
   if (showResults) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-green-50 via-emerald-50 to-teal-50 p-4 md:p-8">
-        <div className="max-w-4xl mx-auto">
-          <Button
-            variant="ghost"
-            onClick={handleBack}
-            className="mb-6"
-          >
-            <ArrowLeft className="w-4 h-4 mr-2" />
-            {t.back}
-          </Button>
-          <AssessmentResults result={showResults} language={language} />
+      <PageTransition variant="slideUp">
+        <div className="min-h-screen bg-gradient-to-br from-green-50 via-emerald-50 to-teal-50 p-4 md:p-8 safe-bottom">
+          <div className="max-w-4xl mx-auto">
+            <Button
+              variant="ghost"
+              onClick={handleBack}
+              className="mb-6 active:scale-95"
+            >
+              <ArrowLeft className="w-4 h-4 mr-2" />
+              {t.back}
+            </Button>
+            <AssessmentResults result={showResults} language={language} />
+          </div>
         </div>
-      </div>
+      </PageTransition>
     );
   }
 
   if (selectedTest) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50 p-4 md:p-8">
-        <div className="max-w-4xl mx-auto">
-          <Button
-            variant="ghost"
-            onClick={handleBack}
-            className="mb-6"
-          >
-            <ArrowLeft className="w-4 h-4 mr-2" />
-            {t.back}
-          </Button>
-          <AssessmentTest
-            testType={selectedTest}
-            onComplete={handleTestComplete}
-            language={language}
-          />
+      <PageTransition variant="slideLeft">
+        <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50 p-4 md:p-8 safe-bottom">
+          <div className="max-w-4xl mx-auto">
+            <Button
+              variant="ghost"
+              onClick={handleBack}
+              className="mb-6 active:scale-95"
+            >
+              <ArrowLeft className="w-4 h-4 mr-2" />
+              {t.back}
+            </Button>
+            <AssessmentTest
+              testType={selectedTest}
+              onComplete={handleTestComplete}
+              language={language}
+            />
+          </div>
         </div>
-      </div>
+      </PageTransition>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50 p-4 md:p-8">
-      <div className="max-w-7xl mx-auto">
-        <div className="mb-8">
-          <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-2">
-            {t.title}
-          </h1>
-          <p className="text-lg text-gray-600">{t.subtitle}</p>
-        </div>
+    <PageTransition variant="fade">
+      <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50 p-4 md:p-8 pb-24 safe-bottom">
+        <PullToRefresh onRefresh={refetchAssessments}>
+          <div className="max-w-7xl mx-auto">
+            <ScaleIn>
+              <div className="mb-8">
+                <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-2">
+                  {t.title}
+                </h1>
+                <p className="text-lg text-gray-600">{t.subtitle}</p>
+              </div>
+            </ScaleIn>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
-          <div className="lg:col-span-2">
-            <h2 className="text-2xl font-bold text-gray-900 mb-6">{t.chooseTest}</h2>
-            <div className="grid grid-cols-1 gap-4">
-              {tests.map((test) => (
-                <AssessmentCard
-                  key={test.id}
-                  test={test}
-                  onSelect={() => setSelectedTest(test.id)}
-                />
-              ))}
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+              <div className="lg:col-span-2">
+                <ScaleIn delay={0.1}>
+                  <h2 className="text-2xl font-bold text-gray-900 mb-6">{t.chooseTest}</h2>
+                </ScaleIn>
+                <div className="grid grid-cols-1 gap-4">
+                  {tests.map((test, index) => (
+                    <ListItemTransition key={test.id} index={index}>
+                      <AssessmentCard
+                        test={test}
+                        onSelect={() => setSelectedTest(test.id)}
+                      />
+                    </ListItemTransition>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <ScaleIn delay={0.2}>
+                  <AssessmentHistory assessments={assessments} language={language} />
+                </ScaleIn>
+              </div>
             </div>
           </div>
-
-          <div>
-            <AssessmentHistory assessments={assessments} language={language} />
-          </div>
-        </div>
+        </PullToRefresh>
       </div>
-    </div>
+    </PageTransition>
   );
 }
