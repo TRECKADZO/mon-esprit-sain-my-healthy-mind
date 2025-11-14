@@ -10,7 +10,8 @@ import {
   TrendingUp,
   TrendingDown,
   Calendar,
-  BarChart3
+  BarChart3,
+  ArrowRight
 } from "lucide-react";
 import { 
   LineChart, 
