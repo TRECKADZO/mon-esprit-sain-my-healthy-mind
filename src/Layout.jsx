@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { createPageUrl } from "@/utils";
@@ -51,14 +52,14 @@ import { motion, AnimatePresence } from "framer-motion";
 const translations = {
   fr: {
     appTitle: "Mon Esprit Sain",
-    appSubtitle: "Votre bien-être",
+    appSubtitle: "Bien-être",
     navigation: "Navigation",
-    dashboard: "Tableau de bord",
-    portal: "Mon Portail",
-    moodJournal: "Journal d'humeur",
-    assessments: "Auto-évaluation",
+    dashboard: "Tableau",
+    portal: "Portail",
+    moodJournal: "Journal",
+    assessments: "Éval.",
     resources: "Ressources",
-    therapy: "Consultations",
+    therapy: "Consult.",
     emergency: "Urgence",
     goals: "Objectifs",
     community: "Communauté",
@@ -70,22 +71,22 @@ const translations = {
     logout: "Déconnexion",
     home: "Accueil",
     pathways: "Parcours",
-    collaboration: "Collaboration",
-    aiAssistant: "Assistant IA",
-    moodInsights: "Insights Humeur",
-    communityHub: "Centre Communauté",
+    collaboration: "Collab.",
+    aiAssistant: "IA",
+    moodInsights: "Insights",
+    communityHub: "Hub",
     agenda: "Agenda",
-    practiceManagement: "Gestion Cabinet",
+    practiceManagement: "Gestion",
     profile: "Profil"
   },
   en: {
-    appTitle: "My Healthy Mind",
-    appSubtitle: "Your wellness",
+    appTitle: "Healthy Mind",
+    appSubtitle: "Wellness",
     navigation: "Navigation",
     dashboard: "Dashboard",
-    portal: "My Portal",
-    moodJournal: "Mood Journal",
-    assessments: "Self-Assessment",
+    portal: "Portal",
+    moodJournal: "Journal",
+    assessments: "Assess.",
     resources: "Resources",
     therapy: "Therapy",
     emergency: "Emergency",
@@ -95,16 +96,16 @@ const translations = {
     analytics: "Analytics",
     specialistDash: "Practice",
     messages: "Messages",
-    appointments: "Appointments",
+    appointments: "Appts",
     logout: "Logout",
     home: "Home",
     pathways: "Pathways",
-    collaboration: "Collaboration",
-    aiAssistant: "AI Assistant",
-    moodInsights: "Mood Insights",
-    communityHub: "Community Hub",
+    collaboration: "Collab.",
+    aiAssistant: "AI",
+    moodInsights: "Insights",
+    communityHub: "Hub",
     agenda: "Schedule",
-    practiceManagement: "Practice Management",
+    practiceManagement: "Manage",
     profile: "Profile"
   }
 };
@@ -369,6 +370,13 @@ export default function Layout({ children, currentPageName }) {
           font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
           -webkit-font-smoothing: antialiased;
           -moz-osx-font-smoothing: grayscale;
+          overflow-x: hidden;
+          width: 100%;
+          max-width: 100vw;
+        }
+
+        * {
+          box-sizing: border-box;
         }
 
         .gradient-bg {
@@ -404,7 +412,7 @@ export default function Layout({ children, currentPageName }) {
           -webkit-overflow-scrolling: touch;
           scrollbar-width: none;
           -ms-overflow-style: none;
-          padding: 0.75rem 0.5rem;
+          padding: 0.5rem;
           gap: 0.25rem;
         }
 
@@ -419,10 +427,10 @@ export default function Layout({ children, currentPageName }) {
           flex-direction: column;
           align-items: center;
           justify-content: center;
-          min-width: 72px;
-          padding: 0.5rem 0.75rem;
-          border-radius: 16px;
-          transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+          min-width: 64px;
+          padding: 0.5rem;
+          border-radius: 12px;
+          transition: all 0.2s ease;
           text-decoration: none;
           position: relative;
           -webkit-tap-highlight-color: transparent;
@@ -438,24 +446,24 @@ export default function Layout({ children, currentPageName }) {
         }
 
         .mobile-nav-icon {
-          width: 24px;
-          height: 24px;
-          margin-bottom: 4px;
-          transition: transform 0.3s ease;
+          width: 20px;
+          height: 20px;
+          margin-bottom: 2px;
         }
 
         .mobile-nav-item-active .mobile-nav-icon {
           color: white;
-          transform: scale(1.1);
         }
 
         .mobile-nav-label {
-          font-size: 10px;
+          font-size: 9px;
           font-weight: 600;
           text-align: center;
           white-space: nowrap;
           color: #64748B;
-          letter-spacing: 0.02em;
+          max-width: 60px;
+          overflow: hidden;
+          text-overflow: ellipsis;
         }
 
         .mobile-nav-item-active .mobile-nav-label {
@@ -464,67 +472,38 @@ export default function Layout({ children, currentPageName }) {
 
         .mobile-nav-badge {
           position: absolute;
-          top: 4px;
-          right: 8px;
-          min-width: 18px;
-          height: 18px;
+          top: 2px;
+          right: 4px;
+          min-width: 16px;
+          height: 16px;
           background: #ef4444;
           color: white;
-          font-size: 10px;
+          font-size: 9px;
           font-weight: 700;
-          border-radius: 9px;
+          border-radius: 8px;
           display: flex;
           align-items: center;
           justify-content: center;
-          padding: 0 4px;
-          box-shadow: 0 2px 8px rgba(239, 68, 68, 0.4);
-          animation: pulse 2s infinite;
-        }
-
-        @keyframes pulse {
-          0%, 100% { transform: scale(1); }
-          50% { transform: scale(1.1); }
+          padding: 0 3px;
+          box-shadow: 0 2px 6px rgba(239, 68, 68, 0.4);
         }
 
         .mobile-nav-new-badge {
           position: absolute;
-          top: 2px;
-          right: 4px;
+          top: 1px;
+          right: 2px;
           background: #10b981;
           color: white;
-          font-size: 8px;
+          font-size: 7px;
           font-weight: 700;
-          padding: 2px 4px;
-          border-radius: 6px;
-          box-shadow: 0 2px 6px rgba(16, 185, 129, 0.3);
-        }
-
-        /* Scroll indicators */
-        .mobile-nav-scroll::before,
-        .mobile-nav-scroll::after {
-          content: '';
-          position: absolute;
-          top: 0;
-          bottom: 0;
-          width: 20px;
-          pointer-events: none;
-          z-index: 1;
-        }
-
-        .mobile-nav-scroll::before {
-          left: 0;
-          background: linear-gradient(to right, rgba(255,255,255,0.98) 0%, transparent 100%);
-        }
-
-        .mobile-nav-scroll::after {
-          right: 0;
-          background: linear-gradient(to left, rgba(255,255,255,0.98) 0%, transparent 100%);
+          padding: 1px 3px;
+          border-radius: 4px;
         }
 
         /* Content padding for bottom nav */
         @media (max-width: 768px) {
           .main-content-with-bottom-nav {
-            padding-bottom: calc(72px + env(safe-area-inset-bottom));
+            padding-bottom: calc(60px + env(safe-area-inset-bottom));
           }
 
           * {
@@ -544,7 +523,7 @@ export default function Layout({ children, currentPageName }) {
         }
       `}</style>
 
-      <div className="min-h-screen flex w-full bg-gray-50">
+      <div className="min-h-screen flex w-full bg-gray-50 overflow-x-hidden max-w-full">
         {/* Desktop Sidebar */}
         <Sidebar className="border-r border-gray-200 hidden md:block">
           <SidebarHeader className="border-b border-gray-200 p-4 lg:p-6">
@@ -621,19 +600,19 @@ export default function Layout({ children, currentPageName }) {
           </SidebarFooter>
         </Sidebar>
 
-        <main className="flex-1 flex flex-col overflow-hidden">
-          {/* Mobile Header - Simplified */}
-          <header className="bg-white border-b border-gray-200 px-4 py-3 md:hidden glass-effect sticky top-0 z-20">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 gradient-bg rounded-xl flex items-center justify-center">
-                  <Heart className="w-4 h-4 text-white" />
+        <main className="flex-1 flex flex-col overflow-hidden w-full max-w-full">
+          {/* Mobile Header - Ultra compact */}
+          <header className="bg-white border-b border-gray-200 px-3 py-2 md:hidden glass-effect sticky top-0 z-20">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5 flex-1 min-w-0">
+                <div className="w-7 h-7 gradient-bg rounded-lg flex items-center justify-center flex-shrink-0">
+                  <Heart className="w-3.5 h-3.5 text-white" />
                 </div>
-                <h1 className="text-base font-bold text-gray-900">{t.appTitle}</h1>
+                <h1 className="text-sm font-bold text-gray-900 truncate">{t.appTitle}</h1>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5 flex-shrink-0">
                 {unreadCount > 0 && (
-                  <Badge className="bg-red-500 text-white min-w-[24px] h-[24px] flex items-center justify-center px-1 text-xs">
+                  <Badge className="bg-red-500 text-white h-5 px-1.5 flex items-center justify-center text-[10px]">
                     {unreadCount > 99 ? '99+' : unreadCount}
                   </Badge>
                 )}
@@ -641,19 +620,19 @@ export default function Layout({ children, currentPageName }) {
                   variant="ghost"
                   size="icon"
                   onClick={toggleLanguage}
-                  className="h-8 w-8"
+                  className="h-7 w-7"
                 >
-                  <Globe className="w-4 h-4" />
+                  <Globe className="w-3.5 h-3.5" />
                 </Button>
               </div>
             </div>
           </header>
 
-          <div className="flex-1 overflow-auto bg-gray-50 main-content-with-bottom-nav">
+          <div className="flex-1 overflow-auto bg-gray-50 main-content-with-bottom-nav w-full max-w-full">
             {children}
           </div>
 
-          {/* Mobile Bottom Navigation */}
+          {/* Mobile Bottom Navigation - Compact */}
           <nav className="mobile-bottom-nav md:hidden">
             <div className="mobile-nav-scroll relative">
               {mobileNavigationItems.map((item) => {
@@ -670,7 +649,7 @@ export default function Layout({ children, currentPageName }) {
                       <Icon className="mobile-nav-icon" />
                       {typeof item.badge === 'number' && item.badge > 0 && (
                         <span className="mobile-nav-badge">
-                          {item.badge > 99 ? '99+' : item.badge}
+                          {item.badge > 99 ? '99' : item.badge}
                         </span>
                       )}
                       {item.badge === "NEW" && (

@@ -28,76 +28,72 @@ import EnhancedBookingModal from "../components/appointments/EnhancedBookingModa
 
 const translations = {
   fr: {
-    title: "Mon Portail Patient",
-    subtitle: "Votre espace santé mentale personnalisé",
-    overview: "Vue d'ensemble",
-    calendar: "Calendrier",
-    appointments: "Rendez-vous",
-    healthRecords: "Dossier Santé",
-    messages: "Messages",
-    goals: "Objectifs",
-    resources: "Ressources",
+    title: "Mon Portail",
+    subtitle: "Votre espace santé",
+    overview: "Vue",
+    calendar: "Cal.",
+    appointments: "RDV",
+    healthRecords: "Santé",
+    messages: "Msg",
+    goals: "Obj.",
     upcomingAppointments: "Prochains RDV",
     pastAppointments: "RDV Passés",
     cancelledAppointments: "RDV Annulés",
-    bookAppointment: "Réserver un RDV",
-    noAppointments: "Aucun rendez-vous",
-    moodJournal: "Journal d'humeur",
-    assessments: "Auto-évaluations",
-    treatmentPlans: "Plans de traitement",
-    viewMoodJournal: "Voir le journal",
-    viewAssessments: "Voir les évaluations",
-    takeAssessment: "Faire une évaluation",
-    viewPlans: "Voir les plans",
-    activeGoals: "Objectifs actifs",
-    viewAllGoals: "Voir tous les objectifs",
-    recommendedResources: "Ressources recommandées",
-    viewAllResources: "Voir toutes les ressources",
-    recentMessages: "Messages récents",
-    sendMessage: "Envoyer un message",
+    bookAppointment: "Réserver",
+    noAppointments: "Aucun RDV",
+    moodJournal: "Journal",
+    assessments: "Évaluations",
+    treatmentPlans: "Plans",
+    viewMoodJournal: "Voir",
+    viewAssessments: "Voir",
+    takeAssessment: "Évaluer",
+    viewPlans: "Voir",
+    activeGoals: "Objectifs",
+    viewAllGoals: "Tout voir",
+    recommendedResources: "Ressources",
+    viewAllResources: "Tout voir",
+    recentMessages: "Messages",
+    sendMessage: "Envoyer",
     stats: {
-      totalSessions: "Séances totales",
-      nextSession: "Prochain RDV",
-      moodAverage: "Humeur moyenne",
-      activeGoals: "Objectifs actifs"
-    },
-    viewDetails: "Voir détails"
+      totalSessions: "Séances",
+      nextSession: "Prochain",
+      moodAverage: "Humeur",
+      activeGoals: "Objectifs"
+    }
   },
   en: {
-    title: "My Patient Portal",
-    subtitle: "Your personalized mental health space",
+    title: "My Portal",
+    subtitle: "Your health space",
     overview: "Overview",
-    calendar: "Calendar",
-    appointments: "Appointments",
-    healthRecords: "Health Records",
-    messages: "Messages",
+    calendar: "Cal.",
+    appointments: "Appts",
+    healthRecords: "Health",
+    messages: "Msg",
     goals: "Goals",
-    resources: "Resources",
     upcomingAppointments: "Upcoming",
     pastAppointments: "Past",
     cancelledAppointments: "Cancelled",
-    bookAppointment: "Book Appointment",
-    noAppointments: "No appointments",
-    moodJournal: "Mood Journal",
-    assessments: "Self-Assessments",
-    treatmentPlans: "Treatment Plans",
-    viewMoodJournal: "View journal",
-    viewAssessments: "View assessments",
-    takeAssessment: "Take assessment",
-    viewPlans: "View plans",
-    activeGoals: "Active goals",
-    viewAllGoals: "View all goals",
-    recommendedResources: "Recommended resources",
-    viewAllResources: "View all resources",
-    recentMessages: "Recent messages",
-    sendMessage: "Send message",
+    bookAppointment: "Book",
+    noAppointments: "No appts",
+    moodJournal: "Journal",
+    assessments: "Assessments",
+    treatmentPlans: "Plans",
+    viewMoodJournal: "View",
+    viewAssessments: "View",
+    takeAssessment: "Assess",
+    viewPlans: "View",
+    activeGoals: "Goals",
+    viewAllGoals: "View all",
+    recommendedResources: "Resources",
+    viewAllResources: "View all",
+    recentMessages: "Messages",
+    sendMessage: "Send",
     stats: {
-      totalSessions: "Total sessions",
-      nextSession: "Next appointment",
-      moodAverage: "Average mood",
-      activeGoals: "Active goals"
-    },
-    viewDetails: "View details"
+      totalSessions: "Sessions",
+      nextSession: "Next",
+      moodAverage: "Mood",
+      activeGoals: "Goals"
+    }
   }
 };
 
@@ -114,7 +110,6 @@ export default function PatientPortal() {
       try {
         const currentUser = await base44.auth.me();
         setUser(currentUser);
-        console.log("👤 User loaded:", currentUser);
       } catch (error) {
         console.error("Error loading user:", error);
       }
@@ -132,14 +127,10 @@ export default function PatientPortal() {
     queryKey: ['appointments', user?.email],
     queryFn: async () => {
       if (!user?.email) return [];
-      console.log("📅 Fetching appointments for:", user.email);
       const all = await base44.entities.Appointment.list('-appointment_date');
-      console.log("📋 All appointments:", all);
-      const filtered = all.filter(apt => 
+      return all.filter(apt => 
         apt.patient_email === user.email || apt.specialist_email === user.email
       );
-      console.log("✅ Filtered appointments:", filtered);
-      return filtered;
     },
     enabled: !!user?.email,
     initialData: [],
@@ -190,27 +181,14 @@ export default function PatientPortal() {
     }
   }, [settings]);
 
-  // CORRECTION ROBUSTE: Parse dates correctement
   const upcomingAppointments = appointments
     .filter(apt => {
       try {
-        // Accepter tous les statuts sauf cancelled et no_show
         if (apt.status === 'cancelled' || apt.status === 'no_show') return false;
-        
-        // Parse la date de manière robuste
         const aptDate = new Date(apt.appointment_date);
         const now = new Date();
-        
-        console.log(`📊 Appointment ${apt.id}:`, {
-          date: apt.appointment_date,
-          parsed: aptDate,
-          isFuture: aptDate > now,
-          status: apt.status
-        });
-        
         return aptDate > now;
       } catch (error) {
-        console.error("❌ Error parsing date for appointment:", apt.id, error);
         return false;
       }
     })
@@ -234,10 +212,6 @@ export default function PatientPortal() {
 
   const completedSessions = appointments.filter(apt => apt.status === 'completed').length;
   const nextSession = upcomingAppointments[0];
-  
-  console.log("🎯 Next session:", nextSession);
-  console.log("📊 Upcoming count:", upcomingAppointments.length);
-
   const activeGoals = goals.filter(g => g.status === 'active');
   const activePlan = treatmentPlans.find(p => p.status === 'active');
 
@@ -265,267 +239,254 @@ export default function PatientPortal() {
     .slice(0, 3);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 p-3 md:p-8 pb-24 md:pb-8">
-      {/* Header - Mobile optimized */}
-      <div className="sticky top-0 z-10 bg-white/80 backdrop-blur-lg border-b border-gray-200 px-3 py-3 md:px-8 md:py-6 -mx-3 md:-mx-8 mb-4 md:mb-8">
-        <div className="flex items-center justify-between max-w-7xl mx-auto">
-          <div>
-            <h1 className="text-xl md:text-4xl font-bold text-gray-900 flex items-center gap-2">
-              <User className="w-5 h-5 md:w-8 md:h-8 text-blue-500" />
-              {t.title}
-            </h1>
-            <p className="text-xs md:text-base text-gray-600">{t.subtitle}</p>
-          </div>
-          <div className="w-10 h-10 md:w-12 md:h-12 bg-gradient-to-br from-blue-400 to-purple-500 rounded-full flex items-center justify-center shadow-lg">
-            <span className="text-white font-bold text-base md:text-xl">
-              {user?.full_name?.[0]?.toUpperCase()}
-            </span>
+    <div className="w-full max-w-full overflow-x-hidden min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50">
+      {/* Header - Compact mobile */}
+      <div className="w-full bg-white/95 backdrop-blur-lg border-b border-gray-200 px-3 py-3 mb-4">
+        <div className="w-full max-w-7xl mx-auto">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex-1 min-w-0">
+              <h1 className="text-base font-bold text-gray-900 truncate flex items-center gap-1">
+                <User className="w-4 h-4 text-blue-500 flex-shrink-0" />
+                <span className="truncate">{t.title}</span>
+              </h1>
+              <p className="text-xs text-gray-600 truncate">{t.subtitle}</p>
+            </div>
+            <div className="w-9 h-9 bg-gradient-to-br from-blue-400 to-purple-500 rounded-full flex items-center justify-center shadow-lg flex-shrink-0">
+              <span className="text-white font-bold text-sm">
+                {user?.full_name?.[0]?.toUpperCase()}
+              </span>
+            </div>
           </div>
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto">
-        {/* Stats Grid - Mobile optimized */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 mb-6 md:mb-8">
-          <Card className="border-none shadow-lg bg-gradient-to-br from-blue-50 to-cyan-50">
-            <CardContent className="p-3 md:p-6">
-              <div className="flex flex-col gap-1 md:gap-2">
-                <Calendar className="w-6 h-6 md:w-8 md:h-8 text-blue-600" />
-                <div>
-                  <p className="text-xl md:text-2xl font-bold text-gray-900">{completedSessions}</p>
-                  <p className="text-xs text-gray-600 line-clamp-1">{t.stats.totalSessions}</p>
+      <div className="w-full max-w-7xl mx-auto px-3 pb-24">
+        {/* Stats Grid - Ultra compact */}
+        <div className="grid grid-cols-2 gap-2 mb-4">
+          <Card className="border-none shadow-md bg-gradient-to-br from-blue-50 to-cyan-50 overflow-hidden">
+            <CardContent className="p-2.5">
+              <div className="flex items-center gap-2">
+                <Calendar className="w-5 h-5 text-blue-600 flex-shrink-0" />
+                <div className="min-w-0 flex-1">
+                  <p className="text-lg font-bold text-gray-900">{completedSessions}</p>
+                  <p className="text-[10px] text-gray-600 truncate">{t.stats.totalSessions}</p>
                 </div>
               </div>
             </CardContent>
           </Card>
 
-          <Card className="border-none shadow-lg bg-gradient-to-br from-purple-50 to-pink-50">
-            <CardContent className="p-3 md:p-6">
-              <div className="flex flex-col gap-1 md:gap-2">
-                <Clock className="w-6 h-6 md:w-8 md:h-8 text-purple-600" />
-                <div>
-                  <p className="text-base md:text-xl font-bold text-gray-900 truncate">
+          <Card className="border-none shadow-md bg-gradient-to-br from-purple-50 to-pink-50 overflow-hidden">
+            <CardContent className="p-2.5">
+              <div className="flex items-center gap-2">
+                <Clock className="w-5 h-5 text-purple-600 flex-shrink-0" />
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-bold text-gray-900 truncate">
                     {nextSession ? format(new Date(nextSession.appointment_date), 'd MMM', { locale }) : '-'}
                   </p>
-                  <p className="text-xs text-gray-600 line-clamp-1">{t.stats.nextSession}</p>
+                  <p className="text-[10px] text-gray-600 truncate">{t.stats.nextSession}</p>
                 </div>
               </div>
             </CardContent>
           </Card>
 
-          <Card className="border-none shadow-lg bg-gradient-to-br from-green-50 to-emerald-50">
-            <CardContent className="p-3 md:p-6">
-              <div className="flex flex-col gap-1 md:gap-2">
-                <Heart className="w-6 h-6 md:w-8 md:h-8 text-green-600" />
-                <div>
-                  <p className="text-xl md:text-2xl font-bold text-gray-900">{avgMood}/10</p>
-                  <p className="text-xs text-gray-600 line-clamp-1">{t.stats.moodAverage}</p>
+          <Card className="border-none shadow-md bg-gradient-to-br from-green-50 to-emerald-50 overflow-hidden">
+            <CardContent className="p-2.5">
+              <div className="flex items-center gap-2">
+                <Heart className="w-5 h-5 text-green-600 flex-shrink-0" />
+                <div className="min-w-0 flex-1">
+                  <p className="text-lg font-bold text-gray-900">{avgMood}/10</p>
+                  <p className="text-[10px] text-gray-600 truncate">{t.stats.moodAverage}</p>
                 </div>
               </div>
             </CardContent>
           </Card>
 
-          <Card className="border-none shadow-lg bg-gradient-to-br from-orange-50 to-red-50">
-            <CardContent className="p-3 md:p-6">
-              <div className="flex flex-col gap-1 md:gap-2">
-                <Target className="w-6 h-6 md:w-8 md:h-8 text-orange-600" />
-                <div>
-                  <p className="text-xl md:text-2xl font-bold text-gray-900">{activeGoals.length}</p>
-                  <p className="text-xs text-gray-600 line-clamp-1">{t.stats.activeGoals}</p>
+          <Card className="border-none shadow-md bg-gradient-to-br from-orange-50 to-red-50 overflow-hidden">
+            <CardContent className="p-2.5">
+              <div className="flex items-center gap-2">
+                <Target className="w-5 h-5 text-orange-600 flex-shrink-0" />
+                <div className="min-w-0 flex-1">
+                  <p className="text-lg font-bold text-gray-900">{activeGoals.length}</p>
+                  <p className="text-[10px] text-gray-600 truncate">{t.stats.activeGoals}</p>
                 </div>
               </div>
             </CardContent>
           </Card>
         </div>
 
-        {/* Tabs - Mobile optimized */}
-        <Tabs defaultValue="overview" className="space-y-4 md:space-y-6">
-          <TabsList className="grid w-full grid-cols-3 md:grid-cols-6 bg-white shadow-lg rounded-xl h-auto p-1 gap-1">
-            <TabsTrigger value="overview" className="text-xs md:text-sm py-2 px-1 md:px-3">
-              <span className="hidden md:inline">{t.overview}</span>
-              <span className="md:hidden">Vue</span>
-            </TabsTrigger>
-            <TabsTrigger value="calendar" className="text-xs md:text-sm py-2 px-1 md:px-3">
-              <span className="hidden md:inline">{t.calendar}</span>
-              <span className="md:hidden">Cal.</span>
-            </TabsTrigger>
-            <TabsTrigger value="appointments" className="text-xs md:text-sm py-2 px-1 md:px-3">
-              <span className="hidden md:inline">{t.appointments}</span>
-              <span className="md:hidden">RDV</span>
-            </TabsTrigger>
-            <TabsTrigger value="health" className="text-xs md:text-sm py-2 px-1 md:px-3">
-              <span className="hidden md:inline">{t.healthRecords}</span>
-              <span className="md:hidden">Santé</span>
-            </TabsTrigger>
-            <TabsTrigger value="messages" className="text-xs md:text-sm py-2 px-1 md:px-3">
-              <span className="hidden md:inline">{t.messages}</span>
-              <span className="md:hidden">Msg</span>
-            </TabsTrigger>
-            <TabsTrigger value="goals" className="text-xs md:text-sm py-2 px-1 md:px-3">
-              <span className="hidden md:inline">{t.goals}</span>
-              <span className="md:hidden">Obj.</span>
-            </TabsTrigger>
-          </TabsList>
+        {/* Tabs - Ultra compact */}
+        <Tabs defaultValue="overview" className="w-full">
+          <div className="w-full overflow-x-auto pb-2 -mx-3 px-3">
+            <TabsList className="inline-flex w-auto min-w-full bg-white shadow-lg rounded-xl h-auto p-1 gap-0.5">
+              <TabsTrigger value="overview" className="text-[10px] py-2 px-2 whitespace-nowrap">
+                {t.overview}
+              </TabsTrigger>
+              <TabsTrigger value="calendar" className="text-[10px] py-2 px-2 whitespace-nowrap">
+                {t.calendar}
+              </TabsTrigger>
+              <TabsTrigger value="appointments" className="text-[10px] py-2 px-2 whitespace-nowrap">
+                {t.appointments}
+              </TabsTrigger>
+              <TabsTrigger value="health" className="text-[10px] py-2 px-2 whitespace-nowrap">
+                {t.healthRecords}
+              </TabsTrigger>
+              <TabsTrigger value="messages" className="text-[10px] py-2 px-2 whitespace-nowrap">
+                {t.messages}
+              </TabsTrigger>
+              <TabsTrigger value="goals" className="text-[10px] py-2 px-2 whitespace-nowrap">
+                {t.goals}
+              </TabsTrigger>
+            </TabsList>
+          </div>
 
           {/* Overview Tab */}
-          <TabsContent value="overview" className="space-y-4 md:space-y-6">
-            <div className="grid grid-cols-1 gap-4 md:gap-6">
-              {/* Upcoming Appointments */}
-              <Card className="border-none shadow-xl">
-                <CardHeader className="pb-3 md:pb-4">
-                  <div className="flex items-center justify-between">
-                    <CardTitle className="flex items-center gap-2 text-base md:text-lg">
-                      <Calendar className="w-4 h-4 md:w-5 md:h-5 text-blue-500" />
-                      {t.upcomingAppointments}
-                    </CardTitle>
-                    <Button size="sm" variant="ghost" onClick={() => setShowBookingModal(true)} className="h-8 md:h-auto">
-                      <ChevronRight className="w-4 h-4" />
+          <TabsContent value="overview" className="space-y-3 mt-4">
+            {/* Upcoming Appointments */}
+            <Card className="border-none shadow-lg overflow-hidden">
+              <CardHeader className="pb-2">
+                <div className="flex items-center justify-between gap-2">
+                  <CardTitle className="flex items-center gap-1.5 text-sm flex-1 min-w-0">
+                    <Calendar className="w-4 h-4 text-blue-500 flex-shrink-0" />
+                    <span className="truncate">{t.upcomingAppointments}</span>
+                  </CardTitle>
+                  <Button size="sm" variant="ghost" onClick={() => setShowBookingModal(true)} className="h-7 px-2 flex-shrink-0">
+                    <ChevronRight className="w-3.5 h-3.5" />
+                  </Button>
+                </div>
+              </CardHeader>
+              <CardContent className="px-3 pb-3">
+                {upcomingAppointments.length > 0 ? (
+                  <div className="space-y-2">
+                    {upcomingAppointments.slice(0, 2).map((apt) => (
+                      <AppointmentCard key={apt.id} appointment={apt} language={language} user={user} />
+                    ))}
+                  </div>
+                ) : (
+                  <div className="text-center py-6">
+                    <Calendar className="w-10 h-10 text-gray-300 mx-auto mb-2" />
+                    <p className="text-gray-400 text-xs mb-3">{t.noAppointments}</p>
+                    <Button 
+                      onClick={() => setShowBookingModal(true)} 
+                      size="sm" 
+                      className="bg-gradient-to-r from-blue-500 to-cyan-500 text-white h-9 text-xs"
+                    >
+                      {t.bookAppointment}
                     </Button>
                   </div>
-                </CardHeader>
-                <CardContent>
-                  {upcomingAppointments.length > 0 ? (
-                    <div className="space-y-2 md:space-y-3">
-                      {upcomingAppointments.slice(0, 3).map((apt) => (
-                        <AppointmentCard key={apt.id} appointment={apt} language={language} user={user} />
-                      ))}
-                    </div>
-                  ) : (
-                    <div className="text-center py-6 md:py-8">
-                      <Calendar className="w-10 h-10 md:w-12 md:h-12 text-gray-300 mx-auto mb-2 md:mb-3" />
-                      <p className="text-gray-400 text-sm md:text-base mb-3 md:mb-4">{t.noAppointments}</p>
-                      <Button 
-                        onClick={() => setShowBookingModal(true)} 
-                        size="sm" 
-                        className="bg-gradient-to-r from-blue-500 to-cyan-500 text-white h-10 md:h-auto"
+                )}
+              </CardContent>
+            </Card>
+
+            {/* Recent Messages */}
+            <Card className="border-none shadow-lg overflow-hidden">
+              <CardHeader className="pb-2">
+                <div className="flex items-center justify-between gap-2">
+                  <CardTitle className="flex items-center gap-1.5 text-sm flex-1 min-w-0">
+                    <MessageCircle className="w-4 h-4 text-purple-500 flex-shrink-0" />
+                    <span className="truncate">{t.recentMessages}</span>
+                  </CardTitle>
+                  <Button size="sm" variant="ghost" onClick={() => window.location.href = '/Messages'} className="h-7 px-2 flex-shrink-0">
+                    <ChevronRight className="w-3.5 h-3.5" />
+                  </Button>
+                </div>
+              </CardHeader>
+              <CardContent className="px-3 pb-3">
+                {recentConversations.length > 0 ? (
+                  <div className="space-y-2">
+                    {recentConversations.map((conv, idx) => (
+                      <div
+                        key={conv.id}
+                        className="p-2.5 bg-gradient-to-r from-purple-50 to-pink-50 rounded-lg cursor-pointer hover:shadow-sm transition-shadow active:scale-98"
+                        onClick={() => window.location.href = '/Messages'}
                       >
-                        {t.bookAppointment}
-                      </Button>
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
-
-              {/* Recent Messages */}
-              <Card className="border-none shadow-xl">
-                <CardHeader className="pb-3 md:pb-4">
-                  <div className="flex items-center justify-between">
-                    <CardTitle className="flex items-center gap-2 text-base md:text-lg">
-                      <MessageCircle className="w-4 h-4 md:w-5 md:h-5 text-purple-500" />
-                      {t.recentMessages}
-                    </CardTitle>
-                    <Button size="sm" variant="ghost" onClick={() => window.location.href = '/Messages'} className="h-8 md:h-auto">
-                      <ChevronRight className="w-4 h-4" />
+                        <div className="flex items-center justify-between gap-2 mb-0.5">
+                          <p className="font-bold text-xs text-gray-900 truncate flex-1 min-w-0">{conv.specialist_name}</p>
+                          {conv.unread_count_patient > 0 && (
+                            <Badge className="bg-red-500 text-white text-[10px] h-4 px-1.5 flex-shrink-0">{conv.unread_count_patient}</Badge>
+                          )}
+                        </div>
+                        <p className="text-[10px] text-gray-600 line-clamp-1">{conv.last_message}</p>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="text-center py-6">
+                    <MessageCircle className="w-10 h-10 text-gray-300 mx-auto mb-2" />
+                    <p className="text-gray-400 text-xs mb-3">Aucun message</p>
+                    <Button size="sm" onClick={() => window.location.href = '/Messages'} className="bg-gradient-to-r from-purple-500 to-pink-500 text-white h-9 text-xs">
+                      {t.sendMessage}
                     </Button>
                   </div>
-                </CardHeader>
-                <CardContent>
-                  {recentConversations.length > 0 ? (
-                    <div className="space-y-2 md:space-y-3">
-                      {recentConversations.map((conv, idx) => (
-                        <motion.div
-                          key={conv.id}
-                          initial={{ opacity: 0, x: -20 }}
-                          animate={{ opacity: 1, x: 0 }}
-                          transition={{ delay: idx * 0.05 }}
-                          className="p-3 bg-gradient-to-r from-purple-50 to-pink-50 rounded-lg cursor-pointer hover:shadow-md transition-shadow active:scale-95"
-                          onClick={() => window.location.href = '/Messages'}
-                        >
-                          <div className="flex items-center justify-between mb-1">
-                            <p className="font-bold text-sm text-gray-900 truncate flex-1">{conv.specialist_name}</p>
-                            {conv.unread_count_patient > 0 && (
-                              <Badge className="bg-red-500 text-white text-xs ml-2">{conv.unread_count_patient}</Badge>
-                            )}
-                          </div>
-                          <p className="text-xs text-gray-600 line-clamp-1">{conv.last_message}</p>
-                        </motion.div>
-                      ))}
-                    </div>
-                  ) : (
-                    <div className="text-center py-6 md:py-8">
-                      <MessageCircle className="w-10 h-10 md:w-12 md:h-12 text-gray-300 mx-auto mb-2 md:mb-3" />
-                      <p className="text-gray-400 text-sm md:text-base mb-3 md:mb-4">Aucun message</p>
-                      <Button size="sm" onClick={() => window.location.href = '/Messages'} className="bg-gradient-to-r from-purple-500 to-pink-500 text-white h-10 md:h-auto">
-                        {t.sendMessage}
-                      </Button>
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
-            </div>
+                )}
+              </CardContent>
+            </Card>
 
-            {/* Quick Access Cards - Mobile optimized */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
+            {/* Quick Access - 2 columns */}
+            <div className="grid grid-cols-2 gap-2">
               {/* Active Goals */}
-              <Card className="border-none shadow-xl hover:shadow-2xl transition-shadow cursor-pointer active:scale-95" onClick={() => window.location.href = '/Goals'}>
-                <CardHeader className="pb-3 md:pb-4">
-                  <CardTitle className="flex items-center gap-2 text-base md:text-lg">
-                    <Target className="w-4 h-4 md:w-5 md:h-5 text-orange-500" />
-                    {t.activeGoals}
-                    <Badge className="ml-auto text-xs">{activeGoals.length}</Badge>
+              <Card className="border-none shadow-lg hover:shadow-xl transition-shadow cursor-pointer active:scale-98 overflow-hidden" onClick={() => window.location.href = '/Goals'}>
+                <CardHeader className="pb-2">
+                  <CardTitle className="flex items-center gap-1 text-xs">
+                    <Target className="w-3.5 h-3.5 text-orange-500 flex-shrink-0" />
+                    <span className="truncate flex-1">{t.activeGoals}</span>
+                    <Badge className="text-[10px] h-4 px-1.5 flex-shrink-0">{activeGoals.length}</Badge>
                   </CardTitle>
                 </CardHeader>
-                <CardContent>
+                <CardContent className="px-3 pb-3">
                   {activeGoals.length > 0 ? (
-                    <div className="space-y-2 md:space-y-3">
-                      {activeGoals.slice(0, 3).map((goal) => (
-                        <div key={goal.id} className="p-2 md:p-3 bg-orange-50 rounded-lg">
-                          <div className="flex items-center justify-between mb-2">
-                            <p className="font-bold text-xs md:text-sm text-gray-900 line-clamp-1 flex-1">{goal.title}</p>
-                            <Badge className="text-xs ml-2">{goal.progress_percentage}%</Badge>
+                    <div className="space-y-2">
+                      {activeGoals.slice(0, 2).map((goal) => (
+                        <div key={goal.id} className="p-2 bg-orange-50 rounded-md">
+                          <div className="flex items-center justify-between gap-1 mb-1.5">
+                            <p className="font-semibold text-[10px] text-gray-900 line-clamp-1 flex-1 min-w-0">{goal.title}</p>
+                            <Badge className="text-[9px] h-3.5 px-1 flex-shrink-0">{goal.progress_percentage}%</Badge>
                           </div>
-                          <div className="w-full bg-gray-200 rounded-full h-1.5 md:h-2">
+                          <div className="w-full bg-gray-200 rounded-full h-1">
                             <div 
-                              className="bg-gradient-to-r from-orange-400 to-red-500 h-1.5 md:h-2 rounded-full"
+                              className="bg-gradient-to-r from-orange-400 to-red-500 h-1 rounded-full"
                               style={{ width: `${goal.progress_percentage}%` }}
                             />
                           </div>
                         </div>
                       ))}
-                      <Button size="sm" variant="ghost" className="w-full h-10 md:h-auto text-xs md:text-sm" onClick={(e) => {e.stopPropagation(); window.location.href = '/Goals';}}>
-                        {t.viewAllGoals} <ArrowRight className="w-3 h-3 md:w-4 md:h-4 ml-2" />
-                      </Button>
                     </div>
                   ) : (
-                    <div className="text-center py-4 md:py-6">
-                      <Target className="w-10 h-10 md:w-12 md:h-12 text-gray-300 mx-auto mb-2" />
-                      <p className="text-gray-400 text-xs md:text-sm">Aucun objectif actif</p>
+                    <div className="text-center py-3">
+                      <Target className="w-8 h-8 text-gray-300 mx-auto mb-1" />
+                      <p className="text-gray-400 text-[10px]">Aucun objectif</p>
                     </div>
                   )}
                 </CardContent>
               </Card>
 
               {/* Recommended Resources */}
-              <Card className="border-none shadow-xl hover:shadow-2xl transition-shadow cursor-pointer active:scale-95" onClick={() => window.location.href = '/Resources'}>
-                <CardHeader className="pb-3 md:pb-4">
-                  <CardTitle className="flex items-center gap-2 text-base md:text-lg">
-                    <BookOpen className="w-4 h-4 md:w-5 md:h-5 text-cyan-500" />
-                    {t.recommendedResources}
+              <Card className="border-none shadow-lg hover:shadow-xl transition-shadow cursor-pointer active:scale-98 overflow-hidden" onClick={() => window.location.href = '/Resources'}>
+                <CardHeader className="pb-2">
+                  <CardTitle className="flex items-center gap-1 text-xs">
+                    <BookOpen className="w-3.5 h-3.5 text-cyan-500 flex-shrink-0" />
+                    <span className="truncate flex-1">{t.recommendedResources}</span>
                   </CardTitle>
                 </CardHeader>
-                <CardContent>
+                <CardContent className="px-3 pb-3">
                   {recommendedResources.length > 0 ? (
-                    <div className="space-y-2 md:space-y-3">
-                      {recommendedResources.map((resource) => (
+                    <div className="space-y-2">
+                      {recommendedResources.slice(0, 2).map((resource) => (
                         <div 
                           key={resource.id} 
-                          className="p-2 md:p-3 bg-cyan-50 rounded-lg hover:bg-cyan-100 transition-colors cursor-pointer active:scale-95"
+                          className="p-2 bg-cyan-50 rounded-md hover:bg-cyan-100 transition-colors cursor-pointer active:scale-98"
                           onClick={(e) => {e.stopPropagation(); window.location.href = `/ResourceDetail?id=${resource.id}`;}}
                         >
-                          <p className="font-bold text-xs md:text-sm text-gray-900 line-clamp-1">
+                          <p className="font-semibold text-[10px] text-gray-900 line-clamp-2 mb-1">
                             {language === "fr" ? resource.title_fr : resource.title_en}
                           </p>
-                          <Badge className="text-xs mt-1">{resource.type}</Badge>
+                          <Badge className="text-[9px] h-3.5 px-1">{resource.type}</Badge>
                         </div>
                       ))}
-                      <Button size="sm" variant="ghost" className="w-full h-10 md:h-auto text-xs md:text-sm" onClick={(e) => {e.stopPropagation(); window.location.href = '/Resources';}}>
-                        {t.viewAllResources} <ArrowRight className="w-3 h-3 md:w-4 md:h-4 ml-2" />
-                      </Button>
                     </div>
                   ) : (
-                    <div className="text-center py-4 md:py-6">
-                      <BookOpen className="w-10 h-10 md:w-12 md:h-12 text-gray-300 mx-auto mb-2" />
-                      <p className="text-gray-400 text-xs md:text-sm">Ressources bientôt disponibles</p>
+                    <div className="text-center py-3">
+                      <BookOpen className="w-8 h-8 text-gray-300 mx-auto mb-1" />
+                      <p className="text-gray-400 text-[10px] line-clamp-2">Bientôt</p>
                     </div>
                   )}
                 </CardContent>
@@ -534,7 +495,7 @@ export default function PatientPortal() {
           </TabsContent>
 
           {/* Calendar Tab */}
-          <TabsContent value="calendar">
+          <TabsContent value="calendar" className="mt-4">
             <PatientAppointmentCalendar 
               language={language}
               onBookAppointment={() => setShowBookingModal(true)}
@@ -542,108 +503,99 @@ export default function PatientPortal() {
           </TabsContent>
 
           {/* Appointments Tab */}
-          <TabsContent value="appointments" className="space-y-4 md:space-y-6">
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-xl md:text-2xl font-bold text-gray-900">Mes Rendez-vous</h2>
+          <TabsContent value="appointments" className="space-y-3 mt-4">
+            <div className="flex items-center justify-between gap-2 mb-3">
+              <h2 className="text-base font-bold text-gray-900 truncate">Mes RDV</h2>
               <Button 
                 onClick={() => setShowBookingModal(true)} 
-                className="bg-gradient-to-r from-blue-500 to-cyan-500 text-white h-10 md:h-auto text-xs md:text-base"
+                className="bg-gradient-to-r from-blue-500 to-cyan-500 text-white h-9 text-xs px-3"
                 size="sm"
               >
-                <Calendar className="w-4 h-4 mr-2" />
-                <span className="hidden md:inline">{t.bookAppointment}</span>
-                <span className="md:hidden">Réserver</span>
+                <Calendar className="w-3.5 h-3.5 mr-1" />
+                <span className="truncate">{t.bookAppointment}</span>
               </Button>
             </div>
 
-            <Tabs defaultValue="upcoming">
-              <TabsList className="bg-white shadow-md w-full h-auto">
-                <TabsTrigger value="upcoming" className="text-xs md:text-sm flex-1">
-                  <span className="hidden md:inline">{t.upcomingAppointments}</span>
-                  <span className="md:hidden">À venir</span>
-                  <span className="ml-1">({upcomingAppointments.length})</span>
-                </TabsTrigger>
-                <TabsTrigger value="past" className="text-xs md:text-sm flex-1">
-                  <span className="hidden md:inline">{t.pastAppointments}</span>
-                  <span className="md:hidden">Passés</span>
-                  <span className="ml-1">({pastAppointments.length})</span>
-                </TabsTrigger>
-                <TabsTrigger value="cancelled" className="text-xs md:text-sm flex-1">
-                  <span className="hidden md:inline">{t.cancelledAppointments}</span>
-                  <span className="md:hidden">Annulés</span>
-                  <span className="ml-1">({cancelledAppointments.length})</span>
-                </TabsTrigger>
-              </TabsList>
+            <Tabs defaultValue="upcoming" className="w-full">
+              <div className="w-full overflow-x-auto pb-2 -mx-3 px-3">
+                <TabsList className="inline-flex w-auto min-w-full bg-white shadow-md h-auto p-0.5">
+                  <TabsTrigger value="upcoming" className="text-[10px] flex-1 min-w-0 py-2 px-2">
+                    <span className="truncate">À venir ({upcomingAppointments.length})</span>
+                  </TabsTrigger>
+                  <TabsTrigger value="past" className="text-[10px] flex-1 min-w-0 py-2 px-2">
+                    <span className="truncate">Passés ({pastAppointments.length})</span>
+                  </TabsTrigger>
+                  <TabsTrigger value="cancelled" className="text-[10px] flex-1 min-w-0 py-2 px-2">
+                    <span className="truncate">Annulés ({cancelledAppointments.length})</span>
+                  </TabsTrigger>
+                </TabsList>
+              </div>
 
-              <TabsContent value="upcoming" className="mt-4 md:mt-6">
-                <div className="space-y-3 md:space-y-4">
-                  {upcomingAppointments.length > 0 ? (
-                    upcomingAppointments.map(apt => (
-                      <AppointmentCard key={apt.id} appointment={apt} language={language} user={user} />
-                    ))
-                  ) : (
-                    <Card className="border-none shadow-lg">
-                      <CardContent className="p-8 md:p-12 text-center">
-                        <Calendar className="w-12 h-12 md:w-16 md:h-16 text-gray-300 mx-auto mb-3 md:mb-4" />
-                        <p className="text-gray-400 text-sm md:text-base">{t.noAppointments}</p>
-                      </CardContent>
-                    </Card>
-                  )}
-                </div>
+              <TabsContent value="upcoming" className="mt-3 space-y-2">
+                {upcomingAppointments.length > 0 ? (
+                  upcomingAppointments.map(apt => (
+                    <AppointmentCard key={apt.id} appointment={apt} language={language} user={user} />
+                  ))
+                ) : (
+                  <Card className="border-none shadow-md">
+                    <CardContent className="p-6 text-center">
+                      <Calendar className="w-10 h-10 text-gray-300 mx-auto mb-2" />
+                      <p className="text-gray-400 text-xs">{t.noAppointments}</p>
+                    </CardContent>
+                  </Card>
+                )}
               </TabsContent>
 
-              <TabsContent value="past" className="mt-4 md:mt-6">
-                <div className="space-y-3 md:space-y-4">
-                  {pastAppointments.length > 0 ? (
-                    pastAppointments.map(apt => (
-                      <AppointmentCard key={apt.id} appointment={apt} language={language} user={user} />
-                    ))
-                  ) : (
-                    <Card className="border-none shadow-lg">
-                      <CardContent className="p-8 md:p-12 text-center">
-                        <Calendar className="w-12 h-12 md:w-16 md:h-16 text-gray-300 mx-auto mb-3 md:mb-4" />
-                        <p className="text-gray-400 text-sm md:text-base">{t.noAppointments}</p>
-                      </CardContent>
-                    </Card>
-                  )}
-                </div>
+              <TabsContent value="past" className="mt-3 space-y-2">
+                {pastAppointments.length > 0 ? (
+                  pastAppointments.map(apt => (
+                    <AppointmentCard key={apt.id} appointment={apt} language={language} user={user} />
+                  ))
+                ) : (
+                  <Card className="border-none shadow-md">
+                    <CardContent className="p-6 text-center">
+                      <Calendar className="w-10 h-10 text-gray-300 mx-auto mb-2" />
+                      <p className="text-gray-400 text-xs">{t.noAppointments}</p>
+                    </CardContent>
+                  </Card>
+                )}
               </TabsContent>
 
-              <TabsContent value="cancelled" className="mt-4 md:mt-6">
-                <div className="space-y-3 md:space-y-4">
-                  {cancelledAppointments.length > 0 ? (
-                    cancelledAppointments.map(apt => (
-                      <AppointmentCard key={apt.id} appointment={apt} language={language} user={user} />
-                    ))
-                  ) : (
-                    <Card className="border-none shadow-lg">
-                      <CardContent className="p-8 md:p-12 text-center">
-                        <Calendar className="w-12 h-12 md:w-16 md:h-16 text-gray-300 mx-auto mb-3 md:mb-4" />
-                        <p className="text-gray-400 text-sm md:text-base">{t.noAppointments}</p>
-                      </CardContent>
-                    </Card>
-                  )}
-                </div>
+              <TabsContent value="cancelled" className="mt-3 space-y-2">
+                {cancelledAppointments.length > 0 ? (
+                  cancelledAppointments.map(apt => (
+                    <AppointmentCard key={apt.id} appointment={apt} language={language} user={user} />
+                  ))
+                ) : (
+                  <Card className="border-none shadow-md">
+                    <CardContent className="p-6 text-center">
+                      <Calendar className="w-10 h-10 text-gray-300 mx-auto mb-2" />
+                      <p className="text-gray-400 text-xs">{t.noAppointments}</p>
+                    </CardContent>
+                  </Card>
+                )}
               </TabsContent>
             </Tabs>
           </TabsContent>
 
           {/* Health Records Tab */}
-          <TabsContent value="health" className="space-y-4 md:space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
+          <TabsContent value="health" className="space-y-3 mt-4">
+            <div className="grid grid-cols-1 gap-3">
               {/* Mood Journal */}
-              <Card className="border-none shadow-xl hover:shadow-2xl transition-all cursor-pointer active:scale-95" onClick={() => window.location.href = '/MoodJournal'}>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2 text-base md:text-lg">
-                    <Heart className="w-4 h-4 md:w-5 md:h-5 text-pink-500" />
-                    {t.moodJournal}
+              <Card className="border-none shadow-lg hover:shadow-xl transition-all cursor-pointer active:scale-98 overflow-hidden" onClick={() => window.location.href = '/MoodJournal'}>
+                <CardHeader className="pb-2">
+                  <CardTitle className="flex items-center gap-1.5 text-sm">
+                    <Heart className="w-4 h-4 text-pink-500 flex-shrink-0" />
+                    <span className="truncate">{t.moodJournal}</span>
                   </CardTitle>
                 </CardHeader>
-                <CardContent>
-                  <div className="text-center py-4 md:py-6">
-                    <p className="text-3xl md:text-4xl font-bold text-gray-900 mb-2">{moodEntries.length}</p>
-                    <p className="text-gray-600 text-xs md:text-sm mb-3 md:mb-4">entrées enregistrées</p>
-                    <Button size="sm" className="w-full bg-gradient-to-r from-pink-500 to-purple-500 text-white h-10 md:h-auto text-xs md:text-sm">
+                <CardContent className="px-3 pb-3">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-2xl font-bold text-gray-900">{moodEntries.length}</p>
+                      <p className="text-gray-600 text-[10px]">entrées</p>
+                    </div>
+                    <Button size="sm" className="bg-gradient-to-r from-pink-500 to-purple-500 text-white h-8 text-[10px] px-3">
                       {t.viewMoodJournal}
                     </Button>
                   </div>
@@ -651,18 +603,20 @@ export default function PatientPortal() {
               </Card>
 
               {/* Assessments */}
-              <Card className="border-none shadow-xl hover:shadow-2xl transition-all cursor-pointer active:scale-95" onClick={() => window.location.href = '/Assessments'}>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2 text-base md:text-lg">
-                    <ClipboardCheck className="w-4 h-4 md:w-5 md:h-5 text-blue-500" />
-                    {t.assessments}
+              <Card className="border-none shadow-lg hover:shadow-xl transition-all cursor-pointer active:scale-98 overflow-hidden" onClick={() => window.location.href = '/Assessments'}>
+                <CardHeader className="pb-2">
+                  <CardTitle className="flex items-center gap-1.5 text-sm">
+                    <ClipboardCheck className="w-4 h-4 text-blue-500 flex-shrink-0" />
+                    <span className="truncate">{t.assessments}</span>
                   </CardTitle>
                 </CardHeader>
-                <CardContent>
-                  <div className="text-center py-4 md:py-6">
-                    <p className="text-3xl md:text-4xl font-bold text-gray-900 mb-2">{assessments.length}</p>
-                    <p className="text-gray-600 text-xs md:text-sm mb-3 md:mb-4">évaluations complétées</p>
-                    <Button size="sm" className="w-full bg-gradient-to-r from-blue-500 to-cyan-500 text-white h-10 md:h-auto text-xs md:text-sm">
+                <CardContent className="px-3 pb-3">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-2xl font-bold text-gray-900">{assessments.length}</p>
+                      <p className="text-gray-600 text-[10px]">complétées</p>
+                    </div>
+                    <Button size="sm" className="bg-gradient-to-r from-blue-500 to-cyan-500 text-white h-8 text-[10px] px-3">
                       {t.takeAssessment}
                     </Button>
                   </div>
@@ -670,18 +624,20 @@ export default function PatientPortal() {
               </Card>
 
               {/* Treatment Plans */}
-              <Card className="border-none shadow-xl hover:shadow-2xl transition-all cursor-pointer active:scale-95" onClick={() => window.location.href = '/TreatmentPlans'}>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2 text-base md:text-lg">
-                    <Sparkles className="w-4 h-4 md:w-5 md:h-5 text-yellow-500" />
-                    {t.treatmentPlans}
+              <Card className="border-none shadow-lg hover:shadow-xl transition-all cursor-pointer active:scale-98 overflow-hidden" onClick={() => window.location.href = '/TreatmentPlans'}>
+                <CardHeader className="pb-2">
+                  <CardTitle className="flex items-center gap-1.5 text-sm">
+                    <Sparkles className="w-4 h-4 text-yellow-500 flex-shrink-0" />
+                    <span className="truncate">{t.treatmentPlans}</span>
                   </CardTitle>
                 </CardHeader>
-                <CardContent>
-                  <div className="text-center py-4 md:py-6">
-                    <p className="text-3xl md:text-4xl font-bold text-gray-900 mb-2">{treatmentPlans.length}</p>
-                    <p className="text-gray-600 text-xs md:text-sm mb-3 md:mb-4">plans générés</p>
-                    <Button size="sm" className="w-full bg-gradient-to-r from-yellow-500 to-orange-500 text-white h-10 md:h-auto text-xs md:text-sm">
+                <CardContent className="px-3 pb-3">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-2xl font-bold text-gray-900">{treatmentPlans.length}</p>
+                      <p className="text-gray-600 text-[10px]">plans</p>
+                    </div>
+                    <Button size="sm" className="bg-gradient-to-r from-yellow-500 to-orange-500 text-white h-8 text-[10px] px-3">
                       {t.viewPlans}
                     </Button>
                   </div>
@@ -689,61 +645,59 @@ export default function PatientPortal() {
               </Card>
             </div>
 
-            {/* Active Plan Summary */}
+            {/* Active Plan */}
             {activePlan && (
-              <Card className="border-none shadow-xl">
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2 text-base md:text-lg">
-                    <Sparkles className="w-4 h-4 md:w-5 md:h-5 text-yellow-500" />
-                    Plan actif: {activePlan.title}
+              <Card className="border-none shadow-lg overflow-hidden">
+                <CardHeader className="pb-2">
+                  <CardTitle className="flex items-center gap-1.5 text-xs">
+                    <Sparkles className="w-3.5 h-3.5 text-yellow-500 flex-shrink-0" />
+                    <span className="truncate flex-1">Plan: {activePlan.title}</span>
                   </CardTitle>
                 </CardHeader>
-                <CardContent>
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between">
-                      <span className="text-gray-600 text-sm md:text-base">Progression</span>
-                      <Badge className="bg-yellow-500 text-white text-xs">{activePlan.completion_percentage}%</Badge>
-                    </div>
-                    <div className="w-full bg-gray-200 rounded-full h-2 md:h-3">
-                      <div 
-                        className="bg-gradient-to-r from-yellow-400 to-orange-500 h-2 md:h-3 rounded-full transition-all"
-                        style={{ width: `${activePlan.completion_percentage}%` }}
-                      />
-                    </div>
-                    <Button 
-                      size="sm" 
-                      className="w-full bg-gradient-to-r from-yellow-500 to-orange-500 text-white h-10 md:h-auto text-xs md:text-sm"
-                      onClick={() => window.location.href = '/TreatmentPlans'}
-                    >
-                      Voir le plan complet <ArrowRight className="w-3 h-3 md:w-4 md:h-4 ml-2" />
-                    </Button>
+                <CardContent className="px-3 pb-3 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-gray-600 text-[10px]">Progression</span>
+                    <Badge className="bg-yellow-500 text-white text-[9px] h-3.5 px-1.5">{activePlan.completion_percentage}%</Badge>
                   </div>
+                  <div className="w-full bg-gray-200 rounded-full h-1.5">
+                    <div 
+                      className="bg-gradient-to-r from-yellow-400 to-orange-500 h-1.5 rounded-full transition-all"
+                      style={{ width: `${activePlan.completion_percentage}%` }}
+                    />
+                  </div>
+                  <Button 
+                    size="sm" 
+                    className="w-full bg-gradient-to-r from-yellow-500 to-orange-500 text-white h-8 text-[10px]"
+                    onClick={() => window.location.href = '/TreatmentPlans'}
+                  >
+                    Voir le plan
+                  </Button>
                 </CardContent>
               </Card>
             )}
           </TabsContent>
 
           {/* Messages Tab */}
-          <TabsContent value="messages">
-            <Card className="border-none shadow-xl">
-              <CardContent className="p-8 md:p-12 text-center">
-                <MessageCircle className="w-12 h-12 md:w-16 md:h-16 text-gray-300 mx-auto mb-3 md:mb-4" />
-                <p className="text-gray-600 text-sm md:text-base mb-4 md:mb-6">Accédez à toutes vos conversations sécurisées</p>
-                <Button onClick={() => window.location.href = '/Messages'} className="bg-gradient-to-r from-purple-500 to-pink-500 text-white h-12 md:h-auto">
-                  Ouvrir mes messages
+          <TabsContent value="messages" className="mt-4">
+            <Card className="border-none shadow-lg overflow-hidden">
+              <CardContent className="p-8 text-center">
+                <MessageCircle className="w-12 h-12 text-gray-300 mx-auto mb-3" />
+                <p className="text-gray-600 text-xs mb-4">Conversations sécurisées</p>
+                <Button onClick={() => window.location.href = '/Messages'} className="bg-gradient-to-r from-purple-500 to-pink-500 text-white h-10 text-xs">
+                  Ouvrir messages
                 </Button>
               </CardContent>
             </Card>
           </TabsContent>
 
           {/* Goals Tab */}
-          <TabsContent value="goals">
-            <Card className="border-none shadow-xl">
-              <CardContent className="p-8 md:p-12 text-center">
-                <Target className="w-12 h-12 md:w-16 md:h-16 text-gray-300 mx-auto mb-3 md:mb-4" />
-                <p className="text-gray-600 text-sm md:text-base mb-4 md:mb-6">Définissez et suivez vos objectifs SMART de bien-être</p>
-                <Button onClick={() => window.location.href = '/Goals'} className="bg-gradient-to-r from-orange-500 to-red-500 text-white h-12 md:h-auto">
-                  Gérer mes objectifs
+          <TabsContent value="goals" className="mt-4">
+            <Card className="border-none shadow-lg overflow-hidden">
+              <CardContent className="p-8 text-center">
+                <Target className="w-12 h-12 text-gray-300 mx-auto mb-3" />
+                <p className="text-gray-600 text-xs mb-4 line-clamp-2">Objectifs SMART bien-être</p>
+                <Button onClick={() => window.location.href = '/Goals'} className="bg-gradient-to-r from-orange-500 to-red-500 text-white h-10 text-xs">
+                  Gérer objectifs
                 </Button>
               </CardContent>
             </Card>
@@ -751,7 +705,6 @@ export default function PatientPortal() {
         </Tabs>
       </div>
 
-      {/* Enhanced Booking Modal */}
       {showBookingModal && (
         <EnhancedBookingModal
           open={showBookingModal}

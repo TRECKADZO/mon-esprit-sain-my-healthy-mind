@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
@@ -22,21 +21,17 @@ import SpecialistProfileSetup from "../components/onboarding/SpecialistProfileSe
 const translations = {
   fr: {
     welcome: "Bienvenue",
-    subtitle: "Comment allez-vous aujourd'hui ?",
-    moodTracked: "Entrées d'humeur",
-    wellnessScore: "Score de bien-être",
-    todayMood: "Humeur du jour",
-    notRecorded: "Non enregistré",
-    takeAssessment: "Faire une évaluation"
+    subtitle: "Comment allez-vous ?",
+    moodTracked: "Entrées",
+    wellnessScore: "Bien-être",
+    takeAssessment: "Évaluation"
   },
   en: {
     welcome: "Welcome",
-    subtitle: "How are you feeling today?",
-    moodTracked: "Mood entries",
-    wellnessScore: "Wellness score",
-    todayMood: "Today's mood",
-    notRecorded: "Not recorded",
-    takeAssessment: "Take assessment"
+    subtitle: "How are you?",
+    moodTracked: "Entries",
+    wellnessScore: "Wellness",
+    takeAssessment: "Assessment"
   }
 };
 
@@ -145,96 +140,78 @@ export default function Dashboard() {
   const currentProgress = userProgress[0];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-teal-50 to-purple-50 p-3 md:p-8 pb-24 md:pb-8">
+    <div className="w-full max-w-full overflow-x-hidden min-h-screen bg-gradient-to-br from-blue-50 via-teal-50 to-purple-50">
       <OnboardingTour language={language} />
       
-      <div className="max-w-7xl mx-auto">
-        <div className="mb-6 md:mb-8">
-          <h1 className="text-3xl md:text-5xl font-bold text-gray-900 mb-2">
+      <div className="w-full max-w-7xl mx-auto px-3 py-4 pb-24">
+        <div className="mb-4">
+          <h1 className="text-2xl font-bold text-gray-900 mb-1 truncate">
             {t.welcome} {user?.full_name ? `, ${user.full_name.split(' ')[0]}` : ''} 👋
           </h1>
-          <p className="text-base md:text-lg text-gray-600">{t.subtitle}</p>
+          <p className="text-sm text-gray-600 truncate">{t.subtitle}</p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6 mb-6 md:mb-8">
-          <Card className="border-none shadow-xl bg-gradient-to-br from-purple-50 to-pink-50">
-            <CardContent className="p-4 md:p-6">
-              <div className="flex items-center gap-3 md:gap-4">
-                <div className="w-12 h-12 md:w-14 md:h-14 bg-gradient-to-br from-purple-400 to-pink-500 rounded-2xl flex items-center justify-center shadow-lg">
-                  <Heart className="w-6 h-6 md:w-7 md:h-7 text-white" />
-                </div>
-                <div>
-                  <p className="text-2xl md:text-3xl font-bold text-gray-900">{moodEntries.length}</p>
-                  <p className="text-xs md:text-sm text-gray-600">{t.moodTracked}</p>
-                </div>
+        <div className="grid grid-cols-3 gap-2 mb-4">
+          <Card className="border-none shadow-md bg-gradient-to-br from-purple-50 to-pink-50 overflow-hidden">
+            <CardContent className="p-2.5">
+              <div className="text-center">
+                <Heart className="w-5 h-5 text-purple-500 mx-auto mb-1" />
+                <p className="text-xl font-bold text-gray-900">{moodEntries.length}</p>
+                <p className="text-[9px] text-gray-600 truncate">{t.moodTracked}</p>
               </div>
             </CardContent>
           </Card>
 
-          <Card className="border-none shadow-xl bg-gradient-to-br from-blue-50 to-cyan-50">
-            <CardContent className="p-4 md:p-6">
-              <div className="flex items-center gap-3 md:gap-4">
-                <div className="w-12 h-12 md:w-14 md:h-14 bg-gradient-to-br from-blue-400 to-cyan-500 rounded-2xl flex items-center justify-center shadow-lg">
-                  <TrendingUp className="w-6 h-6 md:w-7 md:h-7 text-white" />
-                </div>
-                <div>
-                  <p className="text-2xl md:text-3xl font-bold text-gray-900">{wellnessScore}%</p>
-                  <p className="text-xs md:text-sm text-gray-600">{t.wellnessScore}</p>
-                </div>
+          <Card className="border-none shadow-md bg-gradient-to-br from-blue-50 to-cyan-50 overflow-hidden">
+            <CardContent className="p-2.5">
+              <div className="text-center">
+                <TrendingUp className="w-5 h-5 text-blue-500 mx-auto mb-1" />
+                <p className="text-xl font-bold text-gray-900">{wellnessScore}%</p>
+                <p className="text-[9px] text-gray-600 truncate">{t.wellnessScore}</p>
               </div>
             </CardContent>
           </Card>
 
           <Card 
-            className="border-none shadow-xl bg-gradient-to-br from-green-50 to-emerald-50 cursor-pointer hover:shadow-2xl transition-all active:scale-95"
+            className="border-none shadow-md bg-gradient-to-br from-green-50 to-emerald-50 cursor-pointer hover:shadow-lg transition-all active:scale-95 overflow-hidden"
             onClick={() => window.location.href = '/Assessments'}
           >
-            <CardContent className="p-4 md:p-6">
-              <div className="flex items-center gap-3 md:gap-4">
-                <div className="w-12 h-12 md:w-14 md:h-14 bg-gradient-to-br from-green-400 to-emerald-500 rounded-2xl flex items-center justify-center shadow-lg">
-                  <Sparkles className="w-6 h-6 md:w-7 md:h-7 text-white" />
-                </div>
-                <div>
-                  <p className="text-lg md:text-xl font-bold text-gray-900">
-                    {t.takeAssessment}
-                  </p>
-                  <p className="text-xs md:text-sm text-gray-600">Cliquez ici</p>
-                </div>
+            <CardContent className="p-2.5">
+              <div className="text-center">
+                <Sparkles className="w-5 h-5 text-green-500 mx-auto mb-1" />
+                <p className="text-xs font-bold text-gray-900 line-clamp-2 leading-tight">
+                  {t.takeAssessment}
+                </p>
               </div>
             </CardContent>
           </Card>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
-          <div className="lg:col-span-2 space-y-6">
-            {isPatient && activePlan && (
-              <CurrentPlan 
-                plan={activePlan}
-                language={language}
-                onNoPlan={() => window.location.href = '/TreatmentPlans'}
-              />
-            )}
-            <ProgressTracking 
-              assessments={assessments} 
-              sessions={sessions}
-              language={language} 
+        <div className="space-y-4">
+          {isPatient && activePlan && (
+            <CurrentPlan 
+              plan={activePlan}
+              language={language}
+              onNoPlan={() => window.location.href = '/TreatmentPlans'}
             />
-            {isPatient && (
-              <BadgeShowcase 
-                language={language}
-                userProgress={currentProgress}
-              />
-            )}
-            <WellnessChart moodEntries={moodEntries} language={language} />
-            <MoodOverview moodEntries={moodEntries} language={language} />
-          </div>
-
-          <div className="space-y-6">
-            <GamificationWidget language={language} />
-            <QuickActions language={language} />
-            <WellnessTip language={language} />
-            <RecentActivity assessments={assessments} language={language} />
-          </div>
+          )}
+          <ProgressTracking 
+            assessments={assessments} 
+            sessions={sessions}
+            language={language} 
+          />
+          {isPatient && (
+            <BadgeShowcase 
+              language={language}
+              userProgress={currentProgress}
+            />
+          )}
+          <WellnessChart moodEntries={moodEntries} language={language} />
+          <MoodOverview moodEntries={moodEntries} language={language} />
+          <GamificationWidget language={language} />
+          <QuickActions language={language} />
+          <WellnessTip language={language} />
+          <RecentActivity assessments={assessments} language={language} />
         </div>
       </div>
     </div>
