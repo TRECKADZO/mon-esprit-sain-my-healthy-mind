@@ -28,7 +28,7 @@ export default function Goals() {
 
   return (
     <PageTransition variant="fade">
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 p-4 md:p-8 pb-24 safe-bottom">
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 p-4 md:p-8 pb-24 safe-bottom">
         <PullToRefresh onRefresh={refetchGoals}>
           <div className="max-w-7xl mx-auto">
             <GoalTracker language={language} />

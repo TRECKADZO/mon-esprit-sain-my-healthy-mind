@@ -1,12 +1,12 @@
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Calendar, Plus } from "lucide-react";
-import AppointmentCard from "../components/appointments/AppointmentCard";
+import { Calendar, Clock, User, Plus } from "lucide-react";
 import SmartBookingSystem from "../components/appointments/SmartBookingSystem";
+import AppointmentCard from "../components/appointments/AppointmentCard";
 import { PageTransition, ScaleIn, ListItemTransition } from "../components/ui/page-transition";
 import { SkeletonAppointment } from "../components/ui/skeleton";
 import { PullToRefresh } from "../components/ui/pull-to-refresh";
@@ -14,21 +14,25 @@ import { PullToRefresh } from "../components/ui/pull-to-refresh";
 const translations = {
   fr: {
     title: "Mes Rendez-vous",
-    subtitle: "Gérez vos consultations",
-    bookAppointment: "Réserver",
+    subtitle: "Gérez vos consultations et rendez-vous",
     upcoming: "À venir",
     past: "Passés",
     cancelled: "Annulés",
-    noAppointments: "Aucun rendez-vous"
+    book: "Nouveau RDV",
+    noUpcoming: "Aucun rendez-vous à venir",
+    noPast: "Aucun rendez-vous passé",
+    noCancelled: "Aucun rendez-vous annulé",
   },
   en: {
     title: "My Appointments",
-    subtitle: "Manage your consultations",
-    bookAppointment: "Book",
+    subtitle: "Manage your consultations and appointments",
     upcoming: "Upcoming",
     past: "Past",
     cancelled: "Cancelled",
-    noAppointments: "No appointments"
+    book: "New Appointment",
+    noUpcoming: "No upcoming appointments",
+    noPast: "No past appointments",
+    noCancelled: "No cancelled appointments",
   }
 };
 
@@ -36,12 +40,15 @@ export default function Appointments() {
   const [language, setLanguage] = useState("fr");
   const [user, setUser] = useState(null);
   const [showBooking, setShowBooking] = useState(false);
-  const t = translations[language];
 
   useEffect(() => {
     const loadUser = async () => {
-      const currentUser = await base44.auth.me();
-      setUser(currentUser);
+      try {
+        const currentUser = await base44.auth.me();
+        setUser(currentUser);
+      } catch (error) {
+        console.error("Error loading user:", error);
+      }
     };
     loadUser();
   }, []);
@@ -52,19 +59,10 @@ export default function Appointments() {
     initialData: [],
   });
 
-  const { data: appointments, refetch: refetchAppointments, isLoading } = useQuery({
-    queryKey: ['appointments', user?.email],
-    queryFn: async () => {
-      if (!user?.email) return [];
-      const all = await base44.entities.Appointment.list('-appointment_date');
-      return all.filter(apt => 
-        apt.patient_email === user.email || apt.specialist_email === user.email
-      );
-    },
-    enabled: !!user?.email,
+  const { data: appointments, isLoading, refetch: refetchAppointments } = useQuery({
+    queryKey: ['appointments'],
+    queryFn: () => base44.entities.Appointment.list('-appointment_date'),
     initialData: [],
-    refetchOnMount: 'always',
-    refetchOnWindowFocus: true,
   });
 
   useEffect(() => {
@@ -73,161 +71,174 @@ export default function Appointments() {
     }
   }, [settings]);
 
-  const upcomingAppointments = appointments.filter(apt => {
-    try {
-      if (apt.status !== 'confirmed' && apt.status !== 'pending') return false;
-      const aptDate = new Date(apt.appointment_date);
-      const now = new Date();
-      if (isNaN(aptDate.getTime())) return false;
-      return aptDate > now;
-    } catch (error) {
-      return false;
-    }
-  });
-
-  const pastAppointments = appointments.filter(apt => {
-    try {
-      if (apt.status !== 'completed') return false;
-      const aptDate = new Date(apt.appointment_date);
-      if (isNaN(aptDate.getTime())) return false;
-      return aptDate <= new Date();
-    } catch (error) {
-      return false;
-    }
-  });
-
-  const cancelledAppointments = appointments.filter(apt => 
-    apt.status === 'cancelled' || apt.status === 'no_show'
-  );
-
+  const t = translations[language];
   const isPatient = user?.profile_type === 'patient';
 
-  const handleCloseBooking = () => {
-    setShowBooking(false);
-    setTimeout(() => {
-      refetchAppointments();
-    }, 500);
-  };
+  const now = new Date();
+  const upcomingAppointments = appointments.filter(apt => 
+    new Date(apt.appointment_date) >= now && apt.status !== 'cancelled'
+  );
+  const pastAppointments = appointments.filter(apt => 
+    new Date(apt.appointment_date) < now && apt.status !== 'cancelled'
+  );
+  const cancelledAppointments = appointments.filter(apt => 
+    apt.status === 'cancelled'
+  );
+
+  if (showBooking) {
+    return (
+      <SmartBookingSystem
+        open={showBooking}
+        onClose={() => setShowBooking(false)}
+        language={language}
+        user={user}
+      />
+    );
+  }
 
   return (
     <PageTransition variant="fade">
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 p-3 md:p-8 pb-24 md:pb-8 safe-bottom">
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 p-4 md:p-8 pb-24 safe-bottom">
         <PullToRefresh onRefresh={refetchAppointments}>
           <div className="max-w-7xl mx-auto">
             <ScaleIn>
-              <div className="mb-6 md:mb-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+              <div className="mb-6 md:mb-8 flex items-center justify-between">
                 <div>
                   <h1 className="text-3xl md:text-5xl font-bold text-gray-900 mb-2 flex items-center gap-2 md:gap-3">
-                    <Calendar className="w-8 h-8 md:w-10 md:h-10 text-blue-500" />
+                    <Calendar className="w-8 h-8 md:w-12 md:h-12 text-blue-500" />
                     {t.title}
                   </h1>
                   <p className="text-base md:text-lg text-gray-600">{t.subtitle}</p>
                 </div>
+                
                 {isPatient && (
                   <Button
                     onClick={() => setShowBooking(true)}
-                    className="bg-gradient-to-r from-blue-500 to-purple-500 text-white h-10 md:h-12 text-sm md:text-base active:scale-95 shadow-lg"
+                    className="bg-gradient-to-r from-blue-500 to-purple-500 text-white hover:opacity-90 active:scale-95"
                   >
-                    <Plus className="w-5 h-5 md:mr-2" />
-                    <span className="hidden md:inline">{t.bookAppointment}</span>
+                    <Plus className="w-5 h-5 mr-2" />
+                    <span className="hidden md:inline">{t.book}</span>
                   </Button>
                 )}
               </div>
             </ScaleIn>
 
-            <Tabs defaultValue="upcoming" className="space-y-4 md:space-y-6">
-              <TabsList className="grid w-full grid-cols-3 bg-white shadow-lg rounded-xl h-12 md:h-auto">
-                <TabsTrigger value="upcoming" className="text-xs md:text-base rounded-lg">
-                  <span className="hidden md:inline">{t.upcoming}</span>
-                  <span className="md:hidden">À venir</span>
-                  <span className="ml-1">({upcomingAppointments.length})</span>
-                </TabsTrigger>
-                <TabsTrigger value="past" className="text-xs md:text-base rounded-lg">
-                  <span className="hidden md:inline">{t.past}</span>
-                  <span className="md:hidden">Passés</span>
-                  <span className="ml-1">({pastAppointments.length})</span>
-                </TabsTrigger>
-                <TabsTrigger value="cancelled" className="text-xs md:text-base rounded-lg">
-                  <span className="hidden md:inline">{t.cancelled}</span>
-                  <span className="md:hidden">Annulés</span>
-                  <span className="ml-1">({cancelledAppointments.length})</span>
-                </TabsTrigger>
-              </TabsList>
+            <ScaleIn delay={0.1}>
+              <Tabs defaultValue="upcoming" className="space-y-6">
+                <TabsList className="grid w-full grid-cols-3 bg-white shadow-lg rounded-xl overflow-hidden">
+                  <TabsTrigger
+                    value="upcoming"
+                    className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-500 data-[state=active]:to-purple-500 data-[state=active]:text-white"
+                  >
+                    <Clock className="w-4 h-4 mr-2" />
+                    {t.upcoming}
+                  </TabsTrigger>
+                  <TabsTrigger
+                    value="past"
+                    className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-green-500 data-[state=active]:to-emerald-500 data-[state=active]:text-white"
+                  >
+                    <Calendar className="w-4 h-4 mr-2" />
+                    {t.past}
+                  </TabsTrigger>
+                  <TabsTrigger
+                    value="cancelled"
+                    className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-red-500 data-[state=active]:to-orange-500 data-[state=active]:text-white"
+                  >
+                    {t.cancelled}
+                  </TabsTrigger>
+                </TabsList>
 
-              <TabsContent value="upcoming" className="space-y-3 md:space-y-4 momentum-scroll">
-                {isLoading ? (
-                  <>
-                    <SkeletonAppointment />
-                    <SkeletonAppointment />
-                    <SkeletonAppointment />
-                  </>
-                ) : upcomingAppointments.length > 0 ? (
-                  upcomingAppointments.map((apt, index) => (
-                    <ListItemTransition key={apt.id} index={index}>
-                      <AppointmentCard appointment={apt} language={language} user={user} />
-                    </ListItemTransition>
-                  ))
-                ) : (
-                  <ScaleIn>
-                    <Card className="border-none shadow-lg">
-                      <CardContent className="p-8 md:p-12 text-center empty-state">
-                        <Calendar className="w-12 h-12 md:w-16 md:h-16 text-gray-300 mx-auto mb-3 md:mb-4" />
-                        <p className="text-gray-400 text-sm md:text-base">{t.noAppointments}</p>
+                <TabsContent value="upcoming">
+                  {isLoading ? (
+                    <div className="space-y-4">
+                      {[...Array(3)].map((_, i) => (
+                        <SkeletonAppointment key={i} />
+                      ))}
+                    </div>
+                  ) : upcomingAppointments.length > 0 ? (
+                    <div className="space-y-4">
+                      {upcomingAppointments.map((apt, idx) => (
+                        <ListItemTransition key={apt.id} index={idx}>
+                          <AppointmentCard
+                            appointment={apt}
+                            language={language}
+                            user={user}
+                          />
+                        </ListItemTransition>
+                      ))}
+                    </div>
+                  ) : (
+                    <Card className="border-none shadow-xl overflow-hidden">
+                      <CardContent className="p-12 text-center empty-state">
+                        <Calendar className="w-16 h-16 text-gray-300 mx-auto mb-4" />
+                        <p className="text-lg text-gray-400">{t.noUpcoming}</p>
                       </CardContent>
                     </Card>
-                  </ScaleIn>
-                )}
-              </TabsContent>
+                  )}
+                </TabsContent>
 
-              <TabsContent value="past" className="space-y-3 md:space-y-4 momentum-scroll">
-                {pastAppointments.length > 0 ? (
-                  pastAppointments.map((apt, index) => (
-                    <ListItemTransition key={apt.id} index={index}>
-                      <AppointmentCard appointment={apt} language={language} user={user} />
-                    </ListItemTransition>
-                  ))
-                ) : (
-                  <ScaleIn>
-                    <Card className="border-none shadow-lg">
-                      <CardContent className="p-8 md:p-12 text-center empty-state">
-                        <Calendar className="w-12 h-12 md:w-16 md:h-16 text-gray-300 mx-auto mb-3 md:mb-4" />
-                        <p className="text-gray-400 text-sm md:text-base">{t.noAppointments}</p>
+                <TabsContent value="past">
+                  {isLoading ? (
+                    <div className="space-y-4">
+                      {[...Array(3)].map((_, i) => (
+                        <SkeletonAppointment key={i} />
+                      ))}
+                    </div>
+                  ) : pastAppointments.length > 0 ? (
+                    <div className="space-y-4">
+                      {pastAppointments.map((apt, idx) => (
+                        <ListItemTransition key={apt.id} index={idx}>
+                          <AppointmentCard
+                            appointment={apt}
+                            language={language}
+                            user={user}
+                          />
+                        </ListItemTransition>
+                      ))}
+                    </div>
+                  ) : (
+                    <Card className="border-none shadow-xl overflow-hidden">
+                      <CardContent className="p-12 text-center empty-state">
+                        <Clock className="w-16 h-16 text-gray-300 mx-auto mb-4" />
+                        <p className="text-lg text-gray-400">{t.noPast}</p>
                       </CardContent>
                     </Card>
-                  </ScaleIn>
-                )}
-              </TabsContent>
+                  )}
+                </TabsContent>
 
-              <TabsContent value="cancelled" className="space-y-3 md:space-y-4 momentum-scroll">
-                {cancelledAppointments.length > 0 ? (
-                  cancelledAppointments.map((apt, index) => (
-                    <ListItemTransition key={apt.id} index={index}>
-                      <AppointmentCard appointment={apt} language={language} user={user} />
-                    </ListItemTransition>
-                  ))
-                ) : (
-                  <ScaleIn>
-                    <Card className="border-none shadow-lg">
-                      <CardContent className="p-8 md:p-12 text-center empty-state">
-                        <Calendar className="w-12 h-12 md:w-16 md:h-16 text-gray-300 mx-auto mb-3 md:mb-4" />
-                        <p className="text-gray-400 text-sm md:text-base">{t.noAppointments}</p>
+                <TabsContent value="cancelled">
+                  {isLoading ? (
+                    <div className="space-y-4">
+                      {[...Array(3)].map((_, i) => (
+                        <SkeletonAppointment key={i} />
+                      ))}
+                    </div>
+                  ) : cancelledAppointments.length > 0 ? (
+                    <div className="space-y-4">
+                      {cancelledAppointments.map((apt, idx) => (
+                        <ListItemTransition key={apt.id} index={idx}>
+                          <AppointmentCard
+                            appointment={apt}
+                            language={language}
+                            user={user}
+                          />
+                        </ListItemTransition>
+                      ))}
+                    </div>
+                  ) : (
+                    <Card className="border-none shadow-xl overflow-hidden">
+                      <CardContent className="p-12 text-center empty-state">
+                        <User className="w-16 h-16 text-gray-300 mx-auto mb-4" />
+                        <p className="text-lg text-gray-400">{t.noCancelled}</p>
                       </CardContent>
                     </Card>
-                  </ScaleIn>
-                )}
-              </TabsContent>
-            </Tabs>
+                  )}
+                </TabsContent>
+              </Tabs>
+            </ScaleIn>
           </div>
         </PullToRefresh>
       </div>
-
-      {showBooking && (
-        <SmartBookingSystem
-          open={showBooking}
-          onClose={handleCloseBooking}
-          language={language}
-        />
-      )}
     </PageTransition>
   );
 }
