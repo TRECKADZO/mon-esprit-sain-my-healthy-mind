@@ -13,7 +13,6 @@ import {
   FileText, 
   Headphones, 
   Search, 
-  ExternalLink,
   Heart,
   Brain,
   Shield,
@@ -21,102 +20,109 @@ import {
   Users,
   Briefcase,
   Star,
-  ArrowRight
+  ArrowRight,
+  Activity,
+  Moon
 } from "lucide-react";
 import { motion } from "framer-motion";
 
 const translations = {
   fr: {
     title: "Ressources",
-    subtitle: "Outils et contenus pour votre bien-être mental",
-    search: "Rechercher des ressources...",
+    subtitle: "Contenus pour votre bien-être",
+    search: "Rechercher...",
     all: "Toutes",
     featured: "À la une",
-    noResources: "Aucune ressource trouvée",
-    readMore: "En savoir plus",
-    visit: "Visiter",
+    noResources: "Aucune ressource",
+    readMore: "Lire",
+    viewResource: "Voir détails",
     categories: {
-      anxiety: "Anxiété",
-      depression: "Dépression",
-      stress: "Stress",
-      sleep: "Sommeil",
-      relationships: "Relations",
-      work: "Travail",
+      stress_management: "Stress",
+      anxiety_relief: "Anxiété",
+      depression_support: "Dépression",
+      mindfulness: "Mindfulness",
+      breathing_exercises: "Respiration",
+      sleep_improvement: "Sommeil",
       self_care: "Soin de soi",
-      crisis: "Crise",
-      general: "Général"
+      crisis_support: "Urgence"
     },
     types: {
       article: "Article",
       video: "Vidéo",
       audio: "Audio",
-      pdf: "Document PDF",
-      tool: "Outil",
-      course: "Cours"
-    }
+      exercise: "Exercice",
+      meditation: "Méditation"
+    },
+    difficulties: {
+      beginner: "Débutant",
+      intermediate: "Intermédiaire",
+      advanced: "Avancé"
+    },
+    minutes: "min"
   },
   en: {
     title: "Resources",
-    subtitle: "Tools and content for your mental wellness",
-    search: "Search resources...",
+    subtitle: "Content for your wellbeing",
+    search: "Search...",
     all: "All",
     featured: "Featured",
-    noResources: "No resources found",
-    readMore: "Learn more",
-    visit: "Visit",
+    noResources: "No resources",
+    readMore: "Read",
+    viewResource: "View details",
     categories: {
-      anxiety: "Anxiety",
-      depression: "Depression",
-      stress: "Stress",
-      sleep: "Sleep",
-      relationships: "Relationships",
-      work: "Work",
+      stress_management: "Stress",
+      anxiety_relief: "Anxiety",
+      depression_support: "Depression",
+      mindfulness: "Mindfulness",
+      breathing_exercises: "Breathing",
+      sleep_improvement: "Sleep",
       self_care: "Self-care",
-      crisis: "Crisis",
-      general: "General"
+      crisis_support: "Emergency"
     },
     types: {
       article: "Article",
       video: "Video",
       audio: "Audio",
-      pdf: "PDF Document",
-      tool: "Tool",
-      course: "Course"
-    }
+      exercise: "Exercise",
+      meditation: "Meditation"
+    },
+    difficulties: {
+      beginner: "Beginner",
+      intermediate: "Intermediate",
+      advanced: "Advanced"
+    },
+    minutes: "min"
   }
 };
 
 const categoryIcons = {
-  anxiety: Brain,
-  depression: Heart,
-  stress: Shield,
-  sleep: Smile,
-  relationships: Users,
-  work: Briefcase,
+  stress_management: Shield,
+  anxiety_relief: Brain,
+  depression_support: Heart,
+  mindfulness: Smile,
+  breathing_exercises: Activity,
+  sleep_improvement: Moon,
   self_care: Heart,
-  crisis: Shield,
-  general: BookOpen
+  crisis_support: Shield
 };
 
 const categoryColors = {
-  anxiety: "from-purple-400 to-purple-500",
-  depression: "from-blue-400 to-blue-500",
-  stress: "from-orange-400 to-orange-500",
-  sleep: "from-indigo-400 to-indigo-500",
-  relationships: "from-pink-400 to-pink-500",
-  work: "from-cyan-400 to-cyan-500",
-  self_care: "from-green-400 to-green-500",
-  crisis: "from-red-400 to-red-500",
-  general: "from-gray-400 to-gray-500"
+  stress_management: "from-orange-500 to-red-500",
+  anxiety_relief: "from-blue-500 to-cyan-500",
+  depression_support: "from-purple-500 to-pink-500",
+  mindfulness: "from-green-500 to-emerald-500",
+  breathing_exercises: "from-cyan-500 to-teal-500",
+  sleep_improvement: "from-indigo-500 to-purple-500",
+  self_care: "from-pink-500 to-rose-500",
+  crisis_support: "from-red-500 to-orange-500"
 };
 
 const typeIcons = {
   article: FileText,
   video: Video,
   audio: Headphones,
-  pdf: FileText,
-  tool: BookOpen,
-  course: BookOpen
+  exercise: Activity,
+  meditation: Heart
 };
 
 export default function Resources() {
@@ -149,76 +155,79 @@ export default function Resources() {
       resource.title_fr?.toLowerCase().includes(searchQuery.toLowerCase()) ||
       resource.title_en?.toLowerCase().includes(searchQuery.toLowerCase()) ||
       resource.description_fr?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      resource.description_en?.toLowerCase().includes(searchQuery.toLowerCase());
+      resource.description_en?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      resource.tags?.some(tag => tag.toLowerCase().includes(searchQuery.toLowerCase()));
     
     const matchesCategory = selectedCategory === "all" || resource.category === selectedCategory;
     
     return matchesSearch && matchesCategory;
   });
 
-  const featuredResources = filteredResources.filter(r => r.is_featured);
-
   const ResourceCard = ({ resource }) => {
     const title = language === "fr" ? resource.title_fr : resource.title_en;
     const description = language === "fr" ? resource.description_fr : resource.description_en;
     const Icon = typeIcons[resource.type] || BookOpen;
     const CategoryIcon = categoryIcons[resource.category] || BookOpen;
-    const categoryColor = categoryColors[resource.category] || categoryColors.general;
+    const categoryColor = categoryColors[resource.category] || categoryColors.self_care;
 
     return (
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        whileHover={{ y: -5 }}
+        whileHover={{ y: -2 }}
         transition={{ duration: 0.2 }}
       >
-        <Card className="border-none shadow-lg hover:shadow-2xl transition-all h-full flex flex-col">
-          <CardHeader>
-            <div className="flex items-start justify-between mb-3">
-              <div className={`w-12 h-12 bg-gradient-to-br ${categoryColor} rounded-xl flex items-center justify-center shadow-lg`}>
-                <CategoryIcon className="w-6 h-6 text-white" />
+        <Card className="border-none shadow-lg hover:shadow-xl transition-all h-full flex flex-col overflow-hidden active:shadow-md">
+          <CardHeader className="pb-3">
+            <div className="flex items-start justify-between mb-2 gap-2">
+              <div className={`w-10 h-10 bg-gradient-to-br ${categoryColor} rounded-xl flex items-center justify-center shadow-lg flex-shrink-0`}>
+                <CategoryIcon className="w-5 h-5 text-white" />
               </div>
-              {resource.is_featured && (
-                <Badge className="bg-gradient-to-r from-yellow-400 to-orange-400 text-white">
-                  <Star className="w-3 h-3 mr-1" />
-                  {t.featured}
+              <div className="flex flex-col gap-1 items-end flex-shrink-0">
+                <Badge variant="outline" className="flex items-center gap-1 text-xs">
+                  <Icon className="w-2.5 h-2.5" />
+                  {t.types[resource.type]}
+                </Badge>
+                {resource.duration_minutes && (
+                  <Badge variant="secondary" className="text-xs">
+                    {resource.duration_minutes} {t.minutes}
+                  </Badge>
+                )}
+              </div>
+            </div>
+            <CardTitle className="text-base font-bold text-gray-900 mb-2 line-clamp-2">
+              {title}
+            </CardTitle>
+            <div className="flex gap-1.5 flex-wrap">
+              <Badge className="text-xs bg-blue-100 text-blue-800">
+                {t.categories[resource.category]}
+              </Badge>
+              {resource.difficulty && (
+                <Badge className="text-xs" variant="outline">
+                  {t.difficulties[resource.difficulty]}
                 </Badge>
               )}
             </div>
-            <CardTitle className="text-xl font-bold text-gray-900 mb-2">
-              {title}
-            </CardTitle>
-            <div className="flex gap-2 flex-wrap">
-              <Badge variant="outline" className="flex items-center gap-1">
-                <Icon className="w-3 h-3" />
-                {t.types[resource.type]}
-              </Badge>
-              <Badge variant="secondary">
-                {t.categories[resource.category]}
-              </Badge>
-            </div>
           </CardHeader>
-          <CardContent className="flex-1 flex flex-col">
-            <p className="text-gray-600 mb-4 flex-1 line-clamp-3">
+          <CardContent className="flex-1 flex flex-col px-4 pb-4">
+            <p className="text-xs text-gray-600 mb-3 flex-1 line-clamp-3">
               {description}
             </p>
             {resource.tags && resource.tags.length > 0 && (
-              <div className="flex flex-wrap gap-2 mb-4">
+              <div className="flex flex-wrap gap-1 mb-3">
                 {resource.tags.slice(0, 3).map((tag, index) => (
-                  <span key={index} className="text-xs px-2 py-1 bg-gray-100 text-gray-600 rounded-full">
+                  <span key={index} className="text-[10px] px-1.5 py-0.5 bg-gray-100 text-gray-600 rounded-full">
                     {tag}
                   </span>
                 ))}
               </div>
             )}
             <Button
-              className="w-full bg-gradient-to-r from-blue-500 to-indigo-500 hover:opacity-90 text-white"
-              onClick={() => {
-                window.location.href = `${createPageUrl("ResourceDetail")}?id=${resource.id}`;
-              }}
+              className="w-full bg-gradient-to-r from-blue-500 to-purple-500 hover:opacity-90 text-white h-9 text-xs active:scale-95"
+              onClick={() => window.location.href = `${createPageUrl("ResourceDetail")}?id=${resource.id}`}
             >
-              {t.readMore}
-              <ArrowRight className="w-4 h-4 ml-2" />
+              {t.viewResource}
+              <ArrowRight className="w-3 h-3 ml-1" />
             </Button>
           </CardContent>
         </Card>
@@ -227,71 +236,67 @@ export default function Resources() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 p-4 md:p-8">
+    <div className="w-full max-w-full overflow-x-hidden min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 p-3 md:p-8 pb-24 md:pb-8">
       <div className="max-w-7xl mx-auto">
-        <div className="mb-8">
-          <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-2">
-            {t.title}
+        <div className="mb-6">
+          <h1 className="text-2xl md:text-5xl font-bold text-gray-900 mb-2 flex items-center gap-2">
+            <BookOpen className="w-6 h-6 md:w-10 md:h-10 text-blue-500" />
+            <span className="truncate">{t.title}</span>
           </h1>
-          <p className="text-lg text-gray-600">{t.subtitle}</p>
+          <p className="text-sm md:text-lg text-gray-600 line-clamp-2">{t.subtitle}</p>
         </div>
 
-        <div className="mb-6">
+        <div className="mb-4">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+            <Search className="absolute left-2.5 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
             <Input
               type="text"
               placeholder={t.search}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-10 h-12 text-lg"
+              className="pl-9 h-10 text-sm"
             />
           </div>
         </div>
 
-        <Tabs defaultValue="all" className="mb-6" onValueChange={setSelectedCategory}>
-          <TabsList className="flex flex-wrap h-auto gap-2 bg-white shadow-lg p-3">
-            <TabsTrigger value="all" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-500 data-[state=active]:to-indigo-500 data-[state=active]:text-white">
+        <div className="w-full overflow-x-auto pb-2 -mx-3 px-3 mb-4">
+          <div className="inline-flex gap-1.5 min-w-full">
+            <Button
+              variant={selectedCategory === "all" ? "default" : "outline"}
+              onClick={() => setSelectedCategory("all")}
+              size="sm"
+              className="h-8 text-xs px-3 whitespace-nowrap flex-shrink-0"
+            >
               {t.all}
-            </TabsTrigger>
+            </Button>
             {Object.keys(t.categories).map((category) => (
-              <TabsTrigger 
-                key={category} 
-                value={category}
-                className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-500 data-[state=active]:to-indigo-500 data-[state=active]:text-white"
+              <Button
+                key={category}
+                variant={selectedCategory === category ? "default" : "outline"}
+                onClick={() => setSelectedCategory(category)}
+                size="sm"
+                className="h-8 text-xs px-3 whitespace-nowrap flex-shrink-0"
               >
                 {t.categories[category]}
-              </TabsTrigger>
+              </Button>
             ))}
-          </TabsList>
-        </Tabs>
-
-        {featuredResources.length > 0 && selectedCategory === "all" && searchQuery === "" && (
-          <div className="mb-8">
-            <h2 className="text-2xl font-bold text-gray-900 mb-4 flex items-center gap-2">
-              <Star className="w-6 h-6 text-yellow-500" />
-              {t.featured}
-            </h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {featuredResources.map((resource) => (
-                <ResourceCard key={resource.id} resource={resource} />
-              ))}
-            </div>
           </div>
-        )}
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredResources.length > 0 ? (
-            filteredResources.map((resource) => (
-              <ResourceCard key={resource.id} resource={resource} />
-            ))
-          ) : (
-            <div className="col-span-full text-center py-12">
-              <BookOpen className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-              <p className="text-gray-400 text-lg">{t.noResources}</p>
-            </div>
-          )}
         </div>
+
+        {filteredResources.length > 0 ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-6">
+            {filteredResources.map((resource) => (
+              <ResourceCard key={resource.id} resource={resource} />
+            ))}
+          </div>
+        ) : (
+          <Card className="border-none shadow-lg">
+            <CardContent className="p-8 md:p-12 text-center">
+              <BookOpen className="w-12 h-12 md:w-16 md:h-16 text-gray-300 mx-auto mb-3 md:mb-4" />
+              <p className="text-gray-400 text-sm md:text-lg">{t.noResources}</p>
+            </CardContent>
+          </Card>
+        )}
       </div>
     </div>
   );
