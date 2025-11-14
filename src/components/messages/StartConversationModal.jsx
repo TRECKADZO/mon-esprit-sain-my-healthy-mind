@@ -102,15 +102,18 @@ export default function StartConversationModal({ open, onClose, language, user }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['conversations'] });
+      queryClient.invalidateQueries({ queryKey: ['messages'] });
       onClose();
       setSelectedSpecialist(null);
       setMessageText("");
+      setSearchQuery("");
     },
   });
 
-  const handleSend = () => {
+  const handleSend = async () => {
     if (!selectedSpecialist || !messageText.trim()) return;
-    createConversationMutation.mutate({
+    
+    await createConversationMutation.mutateAsync({
       specialist: selectedSpecialist,
       message: messageText
     });
@@ -216,6 +219,7 @@ export default function StartConversationModal({ open, onClose, language, user }
                   onClick={onClose}
                   variant="outline"
                   className="flex-1"
+                  disabled={createConversationMutation.isPending}
                 >
                   {t.cancel}
                 </Button>
