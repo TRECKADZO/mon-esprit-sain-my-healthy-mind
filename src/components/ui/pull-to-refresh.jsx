@@ -1,16 +1,33 @@
-import React, { useState, useRef } from "react";
-import { motion, useMotionValue, useTransform } from "framer-motion";
+import React, { useState, useRef, useEffect } from "react";
 import { RefreshCw } from "lucide-react";
 
 export function PullToRefresh({ onRefresh, children, className = "" }) {
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [pullDistance, setPullDistance] = useState(0);
+  const startY = useRef(0);
   const containerRef = useRef(null);
-  const y = useMotionValue(0);
-  const rotate = useTransform(y, [0, 80], [0, 360]);
-  const opacity = useTransform(y, [0, 80], [0, 1]);
 
-  const handleDragEnd = async (event, info) => {
-    if (info.offset.y > 80 && !isRefreshing) {
+  const handleTouchStart = (e) => {
+    const container = containerRef.current;
+    if (container && container.scrollTop === 0) {
+      startY.current = e.touches[0].clientY;
+    }
+  };
+
+  const handleTouchMove = (e) => {
+    const container = containerRef.current;
+    if (container && container.scrollTop === 0 && startY.current > 0) {
+      const currentY = e.touches[0].clientY;
+      const distance = currentY - startY.current;
+      
+      if (distance > 0) {
+        setPullDistance(Math.min(distance, 100));
+      }
+    }
+  };
+
+  const handleTouchEnd = async () => {
+    if (pullDistance > 60 && !isRefreshing) {
       setIsRefreshing(true);
       try {
         await onRefresh();
@@ -18,28 +35,29 @@ export function PullToRefresh({ onRefresh, children, className = "" }) {
         setIsRefreshing(false);
       }
     }
+    setPullDistance(0);
+    startY.current = 0;
   };
 
   return (
-    <div ref={containerRef} className={`relative ${className}`}>
-      <motion.div
-        drag="y"
-        dragConstraints={{ top: 0, bottom: 0 }}
-        dragElastic={0.3}
-        onDragEnd={handleDragEnd}
-        style={{ y }}
-        className="relative"
-      >
-        <motion.div
-          style={{ opacity }}
-          className="absolute top-0 left-1/2 transform -translate-x-1/2 -translate-y-full py-4"
+    <div 
+      ref={containerRef}
+      className={`relative ${className}`}
+      onTouchStart={handleTouchStart}
+      onTouchMove={handleTouchMove}
+      onTouchEnd={handleTouchEnd}
+    >
+      {pullDistance > 0 && (
+        <div 
+          className="absolute top-0 left-1/2 transform -translate-x-1/2 -translate-y-full py-4 transition-opacity"
+          style={{ opacity: pullDistance / 60 }}
         >
-          <motion.div style={{ rotate }}>
-            <RefreshCw className={`w-6 h-6 text-blue-500 ${isRefreshing ? 'animate-spin' : ''}`} />
-          </motion.div>
-        </motion.div>
-        {children}
-      </motion.div>
+          <RefreshCw className={`w-6 h-6 text-blue-500 ${isRefreshing ? 'animate-spin' : ''}`} 
+            style={{ transform: `rotate(${pullDistance * 3.6}deg)` }}
+          />
+        </div>
+      )}
+      {children}
     </div>
   );
 }
