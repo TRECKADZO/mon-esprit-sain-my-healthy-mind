@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -198,9 +199,18 @@ export default function CommunityHub() {
 
   const joinGroupMutation = useMutation({
     mutationFn: async (groupId) => {
-      const group = groups.find(g => g.id === groupId);
+      console.log("🔵 Joining group:", groupId);
+      console.log("👤 User:", user);
       
-      await base44.entities.GroupMembership.create({
+      if (!user || !user.email) {
+        throw new Error("User not authenticated");
+      }
+      
+      const group = groups.find(g => g.id === groupId);
+      console.log("📋 Group found:", group);
+      
+      // Créer le membership
+      const membership = await base44.entities.GroupMembership.create({
         group_id: groupId,
         user_email: user.email,
         display_name: `Membre${Math.floor(Math.random() * 10000)}`,
@@ -208,15 +218,27 @@ export default function CommunityHub() {
         joined_date: new Date().toISOString(),
         last_activity: new Date().toISOString()
       });
+      
+      console.log("✅ Membership created:", membership);
 
+      // Mettre à jour le count du groupe
       await base44.entities.SupportGroup.update(groupId, {
         member_count: (group.member_count || 0) + 1
       });
+      
+      console.log("✅ Group count updated");
+      
+      return membership;
     },
     onSuccess: () => {
+      console.log("🎉 Join successful - invalidating queries");
       queryClient.invalidateQueries({ queryKey: ['groupMemberships'] });
       queryClient.invalidateQueries({ queryKey: ['supportGroups'] });
     },
+    onError: (error) => {
+      console.error("❌ Error joining group:", error);
+      alert("Erreur lors de l'adhésion au groupe: " + error.message);
+    }
   });
 
   const filteredGroups = groups.filter(group => {
@@ -253,6 +275,18 @@ export default function CommunityHub() {
       new Date(m.meeting_date) > new Date()
     );
 
+    const handleJoin = async () => {
+      if (!user) {
+        alert("Veuillez vous connecter pour rejoindre un groupe");
+        return;
+      }
+      
+      if (joinGroupMutation.isPending) return;
+      
+      console.log("🟢 Join button clicked for group:", group.id);
+      await joinGroupMutation.mutateAsync(group.id);
+    };
+
     return (
       <motion.div
         initial={{ opacity: 0, y: 20 }}
@@ -260,57 +294,57 @@ export default function CommunityHub() {
         whileHover={{ y: -5 }}
         transition={{ duration: 0.2 }}
       >
-        <Card className="border-none shadow-lg hover:shadow-2xl transition-all h-full flex flex-col">
-          <CardHeader>
-            <div className="flex items-start justify-between mb-3">
-              <div className={`w-14 h-14 bg-gradient-to-br ${colorGradient} rounded-2xl flex items-center justify-center shadow-lg`}>
-                <Icon className="w-7 h-7 text-white" />
+        <Card className="border-none shadow-lg hover:shadow-2xl transition-all h-full flex flex-col overflow-hidden">
+          <CardHeader className="pb-3">
+            <div className="flex items-start justify-between mb-3 gap-2">
+              <div className={`w-12 h-12 bg-gradient-to-br ${colorGradient} rounded-2xl flex items-center justify-center shadow-lg flex-shrink-0`}>
+                <Icon className="w-6 h-6 text-white" />
               </div>
-              <div className="flex flex-col gap-1 items-end">
+              <div className="flex flex-col gap-1 items-end flex-shrink-0">
                 <Badge className={
-                  group.type === 'open' ? 'bg-green-100 text-green-800' :
-                  group.type === 'closed' ? 'bg-orange-100 text-orange-800' :
-                  'bg-gray-100 text-gray-800'
+                  group.type === 'open' ? 'bg-green-100 text-green-800 text-xs' :
+                  group.type === 'closed' ? 'bg-orange-100 text-orange-800 text-xs' :
+                  'bg-gray-100 text-gray-800 text-xs'
                 }>
-                  {group.type === 'open' && <Unlock className="w-3 h-3 mr-1" />}
-                  {group.type === 'closed' && <Lock className="w-3 h-3 mr-1" />}
-                  {group.type === 'private' && <Lock className="w-3 h-3 mr-1" />}
+                  {group.type === 'open' && <Unlock className="w-2.5 h-2.5 mr-1" />}
+                  {group.type === 'closed' && <Lock className="w-2.5 h-2.5 mr-1" />}
+                  {group.type === 'private' && <Lock className="w-2.5 h-2.5 mr-1" />}
                   {t[group.type]}
                 </Badge>
                 {isMember && (
-                  <Badge className="bg-blue-100 text-blue-800">
-                    <CheckCircle className="w-3 h-3 mr-1" />
+                  <Badge className="bg-blue-100 text-blue-800 text-xs">
+                    <CheckCircle className="w-2.5 h-2.5 mr-1" />
                     {t.joined}
                   </Badge>
                 )}
               </div>
             </div>
-            <CardTitle className="text-xl mb-2">{group.name}</CardTitle>
-            <Badge variant="secondary" className="w-fit mb-2">
+            <CardTitle className="text-base font-bold mb-2 line-clamp-2">{group.name}</CardTitle>
+            <Badge variant="secondary" className="w-fit mb-2 text-xs">
               {t.categories[group.category]}
             </Badge>
-            <p className="text-sm text-gray-600 line-clamp-2">
+            <p className="text-xs text-gray-600 line-clamp-2">
               {group.description}
             </p>
           </CardHeader>
-          <CardContent className="flex-1 flex flex-col justify-end">
-            <div className="flex items-center gap-4 text-sm text-gray-500 mb-4">
+          <CardContent className="flex-1 flex flex-col justify-end px-4 pb-4">
+            <div className="flex items-center gap-3 text-xs text-gray-500 mb-3 flex-wrap">
               <div className="flex items-center gap-1">
-                <Users className="w-4 h-4" />
+                <Users className="w-3 h-3" />
                 <span>{group.member_count || 0} {t.members}</span>
               </div>
               {nextMeeting && (
                 <div className="flex items-center gap-1 text-blue-600">
-                  <Calendar className="w-4 h-4" />
+                  <Calendar className="w-3 h-3" />
                   <span className="text-xs">{t.meetingScheduled}</span>
                 </div>
               )}
             </div>
 
             {group.tags && group.tags.length > 0 && (
-              <div className="flex flex-wrap gap-1 mb-4">
+              <div className="flex flex-wrap gap-1 mb-3">
                 {group.tags.slice(0, 3).map((tag, idx) => (
-                  <span key={idx} className="text-xs px-2 py-1 bg-gray-100 text-gray-600 rounded-full">
+                  <span key={idx} className="text-[10px] px-2 py-0.5 bg-gray-100 text-gray-600 rounded-full">
                     {tag}
                   </span>
                 ))}
@@ -320,21 +354,27 @@ export default function CommunityHub() {
             <div className="flex gap-2">
               {!isMember && (
                 <Button
-                  onClick={() => joinGroupMutation.mutate(group.id)}
+                  onClick={handleJoin}
                   disabled={joinGroupMutation.isPending}
-                  className="flex-1 bg-gradient-to-r from-blue-500 to-purple-500 text-white"
+                  className="flex-1 bg-gradient-to-r from-blue-500 to-purple-500 text-white h-9 text-xs active:scale-95"
                 >
-                  <Plus className="w-4 h-4 mr-2" />
-                  {t.join}
+                  {joinGroupMutation.isPending ? (
+                    <>Adhésion...</>
+                  ) : (
+                    <>
+                      <Plus className="w-3 h-3 mr-1" />
+                      {t.join}
+                    </>
+                  )}
                 </Button>
               )}
               <Button
                 onClick={() => window.location.href = `${createPageUrl("SupportGroupDetail")}?id=${group.id}`}
                 variant={isMember ? "default" : "outline"}
-                className={isMember ? "flex-1 bg-gradient-to-r from-blue-500 to-purple-500 text-white" : "flex-1"}
+                className={isMember ? "flex-1 bg-gradient-to-r from-blue-500 to-purple-500 text-white h-9 text-xs" : "flex-1 h-9 text-xs"}
               >
                 {t.viewGroup}
-                <ArrowRight className="w-4 h-4 ml-2" />
+                <ArrowRight className="w-3 h-3 ml-1" />
               </Button>
             </div>
           </CardContent>
@@ -344,89 +384,90 @@ export default function CommunityHub() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 p-4 md:p-8">
+    <div className="w-full max-w-full overflow-x-hidden min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 p-3 md:p-8 pb-24 md:pb-8">
       <div className="max-w-7xl mx-auto">
-        {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-2 flex items-center gap-3">
-            <Users className="w-10 h-10 text-blue-500" />
-            {t.title}
+        {/* Header - Mobile optimized */}
+        <div className="mb-6">
+          <h1 className="text-2xl md:text-5xl font-bold text-gray-900 mb-2 flex items-center gap-2">
+            <Users className="w-6 h-6 md:w-10 md:h-10 text-blue-500" />
+            <span className="truncate">{t.title}</span>
           </h1>
-          <p className="text-lg text-gray-600">{t.subtitle}</p>
+          <p className="text-sm md:text-lg text-gray-600 line-clamp-2">{t.subtitle}</p>
         </div>
 
-        {/* Stats & Benefits */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-          <Card className="border-none shadow-lg bg-gradient-to-br from-blue-50 to-cyan-50">
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm text-gray-600 mb-1">{t.activeMembers}</p>
-                  <p className="text-3xl font-bold text-gray-900">
+        {/* Stats - Mobile optimized */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-6 mb-6">
+          <Card className="border-none shadow-md bg-gradient-to-br from-blue-50 to-cyan-50 overflow-hidden">
+            <CardContent className="p-3 md:p-6">
+              <div className="flex items-center justify-between gap-2">
+                <div className="min-w-0 flex-1">
+                  <p className="text-[10px] md:text-sm text-gray-600 mb-0.5 truncate">{t.activeMembers}</p>
+                  <p className="text-xl md:text-3xl font-bold text-gray-900">
                     {groups.reduce((sum, g) => sum + (g.member_count || 0), 0)}
                   </p>
                 </div>
-                <Users className="w-12 h-12 text-blue-500" />
+                <Users className="w-8 h-8 md:w-12 md:h-12 text-blue-500 flex-shrink-0" />
               </div>
             </CardContent>
           </Card>
 
-          <Card className="border-none shadow-lg bg-gradient-to-br from-purple-50 to-pink-50">
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm text-gray-600 mb-1">{t.benefits.community}</p>
-                  <p className="text-3xl font-bold text-gray-900">{groups.length}</p>
+          <Card className="border-none shadow-md bg-gradient-to-br from-purple-50 to-pink-50 overflow-hidden">
+            <CardContent className="p-3 md:p-6">
+              <div className="flex items-center justify-between gap-2">
+                <div className="min-w-0 flex-1">
+                  <p className="text-[10px] md:text-sm text-gray-600 mb-0.5 truncate">{t.benefits.community}</p>
+                  <p className="text-xl md:text-3xl font-bold text-gray-900">{groups.length}</p>
                 </div>
-                <Heart className="w-12 h-12 text-purple-500" />
+                <Heart className="w-8 h-8 md:w-12 md:h-12 text-purple-500 flex-shrink-0" />
               </div>
             </CardContent>
           </Card>
 
-          <Card className="border-none shadow-lg bg-gradient-to-br from-green-50 to-emerald-50">
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm text-gray-600 mb-1">{t.myGroups}</p>
-                  <p className="text-3xl font-bold text-gray-900">{memberships.length}</p>
+          <Card className="border-none shadow-md bg-gradient-to-br from-green-50 to-emerald-50 overflow-hidden">
+            <CardContent className="p-3 md:p-6">
+              <div className="flex items-center justify-between gap-2">
+                <div className="min-w-0 flex-1">
+                  <p className="text-[10px] md:text-sm text-gray-600 mb-0.5 truncate">{t.myGroups}</p>
+                  <p className="text-xl md:text-3xl font-bold text-gray-900">{memberships.length}</p>
                 </div>
-                <CheckCircle className="w-12 h-12 text-green-500" />
+                <CheckCircle className="w-8 h-8 md:w-12 md:h-12 text-green-500 flex-shrink-0" />
               </div>
             </CardContent>
           </Card>
 
-          <Card className="border-none shadow-lg bg-gradient-to-br from-orange-50 to-red-50">
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm text-gray-600 mb-1">{t.benefits.meetings}</p>
-                  <p className="text-3xl font-bold text-gray-900">{upcomingMeetings.length}</p>
+          <Card className="border-none shadow-md bg-gradient-to-br from-orange-50 to-red-50 overflow-hidden">
+            <CardContent className="p-3 md:p-6">
+              <div className="flex items-center justify-between gap-2">
+                <div className="min-w-0 flex-1">
+                  <p className="text-[10px] md:text-sm text-gray-600 mb-0.5 truncate">{t.benefits.meetings}</p>
+                  <p className="text-xl md:text-3xl font-bold text-gray-900">{upcomingMeetings.length}</p>
                 </div>
-                <Calendar className="w-12 h-12 text-orange-500" />
+                <Calendar className="w-8 h-8 md:w-12 md:h-12 text-orange-500 flex-shrink-0" />
               </div>
             </CardContent>
           </Card>
         </div>
 
-        {/* Search & Filters */}
-        <Card className="border-none shadow-lg mb-8">
-          <CardContent className="p-6">
-            <div className="flex flex-col md:flex-row gap-4">
-              <div className="relative flex-1">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+        {/* Search & Filters - Mobile optimized */}
+        <Card className="border-none shadow-md mb-6 overflow-hidden">
+          <CardContent className="p-3 md:p-6">
+            <div className="flex flex-col gap-3">
+              <div className="relative">
+                <Search className="absolute left-2 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
                 <Input
                   type="text"
                   placeholder={t.search}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-10"
+                  className="pl-8 h-10 text-sm"
                 />
               </div>
-              <div className="flex gap-2 flex-wrap">
+              <div className="flex gap-1.5 flex-wrap">
                 <Button
                   variant={selectedFilter === "all" ? "default" : "outline"}
                   onClick={() => setSelectedFilter("all")}
                   size="sm"
+                  className="h-8 text-xs px-2"
                 >
                   {t.all}
                 </Button>
@@ -434,6 +475,7 @@ export default function CommunityHub() {
                   variant={selectedFilter === "myGroups" ? "default" : "outline"}
                   onClick={() => setSelectedFilter("myGroups")}
                   size="sm"
+                  className="h-8 text-xs px-2"
                 >
                   {t.myGroups}
                 </Button>
@@ -441,38 +483,42 @@ export default function CommunityHub() {
                   variant={selectedFilter === "suggested" ? "default" : "outline"}
                   onClick={() => setSelectedFilter("suggested")}
                   size="sm"
+                  className="h-8 text-xs px-2"
                 >
-                  <Star className="w-4 h-4 mr-1" />
-                  {t.suggested}
+                  <Star className="w-3 h-3 mr-1" />
+                  <span className="hidden md:inline">{t.suggested}</span>
+                  <span className="md:hidden">Suggérés</span>
                 </Button>
                 <Button
                   variant={selectedFilter === "popular" ? "default" : "outline"}
                   onClick={() => setSelectedFilter("popular")}
                   size="sm"
+                  className="h-8 text-xs px-2"
                 >
-                  <TrendingUp className="w-4 h-4 mr-1" />
-                  {t.popular}
+                  <TrendingUp className="w-3 h-3 mr-1" />
+                  <span className="hidden md:inline">{t.popular}</span>
+                  <span className="md:hidden">Populaires</span>
                 </Button>
               </div>
             </div>
           </CardContent>
         </Card>
 
-        {/* Groups Grid */}
+        {/* Groups Grid - Mobile optimized */}
         {filteredGroups.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
             {filteredGroups.map((group) => (
               <GroupCard key={group.id} group={group} />
             ))}
           </div>
         ) : (
-          <Card className="border-none shadow-xl">
-            <CardContent className="p-12 text-center">
-              <Users className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-              <p className="text-gray-400 text-lg mb-4">{t.noGroups}</p>
+          <Card className="border-none shadow-lg overflow-hidden">
+            <CardContent className="p-8 md:p-12 text-center">
+              <Users className="w-12 h-12 md:w-16 md:h-16 text-gray-300 mx-auto mb-3 md:mb-4" />
+              <p className="text-gray-400 text-sm md:text-lg mb-4">{t.noGroups}</p>
               <Button
                 onClick={() => setSelectedFilter("all")}
-                className="bg-gradient-to-r from-blue-500 to-purple-500 text-white"
+                className="bg-gradient-to-r from-blue-500 to-purple-500 text-white h-10 md:h-auto text-xs md:text-base"
               >
                 {t.exploreGroups}
               </Button>
@@ -480,30 +526,30 @@ export default function CommunityHub() {
           </Card>
         )}
 
-        {/* Benefits Section */}
-        <Card className="border-none shadow-xl mt-12 bg-gradient-to-r from-blue-500 to-purple-500 text-white">
-          <CardContent className="p-8 md:p-12">
-            <h2 className="text-3xl font-bold mb-6 text-center">{t.benefits.title}</h2>
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+        {/* Benefits Section - Mobile optimized */}
+        <Card className="border-none shadow-lg mt-8 md:mt-12 bg-gradient-to-r from-blue-500 to-purple-500 text-white overflow-hidden">
+          <CardContent className="p-6 md:p-12">
+            <h2 className="text-xl md:text-3xl font-bold mb-4 md:mb-6 text-center">{t.benefits.title}</h2>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
               <div className="text-center">
-                <Users className="w-12 h-12 mx-auto mb-3" />
-                <h3 className="font-bold mb-2">{t.benefits.community}</h3>
-                <p className="text-sm text-white/80">Connexions authentiques et bienveillantes</p>
+                <Users className="w-8 h-8 md:w-12 h-12 mx-auto mb-2 md:mb-3" />
+                <h3 className="font-bold text-xs md:text-base mb-1 md:mb-2">{t.benefits.community}</h3>
+                <p className="text-[10px] md:text-sm text-white/80 line-clamp-2">Connexions authentiques</p>
               </div>
               <div className="text-center">
-                <Heart className="w-12 h-12 mx-auto mb-3" />
-                <h3 className="font-bold mb-2">{t.benefits.support}</h3>
-                <p className="text-sm text-white/80">Entraide et écoute disponible 24/7</p>
+                <Heart className="w-8 h-8 md:w-12 h-12 mx-auto mb-2 md:mb-3" />
+                <h3 className="font-bold text-xs md:text-base mb-1 md:mb-2">{t.benefits.support}</h3>
+                <p className="text-[10px] md:text-sm text-white/80 line-clamp-2">Entraide 24/7</p>
               </div>
               <div className="text-center">
-                <Shield className="w-12 h-12 mx-auto mb-3" />
-                <h3 className="font-bold mb-2">{t.benefits.resources}</h3>
-                <p className="text-sm text-white/80">Outils et contenus partagés par la communauté</p>
+                <Shield className="w-8 h-8 md:w-12 h-12 mx-auto mb-2 md:mb-3" />
+                <h3 className="font-bold text-xs md:text-base mb-1 md:mb-2">{t.benefits.resources}</h3>
+                <p className="text-[10px] md:text-sm text-white/80 line-clamp-2">Outils partagés</p>
               </div>
               <div className="text-center">
-                <Calendar className="w-12 h-12 mx-auto mb-3" />
-                <h3 className="font-bold mb-2">{t.benefits.meetings}</h3>
-                <p className="text-sm text-white/80">Réunions virtuelles et événements</p>
+                <Calendar className="w-8 h-8 md:w-12 h-12 mx-auto mb-2 md:mb-3" />
+                <h3 className="font-bold text-xs md:text-base mb-1 md:mb-2">{t.benefits.meetings}</h3>
+                <p className="text-[10px] md:text-sm text-white/80 line-clamp-2">Événements virtuels</p>
               </div>
             </div>
           </CardContent>
