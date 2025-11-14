@@ -41,7 +41,7 @@ const translations = {
       cancel: "Annuler",
       reschedule: "Reprogrammer",
       join: "Rejoindre",
-      startCall: "Démarrer la consultation"
+      startCall: "Démarrer"
     }
   },
   en: {
@@ -65,7 +65,7 @@ const translations = {
       cancel: "Cancel",
       reschedule: "Reschedule",
       join: "Join",
-      startCall: "Start consultation"
+      startCall: "Start"
     }
   }
 };
@@ -124,85 +124,85 @@ export default function AppointmentCard({
                       appointment.session_type === "video" &&
                       isUpcoming;
 
-  // Check if appointment is within 15 minutes (before or after start time)
   const timeDiff = Math.abs(appointmentDate.getTime() - now.getTime());
-  const isCallTime = timeDiff <= 15 * 60 * 1000; // 15 minutes
+  const isCallTime = timeDiff <= 15 * 60 * 1000;
 
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      whileHover={{ y: -5 }}
+      whileHover={{ y: -2 }}
       transition={{ duration: 0.2 }}
+      className="touch-manipulation"
     >
-      <Card className="border-none shadow-lg hover:shadow-xl transition-all overflow-hidden">
-        <div className={`h-2 bg-gradient-to-r ${sessionTypeColors[appointment.session_type]}`} />
-        <CardContent className="p-6">
-          <div className="flex items-start justify-between mb-4">
-            <div className="flex items-start gap-4">
-              <div className={`w-14 h-14 bg-gradient-to-br ${sessionTypeColors[appointment.session_type]} rounded-2xl flex items-center justify-center shadow-lg flex-shrink-0`}>
-                <Icon className="w-7 h-7 text-white" />
+      <Card className="border-none shadow-lg hover:shadow-xl transition-all overflow-hidden active:shadow-md">
+        <div className={`h-1.5 md:h-2 bg-gradient-to-r ${sessionTypeColors[appointment.session_type]}`} />
+        <CardContent className="p-4 md:p-6">
+          <div className="flex items-start justify-between mb-3 md:mb-4 gap-2">
+            <div className="flex items-start gap-2 md:gap-4 flex-1 min-w-0">
+              <div className={`w-10 h-10 md:w-14 md:h-14 bg-gradient-to-br ${sessionTypeColors[appointment.session_type]} rounded-xl md:rounded-2xl flex items-center justify-center shadow-lg flex-shrink-0`}>
+                <Icon className="w-5 h-5 md:w-7 md:h-7 text-white" />
               </div>
-              <div>
-                <h3 className="font-bold text-gray-900 text-lg mb-1">
+              <div className="flex-1 min-w-0">
+                <h3 className="font-bold text-gray-900 text-sm md:text-lg mb-0.5 md:mb-1 truncate">
                   {t.sessionType[appointment.session_type]}
                 </h3>
-                <p className="text-gray-600 flex items-center gap-1">
-                  <User className="w-4 h-4" />
-                  {t.with} <span className="font-medium">{otherPersonName}</span>
+                <p className="text-gray-600 flex items-center gap-1 text-xs md:text-base truncate">
+                  <User className="w-3 h-3 md:w-4 md:h-4 flex-shrink-0" />
+                  {t.with} <span className="font-medium truncate">{otherPersonName}</span>
                 </p>
               </div>
             </div>
-            <Badge className={`${statusColors[appointment.status]} flex items-center gap-1`}>
-              <StatusIcon className="w-3 h-3" />
-              {t.status[appointment.status]}
+            <Badge className={`${statusColors[appointment.status]} flex items-center gap-1 text-xs flex-shrink-0`}>
+              <StatusIcon className="w-2.5 h-2.5 md:w-3 md:h-3" />
+              <span className="hidden md:inline">{t.status[appointment.status]}</span>
+              <span className="md:hidden">{t.status[appointment.status].slice(0, 3)}</span>
             </Badge>
           </div>
 
-          <div className="grid grid-cols-2 gap-4 mb-4 bg-gray-50 rounded-xl p-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2 md:gap-4 mb-3 md:mb-4 bg-gray-50 rounded-lg md:rounded-xl p-3 md:p-4">
             <div className="flex items-center gap-2 text-gray-700">
-              <Calendar className="w-4 h-4 text-blue-500" />
-              <span className="text-sm">
+              <Calendar className="w-3.5 h-3.5 md:w-4 md:h-4 text-blue-500 flex-shrink-0" />
+              <span className="text-xs md:text-sm truncate">
                 {format(appointmentDate, "PPP", { locale })}
               </span>
             </div>
             <div className="flex items-center gap-2 text-gray-700">
-              <Clock className="w-4 h-4 text-purple-500" />
-              <span className="text-sm">
-                {format(appointmentDate, "HH:mm", { locale })} ({appointment.duration_minutes} {t.minutes})
+              <Clock className="w-3.5 h-3.5 md:w-4 md:h-4 text-purple-500 flex-shrink-0" />
+              <span className="text-xs md:text-sm">
+                {format(appointmentDate, "HH:mm")} ({appointment.duration_minutes} {t.minutes})
               </span>
             </div>
           </div>
 
           {appointment.notes && (
-            <div className="mb-4 p-3 bg-blue-50 rounded-lg">
-              <p className="text-sm text-gray-700">{appointment.notes}</p>
+            <div className="mb-3 md:mb-4 p-2 md:p-3 bg-blue-50 rounded-lg">
+              <p className="text-xs md:text-sm text-gray-700 line-clamp-2">{appointment.notes}</p>
             </div>
           )}
 
-          {/* Video Call Button - Show if video appointment and near time */}
           {canJoinCall && isCallTime && (
-            <div className="mb-4">
+            <div className="mb-3 md:mb-4">
               <VideoCallButton
                 appointmentId={appointment.id}
                 roomId={`appointment-${appointment.id}`}
                 userName={user?.full_name}
                 userEmail={user?.email}
                 language={language}
-                className="w-full bg-gradient-to-r from-green-500 to-emerald-500 hover:opacity-90 text-white"
+                className="w-full bg-gradient-to-r from-green-500 to-emerald-500 hover:opacity-90 text-white h-12 md:h-auto text-sm md:text-base"
               />
             </div>
           )}
 
           {appointment.meeting_link && appointment.session_type === "video" && (
-            <div className="mb-4">
+            <div className="mb-3 md:mb-4">
               <a 
                 href={appointment.meeting_link}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-blue-600 hover:text-blue-800 text-sm flex items-center gap-2"
+                className="text-blue-600 hover:text-blue-800 text-xs md:text-sm flex items-center gap-2 active:opacity-70"
               >
-                <Video className="w-4 h-4" />
+                <Video className="w-3.5 h-3.5 md:w-4 md:h-4" />
                 Lien de consultation
               </a>
             </div>
@@ -213,14 +213,15 @@ export default function AppointmentCard({
               <Button
                 onClick={() => onReschedule?.(appointment)}
                 variant="outline"
-                className="flex-1"
+                className="flex-1 h-10 md:h-auto text-xs md:text-base active:scale-95"
               >
-                {t.actions.reschedule}
+                <span className="hidden md:inline">{t.actions.reschedule}</span>
+                <span className="md:hidden">Reprogram.</span>
               </Button>
               <Button
                 onClick={() => onCancel?.(appointment)}
                 variant="outline"
-                className="flex-1 text-red-600 hover:text-red-700 hover:bg-red-50"
+                className="flex-1 h-10 md:h-auto text-xs md:text-base text-red-600 hover:text-red-700 hover:bg-red-50 active:scale-95"
               >
                 {t.actions.cancel}
               </Button>
