@@ -17,10 +17,8 @@ import CaseStudySharing from "../components/collaboration/CaseStudySharing";
 import SpecialistForum from "../components/collaboration/SpecialistForum";
 import ReferralSystem from "../components/collaboration/ReferralSystem";
 import PeerReviewSystem from "../components/specialist/PeerReviewSystem";
-import { motion } from "framer-motion";
-import PageTransition from "@/components/animations/PageTransition"; // Assuming path for PageTransition component
-import PullToRefresh from "@/components/ui/pull-to-refresh"; // Assuming path for PullToRefresh component
-import ScaleIn from "@/components/animations/ScaleIn"; // Assuming path for ScaleIn component
+import { PageTransition, ScaleIn } from "../components/ui/page-transition";
+import { PullToRefresh } from "../components/ui/pull-to-refresh";
 
 const translations = {
   fr: {

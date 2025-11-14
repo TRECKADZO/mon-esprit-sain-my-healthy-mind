@@ -19,7 +19,8 @@ import {
 } from 'recharts';
 import { format, subDays, startOfWeek, endOfWeek, eachDayOfInterval } from 'date-fns';
 import { fr, enUS } from 'date-fns/locale';
-import { PullToRefresh, PageTransition, ScaleIn } from "@/components/ui/animations";
+import { PullToRefresh } from "@/components/ui/pull-to-refresh";
+import { PageTransition, ScaleIn } from "@/components/ui/page-transition";
 
 const translations = {
   fr: {
@@ -607,8 +608,8 @@ export default function MoodAnalytics() {
                       />
                       <Bar dataKey="avgMood" fill="#8B5CF6" radius={[8, 8, 0, 0]} />
                     </BarChart>
-                  </ResponsiveContainer>
-                </CardContent>
+                  </CardContent>
+                </Card>
               </Card>
             </ScaleIn>
 
