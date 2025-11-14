@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
@@ -25,7 +26,8 @@ const translations = {
     moodTracked: "Entrées d'humeur",
     wellnessScore: "Score de bien-être",
     todayMood: "Humeur du jour",
-    notRecorded: "Non enregistré"
+    notRecorded: "Non enregistré",
+    takeAssessment: "Faire une évaluation"
   },
   en: {
     welcome: "Welcome",
@@ -33,7 +35,8 @@ const translations = {
     moodTracked: "Mood entries",
     wellnessScore: "Wellness score",
     todayMood: "Today's mood",
-    notRecorded: "Not recorded"
+    notRecorded: "Not recorded",
+    takeAssessment: "Take assessment"
   }
 };
 
@@ -142,57 +145,60 @@ export default function Dashboard() {
   const currentProgress = userProgress[0];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-teal-50 to-purple-50 p-4 md:p-8">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-teal-50 to-purple-50 p-3 md:p-8 pb-24 md:pb-8">
       <OnboardingTour language={language} />
       
       <div className="max-w-7xl mx-auto">
-        <div className="mb-8">
-          <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-2">
+        <div className="mb-6 md:mb-8">
+          <h1 className="text-3xl md:text-5xl font-bold text-gray-900 mb-2">
             {t.welcome} {user?.full_name ? `, ${user.full_name.split(' ')[0]}` : ''} 👋
           </h1>
-          <p className="text-lg text-gray-600">{t.subtitle}</p>
+          <p className="text-base md:text-lg text-gray-600">{t.subtitle}</p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6 mb-6 md:mb-8">
           <Card className="border-none shadow-xl bg-gradient-to-br from-purple-50 to-pink-50">
-            <CardContent className="p-6">
-              <div className="flex items-center gap-4">
-                <div className="w-14 h-14 bg-gradient-to-br from-purple-400 to-pink-500 rounded-2xl flex items-center justify-center shadow-lg">
-                  <Heart className="w-7 h-7 text-white" />
+            <CardContent className="p-4 md:p-6">
+              <div className="flex items-center gap-3 md:gap-4">
+                <div className="w-12 h-12 md:w-14 md:h-14 bg-gradient-to-br from-purple-400 to-pink-500 rounded-2xl flex items-center justify-center shadow-lg">
+                  <Heart className="w-6 h-6 md:w-7 md:h-7 text-white" />
                 </div>
                 <div>
-                  <p className="text-3xl font-bold text-gray-900">{moodEntries.length}</p>
-                  <p className="text-sm text-gray-600">{t.moodTracked}</p>
+                  <p className="text-2xl md:text-3xl font-bold text-gray-900">{moodEntries.length}</p>
+                  <p className="text-xs md:text-sm text-gray-600">{t.moodTracked}</p>
                 </div>
               </div>
             </CardContent>
           </Card>
 
           <Card className="border-none shadow-xl bg-gradient-to-br from-blue-50 to-cyan-50">
-            <CardContent className="p-6">
-              <div className="flex items-center gap-4">
-                <div className="w-14 h-14 bg-gradient-to-br from-blue-400 to-cyan-500 rounded-2xl flex items-center justify-center shadow-lg">
-                  <TrendingUp className="w-7 h-7 text-white" />
+            <CardContent className="p-4 md:p-6">
+              <div className="flex items-center gap-3 md:gap-4">
+                <div className="w-12 h-12 md:w-14 md:h-14 bg-gradient-to-br from-blue-400 to-cyan-500 rounded-2xl flex items-center justify-center shadow-lg">
+                  <TrendingUp className="w-6 h-6 md:w-7 md:h-7 text-white" />
                 </div>
                 <div>
-                  <p className="text-3xl font-bold text-gray-900">{wellnessScore}%</p>
-                  <p className="text-sm text-gray-600">{t.wellnessScore}</p>
+                  <p className="text-2xl md:text-3xl font-bold text-gray-900">{wellnessScore}%</p>
+                  <p className="text-xs md:text-sm text-gray-600">{t.wellnessScore}</p>
                 </div>
               </div>
             </CardContent>
           </Card>
 
-          <Card className="border-none shadow-xl bg-gradient-to-br from-green-50 to-emerald-50">
-            <CardContent className="p-6">
-              <div className="flex items-center gap-4">
-                <div className="w-14 h-14 bg-gradient-to-br from-green-400 to-emerald-500 rounded-2xl flex items-center justify-center shadow-lg">
-                  <Sparkles className="w-7 h-7 text-white" />
+          <Card 
+            className="border-none shadow-xl bg-gradient-to-br from-green-50 to-emerald-50 cursor-pointer hover:shadow-2xl transition-all active:scale-95"
+            onClick={() => window.location.href = '/Assessments'}
+          >
+            <CardContent className="p-4 md:p-6">
+              <div className="flex items-center gap-3 md:gap-4">
+                <div className="w-12 h-12 md:w-14 md:h-14 bg-gradient-to-br from-green-400 to-emerald-500 rounded-2xl flex items-center justify-center shadow-lg">
+                  <Sparkles className="w-6 h-6 md:w-7 md:h-7 text-white" />
                 </div>
                 <div>
-                  <p className="text-2xl font-bold text-gray-900 capitalize">
-                    {todayMood ? todayMood.mood : t.notRecorded}
+                  <p className="text-lg md:text-xl font-bold text-gray-900">
+                    {t.takeAssessment}
                   </p>
-                  <p className="text-sm text-gray-600">{t.todayMood}</p>
+                  <p className="text-xs md:text-sm text-gray-600">Cliquez ici</p>
                 </div>
               </div>
             </CardContent>
