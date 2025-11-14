@@ -159,6 +159,7 @@ export default function CommunityHub() {
       try {
         const currentUser = await base44.auth.me();
         setUser(currentUser);
+        console.log("👤 User loaded:", currentUser);
       } catch (error) {
         console.error("Error loading user:", error);
       }
@@ -178,11 +179,23 @@ export default function CommunityHub() {
     initialData: [],
   });
 
-  const { data: memberships } = useQuery({
+  const { data: memberships, refetch: refetchMemberships } = useQuery({
     queryKey: ['groupMemberships', user?.email],
-    queryFn: () => user?.email ? base44.entities.GroupMembership.filter({ user_email: user.email }) : [],
+    queryFn: async () => {
+      if (!user?.email) {
+        console.log("⚠️ No user email, returning empty memberships");
+        return [];
+      }
+      console.log("📡 Fetching memberships for:", user.email);
+      const allMemberships = await base44.entities.GroupMembership.list();
+      console.log("📥 All memberships:", allMemberships);
+      const userMemberships = allMemberships.filter(m => m.user_email === user.email);
+      console.log("✅ User memberships:", userMemberships);
+      return userMemberships;
+    },
     enabled: !!user?.email,
     initialData: [],
+    refetchInterval: 5000,
   });
 
   const { data: meetings } = useQuery({
@@ -196,6 +209,12 @@ export default function CommunityHub() {
       setLanguage(settings[0].language);
     }
   }, [settings]);
+
+  useEffect(() => {
+    console.log("🔄 Memberships updated:", memberships);
+    console.log("🔄 Groups:", groups);
+    console.log("🔄 Selected filter:", selectedFilter);
+  }, [memberships, groups, selectedFilter]);
 
   const joinGroupMutation = useMutation({
     mutationFn: async (groupId) => {
@@ -234,6 +253,7 @@ export default function CommunityHub() {
       console.log("🎉 Join successful - invalidating queries");
       queryClient.invalidateQueries({ queryKey: ['groupMemberships'] });
       queryClient.invalidateQueries({ queryKey: ['supportGroups'] });
+      refetchMemberships();
     },
     onError: (error) => {
       console.error("❌ Error joining group:", error);
@@ -246,11 +266,23 @@ export default function CommunityHub() {
       group.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
       group.description?.toLowerCase().includes(searchQuery.toLowerCase());
     
-    if (selectedFilter === "all") return matchesSearch && group.is_active;
+    if (selectedFilter === "all") {
+      const result = matchesSearch && group.is_active;
+      return result;
+    }
+    
     if (selectedFilter === "myGroups") {
       const isMember = memberships.some(m => m.group_id === group.id);
+      console.log(`🔍 Checking group ${group.name}:`, { 
+        isMember, 
+        groupId: group.id, 
+        membershipGroupIds: memberships.map(m => m.group_id),
+        matchesSearch,
+        isActive: group.is_active
+      });
       return matchesSearch && isMember && group.is_active;
     }
+    
     if (selectedFilter === "suggested") {
       return matchesSearch && group.is_active && (group.member_count || 0) < 50;
     }
@@ -259,6 +291,9 @@ export default function CommunityHub() {
     }
     return matchesSearch && group.is_active;
   });
+
+  console.log("📊 Filtered groups count:", filteredGroups.length);
+  console.log("📊 Filter:", selectedFilter);
 
   const myGroupIds = memberships.map(m => m.group_id);
   const upcomingMeetings = meetings.filter(m => 

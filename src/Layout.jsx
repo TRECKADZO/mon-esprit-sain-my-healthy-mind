@@ -264,11 +264,18 @@ export default function Layout({ children, currentPageName }) {
       showInMobile: true
     },
     {
+      title: t.resources,
+      url: createPageUrl("Resources"),
+      icon: BookOpen,
+      show: true, // Changed from !isSpecialist to true
+      showInMobile: true // Changed from false to true
+    },
+    {
       title: t.moodJournal,
       url: createPageUrl("MoodJournal"),
       icon: Heart,
       show: isPatient,
-      showInMobile: true
+      showInMobile: false
     },
     {
       title: t.moodInsights,
@@ -310,13 +317,6 @@ export default function Layout({ children, currentPageName }) {
       url: createPageUrl("MoodAnalytics"),
       icon: BarChart3,
       show: isPatient,
-      showInMobile: false
-    },
-    {
-      title: t.resources,
-      url: createPageUrl("Resources"),
-      icon: BookOpen,
-      show: !isSpecialist,
       showInMobile: false
     },
     {

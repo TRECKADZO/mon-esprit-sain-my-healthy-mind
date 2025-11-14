@@ -1,328 +1,222 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { 
   Video, 
-  VideoOff, 
+  VideoOff,
   Mic, 
-  MicOff, 
-  Phone, 
-  Monitor, 
-  MessageCircle,
+  MicOff,
+  Phone,
+  Monitor,
+  Maximize,
+  Minimize,
   Settings,
-  Maximize2,
-  Minimize2,
-  X,
   Users,
-  Clock,
-  Camera
+  MessageCircle
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
 const translations = {
   fr: {
     title: "Consultation Vidéo",
-    waiting: "En attente du participant...",
     connecting: "Connexion en cours...",
     connected: "Connecté",
-    duration: "Durée",
-    participants: "Participants",
+    waitingForOther: "En attente de l'autre participant...",
     endCall: "Terminer l'appel",
-    toggleVideo: "Activer/Désactiver la vidéo",
-    toggleAudio: "Activer/Désactiver le micro",
-    shareScreen: "Partager l'écran",
-    chat: "Chat",
-    settings: "Paramètres",
+    toggleVideo: "Vidéo",
+    toggleAudio: "Audio",
+    shareScreen: "Partager écran",
     fullscreen: "Plein écran",
-    minimize: "Réduire",
+    settings: "Paramètres",
+    participants: "Participants",
+    chat: "Chat",
     callEnded: "Appel terminé",
     reconnecting: "Reconnexion...",
     poorConnection: "Connexion faible",
-    startingCall: "Démarrage de l'appel..."
+    testMode: "MODE TEST - Appel simulé",
+    simulatedCall: "Ceci est une simulation d'appel vidéo",
+    realCallInfo: "Pour une vraie consultation, vous serez connecté via WebRTC"
   },
   en: {
     title: "Video Consultation",
-    waiting: "Waiting for participant...",
     connecting: "Connecting...",
     connected: "Connected",
-    duration: "Duration",
-    participants: "Participants",
+    waitingForOther: "Waiting for other participant...",
     endCall: "End call",
-    toggleVideo: "Toggle video",
-    toggleAudio: "Toggle audio",
+    toggleVideo: "Video",
+    toggleAudio: "Audio",
     shareScreen: "Share screen",
-    chat: "Chat",
-    settings: "Settings",
     fullscreen: "Fullscreen",
-    minimize: "Minimize",
+    settings: "Settings",
+    participants: "Participants",
+    chat: "Chat",
     callEnded: "Call ended",
     reconnecting: "Reconnecting...",
     poorConnection: "Poor connection",
-    startingCall: "Starting call..."
+    testMode: "TEST MODE - Simulated call",
+    simulatedCall: "This is a video call simulation",
+    realCallInfo: "For real consultation, you'll be connected via WebRTC"
   }
 };
 
 export default function VideoConsultation({ 
-  appointmentId, 
+  appointmentId,
   roomId, 
   userName, 
   userEmail,
   language = "fr",
   onClose 
 }) {
-  const [isVideoEnabled, setIsVideoEnabled] = useState(true);
-  const [isAudioEnabled, setIsAudioEnabled] = useState(true);
+  const [isVideoOn, setIsVideoOn] = useState(true);
+  const [isAudioOn, setIsAudioOn] = useState(true);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [connectionStatus, setConnectionStatus] = useState("connecting");
   const [callDuration, setCallDuration] = useState(0);
-  const [callStatus, setCallStatus] = useState("connecting");
-  const [participantCount, setParticipantCount] = useState(1);
-  const jitsiContainerRef = useRef(null);
-  const jitsiApiRef = useRef(null);
-  const timerRef = useRef(null);
+  const videoRef = useRef(null);
   const t = translations[language];
 
-  // Generate unique room name from appointment or room ID
-  const roomName = roomId || `consultation-${appointmentId}`;
-  const displayName = userName || userEmail || "Utilisateur";
-
   useEffect(() => {
-    // Load Jitsi Meet API
-    const loadJitsiScript = () => {
-      if (window.JitsiMeetExternalAPI) {
-        initializeJitsi();
-        return;
-      }
+    // Simulate connection
+    const timer = setTimeout(() => {
+      setConnectionStatus("connected");
+    }, 2000);
 
-      const script = document.createElement('script');
-      script.src = 'https://meet.jit.si/external_api.js';
-      script.async = true;
-      script.onload = () => initializeJitsi();
-      document.body.appendChild(script);
-    };
-
-    const initializeJitsi = () => {
-      if (!jitsiContainerRef.current || jitsiApiRef.current) return;
-
-      const domain = 'meet.jit.si';
-      const options = {
-        roomName: roomName,
-        width: '100%',
-        height: '100%',
-        parentNode: jitsiContainerRef.current,
-        userInfo: {
-          displayName: displayName,
-          email: userEmail
-        },
-        configOverwrite: {
-          startWithAudioMuted: false,
-          startWithVideoMuted: false,
-          enableWelcomePage: false,
-          prejoinPageEnabled: false,
-          disableDeepLinking: true,
-          enableClosePage: false,
-          defaultLanguage: language === 'fr' ? 'fr' : 'en',
-          toolbarButtons: [
-            'microphone',
-            'camera',
-            'desktop',
-            'chat',
-            'tileview',
-            'participants-pane',
-            'settings',
-            'fullscreen',
-            'hangup'
-          ]
-        },
-        interfaceConfigOverwrite: {
-          SHOW_JITSI_WATERMARK: false,
-          SHOW_WATERMARK_FOR_GUESTS: false,
-          SHOW_BRAND_WATERMARK: false,
-          BRAND_WATERMARK_LINK: '',
-          TOOLBAR_ALWAYS_VISIBLE: false,
-          DEFAULT_BACKGROUND: '#1a1a1a',
-          DISABLE_VIDEO_BACKGROUND: false,
-          MOBILE_APP_PROMO: false
-        }
-      };
-
-      const api = new window.JitsiMeetExternalAPI(domain, options);
-      jitsiApiRef.current = api;
-
-      // Event listeners
-      api.addEventListener('videoConferenceJoined', () => {
-        setCallStatus("connected");
-        startTimer();
-      });
-
-      api.addEventListener('participantJoined', () => {
-        setParticipantCount(prev => prev + 1);
-      });
-
-      api.addEventListener('participantLeft', () => {
-        setParticipantCount(prev => Math.max(1, prev - 1));
-      });
-
-      api.addEventListener('readyToClose', () => {
-        handleEndCall();
-      });
-
-      api.addEventListener('audioMuteStatusChanged', (event) => {
-        setIsAudioEnabled(!event.muted);
-      });
-
-      api.addEventListener('videoMuteStatusChanged', (event) => {
-        setIsVideoEnabled(!event.muted);
-      });
-    };
-
-    loadJitsiScript();
-
-    return () => {
-      if (timerRef.current) {
-        clearInterval(timerRef.current);
-      }
-      if (jitsiApiRef.current) {
-        jitsiApiRef.current.dispose();
-        jitsiApiRef.current = null;
-      }
-    };
-  }, [roomName, displayName, userEmail, language]);
-
-  const startTimer = () => {
-    timerRef.current = setInterval(() => {
+    // Call duration timer
+    const durationInterval = setInterval(() => {
       setCallDuration(prev => prev + 1);
     }, 1000);
-  };
+
+    // Cleanup
+    return () => {
+      clearTimeout(timer);
+      clearInterval(durationInterval);
+    };
+  }, []);
 
   const formatDuration = (seconds) => {
-    const hrs = Math.floor(seconds / 3600);
-    const mins = Math.floor((seconds % 3600) / 60);
+    const mins = Math.floor(seconds / 60);
     const secs = seconds % 60;
-    
-    if (hrs > 0) {
-      return `${hrs}:${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
-    }
-    return `${mins}:${secs.toString().padStart(2, '0')}`;
+    return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
   };
 
   const handleEndCall = () => {
-    if (timerRef.current) {
-      clearInterval(timerRef.current);
-    }
-    if (jitsiApiRef.current) {
-      jitsiApiRef.current.dispose();
-      jitsiApiRef.current = null;
-    }
-    setCallStatus("ended");
-    if (onClose) {
-      setTimeout(() => onClose(), 1000);
-    }
-  };
-
-  const toggleVideo = () => {
-    if (jitsiApiRef.current) {
-      jitsiApiRef.current.executeCommand('toggleVideo');
-    }
-  };
-
-  const toggleAudio = () => {
-    if (jitsiApiRef.current) {
-      jitsiApiRef.current.executeCommand('toggleAudio');
-    }
-  };
-
-  const toggleFullscreen = () => {
-    if (!document.fullscreenElement) {
-      jitsiContainerRef.current?.parentElement?.requestFullscreen();
-      setIsFullscreen(true);
-    } else {
-      document.exitFullscreen();
-      setIsFullscreen(false);
+    if (window.confirm(language === "fr" ? "Êtes-vous sûr de vouloir terminer l'appel ?" : "Are you sure you want to end the call?")) {
+      onClose();
     }
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black">
-      {/* Top Bar */}
-      <div className="absolute top-0 left-0 right-0 z-10 bg-gradient-to-b from-black/80 to-transparent p-4">
-        <div className="flex items-center justify-between text-white">
-          <div className="flex items-center gap-4">
-            <div className="flex items-center gap-2">
-              <Video className="w-5 h-5 text-blue-400" />
-              <span className="font-semibold">{t.title}</span>
-            </div>
-            
-            {callStatus === "connected" && (
-              <>
-                <div className="flex items-center gap-2 text-sm">
-                  <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
-                  <span>{t.connected}</span>
-                </div>
-                <div className="flex items-center gap-2 text-sm">
-                  <Clock className="w-4 h-4" />
-                  <span>{formatDuration(callDuration)}</span>
-                </div>
-                <div className="flex items-center gap-2 text-sm">
-                  <Users className="w-4 h-4" />
-                  <span>{participantCount}</span>
-                </div>
-              </>
-            )}
-
-            {callStatus === "connecting" && (
-              <div className="flex items-center gap-2 text-sm">
-                <div className="w-2 h-2 bg-yellow-500 rounded-full animate-pulse" />
-                <span>{t.connecting}</span>
-              </div>
-            )}
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      className="fixed inset-0 z-50 bg-black"
+    >
+      <div className="h-full flex flex-col">
+        {/* Header */}
+        <div className="bg-gray-900/80 backdrop-blur-lg px-4 py-3 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <Badge className={connectionStatus === "connected" ? "bg-green-500" : "bg-yellow-500"}>
+              {connectionStatus === "connected" ? t.connected : t.connecting}
+            </Badge>
+            <span className="text-white text-sm">{formatDuration(callDuration)}</span>
           </div>
-
           <Button
-            onClick={onClose}
-            variant="ghost"
-            size="icon"
-            className="text-white hover:bg-white/20"
+            variant="destructive"
+            size="sm"
+            onClick={handleEndCall}
+            className="bg-red-600 hover:bg-red-700"
           >
-            <X className="w-5 h-5" />
+            <Phone className="w-4 h-4 mr-2" />
+            {t.endCall}
           </Button>
         </div>
-      </div>
 
-      {/* Video Container */}
-      <div 
-        ref={jitsiContainerRef} 
-        className="w-full h-full"
-      />
+        {/* Video Area */}
+        <div className="flex-1 relative bg-gray-900 flex items-center justify-center">
+          {/* Test Mode Banner */}
+          <div className="absolute top-4 left-1/2 transform -translate-x-1/2 z-10">
+            <Badge className="bg-yellow-500 text-black text-sm px-4 py-2">
+              {t.testMode}
+            </Badge>
+          </div>
 
-      {/* Call Ended Overlay */}
-      <AnimatePresence>
-        {callStatus === "ended" && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="absolute inset-0 bg-black/90 flex items-center justify-center z-20"
-          >
-            <Card className="border-none shadow-2xl bg-gray-900 text-white max-w-md">
-              <CardContent className="p-12 text-center">
-                <div className="w-20 h-20 bg-red-500/20 rounded-full flex items-center justify-center mx-auto mb-6">
-                  <Phone className="w-10 h-10 text-red-500" />
+          {/* Main Video (Simulated) */}
+          <div className="w-full h-full flex items-center justify-center p-4">
+            <Card className="border-4 border-blue-500 w-full max-w-4xl aspect-video bg-gradient-to-br from-blue-900 to-purple-900">
+              <CardContent className="h-full flex flex-col items-center justify-center p-8">
+                <div className="w-32 h-32 bg-gradient-to-br from-blue-400 to-purple-500 rounded-full flex items-center justify-center mb-6 shadow-2xl">
+                  <Video className="w-16 h-16 text-white" />
                 </div>
-                <h2 className="text-2xl font-bold mb-2">{t.callEnded}</h2>
-                <p className="text-gray-400 mb-4">
-                  {t.duration}: {formatDuration(callDuration)}
-                </p>
-                <Button
-                  onClick={onClose}
-                  className="bg-blue-600 hover:bg-blue-700 text-white"
-                >
-                  Fermer
-                </Button>
+                <h3 className="text-2xl font-bold text-white mb-2">{t.simulatedCall}</h3>
+                <p className="text-white/80 text-center mb-4">{t.realCallInfo}</p>
+                <Badge className="bg-white/20 text-white text-lg px-4 py-2">
+                  {userName || userEmail}
+                </Badge>
+                {connectionStatus === "connecting" && (
+                  <p className="text-white/60 mt-4 animate-pulse">{t.waitingForOther}</p>
+                )}
               </CardContent>
             </Card>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
+          </div>
+
+          {/* Self View (Small) */}
+          <div className="absolute bottom-20 right-4 w-48 h-36 bg-gray-800 rounded-xl border-2 border-white shadow-2xl overflow-hidden">
+            <div className="w-full h-full flex items-center justify-center">
+              <div className="w-20 h-20 bg-gradient-to-br from-purple-400 to-pink-500 rounded-full flex items-center justify-center">
+                <span className="text-white font-bold text-2xl">
+                  {userName?.[0]?.toUpperCase() || userEmail?.[0]?.toUpperCase()}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Controls */}
+        <div className="bg-gray-900/80 backdrop-blur-lg px-4 py-4">
+          <div className="flex items-center justify-center gap-3">
+            <Button
+              variant={isVideoOn ? "default" : "destructive"}
+              size="lg"
+              onClick={() => setIsVideoOn(!isVideoOn)}
+              className="rounded-full w-14 h-14"
+            >
+              {isVideoOn ? <Video className="w-6 h-6" /> : <VideoOff className="w-6 h-6" />}
+            </Button>
+            <Button
+              variant={isAudioOn ? "default" : "destructive"}
+              size="lg"
+              onClick={() => setIsAudioOn(!isAudioOn)}
+              className="rounded-full w-14 h-14"
+            >
+              {isAudioOn ? <Mic className="w-6 h-6" /> : <MicOff className="w-6 h-6" />}
+            </Button>
+            <Button
+              variant="outline"
+              size="lg"
+              className="rounded-full w-14 h-14 text-white border-white hover:bg-white/20"
+            >
+              <Monitor className="w-6 h-6" />
+            </Button>
+            <Button
+              variant="outline"
+              size="lg"
+              onClick={() => setIsFullscreen(!isFullscreen)}
+              className="rounded-full w-14 h-14 text-white border-white hover:bg-white/20"
+            >
+              {isFullscreen ? <Minimize className="w-6 h-6" /> : <Maximize className="w-6 h-6" />}
+            </Button>
+            <Button
+              variant="outline"
+              size="lg"
+              className="rounded-full w-14 h-14 text-white border-white hover:bg-white/20"
+            >
+              <MessageCircle className="w-6 h-6" />
+            </Button>
+          </div>
+        </div>
+      </div>
+    </motion.div>
   );
 }
