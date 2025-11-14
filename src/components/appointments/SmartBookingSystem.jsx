@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -140,9 +141,12 @@ export default function SmartBookingSystem({ open, onClose, language = "fr", pre
 
   const bookAppointmentMutation = useMutation({
     mutationFn: async (appointmentData) => {
+      console.log("📅 Creating appointment with data:", appointmentData);
+      
       const appointment = await base44.entities.Appointment.create(appointmentData);
+      console.log("✅ Appointment created:", appointment);
 
-      const appointmentDateTime = parseISO(appointmentData.appointment_date);
+      const appointmentDateTime = new Date(appointmentData.appointment_date);
       
       const reminders = [
         {
@@ -166,6 +170,7 @@ export default function SmartBookingSystem({ open, onClose, language = "fr", pre
       ];
 
       await Promise.all(reminders.map(r => base44.entities.AppointmentReminder.create(r)));
+      console.log("✅ Reminders created");
 
       await base44.integrations.Core.SendEmail({
         to: appointmentData.patient_email,
@@ -206,14 +211,17 @@ Mon Esprit Sain
         `
       });
 
+      console.log("✅ Emails sent");
       return appointment;
     },
-    onSuccess: () => {
+    onSuccess: (appointment) => {
+      console.log("🎉 Booking successful! Appointment:", appointment);
       queryClient.invalidateQueries({ queryKey: ['appointments'] });
       setSuccess(true);
     },
     onError: (error) => {
       console.error("❌ Erreur lors de la réservation:", error);
+      console.error("❌ Error details:", error.message, error.stack);
       alert("Erreur lors de la réservation: " + error.message);
     }
   });
@@ -273,7 +281,15 @@ Mon Esprit Sain
   };
 
   const handleConfirm = async () => {
+    console.log("🔵 Confirm clicked");
+    console.log("👤 User:", user);
+    console.log("🏥 Selected specialist:", selectedSpecialist);
+    console.log("📅 Selected date:", selectedDate);
+    console.log("⏰ Selected time:", selectedTime);
+    console.log("💬 Selected type:", selectedType);
+    
     if (!user || !selectedSpecialist || !selectedDate || !selectedTime || !selectedType) {
+      console.error("❌ Missing required fields");
       alert("Erreur: Veuillez remplir tous les champs requis");
       return;
     }
@@ -281,7 +297,7 @@ Mon Esprit Sain
     try {
       const appointmentDateTime = `${format(selectedDate, 'yyyy-MM-dd')}T${selectedTime.time}:00`;
       
-      bookAppointmentMutation.mutate({
+      const appointmentData = {
         patient_email: user.email,
         patient_name: user.full_name,
         specialist_email: selectedSpecialist.created_by,
@@ -291,9 +307,13 @@ Mon Esprit Sain
         session_type: selectedType,
         status: 'confirmed',
         notes: reason || ""
-      });
+      };
+      
+      console.log("📤 Sending appointment data:", appointmentData);
+      
+      await bookAppointmentMutation.mutateAsync(appointmentData);
     } catch (error) {
-      console.error("❌ Erreur:", error);
+      console.error("❌ Erreur catch:", error);
       alert("Erreur: " + error.message);
     }
   };
