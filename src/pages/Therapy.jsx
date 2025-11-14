@@ -4,7 +4,7 @@ import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Video, Phone, MessageCircle, MapPin, Calendar, Brain, Stethoscope, Heart, Users, Sparkles } from "lucide-react";
+import { Calendar, Brain, Stethoscope, Heart, Users, Sparkles } from "lucide-react";
 import TherapistCard from "../components/therapy/TherapistCard";
 import AppointmentBooking from "../components/therapy/AppointmentBooking";
 import MyAppointments from "../components/therapy/MyAppointments";
@@ -12,7 +12,10 @@ import SmartMatching from "../components/therapy/SmartMatching";
 import TherapistAvailability from "../components/therapy/TherapistAvailability";
 import TherapistProfile from "../components/therapy/TherapistProfile";
 import CountrySelector from "../components/onboarding/CountrySelector";
-import { fr, enUS } from "date-fns/locale"; // New import
+import { fr, enUS } from "date-fns/locale";
+import { PageTransition, ScaleIn, ListItemTransition } from "../components/ui/page-transition";
+import { SkeletonCard } from "../components/ui/skeleton";
+import { PullToRefresh } from "../components/ui/pull-to-refresh";
 
 const professionIcons = {
   "Psychologue": Brain,
@@ -25,8 +28,8 @@ const translations = {
   fr: {
     title: "Consultations avec des professionnels",
     subtitle: "Prenez rendez-vous avec des psychologues et thérapeutes qualifiés",
-    aiRecommendations: "Recommandations IA", // Changed from smartMatch
-    browse: "Parcourir", // Changed from findTherapist
+    aiRecommendations: "Recommandations IA",
+    browse: "Parcourir",
     myAppointments: "Mes rendez-vous",
     sessionTypes: {
       video: "Visio",
@@ -50,8 +53,8 @@ const translations = {
   en: {
     title: "Consultations with Professionals",
     subtitle: "Book appointments with qualified psychologists and therapists",
-    aiRecommendations: "AI Recommendations", // Changed from smartMatch
-    browse: "Browse", // Changed from findTherapist
+    aiRecommendations: "AI Recommendations",
+    browse: "Browse",
     myAppointments: "My Appointments",
     sessionTypes: {
       video: "Video",
@@ -77,9 +80,9 @@ const translations = {
 export default function Therapy() {
   const [language, setLanguage] = useState("fr");
   const [selectedTherapist, setSelectedTherapist] = useState(null);
-  const [showProfile, setShowProfile] = useState(false); // New state variable
+  const [showProfile, setShowProfile] = useState(false);
   const [showCountrySelector, setShowCountrySelector] = useState(false);
-  const [filters, setFilters] = useState({ // New state object
+  const [filters, setFilters] = useState({
     profession: "all",
     specialty: "all",
     sessionType: "all"
@@ -94,7 +97,7 @@ export default function Therapy() {
     initialData: [],
   });
 
-  const { data: therapists } = useQuery({
+  const { data: therapists, refetch: refetchTherapists, isLoading: loadingTherapists } = useQuery({
     queryKey: ['therapists'],
     queryFn: () => base44.entities.Therapist.list(),
     initialData: [],
@@ -130,7 +133,7 @@ export default function Therapy() {
   }, [settings]);
 
   const t = translations[language];
-  const locale = language === "fr" ? fr : enUS; // New
+  const locale = language === "fr" ? fr : enUS;
 
   const allSpecialties = [...new Set(therapists.flatMap(th => th.specialties || []))];
   
@@ -206,161 +209,195 @@ export default function Therapy() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50 p-4 md:p-8">
-      <div className="max-w-7xl mx-auto">
-        <div className="mb-8">
-          <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-2">
-            {t.title}
-          </h1>
-          <p className="text-lg text-gray-600">{t.subtitle}</p>
-        </div>
+    <PageTransition variant="fade">
+      <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50 p-4 md:p-8 pb-24 safe-bottom">
+        <PullToRefresh onRefresh={refetchTherapists}>
+          <div className="max-w-7xl mx-auto">
+            <ScaleIn>
+              <div className="mb-8">
+                <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-2">
+                  {t.title}
+                </h1>
+                <p className="text-lg text-gray-600">{t.subtitle}</p>
+              </div>
+            </ScaleIn>
 
-        {/* Quick Stats */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-          {Object.entries(professionCounts).map(([profession, count]) => {
-            const Icon = professionIcons[profession];
-            return (
-              <Card key={profession} className="border-none shadow-lg hover:shadow-xl transition-shadow cursor-pointer"
-                onClick={() => setFilters(prev => ({ ...prev, profession }))}>
-                <CardContent className="p-6 text-center">
-                  <div className="w-12 h-12 bg-gradient-to-br from-blue-400 to-indigo-500 rounded-xl flex items-center justify-center mx-auto mb-3">
-                    <Icon className="w-6 h-6 text-white" />
-                  </div>
-                  <p className="font-bold text-2xl text-gray-900 mb-1">{count}</p>
-                  <p className="text-sm text-gray-600">{profession}s</p>
-                </CardContent>
-              </Card>
-            );
-          })}
-        </div>
-
-        <Tabs defaultValue="ai" className="space-y-6">
-          <TabsList className="grid w-full max-w-2xl grid-cols-3 bg-white shadow-lg">
-            <TabsTrigger 
-              value="ai"
-              className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-purple-500 data-[state=active]:to-pink-500 data-[state=active]:text-white"
-            >
-              <Sparkles className="w-4 h-4 mr-2" />
-              {t.aiRecommendations}
-            </TabsTrigger>
-            <TabsTrigger 
-              value="browse"
-              className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-500 data-[state=active]:to-cyan-500 data-[state=active]:text-white"
-            >
-              {t.browse}
-            </TabsTrigger>
-            <TabsTrigger 
-              value="appointments"
-              className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-green-500 data-[state=active]:to-emerald-500 data-[state=active]:text-white"
-            >
-              <Calendar className="w-4 h-4 mr-2" />
-              {t.myAppointments}
-            </TabsTrigger>
-          </TabsList>
-
-          {/* AI Recommendations Tab */}
-          <TabsContent value="ai">
-            <SmartMatching
-              language={language}
-              user={user}
-              onSelectTherapist={(therapist) => {
-                setSelectedTherapist(therapist);
-                setShowProfile(true);
-              }}
-            />
-          </TabsContent>
-
-          {/* Browse Tab */}
-          <TabsContent value="browse" className="space-y-6">
-            <Card className="border-none shadow-xl">
-              <CardHeader>
-                <CardTitle className="text-lg">{t.filterBy}</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <div>
-                    <label className="text-sm font-medium text-gray-700 mb-2 block">{t.professionType}</label>
-                    <select
-                      value={filters.profession}
-                      onChange={(e) => setFilters(prev => ({ ...prev, profession: e.target.value }))}
-                      className="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                    >
-                      <option value="all">{t.allProfessions}</option>
-                      <option value="Psychologue">Psychologue</option>
-                      <option value="Psychiatre">Psychiatre</option>
-                      <option value="Thérapeute">Thérapeute</option>
-                      <option value="Conseiller">Conseiller</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label className="text-sm font-medium text-gray-700 mb-2 block">{t.specialty}</label>
-                    <select
-                      value={filters.specialty}
-                      onChange={(e) => setFilters(prev => ({ ...prev, specialty: e.target.value }))}
-                      className="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                    >
-                      <option value="all">{t.allSpecialties}</option>
-                      {allSpecialties.map(specialty => (
-                        <option key={specialty} value={specialty}>{specialty}</option>
-                      ))}
-                    </select>
-                  </div>
-                  <div>
-                    <label className="text-sm font-medium text-gray-700 mb-2 block">{t.sessionType}</label>
-                    <select
-                      value={filters.sessionType}
-                      onChange={(e) => setFilters(prev => ({ ...prev, sessionType: e.target.value }))}
-                      className="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                    >
-                      <option value="all">{t.allTypes}</option>
-                      <option value="video">{t.sessionTypes.video}</option>
-                      <option value="phone">{t.sessionTypes.phone}</option>
-                      <option value="chat">{t.sessionTypes.chat}</option>
-                      <option value="in_person">{t.sessionTypes.in_person}</option>
-                    </select>
-                  </div>
-                </div>
-                <p className="text-sm text-gray-500 mt-4">
-                  {filteredTherapists.length} {t.professionals}
-                </p>
-              </CardContent>
-            </Card>
-
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              {filteredTherapists.length > 0 ? (
-                filteredTherapists.map((therapist) => (
-                  <div key={therapist.id} className="space-y-4">
-                    <TherapistCard
-                      therapist={therapist}
-                      onSelect={() => setSelectedTherapist(therapist)}
-                      onViewProfile={() => {
-                        setSelectedTherapist(therapist);
-                        setShowProfile(true);
-                      }}
-                      language={language}
-                    />
-                    <TherapistAvailability
-                      therapist={therapist}
-                      onSelectSlot={(date, time) => handleQuickBooking(therapist, date, time)}
-                      language={language}
-                      locale={locale} // Pass locale to availability component
-                    />
-                  </div>
-                ))
+            {/* Quick Stats */}
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+              {loadingTherapists ? (
+                <>
+                  <SkeletonCard />
+                  <SkeletonCard />
+                  <SkeletonCard />
+                  <SkeletonCard />
+                </>
               ) : (
-                <div className="col-span-full text-center py-12">
-                  <p className="text-gray-400 text-lg">{t.noTherapists}</p>
-                </div>
+                Object.entries(professionCounts).map(([profession, count], index) => {
+                  const Icon = professionIcons[profession];
+                  return (
+                    <ScaleIn key={profession} delay={index * 0.1}>
+                      <Card 
+                        className="border-none shadow-lg hover:shadow-xl transition-all cursor-pointer card-pressable overflow-hidden"
+                        onClick={() => setFilters(prev => ({ ...prev, profession }))}
+                      >
+                        <CardContent className="p-4 md:p-6 text-center">
+                          <div className="w-10 h-10 md:w-12 md:h-12 bg-gradient-to-br from-blue-400 to-indigo-500 rounded-xl flex items-center justify-center mx-auto mb-3">
+                            <Icon className="w-5 h-5 md:w-6 md:h-6 text-white" />
+                          </div>
+                          <p className="font-bold text-xl md:text-2xl text-gray-900 mb-1">{count}</p>
+                          <p className="text-xs md:text-sm text-gray-600">{profession}s</p>
+                        </CardContent>
+                      </Card>
+                    </ScaleIn>
+                  );
+                })
               )}
             </div>
-          </TabsContent>
 
-          {/* Appointments Tab */}
-          <TabsContent value="appointments">
-            <MyAppointments sessions={sessions} language={language} />
-          </TabsContent>
-        </Tabs>
+            <Tabs defaultValue="ai" className="space-y-6">
+              <TabsList className="grid w-full max-w-2xl grid-cols-3 bg-white shadow-lg rounded-xl">
+                <TabsTrigger 
+                  value="ai"
+                  className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-purple-500 data-[state=active]:to-pink-500 data-[state=active]:text-white rounded-lg"
+                >
+                  <Sparkles className="w-4 h-4 mr-2" />
+                  {t.aiRecommendations}
+                </TabsTrigger>
+                <TabsTrigger 
+                  value="browse"
+                  className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-500 data-[state=active]:to-cyan-500 data-[state=active]:text-white rounded-lg"
+                >
+                  {t.browse}
+                </TabsTrigger>
+                <TabsTrigger 
+                  value="appointments"
+                  className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-green-500 data-[state=active]:to-emerald-500 data-[state=active]:text-white rounded-lg"
+                >
+                  <Calendar className="w-4 h-4 mr-2" />
+                  {t.myAppointments}
+                </TabsTrigger>
+              </TabsList>
+
+              {/* AI Recommendations Tab */}
+              <TabsContent value="ai">
+                <SmartMatching
+                  language={language}
+                  user={user}
+                  onSelectTherapist={(therapist) => {
+                    setSelectedTherapist(therapist);
+                    setShowProfile(true);
+                  }}
+                />
+              </TabsContent>
+
+              {/* Browse Tab */}
+              <TabsContent value="browse" className="space-y-6">
+                <ScaleIn>
+                  <Card className="border-none shadow-xl overflow-hidden">
+                    <CardHeader>
+                      <CardTitle className="text-lg">{t.filterBy}</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                          <label className="text-sm font-medium text-gray-700 mb-2 block">{t.professionType}</label>
+                          <select
+                            value={filters.profession}
+                            onChange={(e) => setFilters(prev => ({ ...prev, profession: e.target.value }))}
+                            className="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                          >
+                            <option value="all">{t.allProfessions}</option>
+                            <option value="Psychologue">Psychologue</option>
+                            <option value="Psychiatre">Psychiatre</option>
+                            <option value="Thérapeute">Thérapeute</option>
+                            <option value="Conseiller">Conseiller</option>
+                          </select>
+                        </div>
+                        <div>
+                          <label className="text-sm font-medium text-gray-700 mb-2 block">{t.specialty}</label>
+                          <select
+                            value={filters.specialty}
+                            onChange={(e) => setFilters(prev => ({ ...prev, specialty: e.target.value }))}
+                            className="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                          >
+                            <option value="all">{t.allSpecialties}</option>
+                            {allSpecialties.map(specialty => (
+                              <option key={specialty} value={specialty}>{specialty}</option>
+                            ))}
+                          </select>
+                        </div>
+                        <div>
+                          <label className="text-sm font-medium text-gray-700 mb-2 block">{t.sessionType}</label>
+                          <select
+                            value={filters.sessionType}
+                            onChange={(e) => setFilters(prev => ({ ...prev, sessionType: e.target.value }))}
+                            className="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                          >
+                            <option value="all">{t.allTypes}</option>
+                            <option value="video">{t.sessionTypes.video}</option>
+                            <option value="phone">{t.sessionTypes.phone}</option>
+                            <option value="chat">{t.sessionTypes.chat}</option>
+                            <option value="in_person">{t.sessionTypes.in_person}</option>
+                          </select>
+                        </div>
+                      </div>
+                      <p className="text-sm text-gray-500 mt-4">
+                        {filteredTherapists.length} {t.professionals}
+                      </p>
+                    </CardContent>
+                  </Card>
+                </ScaleIn>
+
+                {loadingTherapists ? (
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <SkeletonCard />
+                    <SkeletonCard />
+                    <SkeletonCard />
+                    <SkeletonCard />
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    {filteredTherapists.length > 0 ? (
+                      filteredTherapists.map((therapist, index) => (
+                        <ListItemTransition key={therapist.id} index={index}>
+                          <div className="space-y-4">
+                            <TherapistCard
+                              therapist={therapist}
+                              onSelect={() => setSelectedTherapist(therapist)}
+                              onViewProfile={() => {
+                                setSelectedTherapist(therapist);
+                                setShowProfile(true);
+                              }}
+                              language={language}
+                            />
+                            <TherapistAvailability
+                              therapist={therapist}
+                              onSelectSlot={(date, time) => handleQuickBooking(therapist, date, time)}
+                              language={language}
+                              locale={locale}
+                            />
+                          </div>
+                        </ListItemTransition>
+                      ))
+                    ) : (
+                      <ScaleIn>
+                        <div className="col-span-full text-center py-12 empty-state">
+                          <p className="text-gray-400 text-lg">{t.noTherapists}</p>
+                        </div>
+                      </ScaleIn>
+                    )}
+                  </div>
+                )}
+              </TabsContent>
+
+              {/* Appointments Tab */}
+              <TabsContent value="appointments">
+                <MyAppointments sessions={sessions} language={language} />
+              </TabsContent>
+            </Tabs>
+          </div>
+        </PullToRefresh>
       </div>
-    </div>
+    </PageTransition>
   );
 }

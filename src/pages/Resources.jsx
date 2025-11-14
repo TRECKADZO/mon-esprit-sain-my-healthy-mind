@@ -5,7 +5,6 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { createPageUrl } from "@/utils";
 import { 
   BookOpen, 
@@ -17,14 +16,13 @@ import {
   Brain,
   Shield,
   Smile,
-  Users,
-  Briefcase,
-  Star,
-  ArrowRight,
   Activity,
-  Moon
+  Moon,
+  ArrowRight
 } from "lucide-react";
-import { motion } from "framer-motion";
+import { PageTransition, ScaleIn, ListItemTransition, PressableCard } from "../components/ui/page-transition";
+import { SkeletonCard } from "../components/ui/skeleton";
+import { PullToRefresh } from "../components/ui/pull-to-refresh";
 
 const translations = {
   fr: {
@@ -32,9 +30,7 @@ const translations = {
     subtitle: "Contenus pour votre bien-être",
     search: "Rechercher...",
     all: "Toutes",
-    featured: "À la une",
     noResources: "Aucune ressource",
-    readMore: "Lire",
     viewResource: "Voir détails",
     categories: {
       stress_management: "Stress",
@@ -65,9 +61,7 @@ const translations = {
     subtitle: "Content for your wellbeing",
     search: "Search...",
     all: "All",
-    featured: "Featured",
     noResources: "No resources",
-    readMore: "Read",
     viewResource: "View details",
     categories: {
       stress_management: "Stress",
@@ -136,7 +130,7 @@ export default function Resources() {
     initialData: [],
   });
 
-  const { data: resources } = useQuery({
+  const { data: resources, refetch: refetchResources, isLoading } = useQuery({
     queryKey: ['resources'],
     queryFn: () => base44.entities.Resource.list(),
     initialData: [],
@@ -171,13 +165,11 @@ export default function Resources() {
     const categoryColor = categoryColors[resource.category] || categoryColors.self_care;
 
     return (
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        whileHover={{ y: -2 }}
-        transition={{ duration: 0.2 }}
+      <PressableCard
+        onPress={() => window.location.href = `${createPageUrl("ResourceDetail")}?id=${resource.id}`}
+        className="h-full"
       >
-        <Card className="border-none shadow-lg hover:shadow-xl transition-all h-full flex flex-col overflow-hidden active:shadow-md">
+        <Card className="border-none shadow-lg hover:shadow-xl transition-all h-full flex flex-col overflow-hidden card-pressable">
           <CardHeader className="pb-3">
             <div className="flex items-start justify-between mb-2 gap-2">
               <div className={`w-10 h-10 bg-gradient-to-br ${categoryColor} rounded-xl flex items-center justify-center shadow-lg flex-shrink-0`}>
@@ -224,80 +216,102 @@ export default function Resources() {
             )}
             <Button
               className="w-full bg-gradient-to-r from-blue-500 to-purple-500 hover:opacity-90 text-white h-9 text-xs active:scale-95"
-              onClick={() => window.location.href = `${createPageUrl("ResourceDetail")}?id=${resource.id}`}
             >
               {t.viewResource}
               <ArrowRight className="w-3 h-3 ml-1" />
             </Button>
           </CardContent>
         </Card>
-      </motion.div>
+      </PressableCard>
     );
   };
 
   return (
-    <div className="w-full max-w-full overflow-x-hidden min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 p-3 md:p-8 pb-24 md:pb-8">
-      <div className="max-w-7xl mx-auto">
-        <div className="mb-6">
-          <h1 className="text-2xl md:text-5xl font-bold text-gray-900 mb-2 flex items-center gap-2">
-            <BookOpen className="w-6 h-6 md:w-10 md:h-10 text-blue-500" />
-            <span className="truncate">{t.title}</span>
-          </h1>
-          <p className="text-sm md:text-lg text-gray-600 line-clamp-2">{t.subtitle}</p>
-        </div>
+    <PageTransition variant="fade">
+      <div className="w-full max-w-full overflow-x-hidden min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 p-3 md:p-8 pb-24 md:pb-8 safe-bottom">
+        <PullToRefresh onRefresh={refetchResources}>
+          <div className="max-w-7xl mx-auto">
+            <ScaleIn>
+              <div className="mb-6">
+                <h1 className="text-2xl md:text-5xl font-bold text-gray-900 mb-2 flex items-center gap-2">
+                  <BookOpen className="w-6 h-6 md:w-10 md:h-10 text-blue-500" />
+                  <span className="truncate">{t.title}</span>
+                </h1>
+                <p className="text-sm md:text-lg text-gray-600 line-clamp-2">{t.subtitle}</p>
+              </div>
+            </ScaleIn>
 
-        <div className="mb-4">
-          <div className="relative">
-            <Search className="absolute left-2.5 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
-            <Input
-              type="text"
-              placeholder={t.search}
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-9 h-10 text-sm"
-            />
-          </div>
-        </div>
+            <ScaleIn delay={0.1}>
+              <div className="mb-4">
+                <div className="relative">
+                  <Search className="absolute left-2.5 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+                  <Input
+                    type="text"
+                    placeholder={t.search}
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="pl-9 h-10 text-sm rounded-xl shadow-md"
+                  />
+                </div>
+              </div>
+            </ScaleIn>
 
-        <div className="w-full overflow-x-auto pb-2 -mx-3 px-3 mb-4">
-          <div className="inline-flex gap-1.5 min-w-full">
-            <Button
-              variant={selectedCategory === "all" ? "default" : "outline"}
-              onClick={() => setSelectedCategory("all")}
-              size="sm"
-              className="h-8 text-xs px-3 whitespace-nowrap flex-shrink-0"
-            >
-              {t.all}
-            </Button>
-            {Object.keys(t.categories).map((category) => (
-              <Button
-                key={category}
-                variant={selectedCategory === category ? "default" : "outline"}
-                onClick={() => setSelectedCategory(category)}
-                size="sm"
-                className="h-8 text-xs px-3 whitespace-nowrap flex-shrink-0"
-              >
-                {t.categories[category]}
-              </Button>
-            ))}
-          </div>
-        </div>
+            <ScaleIn delay={0.2}>
+              <div className="w-full overflow-x-auto pb-2 -mx-3 px-3 mb-4 no-scrollbar">
+                <div className="inline-flex gap-1.5 min-w-full">
+                  <Button
+                    variant={selectedCategory === "all" ? "default" : "outline"}
+                    onClick={() => setSelectedCategory("all")}
+                    size="sm"
+                    className="h-8 text-xs px-3 whitespace-nowrap flex-shrink-0 active:scale-95"
+                  >
+                    {t.all}
+                  </Button>
+                  {Object.keys(t.categories).map((category) => (
+                    <Button
+                      key={category}
+                      variant={selectedCategory === category ? "default" : "outline"}
+                      onClick={() => setSelectedCategory(category)}
+                      size="sm"
+                      className="h-8 text-xs px-3 whitespace-nowrap flex-shrink-0 active:scale-95"
+                    >
+                      {t.categories[category]}
+                    </Button>
+                  ))}
+                </div>
+              </div>
+            </ScaleIn>
 
-        {filteredResources.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-6">
-            {filteredResources.map((resource) => (
-              <ResourceCard key={resource.id} resource={resource} />
-            ))}
+            {isLoading ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-6">
+                <SkeletonCard />
+                <SkeletonCard />
+                <SkeletonCard />
+                <SkeletonCard />
+                <SkeletonCard />
+                <SkeletonCard />
+              </div>
+            ) : filteredResources.length > 0 ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-6">
+                {filteredResources.map((resource, index) => (
+                  <ListItemTransition key={resource.id} index={index} delay={0.05}>
+                    <ResourceCard resource={resource} />
+                  </ListItemTransition>
+                ))}
+              </div>
+            ) : (
+              <ScaleIn>
+                <Card className="border-none shadow-lg">
+                  <CardContent className="p-8 md:p-12 text-center empty-state">
+                    <BookOpen className="w-12 h-12 md:w-16 md:h-16 text-gray-300 mx-auto mb-3 md:mb-4" />
+                    <p className="text-gray-400 text-sm md:text-lg">{t.noResources}</p>
+                  </CardContent>
+                </Card>
+              </ScaleIn>
+            )}
           </div>
-        ) : (
-          <Card className="border-none shadow-lg">
-            <CardContent className="p-8 md:p-12 text-center">
-              <BookOpen className="w-12 h-12 md:w-16 md:h-16 text-gray-300 mx-auto mb-3 md:mb-4" />
-              <p className="text-gray-400 text-sm md:text-lg">{t.noResources}</p>
-            </CardContent>
-          </Card>
-        )}
+        </PullToRefresh>
       </div>
-    </div>
+    </PageTransition>
   );
 }
