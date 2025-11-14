@@ -73,19 +73,34 @@ export default function Appointments() {
     }
   }, [settings]);
 
+  // CORRECTION ROBUSTE: Parse dates de manière plus sûre
   const upcomingAppointments = appointments.filter(apt => {
     try {
-      const aptDate = parseISO(apt.appointment_date);
-      return isFuture(aptDate) && (apt.status === 'confirmed' || apt.status === 'pending');
+      // Accepter pending ET confirmed
+      if (apt.status !== 'confirmed' && apt.status !== 'pending') return false;
+      
+      const aptDate = new Date(apt.appointment_date);
+      const now = new Date();
+      
+      // Vérifier que la date est valide
+      if (isNaN(aptDate.getTime())) {
+        console.error("❌ Invalid date:", apt.appointment_date);
+        return false;
+      }
+      
+      return aptDate > now;
     } catch (error) {
+      console.error("❌ Error parsing appointment:", apt.id, error);
       return false;
     }
   });
 
   const pastAppointments = appointments.filter(apt => {
     try {
-      const aptDate = parseISO(apt.appointment_date);
-      return isPast(aptDate) && apt.status === 'completed';
+      if (apt.status !== 'completed') return false;
+      const aptDate = new Date(apt.appointment_date);
+      if (isNaN(aptDate.getTime())) return false;
+      return aptDate <= new Date();
     } catch (error) {
       return false;
     }
@@ -121,7 +136,7 @@ export default function Appointments() {
               variant="outline"
               disabled={isLoading}
               size="sm"
-              className="md:h-auto"
+              className="h-10 md:h-auto"
             >
               <RefreshCw className={`w-4 h-4 md:w-5 md:h-5 mr-2 ${isLoading ? 'animate-spin' : ''}`} />
               <span className="hidden md:inline">{t.refresh}</span>
@@ -129,7 +144,7 @@ export default function Appointments() {
             {isPatient && (
               <Button
                 onClick={() => setShowBooking(true)}
-                className="bg-gradient-to-r from-blue-500 to-purple-500 text-white h-12 md:h-auto text-sm md:text-base"
+                className="bg-gradient-to-r from-blue-500 to-purple-500 text-white h-10 md:h-auto text-sm md:text-base"
               >
                 <Plus className="w-5 h-5 md:mr-2" />
                 <span className="hidden md:inline">{t.bookAppointment}</span>
