@@ -5,7 +5,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Search, Send } from "lucide-react";
+import { Search, Send, Loader2 } from "lucide-react";
 import { motion } from "framer-motion";
 
 const translations = {
@@ -17,7 +17,8 @@ const translations = {
     cancel: "Annuler",
     selectSpecialist: "Sélectionnez un spécialiste pour commencer",
     noSpecialists: "Aucun spécialiste trouvé",
-    sending: "Envoi..."
+    sending: "Envoi...",
+    error: "Erreur lors de l'envoi"
   },
   en: {
     title: "New conversation",
@@ -27,7 +28,8 @@ const translations = {
     cancel: "Cancel",
     selectSpecialist: "Select a specialist to start",
     noSpecialists: "No specialists found",
-    sending: "Sending..."
+    sending: "Sending...",
+    error: "Error sending message"
   }
 };
 
@@ -53,52 +55,55 @@ export default function StartConversationModal({ open, onClose, language, user }
 
   const createConversationMutation = useMutation({
     mutationFn: async ({ specialist, message }) => {
-      // Check if conversation already exists
-      const existingConvs = await base44.entities.Conversation.filter({
-        patient_email: user.email,
-        specialist_email: specialist.created_by
-      });
-
-      let conversation;
-      if (existingConvs.length > 0) {
-        conversation = existingConvs[0];
-      } else {
-        // Create new conversation
-        conversation = await base44.entities.Conversation.create({
+      try {
+        // Check if conversation already exists
+        const existingConvs = await base44.entities.Conversation.filter({
           patient_email: user.email,
-          patient_name: user.full_name,
-          specialist_email: specialist.created_by,
-          specialist_name: specialist.full_name,
-          last_message: message.substring(0, 100),
-          last_message_date: new Date().toISOString(),
-          unread_count_specialist: 1,
-          unread_count_patient: 0,
-          status: 'active'
+          specialist_email: specialist.created_by
         });
-      }
 
-      // Create message
-      await base44.entities.Message.create({
-        conversation_id: conversation.id,
-        sender_email: user.email,
-        sender_name: user.full_name,
-        sender_type: 'patient',
-        recipient_email: specialist.created_by,
-        recipient_name: specialist.full_name,
-        recipient_type: 'specialist',
-        content: message
-      });
+        let conversation;
+        if (existingConvs.length > 0) {
+          conversation = existingConvs[0];
+          
+          // Update conversation
+          await base44.entities.Conversation.update(conversation.id, {
+            last_message: message.substring(0, 100),
+            last_message_date: new Date().toISOString(),
+            unread_count_specialist: (conversation.unread_count_specialist || 0) + 1
+          });
+        } else {
+          // Create new conversation
+          conversation = await base44.entities.Conversation.create({
+            patient_email: user.email,
+            patient_name: user.full_name,
+            specialist_email: specialist.created_by,
+            specialist_name: specialist.full_name,
+            last_message: message.substring(0, 100),
+            last_message_date: new Date().toISOString(),
+            unread_count_specialist: 1,
+            unread_count_patient: 0,
+            status: 'active'
+          });
+        }
 
-      // Update conversation if it existed
-      if (existingConvs.length > 0) {
-        await base44.entities.Conversation.update(conversation.id, {
-          last_message: message.substring(0, 100),
-          last_message_date: new Date().toISOString(),
-          unread_count_specialist: (conversation.unread_count_specialist || 0) + 1
+        // Create message - the RLS requires created_by to match user.email
+        const newMessage = await base44.entities.Message.create({
+          conversation_id: conversation.id,
+          sender_email: user.email,
+          sender_name: user.full_name,
+          sender_type: 'patient',
+          recipient_email: specialist.created_by,
+          recipient_name: specialist.full_name,
+          recipient_type: 'specialist',
+          content: message
         });
-      }
 
-      return conversation;
+        return { conversation, message: newMessage };
+      } catch (error) {
+        console.error("Error creating conversation:", error);
+        throw error;
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['conversations'] });
@@ -108,14 +113,21 @@ export default function StartConversationModal({ open, onClose, language, user }
       setMessageText("");
       setSearchQuery("");
     },
+    onError: (error) => {
+      console.error("Mutation error:", error);
+      alert(t.error);
+    }
   });
 
   const handleSend = async () => {
-    if (!selectedSpecialist || !messageText.trim()) return;
+    if (!selectedSpecialist || !messageText.trim() || !user?.email) {
+      console.log("Missing data:", { selectedSpecialist, messageText, userEmail: user?.email });
+      return;
+    }
     
-    await createConversationMutation.mutateAsync({
+    createConversationMutation.mutate({
       specialist: selectedSpecialist,
-      message: messageText
+      message: messageText.trim()
     });
   };
 
@@ -179,7 +191,7 @@ export default function StartConversationModal({ open, onClose, language, user }
                     <div className="flex items-center gap-3">
                       <div className="w-12 h-12 bg-gradient-to-br from-purple-400 to-pink-500 rounded-full flex items-center justify-center shadow-lg">
                         <span className="text-white font-bold text-lg">
-                          {specialist.full_name?.[0]?.toUpperCase()}
+                          {specialist.full_name?.[0]?.toUpperCase() || 'D'}
                         </span>
                       </div>
                       <div className="flex-1">
@@ -213,6 +225,7 @@ export default function StartConversationModal({ open, onClose, language, user }
                 onChange={(e) => setMessageText(e.target.value)}
                 placeholder={t.writeMessage}
                 className="h-32"
+                disabled={createConversationMutation.isPending}
               />
               <div className="flex gap-3">
                 <Button
@@ -228,8 +241,17 @@ export default function StartConversationModal({ open, onClose, language, user }
                   disabled={!messageText.trim() || createConversationMutation.isPending}
                   className="flex-1 bg-gradient-to-r from-purple-500 to-pink-500 hover:opacity-90 text-white"
                 >
-                  <Send className="w-4 h-4 mr-2" />
-                  {createConversationMutation.isPending ? t.sending : t.send}
+                  {createConversationMutation.isPending ? (
+                    <>
+                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                      {t.sending}
+                    </>
+                  ) : (
+                    <>
+                      <Send className="w-4 h-4 mr-2" />
+                      {t.send}
+                    </>
+                  )}
                 </Button>
               </div>
             </div>
