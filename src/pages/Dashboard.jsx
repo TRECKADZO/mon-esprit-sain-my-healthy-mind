@@ -17,6 +17,9 @@ import CurrentPlan from "../components/treatment/CurrentPlan";
 import ProfileTypeSelector from "../components/onboarding/ProfileTypeSelector";
 import PatientProfileSetup from "../components/onboarding/PatientProfileSetup";
 import SpecialistProfileSetup from "../components/onboarding/SpecialistProfileSetup";
+import { PageTransition, FadeIn, ScaleIn } from "../components/ui/page-transition";
+import { Skeleton, SkeletonCard } from "../components/ui/skeleton";
+import { PullToRefresh } from "../components/ui/pull-to-refresh";
 
 const translations = {
   fr: {
@@ -42,37 +45,37 @@ export default function Dashboard() {
   const [showProfileSetup, setShowProfileSetup] = useState(false);
   const t = translations[language];
 
-  const { data: settings } = useQuery({
+  const { data: settings, isLoading: loadingSettings } = useQuery({
     queryKey: ['userSettings'],
     queryFn: () => base44.entities.UserSettings.list(),
     initialData: [],
   });
 
-  const { data: moodEntries } = useQuery({
+  const { data: moodEntries, isLoading: loadingMood, refetch: refetchMood } = useQuery({
     queryKey: ['moodEntries'],
     queryFn: () => base44.entities.MoodEntry.list('-date', 30),
     initialData: [],
   });
 
-  const { data: assessments } = useQuery({
+  const { data: assessments, isLoading: loadingAssessments } = useQuery({
     queryKey: ['assessments'],
     queryFn: () => base44.entities.WellnessAssessment.list('-date', 10),
     initialData: [],
   });
 
-  const { data: sessions } = useQuery({
+  const { data: sessions, isLoading: loadingSessions } = useQuery({
     queryKey: ['sessions'],
     queryFn: () => base44.entities.TherapySession.list('-session_date'),
     initialData: [],
   });
 
-  const { data: treatmentPlans } = useQuery({
+  const { data: treatmentPlans, isLoading: loadingPlans } = useQuery({
     queryKey: ['treatmentPlans'],
     queryFn: () => base44.entities.TreatmentPlan.list('-created_date'),
     initialData: [],
   });
 
-  const { data: userProgress } = useQuery({
+  const { data: userProgress, isLoading: loadingProgress } = useQuery({
     queryKey: ['userProgress'],
     queryFn: () => base44.entities.UserProgress.list(),
     initialData: [],
@@ -109,6 +112,12 @@ export default function Dashboard() {
     }
   }, [settings]);
 
+  const handleRefresh = async () => {
+    await Promise.all([
+      refetchMood(),
+    ]);
+  };
+
   const getTodayMood = () => {
     const today = new Date().toISOString().split('T')[0];
     return moodEntries.find(entry => entry.date === today);
@@ -139,81 +148,141 @@ export default function Dashboard() {
   const isPatient = user?.profile_type === 'patient';
   const currentProgress = userProgress[0];
 
+  const isLoading = loadingSettings || loadingMood || loadingAssessments;
+
   return (
-    <div className="w-full max-w-full overflow-x-hidden min-h-screen bg-gradient-to-br from-blue-50 via-teal-50 to-purple-50">
-      <OnboardingTour language={language} />
-      
-      <div className="w-full max-w-7xl mx-auto px-3 py-4 pb-24">
-        <div className="mb-4">
-          <h1 className="text-2xl font-bold text-gray-900 mb-1 truncate">
-            {t.welcome} {user?.full_name ? `, ${user.full_name.split(' ')[0]}` : ''} 👋
-          </h1>
-          <p className="text-sm text-gray-600 truncate">{t.subtitle}</p>
-        </div>
-
-        <div className="grid grid-cols-3 gap-2 mb-4">
-          <Card className="border-none shadow-md bg-gradient-to-br from-purple-50 to-pink-50 overflow-hidden">
-            <CardContent className="p-2.5">
-              <div className="text-center">
-                <Heart className="w-5 h-5 text-purple-500 mx-auto mb-1" />
-                <p className="text-xl font-bold text-gray-900">{moodEntries.length}</p>
-                <p className="text-[9px] text-gray-600 truncate">{t.moodTracked}</p>
+    <PageTransition variant="fade">
+      <div className="w-full max-w-full overflow-x-hidden min-h-screen bg-gradient-to-br from-blue-50 via-teal-50 to-purple-50 safe-bottom">
+        <OnboardingTour language={language} />
+        
+        <PullToRefresh onRefresh={handleRefresh}>
+          <div className="w-full max-w-7xl mx-auto px-3 py-4 pb-24">
+            <FadeIn>
+              <div className="mb-4">
+                <h1 className="text-2xl font-bold text-gray-900 mb-1 truncate">
+                  {t.welcome} {user?.full_name ? `, ${user.full_name.split(' ')[0]}` : ''} 👋
+                </h1>
+                <p className="text-sm text-gray-600 truncate">{t.subtitle}</p>
               </div>
-            </CardContent>
-          </Card>
+            </FadeIn>
 
-          <Card className="border-none shadow-md bg-gradient-to-br from-blue-50 to-cyan-50 overflow-hidden">
-            <CardContent className="p-2.5">
-              <div className="text-center">
-                <TrendingUp className="w-5 h-5 text-blue-500 mx-auto mb-1" />
-                <p className="text-xl font-bold text-gray-900">{wellnessScore}%</p>
-                <p className="text-[9px] text-gray-600 truncate">{t.wellnessScore}</p>
-              </div>
-            </CardContent>
-          </Card>
+            <div className="grid grid-cols-3 gap-2 mb-4">
+              {isLoading ? (
+                <>
+                  <Skeleton variant="card" />
+                  <Skeleton variant="card" />
+                  <Skeleton variant="card" />
+                </>
+              ) : (
+                <>
+                  <ScaleIn delay={0.1}>
+                    <Card className="border-none shadow-md bg-gradient-to-br from-purple-50 to-pink-50 overflow-hidden card-pressable">
+                      <CardContent className="p-2.5">
+                        <div className="text-center">
+                          <Heart className="w-5 h-5 text-purple-500 mx-auto mb-1" />
+                          <p className="text-xl font-bold text-gray-900">{moodEntries.length}</p>
+                          <p className="text-[9px] text-gray-600 truncate">{t.moodTracked}</p>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </ScaleIn>
 
-          <Card 
-            className="border-none shadow-md bg-gradient-to-br from-green-50 to-emerald-50 cursor-pointer hover:shadow-lg transition-all active:scale-95 overflow-hidden"
-            onClick={() => window.location.href = '/Assessments'}
-          >
-            <CardContent className="p-2.5">
-              <div className="text-center">
-                <Sparkles className="w-5 h-5 text-green-500 mx-auto mb-1" />
-                <p className="text-xs font-bold text-gray-900 line-clamp-2 leading-tight">
-                  {t.takeAssessment}
-                </p>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
+                  <ScaleIn delay={0.2}>
+                    <Card className="border-none shadow-md bg-gradient-to-br from-blue-50 to-cyan-50 overflow-hidden card-pressable">
+                      <CardContent className="p-2.5">
+                        <div className="text-center">
+                          <TrendingUp className="w-5 h-5 text-blue-500 mx-auto mb-1" />
+                          <p className="text-xl font-bold text-gray-900">{wellnessScore}%</p>
+                          <p className="text-[9px] text-gray-600 truncate">{t.wellnessScore}</p>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </ScaleIn>
 
-        <div className="space-y-4">
-          {isPatient && activePlan && (
-            <CurrentPlan 
-              plan={activePlan}
-              language={language}
-              onNoPlan={() => window.location.href = '/TreatmentPlans'}
-            />
-          )}
-          <ProgressTracking 
-            assessments={assessments} 
-            sessions={sessions}
-            language={language} 
-          />
-          {isPatient && (
-            <BadgeShowcase 
-              language={language}
-              userProgress={currentProgress}
-            />
-          )}
-          <WellnessChart moodEntries={moodEntries} language={language} />
-          <MoodOverview moodEntries={moodEntries} language={language} />
-          <GamificationWidget language={language} />
-          <QuickActions language={language} />
-          <WellnessTip language={language} />
-          <RecentActivity assessments={assessments} language={language} />
-        </div>
+                  <ScaleIn delay={0.3}>
+                    <Card 
+                      className="border-none shadow-md bg-gradient-to-br from-green-50 to-emerald-50 cursor-pointer hover:shadow-lg transition-all active:scale-95 overflow-hidden card-pressable"
+                      onClick={() => window.location.href = '/Assessments'}
+                    >
+                      <CardContent className="p-2.5">
+                        <div className="text-center">
+                          <Sparkles className="w-5 h-5 text-green-500 mx-auto mb-1" />
+                          <p className="text-xs font-bold text-gray-900 line-clamp-2 leading-tight">
+                            {t.takeAssessment}
+                          </p>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </ScaleIn>
+                </>
+              )}
+            </div>
+
+            <div className="space-y-4">
+              {isLoading ? (
+                <>
+                  <SkeletonCard />
+                  <SkeletonCard />
+                  <SkeletonCard />
+                </>
+              ) : (
+                <>
+                  {isPatient && activePlan && (
+                    <ScaleIn delay={0.4}>
+                      <CurrentPlan 
+                        plan={activePlan}
+                        language={language}
+                        onNoPlan={() => window.location.href = '/TreatmentPlans'}
+                      />
+                    </ScaleIn>
+                  )}
+                  
+                  <ScaleIn delay={0.5}>
+                    <ProgressTracking 
+                      assessments={assessments} 
+                      sessions={sessions}
+                      language={language} 
+                    />
+                  </ScaleIn>
+                  
+                  {isPatient && (
+                    <ScaleIn delay={0.6}>
+                      <BadgeShowcase 
+                        language={language}
+                        userProgress={currentProgress}
+                      />
+                    </ScaleIn>
+                  )}
+                  
+                  <ScaleIn delay={0.7}>
+                    <WellnessChart moodEntries={moodEntries} language={language} />
+                  </ScaleIn>
+                  
+                  <ScaleIn delay={0.8}>
+                    <MoodOverview moodEntries={moodEntries} language={language} />
+                  </ScaleIn>
+                  
+                  <ScaleIn delay={0.9}>
+                    <GamificationWidget language={language} />
+                  </ScaleIn>
+                  
+                  <ScaleIn delay={1.0}>
+                    <QuickActions language={language} />
+                  </ScaleIn>
+                  
+                  <ScaleIn delay={1.1}>
+                    <WellnessTip language={language} />
+                  </ScaleIn>
+                  
+                  <ScaleIn delay={1.2}>
+                    <RecentActivity assessments={assessments} language={language} />
+                  </ScaleIn>
+                </>
+              )}
+            </div>
+          </div>
+        </PullToRefresh>
       </div>
-    </div>
+    </PageTransition>
   );
 }
