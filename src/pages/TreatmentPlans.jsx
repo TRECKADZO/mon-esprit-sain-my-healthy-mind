@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -11,10 +10,8 @@ import CurrentPlan from "../components/treatment/CurrentPlan";
 import { motion } from "framer-motion";
 import { format } from "date-fns";
 import { fr, enUS } from "date-fns/locale";
-// Assuming these are custom components and need to be imported for a fully functioning file
-import PageTransition from "@/components/animations/PageTransition";
-import ScaleIn from "@/components/animations/ScaleIn";
-import PullToRefresh from "@/components/common/PullToRefresh";
+import { PageTransition, ScaleIn } from "../components/ui/page-transition";
+import { PullToRefresh } from "../components/ui/pull-to-refresh";
 
 const translations = {
   fr: {
@@ -67,7 +64,7 @@ export default function TreatmentPlans() {
   const [showGenerator, setShowGenerator] = useState(false);
   const [user, setUser] = useState(null);
 
-  const queryClient = useQueryClient(); // Initialize useQueryClient
+  const queryClient = useQueryClient();
 
   const { data: settings } = useQuery({
     queryKey: ['userSettings'],
@@ -120,14 +117,12 @@ export default function TreatmentPlans() {
   const t = translations[language];
   const locale = language === "fr" ? fr : enUS;
 
-  // Check if user is a patient
   const isPatient = user?.profile_type === 'patient';
 
   const handleRefresh = async () => {
     await queryClient.invalidateQueries({ queryKey: ['treatmentPlans'] });
   };
 
-  // Show access denied for non-patients
   if (user && !isPatient) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-red-50 via-orange-50 to-yellow-50 p-4 md:p-8">
@@ -157,7 +152,7 @@ export default function TreatmentPlans() {
 
   const handlePlanGenerated = () => {
     setShowGenerator(false);
-    queryClient.invalidateQueries({ queryKey: ['treatmentPlans'] }); // Invalidate to refresh the list
+    queryClient.invalidateQueries({ queryKey: ['treatmentPlans'] });
   };
 
   return (
