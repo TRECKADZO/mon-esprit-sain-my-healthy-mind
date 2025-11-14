@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Calendar, Plus, AlertCircle } from "lucide-react";
+import { Calendar, Plus, AlertCircle, RefreshCw } from "lucide-react";
 import AppointmentCard from "../components/appointments/AppointmentCard";
 import SmartBookingSystem from "../components/appointments/SmartBookingSystem";
 import { parseISO, isFuture, isPast } from "date-fns";
@@ -17,7 +17,8 @@ const translations = {
     upcoming: "À venir",
     past: "Passés",
     cancelled: "Annulés",
-    noAppointments: "Aucun rendez-vous"
+    noAppointments: "Aucun rendez-vous",
+    refresh: "Actualiser"
   },
   en: {
     title: "My Appointments",
@@ -26,7 +27,8 @@ const translations = {
     upcoming: "Upcoming",
     past: "Past",
     cancelled: "Cancelled",
-    noAppointments: "No appointments"
+    noAppointments: "No appointments",
+    refresh: "Refresh"
   }
 };
 
@@ -40,6 +42,7 @@ export default function Appointments() {
     const loadUser = async () => {
       const currentUser = await base44.auth.me();
       setUser(currentUser);
+      console.log("👤 Utilisateur chargé:", currentUser);
     };
     loadUser();
   }, []);
@@ -50,17 +53,38 @@ export default function Appointments() {
     initialData: [],
   });
 
-  const { data: appointments } = useQuery({
+  const { data: appointments, refetch: refetchAppointments, isLoading } = useQuery({
     queryKey: ['appointments', user?.email],
     queryFn: async () => {
-      if (!user?.email) return [];
+      if (!user?.email) {
+        console.log("❌ Pas d'email utilisateur");
+        return [];
+      }
+      
+      console.log("━━━━━━━━━━━━━━━━━━━━━━━━━━");
+      console.log("🔍 Récupération des RDV");
+      console.log("📧 Email utilisateur:", user.email);
+      
       const all = await base44.entities.Appointment.list('-appointment_date');
-      return all.filter(apt => 
-        apt.patient_email === user.email || apt.specialist_email === user.email
-      );
+      console.log("📋 Tous les RDV:", all.length, "trouvés");
+      console.log("📊 Détails:", all);
+      
+      const filtered = all.filter(apt => {
+        const isPatient = apt.patient_email === user.email;
+        const isSpecialist = apt.specialist_email === user.email;
+        console.log(`  - RDV ${apt.id}: patient=${isPatient}, specialist=${isSpecialist}`);
+        return isPatient || isSpecialist;
+      });
+      
+      console.log("✅ RDV filtrés pour l'utilisateur:", filtered.length);
+      console.log("━━━━━━━━━━━━━━━━━━━━━━━━━━");
+      
+      return filtered;
     },
     enabled: !!user?.email,
     initialData: [],
+    refetchOnMount: 'always',
+    refetchOnWindowFocus: true,
   });
 
   useEffect(() => {
@@ -70,13 +94,23 @@ export default function Appointments() {
   }, [settings]);
 
   const upcomingAppointments = appointments.filter(apt => {
-    const aptDate = parseISO(apt.appointment_date);
-    return isFuture(aptDate) && (apt.status === 'confirmed' || apt.status === 'pending');
+    try {
+      const aptDate = parseISO(apt.appointment_date);
+      return isFuture(aptDate) && (apt.status === 'confirmed' || apt.status === 'pending');
+    } catch (error) {
+      console.error("Erreur parsing date:", apt.appointment_date, error);
+      return false;
+    }
   });
 
   const pastAppointments = appointments.filter(apt => {
-    const aptDate = parseISO(apt.appointment_date);
-    return isPast(aptDate) && apt.status === 'completed';
+    try {
+      const aptDate = parseISO(apt.appointment_date);
+      return isPast(aptDate) && apt.status === 'completed';
+    } catch (error) {
+      console.error("Erreur parsing date:", apt.appointment_date, error);
+      return false;
+    }
   });
 
   const cancelledAppointments = appointments.filter(apt => 
@@ -84,6 +118,14 @@ export default function Appointments() {
   );
 
   const isPatient = user?.profile_type === 'patient';
+
+  const handleCloseBooking = () => {
+    setShowBooking(false);
+    // Force refresh after booking
+    setTimeout(() => {
+      refetchAppointments();
+    }, 500);
+  };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 p-4 md:p-8">
@@ -96,15 +138,25 @@ export default function Appointments() {
             </h1>
             <p className="text-lg text-gray-600">{t.subtitle}</p>
           </div>
-          {isPatient && (
+          <div className="flex gap-3">
             <Button
-              onClick={() => setShowBooking(true)}
-              className="bg-gradient-to-r from-blue-500 to-purple-500 text-white"
+              onClick={() => refetchAppointments()}
+              variant="outline"
+              disabled={isLoading}
             >
-              <Plus className="w-5 h-5 mr-2" />
-              {t.bookAppointment}
+              <RefreshCw className={`w-5 h-5 mr-2 ${isLoading ? 'animate-spin' : ''}`} />
+              {t.refresh}
             </Button>
-          )}
+            {isPatient && (
+              <Button
+                onClick={() => setShowBooking(true)}
+                className="bg-gradient-to-r from-blue-500 to-purple-500 text-white"
+              >
+                <Plus className="w-5 h-5 mr-2" />
+                {t.bookAppointment}
+              </Button>
+            )}
+          </div>
         </div>
 
         <Tabs defaultValue="upcoming" className="space-y-6">
@@ -170,7 +222,7 @@ export default function Appointments() {
       {showBooking && (
         <SmartBookingSystem
           open={showBooking}
-          onClose={() => setShowBooking(false)}
+          onClose={handleCloseBooking}
           language={language}
         />
       )}
