@@ -389,7 +389,7 @@ export default function Layout({ children, currentPageName }) {
           -webkit-backdrop-filter: blur(20px);
         }
 
-        /* Mobile Bottom Navigation Styles */
+        /* Mobile Bottom Navigation - IMPROVED */
         .mobile-bottom-nav {
           position: fixed;
           bottom: 0;
@@ -401,7 +401,7 @@ export default function Layout({ children, currentPageName }) {
           -webkit-backdrop-filter: blur(20px);
           border-top: 1px solid rgba(226, 232, 240, 0.8);
           box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.08);
-          padding-bottom: env(safe-area-inset-bottom);
+          padding-bottom: max(env(safe-area-inset-bottom), 8px);
         }
 
         .mobile-nav-scroll {
@@ -412,8 +412,8 @@ export default function Layout({ children, currentPageName }) {
           -webkit-overflow-scrolling: touch;
           scrollbar-width: none;
           -ms-overflow-style: none;
-          padding: 0.5rem;
-          gap: 0.25rem;
+          padding: 8px 8px 0 8px;
+          gap: 4px;
         }
 
         .mobile-nav-scroll::-webkit-scrollbar {
@@ -428,12 +428,13 @@ export default function Layout({ children, currentPageName }) {
           align-items: center;
           justify-content: center;
           min-width: 64px;
-          padding: 0.5rem;
+          padding: 8px;
           border-radius: 12px;
-          transition: all 0.2s ease;
+          transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
           text-decoration: none;
           position: relative;
           -webkit-tap-highlight-color: transparent;
+          cursor: pointer;
         }
 
         .mobile-nav-item:active {
@@ -443,16 +444,19 @@ export default function Layout({ children, currentPageName }) {
         .mobile-nav-item-active {
           background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
           box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+          transform: translateY(-2px);
         }
 
         .mobile-nav-icon {
           width: 20px;
           height: 20px;
           margin-bottom: 2px;
+          transition: transform 0.2s;
         }
 
         .mobile-nav-item-active .mobile-nav-icon {
           color: white;
+          transform: scale(1.1);
         }
 
         .mobile-nav-label {
@@ -500,10 +504,19 @@ export default function Layout({ children, currentPageName }) {
           border-radius: 4px;
         }
 
+        /* No scrollbar utility */
+        .no-scrollbar::-webkit-scrollbar {
+          display: none;
+        }
+        .no-scrollbar {
+          -ms-overflow-style: none;
+          scrollbar-width: none;
+        }
+
         /* Content padding for bottom nav */
         @media (max-width: 768px) {
           .main-content-with-bottom-nav {
-            padding-bottom: calc(60px + env(safe-area-inset-bottom));
+            padding-bottom: calc(68px + env(safe-area-inset-bottom));
           }
 
           * {
@@ -634,7 +647,7 @@ export default function Layout({ children, currentPageName }) {
 
           {/* Mobile Bottom Navigation - Compact */}
           <nav className="mobile-bottom-nav md:hidden">
-            <div className="mobile-nav-scroll relative">
+            <div className="mobile-nav-scroll relative no-scrollbar">
               {mobileNavigationItems.map((item) => {
                 const isActive = location.pathname === item.url;
                 const Icon = item.icon;
