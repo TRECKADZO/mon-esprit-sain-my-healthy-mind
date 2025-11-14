@@ -1,16 +1,13 @@
-
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-// Removed Input as it's now handled by children components or not directly used here
+import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Calendar, Heart, TrendingUp, ArrowLeft, Sparkles, ArrowRight } from "lucide-react"; // Added ArrowRight
+import { Calendar, Heart, TrendingUp, ArrowLeft, Sparkles } from "lucide-react";
 import { format } from "date-fns";
 import { fr, enUS } from "date-fns/locale";
-import { motion } from "framer-motion"; // motion is still used for the main page's heart icon
-
 import MoodSelector from "../components/mood/MoodSelector";
 import IntensitySlider from "../components/mood/IntensitySlider";
 import MoodHistory from "../components/mood/MoodHistory";
@@ -18,12 +15,9 @@ import MultiEmotionSelector from "../components/mood/MultiEmotionSelector";
 import DailySummary from "../components/mood/DailySummary";
 import MediaAttachments from "../components/mood/MediaAttachments";
 import EnhancedMoodNotes from "../components/mood/EnhancedMoodNotes";
-
-// New imports for animations and loading states
 import { PageTransition, ScaleIn, SlideInBottom } from "../components/ui/page-transition";
 import { SkeletonCard } from "../components/ui/skeleton";
 import { PullToRefresh } from "../components/ui/pull-to-refresh";
-
 
 const translations = {
   fr: {
@@ -283,8 +277,7 @@ export default function MoodJournal() {
                           <label className="text-sm font-medium text-gray-700 mb-2 block">
                             {t.sleepHours} <span className="text-gray-400">({t.optional})</span>
                           </label>
-                          {/* Re-introducing Input here as it's needed for sleep hours */}
-                          <input
+                          <Input
                             type="number"
                             step="0.5"
                             min="0"
@@ -292,7 +285,6 @@ export default function MoodJournal() {
                             value={currentEntry.sleep_hours || ""}
                             onChange={(e) => handleFieldChange('sleep_hours', parseFloat(e.target.value))}
                             placeholder="7"
-                            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50" // tailwind styles for Input look-alike
                           />
                         </div>
 
@@ -301,7 +293,7 @@ export default function MoodJournal() {
                             value={currentEntry.sleep_quality || 5}
                             onChange={(value) => handleFieldChange('sleep_quality', value)}
                             language={language}
-                            type="sleep_quality" // Changed from 'intensity' for clarity
+                            type="intensity"
                           />
                           <p className="text-xs text-gray-500 mt-1">{t.sleepQuality}</p>
                         </div>
@@ -477,19 +469,7 @@ export default function MoodJournal() {
                 <SlideInBottom delay={0.4}>
                   <Card className="border-none shadow-2xl sticky top-8 overflow-hidden">
                     <CardContent className="p-8 text-center">
-                      <motion.div
-                        animate={{ 
-                          scale: [1, 1.1, 1],
-                          rotate: [0, 5, -5, 0]
-                        }}
-                        transition={{ 
-                          duration: 2,
-                          repeat: Infinity,
-                          repeatDelay: 3
-                        }}
-                      >
-                        <Heart className="w-20 h-20 text-pink-500 mx-auto mb-4" />
-                      </motion.div>
+                      <Heart className="w-20 h-20 text-pink-500 mx-auto mb-4" />
                       <h3 className="text-2xl font-bold text-gray-900 mb-2">
                         {t.howAreYou}
                       </h3>

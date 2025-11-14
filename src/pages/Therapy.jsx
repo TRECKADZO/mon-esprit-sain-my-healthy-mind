@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
@@ -16,6 +15,7 @@ import { fr, enUS } from "date-fns/locale";
 import { PageTransition, ScaleIn, ListItemTransition } from "../components/ui/page-transition";
 import { SkeletonCard } from "../components/ui/skeleton";
 import { PullToRefresh } from "../components/ui/pull-to-refresh";
+import { Button } from "@/components/ui/button";
 
 const professionIcons = {
   "Psychologue": Brain,
@@ -115,7 +115,6 @@ export default function Therapy() {
         const currentUser = await base44.auth.me();
         setUser(currentUser);
         
-        // Show country selector if user hasn't selected a country
         if (!currentUser.country) {
           setShowCountrySelector(true);
         }
@@ -139,10 +138,7 @@ export default function Therapy() {
   
   const filteredTherapists = therapists.filter(therapist => {
     if (!therapist.is_available) return false;
-    
-    // Filter by user's country
     if (user?.country && therapist.country !== user.country) return false;
-    
     if (filters.profession !== "all" && therapist.profession_type !== filters.profession) return false;
     if (filters.specialty !== "all" && !therapist.specialties?.includes(filters.specialty)) return false;
     if (filters.sessionType !== "all" && !therapist.session_types?.includes(filters.sessionType)) return false;
@@ -175,7 +171,6 @@ export default function Therapy() {
     );
   }
 
-  // Handle TherapistProfile and AppointmentBooking based on selectedTherapist and showProfile
   if (selectedTherapist) {
     if (showProfile) {
       return (
@@ -186,7 +181,7 @@ export default function Therapy() {
             setShowProfile(false);
           }}
           onBook={() => {
-            setShowProfile(false); // Hide profile, proceed to booking
+            setShowProfile(false);
           }}
           language={language}
         />
@@ -222,7 +217,6 @@ export default function Therapy() {
               </div>
             </ScaleIn>
 
-            {/* Quick Stats */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
               {loadingTherapists ? (
                 <>
@@ -278,7 +272,6 @@ export default function Therapy() {
                 </TabsTrigger>
               </TabsList>
 
-              {/* AI Recommendations Tab */}
               <TabsContent value="ai">
                 <SmartMatching
                   language={language}
@@ -290,7 +283,6 @@ export default function Therapy() {
                 />
               </TabsContent>
 
-              {/* Browse Tab */}
               <TabsContent value="browse" className="space-y-6">
                 <ScaleIn>
                   <Card className="border-none shadow-xl overflow-hidden">
@@ -390,7 +382,6 @@ export default function Therapy() {
                 )}
               </TabsContent>
 
-              {/* Appointments Tab */}
               <TabsContent value="appointments">
                 <MyAppointments sessions={sessions} language={language} />
               </TabsContent>

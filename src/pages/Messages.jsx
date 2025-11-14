@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect, useRef } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -275,7 +274,7 @@ export default function Messages() {
       if (msg.attachment_url) {
         try {
           const attachments = JSON.parse(msg.attachment_url);
-          return { ...msg, attachments: [] }; // The original code had attachments: attachments || [] here, which is redundant. Changed to []
+          return { ...msg, attachments: [] };
         } catch {
           return { ...msg, attachments: [] };
         }
@@ -317,7 +316,6 @@ export default function Messages() {
     return (
       <PageTransition variant="slideLeft">
         <div className="w-full max-w-full overflow-x-hidden min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50 safe-bottom">
-          {/* Mobile Header */}
           <div className="sticky top-0 z-10 bg-white/95 backdrop-blur-lg border-b border-gray-200 px-3 py-2 md:hidden blur-header safe-top">
             <div className="flex items-center gap-2">
               <Button
@@ -350,7 +348,6 @@ export default function Messages() {
             </div>
           </div>
 
-          {/* Desktop Header */}
           <div className="hidden md:block p-6 pb-0">
             <Button
               variant="ghost"
@@ -365,7 +362,6 @@ export default function Messages() {
 
           <div className="w-full max-w-5xl mx-auto p-0 md:p-6">
             <Card className="border-none md:shadow-xl flex flex-col h-[calc(100vh-60px)] md:h-[calc(100vh-250px)] overflow-hidden">
-              {/* Desktop Header */}
               <CardHeader className="border-b hidden md:flex flex-shrink-0 pb-4">
                 <div className="flex items-center justify-between gap-4">
                   <div className="flex items-center gap-4 flex-1 min-w-0">
@@ -404,7 +400,6 @@ export default function Messages() {
                 </div>
               </CardHeader>
 
-              {/* Messages */}
               <CardContent className="flex-1 overflow-y-auto p-3 md:p-6 momentum-scroll">
                 {loadingMessages ? (
                   <div className="space-y-3">
@@ -485,7 +480,6 @@ export default function Messages() {
                 )}
               </CardContent>
 
-              {/* Input */}
               <CardContent className="border-t p-3 md:p-4 flex-shrink-0 bg-white safe-bottom">
                 <EnhancedMessageInput
                   value={messageText}
@@ -602,16 +596,6 @@ export default function Messages() {
                       })}
                     </div>
                   )}
-                </CardContent>
-              </Card>
-
-              {/* Empty state on mobile */}
-              <Card className="border-none shadow-lg md:hidden overflow-hidden">
-                <CardContent className="flex items-center justify-center p-12">
-                  <div className="text-center">
-                    <MessageCircle className="w-16 h-16 text-gray-300 mx-auto mb-3" />
-                    <p className="text-gray-400 text-sm">{t.selectConversation}</p>
-                  </div>
                 </CardContent>
               </Card>
             </div>

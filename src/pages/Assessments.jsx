@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -9,10 +8,8 @@ import AssessmentCard from "../components/assessment/AssessmentCard";
 import AssessmentTest from "../components/assessment/AssessmentTest";
 import AssessmentResults from "../components/assessment/AssessmentResults";
 import AssessmentHistory from "../components/assessment/AssessmentHistory";
-import PageTransition from "@/components/animations/PageTransition";
-import PullToRefresh from "@/components/PullToRefresh";
-import ScaleIn from "@/components/animations/ScaleIn";
-import ListItemTransition from "@/components/animations/ListItemTransition";
+import { PageTransition, ScaleIn, ListItemTransition } from "../components/ui/page-transition";
+import { PullToRefresh } from "../components/ui/pull-to-refresh";
 
 const translations = {
   fr: {
