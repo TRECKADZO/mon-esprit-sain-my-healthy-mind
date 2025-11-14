@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -126,7 +125,6 @@ export default function Collaboration() {
               </div>
             </ScaleIn>
 
-            {/* Benefits Section */}
             <ScaleIn delay={0.1}>
               <Card className="border-none shadow-xl mb-8 bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500 text-white overflow-hidden">
                 <CardContent className="p-6">
@@ -153,7 +151,6 @@ export default function Collaboration() {
               </Card>
             </ScaleIn>
 
-            {/* Main Tabs */}
             <Tabs defaultValue="cases" className="space-y-6">
               <TabsList className="grid w-full grid-cols-4 bg-white shadow-lg rounded-xl">
                 <TabsTrigger

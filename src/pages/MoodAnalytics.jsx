@@ -610,7 +610,7 @@ export default function MoodAnalytics() {
                     </BarChart>
                   </CardContent>
                 </Card>
-              </Card>
+              </ScaleIn>
             </ScaleIn>
 
             {/* Corrélations */}
