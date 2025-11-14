@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -15,11 +14,6 @@ import {
   ArrowLeft,
   Pin,
   Lock,
-  Unlock,
-  Eye,
-  EyeOff,
-  Trash2,
-  Flag,
   Shield,
   AlertTriangle,
   CheckCircle,
@@ -37,12 +31,8 @@ import ModerationTools from "../components/community/ModerationTools";
 import ReportDialog from "../components/community/ReportDialog";
 import { analyzeContent, createAutoModerationReport, getContentStatus } from "../components/community/ContentAnalyzer";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import PageTransition from "../components/ui/animations/PageTransition"; // New import
-import PullToRefresh from "../components/ui/PullToRefresh"; // New import
-import ScaleIn from "../components/ui/animations/ScaleIn"; // New import
-import ListItemTransition from "../components/ui/animations/ListItemTransition"; // New import
-import PressableCard from "../components/ui/PressableCard"; // New import
-import SlideInBottom from "../components/ui/animations/SlideInBottom"; // New import
+import { PageTransition, ScaleIn, ListItemTransition, PressableCard, SlideInBottom } from "../components/ui/page-transition";
+import { PullToRefresh } from "../components/ui/pull-to-refresh";
 
 const translations = {
   fr: {
@@ -197,24 +187,21 @@ export default function Community() {
 
   const createPostMutation = useMutation({
     mutationFn: async (postData) => {
-      // 🤖 AI CONTENT ANALYSIS
       setIsAnalyzing(true);
       const fullContent = postData.audio_transcription || `${postData.title}\n\n${postData.content}`;
       const analysis = await analyzeContent(fullContent, language, 'post');
       
-      // Determine initial status based on AI analysis
       const status = getContentStatus(analysis);
       
       const post = await base44.entities.ForumPost.create({
         ...postData,
         status,
-        ai_analysis: analysis, // Store analysis for review
+        ai_analysis: analysis,
         author_display_name: postData.is_anonymous 
           ? `Anonyme${Math.floor(Math.random() * 10000)}`
           : user?.full_name || "Utilisateur"
       });
 
-      // If flagged, create auto-moderation report
       if (analysis.requiresReview) {
         await createAutoModerationReport(post.id, 'post', analysis, user?.email);
       }
@@ -227,7 +214,6 @@ export default function Community() {
       setShowNewPost(false);
       setNewPost({ title: "", content: "", category: "general", tags: [], is_anonymous: true, has_audio: false, audio_url: null, audio_duration: 0, audio_transcription: null });
       
-      // Show notification if flagged
       if (analysis.requiresReview) {
         alert(analysis.severity === 'high' 
           ? `⚠️ Votre publication a été signalée pour révision. Elle sera examinée par un modérateur.\n\nRaison: ${analysis.reasoning}`
@@ -246,7 +232,6 @@ export default function Community() {
 
   const createCommentMutation = useMutation({
     mutationFn: async (commentData) => {
-      // 🤖 AI CONTENT ANALYSIS FOR COMMENTS
       setIsAnalyzing(true);
       const analysis = await analyzeContent(commentData.audio_transcription || commentData.content, language, 'comment');
       
@@ -312,9 +297,9 @@ export default function Community() {
     createPostMutation.mutate({
       title: voicePostData.title,
       content: voicePostData.transcription,
-      category: newPost.category, // Use category from `newPost` state, which is updated by select.
+      category: newPost.category,
       tags: [],
-      is_anonymous: newPost.is_anonymous, // Use anonymity from `newPost` state.
+      is_anonymous: newPost.is_anonymous,
       has_audio: true,
       audio_url: voicePostData.audioUrl,
       audio_duration: voicePostData.duration,
@@ -323,7 +308,7 @@ export default function Community() {
   };
 
   const handleCreateComment = async (transcription, audioUrl = null, audioDuration = 0) => {
-    if (!transcription.trim() && !audioUrl) return; // Ensure there's content or audio
+    if (!transcription.trim() && !audioUrl) return;
 
     createCommentMutation.mutate({
       post_id: selectedPost.id,
@@ -363,7 +348,7 @@ export default function Community() {
                 {t.cancel}
               </Button>
 
-              <Card className="border-none shadow-xl mb-6">
+              <Card className="border-none shadow-xl mb-6 overflow-hidden">
                 <CardHeader>
                   <div className="flex items-start justify-between mb-4">
                     <div className="flex-1">
@@ -443,7 +428,7 @@ export default function Community() {
                 </CardContent>
               </Card>
 
-              <Card className="border-none shadow-xl">
+              <Card className="border-none shadow-xl overflow-hidden">
                 <CardHeader>
                   <CardTitle>{t.comments}</CardTitle>
                 </CardHeader>
@@ -462,7 +447,7 @@ export default function Community() {
                           <Button 
                             type="submit" 
                             disabled={!newComment.trim() || isAnalyzing || createCommentMutation.isPending}
-                            className="bg-gradient-to-r from-purple-500 to-pink-500 text-white"
+                            className="bg-gradient-to-r from-purple-500 to-pink-500 text-white active:scale-95"
                           >
                             {isAnalyzing ? (
                               <>
@@ -470,9 +455,7 @@ export default function Community() {
                                 {t.analyzing}
                               </>
                             ) : (
-                              <>
-                                <Send className="w-4 h-4" />
-                              </>
+                              <Send className="w-4 h-4" />
                             )}
                           </Button>
                         </div>
@@ -630,9 +613,7 @@ export default function Community() {
                     {filteredPosts.map((post, idx) => (
                       <ListItemTransition key={post.id} index={idx}>
                         <PressableCard onPress={() => setSelectedPost(post)}>
-                          <Card 
-                            className="border-none shadow-lg hover:shadow-xl transition-all card-pressable overflow-hidden"
-                          >
+                          <Card className="border-none shadow-lg hover:shadow-xl transition-all card-pressable overflow-hidden">
                             <CardContent className="p-6">
                               <div className="flex items-start justify-between mb-3">
                                 <div className="flex items-center gap-2 flex-wrap">
@@ -805,7 +786,7 @@ export default function Community() {
                           type="button" 
                           variant="outline" 
                           onClick={() => setShowNewPost(false)}
-                          className="flex-1"
+                          className="flex-1 active:scale-95"
                           disabled={isAnalyzing || createPostMutation.isPending}
                         >
                           {t.cancel}
@@ -813,7 +794,7 @@ export default function Community() {
                         <Button
                           type="submit"
                           disabled={createPostMutation.isPending || isAnalyzing}
-                          className="flex-1 bg-gradient-to-r from-purple-500 to-pink-500 text-white"
+                          className="flex-1 bg-gradient-to-r from-purple-500 to-pink-500 text-white active:scale-95"
                         >
                           {isAnalyzing ? t.analyzing : t.post}
                         </Button>
@@ -861,7 +842,7 @@ export default function Community() {
                       <VoicePostRecorder
                         onSubmit={handleVoicePostSubmit}
                         language={language}
-                        category={newPost.category} // Pass category to potentially inform AI title generation
+                        category={newPost.category}
                         disabled={isAnalyzing || createPostMutation.isPending}
                       />
 
@@ -875,7 +856,7 @@ export default function Community() {
                       <Button
                         variant="outline"
                         onClick={() => setShowNewPost(false)}
-                        className="w-full"
+                        className="w-full active:scale-95"
                         disabled={isAnalyzing || createPostMutation.isPending}
                       >
                         {t.cancel}
