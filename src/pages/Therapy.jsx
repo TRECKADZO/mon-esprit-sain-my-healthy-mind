@@ -1,9 +1,11 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Calendar, Brain, Stethoscope, Heart, Users, Sparkles } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Calendar, Brain, Stethoscope, Heart, Users, Sparkles, Search, X, Globe, Languages } from "lucide-react";
 import TherapistCard from "../components/therapy/TherapistCard";
 import AppointmentBooking from "../components/therapy/AppointmentBooking";
 import MyAppointments from "../components/therapy/MyAppointments";
@@ -15,7 +17,6 @@ import { fr, enUS } from "date-fns/locale";
 import { PageTransition, ScaleIn, ListItemTransition } from "../components/ui/page-transition";
 import { SkeletonCard } from "../components/ui/skeleton";
 import { PullToRefresh } from "../components/ui/pull-to-refresh";
-import { Button } from "@/components/ui/button";
 
 const professionIcons = {
   "Psychologue": Brain,
@@ -44,11 +45,22 @@ const translations = {
     allSpecialties: "Toutes les spécialités",
     sessionType: "Type de session",
     allTypes: "Tous les types",
+    country: "Pays",
+    allCountries: "Tous les pays",
+    language: "Langue",
+    allLanguages: "Toutes les langues",
+    searchPlaceholder: "Rechercher par nom...",
+    clearFilters: "Effacer les filtres",
     noTherapists: "Aucun spécialiste disponible",
     available: "Disponible",
     yearsExp: "ans d'expérience",
     professionals: "professionnels disponibles",
-    quickBooking: "Réservation rapide"
+    quickBooking: "Réservation rapide",
+    sortBy: "Trier par",
+    relevance: "Pertinence",
+    availability: "Disponibilité",
+    experience: "Expérience",
+    price: "Prix"
   },
   en: {
     title: "Consultations with Professionals",
@@ -69,12 +81,40 @@ const translations = {
     allSpecialties: "All Specialties",
     sessionType: "Session Type",
     allTypes: "All Types",
+    country: "Country",
+    allCountries: "All Countries",
+    language: "Language",
+    allLanguages: "All Languages",
+    searchPlaceholder: "Search by name...",
+    clearFilters: "Clear filters",
     noTherapists: "No specialists available",
     available: "Available",
     yearsExp: "years of experience",
     professionals: "professionals available",
-    quickBooking: "Quick Booking"
+    quickBooking: "Quick Booking",
+    sortBy: "Sort by",
+    relevance: "Relevance",
+    availability: "Availability",
+    experience: "Experience",
+    price: "Price"
   }
+};
+
+const countries = {
+  CI: { name_fr: "Côte d'Ivoire", name_en: "Ivory Coast", flag: "🇨🇮" },
+  BJ: { name_fr: "Bénin", name_en: "Benin", flag: "🇧🇯" },
+  BF: { name_fr: "Burkina Faso", name_en: "Burkina Faso", flag: "🇧🇫" },
+  GN: { name_fr: "Guinée", name_en: "Guinea", flag: "🇬🇳" },
+  ML: { name_fr: "Mali", name_en: "Mali", flag: "🇲🇱" },
+  NE: { name_fr: "Niger", name_en: "Niger", flag: "🇳🇪" },
+  SN: { name_fr: "Sénégal", name_en: "Senegal", flag: "🇸🇳" },
+  TG: { name_fr: "Togo", name_en: "Togo", flag: "🇹🇬" },
+  CM: { name_fr: "Cameroun", name_en: "Cameroon", flag: "🇨🇲" },
+  GA: { name_fr: "Gabon", name_en: "Gabon", flag: "🇬🇦" },
+  CG: { name_fr: "Congo-Brazzaville", name_en: "Congo-Brazzaville", flag: "🇨🇬" },
+  CD: { name_fr: "RD Congo", name_en: "DR Congo", flag: "🇨🇩" },
+  FR: { name_fr: "France", name_en: "France", flag: "🇫🇷" },
+  CA: { name_fr: "Canada", name_en: "Canada", flag: "🇨🇦" }
 };
 
 export default function Therapy() {
@@ -82,10 +122,14 @@ export default function Therapy() {
   const [selectedTherapist, setSelectedTherapist] = useState(null);
   const [showProfile, setShowProfile] = useState(false);
   const [showCountrySelector, setShowCountrySelector] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [sortBy, setSortBy] = useState("relevance");
   const [filters, setFilters] = useState({
     profession: "all",
     specialty: "all",
-    sessionType: "all"
+    sessionType: "all",
+    country: "all",
+    language: "all"
   });
   const [preselectedDate, setPreselectedDate] = useState(null);
   const [preselectedTime, setPreselectedTime] = useState(null);
@@ -106,6 +150,12 @@ export default function Therapy() {
   const { data: sessions } = useQuery({
     queryKey: ['sessions'],
     queryFn: () => base44.entities.TherapySession.list('-session_date'),
+    initialData: [],
+  });
+
+  const { data: availabilities } = useQuery({
+    queryKey: ['availabilities'],
+    queryFn: () => base44.entities.SpecialistAvailability.list(),
     initialData: [],
   });
 
@@ -134,29 +184,119 @@ export default function Therapy() {
   const t = translations[language];
   const locale = language === "fr" ? fr : enUS;
 
-  const allSpecialties = [...new Set(therapists.flatMap(th => th.specialties || []))];
-  
-  const filteredTherapists = therapists.filter(therapist => {
-    if (!therapist.is_available) return false;
-    if (user?.country && therapist.country !== user.country) return false;
-    if (filters.profession !== "all" && therapist.profession_type !== filters.profession) return false;
-    if (filters.specialty !== "all" && !therapist.specialties?.includes(filters.specialty)) return false;
-    if (filters.sessionType !== "all" && !therapist.session_types?.includes(filters.sessionType)) return false;
-    return true;
-  });
+  const allSpecialties = useMemo(() => 
+    [...new Set(therapists.flatMap(th => th.specialties || []))],
+    [therapists]
+  );
 
-  const professionCounts = {
+  const allLanguages = useMemo(() => 
+    [...new Set(therapists.flatMap(th => th.languages || []))],
+    [therapists]
+  );
+
+  const allCountriesInList = useMemo(() => 
+    [...new Set(therapists.map(th => th.country).filter(Boolean))],
+    [therapists]
+  );
+
+  const filteredAndSortedTherapists = useMemo(() => {
+    let filtered = therapists.filter(therapist => {
+      if (!therapist.is_available) return false;
+      
+      // Search query
+      if (searchQuery) {
+        const query = searchQuery.toLowerCase();
+        const matchesName = therapist.full_name?.toLowerCase().includes(query);
+        const matchesSpecialty = therapist.specialties?.some(s => s.toLowerCase().includes(query));
+        if (!matchesName && !matchesSpecialty) return false;
+      }
+
+      // Filters
+      if (filters.profession !== "all" && therapist.profession_type !== filters.profession) return false;
+      if (filters.specialty !== "all" && !therapist.specialties?.includes(filters.specialty)) return false;
+      if (filters.sessionType !== "all" && !therapist.session_types?.includes(filters.sessionType)) return false;
+      if (filters.country !== "all" && therapist.country !== filters.country) return false;
+      if (filters.language !== "all" && !therapist.languages?.includes(filters.language)) return false;
+
+      return true;
+    });
+
+    // Calculate relevance score for each therapist
+    filtered = filtered.map(therapist => {
+      let score = 0;
+      
+      // Match with user's country
+      if (user?.country && therapist.country === user.country) score += 10;
+      
+      // Has availability slots
+      const hasAvailability = availabilities.some(a => 
+        a.specialist_email === therapist.created_by && a.is_active
+      );
+      if (hasAvailability) score += 5;
+      
+      // Years of experience
+      if (therapist.years_experience) score += therapist.years_experience * 0.5;
+      
+      // Rating
+      if (therapist.rating) score += therapist.rating;
+
+      return { ...therapist, relevanceScore: score };
+    });
+
+    // Sort
+    filtered.sort((a, b) => {
+      if (sortBy === "relevance") {
+        return b.relevanceScore - a.relevanceScore;
+      } else if (sortBy === "availability") {
+        const aHasAvail = availabilities.some(av => 
+          av.specialist_email === a.created_by && av.is_active
+        );
+        const bHasAvail = availabilities.some(av => 
+          av.specialist_email === b.created_by && av.is_active
+        );
+        return bHasAvail - aHasAvail;
+      } else if (sortBy === "experience") {
+        return (b.years_experience || 0) - (a.years_experience || 0);
+      } else if (sortBy === "price") {
+        return (a.price_per_session || 0) - (b.price_per_session || 0);
+      }
+      return 0;
+    });
+
+    return filtered;
+  }, [therapists, searchQuery, filters, sortBy, user, availabilities]);
+
+  const professionCounts = useMemo(() => ({
     "Psychologue": therapists.filter(t => t.profession_type === "Psychologue" && t.is_available).length,
     "Psychiatre": therapists.filter(t => t.profession_type === "Psychiatre" && t.is_available).length,
     "Thérapeute": therapists.filter(t => t.profession_type === "Thérapeute" && t.is_available).length,
     "Conseiller": therapists.filter(t => t.profession_type === "Conseiller" && t.is_available).length
-  };
+  }), [therapists]);
 
   const handleQuickBooking = (therapist, date, time) => {
     setPreselectedDate(date);
     setPreselectedTime(time);
     setSelectedTherapist(therapist);
   };
+
+  const clearFilters = () => {
+    setSearchQuery("");
+    setFilters({
+      profession: "all",
+      specialty: "all",
+      sessionType: "all",
+      country: "all",
+      language: "all"
+    });
+    setSortBy("relevance");
+  };
+
+  const hasActiveFilters = searchQuery || 
+    filters.profession !== "all" || 
+    filters.specialty !== "all" || 
+    filters.sessionType !== "all" || 
+    filters.country !== "all" || 
+    filters.language !== "all";
 
   if (showCountrySelector) {
     return (
@@ -287,9 +427,43 @@ export default function Therapy() {
                 <ScaleIn>
                   <Card className="border-none shadow-xl overflow-hidden">
                     <CardHeader>
-                      <CardTitle className="text-lg">{t.filterBy}</CardTitle>
+                      <CardTitle className="text-lg flex items-center justify-between">
+                        <span>{t.filterBy}</span>
+                        {hasActiveFilters && (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={clearFilters}
+                            className="text-sm"
+                          >
+                            <X className="w-4 h-4 mr-1" />
+                            {t.clearFilters}
+                          </Button>
+                        )}
+                      </CardTitle>
                     </CardHeader>
-                    <CardContent>
+                    <CardContent className="space-y-4">
+                      {/* Search Bar */}
+                      <div className="relative">
+                        <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+                        <Input
+                          type="text"
+                          placeholder={t.searchPlaceholder}
+                          value={searchQuery}
+                          onChange={(e) => setSearchQuery(e.target.value)}
+                          className="pl-10 pr-10"
+                        />
+                        {searchQuery && (
+                          <button
+                            onClick={() => setSearchQuery("")}
+                            className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                          >
+                            <X className="w-4 h-4" />
+                          </button>
+                        )}
+                      </div>
+
+                      {/* Filters Grid */}
                       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                         <div>
                           <label className="text-sm font-medium text-gray-700 mb-2 block">{t.professionType}</label>
@@ -333,8 +507,60 @@ export default function Therapy() {
                           </select>
                         </div>
                       </div>
+
+                      {/* Additional Filters */}
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                          <label className="text-sm font-medium text-gray-700 mb-2 block flex items-center gap-1">
+                            <Globe className="w-4 h-4" />
+                            {t.country}
+                          </label>
+                          <select
+                            value={filters.country}
+                            onChange={(e) => setFilters(prev => ({ ...prev, country: e.target.value }))}
+                            className="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                          >
+                            <option value="all">{t.allCountries}</option>
+                            {allCountriesInList.map(code => (
+                              <option key={code} value={code}>
+                                {countries[code]?.flag} {language === "fr" ? countries[code]?.name_fr : countries[code]?.name_en}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                        <div>
+                          <label className="text-sm font-medium text-gray-700 mb-2 block flex items-center gap-1">
+                            <Languages className="w-4 h-4" />
+                            {t.language}
+                          </label>
+                          <select
+                            value={filters.language}
+                            onChange={(e) => setFilters(prev => ({ ...prev, language: e.target.value }))}
+                            className="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                          >
+                            <option value="all">{t.allLanguages}</option>
+                            {allLanguages.map(lang => (
+                              <option key={lang} value={lang}>{lang}</option>
+                            ))}
+                          </select>
+                        </div>
+                        <div>
+                          <label className="text-sm font-medium text-gray-700 mb-2 block">{t.sortBy}</label>
+                          <select
+                            value={sortBy}
+                            onChange={(e) => setSortBy(e.target.value)}
+                            className="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                          >
+                            <option value="relevance">{t.relevance}</option>
+                            <option value="availability">{t.availability}</option>
+                            <option value="experience">{t.experience}</option>
+                            <option value="price">{t.price}</option>
+                          </select>
+                        </div>
+                      </div>
+
                       <p className="text-sm text-gray-500 mt-4">
-                        {filteredTherapists.length} {t.professionals}
+                        {filteredAndSortedTherapists.length} {t.professionals}
                       </p>
                     </CardContent>
                   </Card>
@@ -349,8 +575,8 @@ export default function Therapy() {
                   </div>
                 ) : (
                   <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    {filteredTherapists.length > 0 ? (
-                      filteredTherapists.map((therapist, index) => (
+                    {filteredAndSortedTherapists.length > 0 ? (
+                      filteredAndSortedTherapists.map((therapist, index) => (
                         <ListItemTransition key={therapist.id} index={index}>
                           <div className="space-y-4">
                             <TherapistCard
