@@ -32,9 +32,9 @@ const translations = {
     },
     specialty: "Spécialité",
     specialtyPlaceholder: "Ex: TCC, Psychanalyse, Thérapie de couple...",
-    license: "Numéro de licence professionnelle",
+    license: "Numéro de licence professionnelle (optionnel)",
     licensePlaceholder: "Votre numéro d'ordre ou de licence",
-    bio: "Biographie professionnelle",
+    bio: "Biographie professionnelle (optionnel)",
     bioPlaceholder: "Parlez de votre parcours, approche thérapeutique, expérience...",
     price: "Tarif par consultation (FCFA)",
     pricePlaceholder: "Ex: 25000",
@@ -58,9 +58,9 @@ const translations = {
     },
     specialty: "Specialty",
     specialtyPlaceholder: "E.g: CBT, Psychoanalysis, Couple therapy...",
-    license: "Professional license number",
+    license: "Professional license number (optional)",
     licensePlaceholder: "Your license or registration number",
-    bio: "Professional biography",
+    bio: "Professional biography (optional)",
     bioPlaceholder: "Tell about your background, therapeutic approach, experience...",
     price: "Price per consultation (XOF)",
     pricePlaceholder: "E.g: 25000",
@@ -90,8 +90,8 @@ export default function SpecialistProfileSetup({ open, language = "fr", country 
         full_name: formData.fullName,
         profession_type: formData.profession,
         specialty: formData.specialty,
-        license_number: formData.license,
-        bio: formData.bio,
+        license_number: formData.license || null,
+        bio: formData.bio || null,
         consultation_price: parseFloat(formData.price),
         profile_completed: true,
         onboarding_completed: true
@@ -105,8 +105,8 @@ export default function SpecialistProfileSetup({ open, language = "fr", country 
         country: country || "CI",
         title_fr: `${formData.profession} - ${formData.specialty}`,
         title_en: `${formData.profession} - ${formData.specialty}`,
-        bio_fr: formData.bio,
-        bio_en: formData.bio,
+        bio_fr: formData.bio || "",
+        bio_en: formData.bio || "",
         specialties: formData.specialty.split(',').map(s => s.trim()),
         price_per_session: parseFloat(formData.price),
         is_available: true,
@@ -129,8 +129,6 @@ export default function SpecialistProfileSetup({ open, language = "fr", country 
     if (!formData.fullName.trim()) newErrors.fullName = t.required;
     if (!formData.profession) newErrors.profession = t.required;
     if (!formData.specialty.trim()) newErrors.specialty = t.required;
-    if (!formData.license.trim()) newErrors.license = t.required;
-    if (!formData.bio.trim()) newErrors.bio = t.required;
     if (!formData.price || parseFloat(formData.price) <= 0) newErrors.price = t.required;
     
     setErrors(newErrors);
@@ -228,32 +226,29 @@ export default function SpecialistProfileSetup({ open, language = "fr", country 
             {errors.specialty && <p className="text-red-500 text-sm mt-1">{errors.specialty}</p>}
           </div>
 
-          {/* License */}
+          {/* License - Now Optional */}
           <div>
             <Label className="text-base font-semibold text-gray-900 mb-2 block">
-              {t.license} *
+              {t.license}
             </Label>
             <Input
               value={formData.license}
               onChange={(e) => setFormData({...formData, license: e.target.value})}
               placeholder={t.licensePlaceholder}
-              className={errors.license ? "border-red-500" : ""}
             />
-            {errors.license && <p className="text-red-500 text-sm mt-1">{errors.license}</p>}
           </div>
 
-          {/* Bio */}
+          {/* Bio - Now Optional */}
           <div>
             <Label className="text-base font-semibold text-gray-900 mb-2 block">
-              {t.bio} *
+              {t.bio}
             </Label>
             <Textarea
               value={formData.bio}
               onChange={(e) => setFormData({...formData, bio: e.target.value})}
               placeholder={t.bioPlaceholder}
-              className={`min-h-[150px] ${errors.bio ? "border-red-500" : ""}`}
+              className="min-h-[150px]"
             />
-            {errors.bio && <p className="text-red-500 text-sm mt-1">{errors.bio}</p>}
           </div>
 
           {/* Price */}
