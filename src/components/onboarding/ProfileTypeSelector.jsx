@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Users, Stethoscope, ArrowRight, CheckCircle } from "lucide-react";
 import { motion } from "framer-motion";
+import CountrySelector from "./CountrySelector";
 
 const translations = {
   fr: {
@@ -75,6 +76,7 @@ const translations = {
 export default function ProfileTypeSelector({ open, language = "fr" }) {
   const [selectedType, setSelectedType] = useState(null);
   const [isProcessing, setIsProcessing] = useState(false);
+  const [showCountrySelector, setShowCountrySelector] = useState(false);
   const t = translations[language];
 
   const updateProfileMutation = useMutation({
@@ -85,7 +87,7 @@ export default function ProfileTypeSelector({ open, language = "fr" }) {
       });
     },
     onSuccess: () => {
-      window.location.reload();
+      setShowCountrySelector(true);
     },
   });
 
@@ -98,6 +100,10 @@ export default function ProfileTypeSelector({ open, language = "fr" }) {
       setIsProcessing(true);
       updateProfileMutation.mutate(selectedType);
     }
+  };
+
+  const handleCountrySelected = () => {
+    window.location.reload();
   };
 
   const profiles = [
@@ -114,6 +120,17 @@ export default function ProfileTypeSelector({ open, language = "fr" }) {
       data: t.specialist
     }
   ];
+
+  if (showCountrySelector) {
+    return (
+      <CountrySelector 
+        open={true} 
+        language={language} 
+        profileType={selectedType}
+        onComplete={handleCountrySelected}
+      />
+    );
+  }
 
   return (
     <Dialog open={open} onOpenChange={() => {}}>
