@@ -29,7 +29,7 @@ import Agenda from './pages/Agenda';
 import PracticeManagement from './pages/PracticeManagement';
 import PWASetup from './pages/PWASetup';
 import UserManagement from './pages/UserManagement';
-import Layout from './Layout.jsx';
+import __Layout from './Layout.jsx';
 
 
 export const PAGES = {
@@ -69,5 +69,5 @@ export const PAGES = {
 export const pagesConfig = {
     mainPage: "Dashboard",
     Pages: PAGES,
-    Layout: Layout,
+    Layout: __Layout,
 };

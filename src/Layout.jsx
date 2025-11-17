@@ -7,6 +7,8 @@ import PWAInstallPrompt from "@/components/pwa/PWAInstallPrompt";
 import PWAUpdateNotification from "@/components/pwa/PWAUpdateNotification";
 import PWAManager from "@/components/pwa/PWAManager";
 import PWAInstallButton from "@/components/pwa/PWAInstallButton";
+import SyncManager from "@/components/offline/SyncManager"; // NEW Import
+import OfflineIndicator from "@/components/offline/OfflineIndicator"; // NEW Import
 import {
   LayoutDashboard,
   Heart,
@@ -267,8 +269,8 @@ export default function Layout({ children, currentPageName }) {
       title: t.resources,
       url: createPageUrl("Resources"),
       icon: BookOpen,
-      show: true, // Changed from !isSpecialist to true
-      showInMobile: true // Changed from false to true
+      show: true,
+      showInMobile: true
     },
     {
       title: t.moodJournal,
@@ -681,6 +683,10 @@ export default function Layout({ children, currentPageName }) {
       </div>
 
       {currentPageName !== "AIAssistant" && <ChatBotEnhanced language={language} />}
+      
+      {/* NEW: Offline capabilities */}
+      <SyncManager language={language} />
+      <OfflineIndicator language={language} />
       
       <PWAManager />
       <PWAUpdateNotification language={language} />
