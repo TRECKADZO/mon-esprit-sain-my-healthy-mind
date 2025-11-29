@@ -337,45 +337,46 @@ export default function OnboardingWizard({ open, language = "fr", user }) {
 
       case 'profile':
         return (
-          <div className="py-6">
-            <h2 className="text-2xl font-bold text-gray-900 mb-2 text-center">{t.profile.title}</h2>
-            <p className="text-gray-600 mb-6 text-center">{t.profile.subtitle}</p>
+          <div className="py-4">
+            <h2 className="text-xl md:text-2xl font-bold text-gray-900 mb-1 text-center">{t.profile.title}</h2>
+            <p className="text-sm text-gray-600 mb-4 text-center">{t.profile.subtitle}</p>
             
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="space-y-3">
               {[
                 { type: 'patient', icon: Users, gradient: 'from-blue-500 to-cyan-500', data: t.profile.patient },
                 { type: 'specialist', icon: Stethoscope, gradient: 'from-purple-500 to-pink-500', data: t.profile.specialist }
               ].map((profile) => (
                 <motion.div
                   key={profile.type}
-                  whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
                   onClick={() => setProfileType(profile.type)}
-                  className={`p-6 rounded-2xl border-2 cursor-pointer transition-all ${
+                  className={`p-4 rounded-2xl border-2 cursor-pointer transition-all active:scale-98 ${
                     profileType === profile.type
                       ? 'border-blue-500 bg-blue-50 shadow-lg'
-                      : 'border-gray-200 hover:border-blue-300 bg-white'
+                      : 'border-gray-200 bg-white'
                   }`}
                 >
-                  <div className={`w-16 h-16 bg-gradient-to-br ${profile.gradient} rounded-2xl flex items-center justify-center mb-4 shadow-lg`}>
-                    <profile.icon className="w-8 h-8 text-white" />
-                  </div>
-                  <h3 className="text-xl font-bold text-gray-900 mb-2">{profile.data.title}</h3>
-                  <p className="text-gray-600 text-sm mb-4">{profile.data.description}</p>
-                  <div className="space-y-2">
-                    {profile.data.features.map((feature, idx) => (
-                      <div key={idx} className="flex items-center gap-2 text-sm text-gray-700">
-                        <CheckCircle className="w-4 h-4 text-green-500" />
-                        {feature}
-                      </div>
-                    ))}
-                  </div>
-                  {profileType === profile.type && (
-                    <div className="mt-4 flex items-center justify-center gap-2 text-blue-600 font-medium">
-                      <CheckCircle className="w-5 h-5" />
-                      Sélectionné
+                  <div className="flex items-start gap-4">
+                    <div className={`w-14 h-14 bg-gradient-to-br ${profile.gradient} rounded-xl flex items-center justify-center shadow-lg flex-shrink-0`}>
+                      <profile.icon className="w-7 h-7 text-white" />
                     </div>
-                  )}
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center justify-between mb-1">
+                        <h3 className="text-lg font-bold text-gray-900">{profile.data.title}</h3>
+                        {profileType === profile.type && (
+                          <CheckCircle className="w-5 h-5 text-blue-500 flex-shrink-0" />
+                        )}
+                      </div>
+                      <p className="text-gray-600 text-xs mb-2">{profile.data.description}</p>
+                      <div className="flex flex-wrap gap-1.5">
+                        {profile.data.features.map((feature, idx) => (
+                          <span key={idx} className="text-[10px] px-2 py-0.5 bg-gray-100 text-gray-600 rounded-full">
+                            {feature}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
                 </motion.div>
               ))}
             </div>
