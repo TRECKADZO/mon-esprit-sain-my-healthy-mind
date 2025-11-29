@@ -231,6 +231,13 @@ export default function CommunityHub() {
         throw new Error("User not authenticated");
       }
       
+      // Vérifier si déjà membre
+      const existingMembership = memberships.find(m => m.group_id === groupId);
+      if (existingMembership) {
+        console.log("⚠️ Already a member of this group");
+        throw new Error("Vous êtes déjà membre de ce groupe");
+      }
+      
       const group = groups.find(g => g.id === groupId);
       console.log("📋 Group found:", group);
       
@@ -261,7 +268,6 @@ export default function CommunityHub() {
     },
     onError: (error) => {
       console.error("❌ Error joining group:", error);
-      alert("Erreur lors de l'adhésion au groupe: " + error.message);
     }
   });
 
@@ -319,7 +325,8 @@ export default function CommunityHub() {
         return;
       }
       
-      if (joinGroupMutation.isPending) return;
+      // Bloquer si déjà membre ou mutation en cours
+      if (isMember || joinGroupMutation.isPending) return;
       
       console.log("🟢 Join button clicked for group:", group.id);
       await joinGroupMutation.mutateAsync(group.id);
@@ -393,8 +400,8 @@ export default function CommunityHub() {
                     e.stopPropagation();
                     handleJoin();
                   }}
-                  disabled={joinGroupMutation.isPending}
-                  className="flex-1 bg-gradient-to-r from-blue-500 to-purple-500 text-white h-9 text-xs active:scale-95"
+                  disabled={joinGroupMutation.isPending || isMember}
+                  className="flex-1 bg-gradient-to-r from-blue-500 to-purple-500 text-white h-9 text-xs active:scale-95 disabled:opacity-50"
                 >
                   {joinGroupMutation.isPending ? (
                     <>Adhésion...</>

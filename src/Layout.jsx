@@ -204,6 +204,14 @@ export default function Layout({ children, currentPageName }) {
       showInMobile: true
     },
     {
+      title: t.assessments,
+      url: createPageUrl("Assessments"),
+      icon: ClipboardCheck,
+      show: isPatient || !user?.profile_type,
+      showInMobile: true,
+      highlight: true
+    },
+    {
       title: t.dashboard,
       url: createPageUrl("Dashboard"),
       icon: LayoutDashboard,
@@ -289,13 +297,7 @@ export default function Layout({ children, currentPageName }) {
       show: isPatient,
       showInMobile: false
     },
-    {
-      title: t.assessments,
-      url: createPageUrl("Assessments"),
-      icon: ClipboardCheck,
-      show: isPatient,
-      showInMobile: false
-    },
+
     {
       title: t.goals,
       url: createPageUrl("Goals"),
@@ -581,19 +583,22 @@ export default function Layout({ children, currentPageName }) {
                       >
                         <Link to={item.url} className="flex items-center gap-3 px-3 lg:px-4 py-2 lg:py-3">
                           <div className="relative">
-                            <item.icon className="w-4 h-4 lg:w-5 lg:h-5" />
+                            <item.icon className={`w-4 h-4 lg:w-5 lg:h-5 ${item.highlight ? 'text-orange-500' : ''}`} />
                             {typeof item.badge === 'number' && item.badge > 0 && (
-                              <span className="absolute -top-2 -right-2 w-4 h-4 lg:w-5 lg:h-5 bg-red-500 text-white text-xs rounded-full flex items-center justify-center">
-                                {item.badge > 9 ? '9+' : item.badge}
-                              </span>
-                            )}
-                            {item.badge === "NEW" && (
-                              <span className="absolute -top-2 -right-2 px-1 bg-green-500 text-white text-xs rounded-full">
-                                NEW
-                              </span>
-                            )}
+                                        <span className="absolute -top-2 -right-2 w-4 h-4 lg:w-5 lg:h-5 bg-red-500 text-white text-xs rounded-full flex items-center justify-center">
+                                          {item.badge > 9 ? '9+' : item.badge}
+                                        </span>
+                                      )}
+                                      {item.badge === "NEW" && (
+                                        <span className="absolute -top-2 -right-2 px-1 bg-green-500 text-white text-xs rounded-full">
+                                          NEW
+                                        </span>
+                                      )}
+                                      {item.highlight && (
+                                        <span className="absolute -top-1 -right-1 w-2 h-2 bg-orange-500 rounded-full animate-pulse" />
+                                      )}
                           </div>
-                          <span className="font-medium text-sm lg:text-base">{item.title}</span>
+                          <span className={`font-medium text-sm lg:text-base ${item.highlight ? 'text-orange-600 font-semibold' : ''}`}>{item.title}</span>
                         </Link>
                       </SidebarMenuButton>
                     </SidebarMenuItem>
@@ -672,7 +677,7 @@ export default function Layout({ children, currentPageName }) {
                     className={`mobile-nav-item ${isActive ? 'mobile-nav-item-active' : ''}`}
                   >
                     <div className="relative">
-                      <Icon className="mobile-nav-icon" />
+                      <Icon className={`mobile-nav-icon ${item.highlight && !isActive ? 'text-orange-500' : ''}`} />
                       {typeof item.badge === 'number' && item.badge > 0 && (
                         <span className="mobile-nav-badge">
                           {item.badge > 99 ? '99' : item.badge}
@@ -682,6 +687,9 @@ export default function Layout({ children, currentPageName }) {
                         <span className="mobile-nav-new-badge">
                           NEW
                         </span>
+                      )}
+                      {item.highlight && !isActive && (
+                        <span className="absolute -top-0.5 -right-0.5 w-2 h-2 bg-orange-500 rounded-full animate-pulse" />
                       )}
                     </div>
                     <span className="mobile-nav-label">{item.title}</span>
