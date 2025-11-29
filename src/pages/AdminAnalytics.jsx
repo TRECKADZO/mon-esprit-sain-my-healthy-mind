@@ -13,8 +13,16 @@ import {
 import { 
   Users, Brain, Heart, TrendingUp, Activity, Globe, Calendar, 
   Shield, Database, Download, RefreshCw, AlertTriangle, CheckCircle,
-  Clock, MessageCircle, Star, Target
+  Clock, MessageCircle, Star, Target, FileSpreadsheet, FileText, FileDown
 } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+  DropdownMenuSeparator,
+  DropdownMenuLabel
+} from "@/components/ui/dropdown-menu";
 import { motion } from "framer-motion";
 import { format, subDays, startOfMonth, endOfMonth, eachDayOfInterval } from "date-fns";
 import { fr, enUS } from "date-fns/locale";
@@ -50,7 +58,16 @@ const translations = {
     avgSessionDuration: "Durée moyenne session",
     dailyActiveUsers: "Utilisateurs actifs quotidiens",
     monthlyActiveUsers: "Utilisateurs actifs mensuels",
-    exportData: "Exporter les données",
+    exportData: "Exporter",
+    exportCSV: "Exporter en CSV",
+    exportExcel: "Exporter en Excel",
+    exportPDF: "Rapport PDF",
+    exportUsers: "Utilisateurs",
+    exportMoods: "Humeurs",
+    exportAssessments: "Évaluations",
+    exportAppointments: "Rendez-vous",
+    exportAll: "Tout exporter",
+    exportSuccess: "Export réussi",
     refresh: "Actualiser",
     last30Days: "30 derniers jours",
     last7Days: "7 derniers jours",
@@ -95,7 +112,16 @@ const translations = {
     avgSessionDuration: "Avg Session Duration",
     dailyActiveUsers: "Daily Active Users",
     monthlyActiveUsers: "Monthly Active Users",
-    exportData: "Export Data",
+    exportData: "Export",
+    exportCSV: "Export as CSV",
+    exportExcel: "Export as Excel",
+    exportPDF: "PDF Report",
+    exportUsers: "Users",
+    exportMoods: "Moods",
+    exportAssessments: "Assessments",
+    exportAppointments: "Appointments",
+    exportAll: "Export All",
+    exportSuccess: "Export successful",
     refresh: "Refresh",
     last30Days: "Last 30 days",
     last7Days: "Last 7 days",
@@ -227,6 +253,247 @@ export default function AdminAnalytics() {
       refetchAppointments(),
       refetchMessages()
     ]);
+  };
+
+  // Export functions
+  const exportToCSV = (data, filename, headers) => {
+    const csvContent = [
+      headers.join(','),
+      ...data.map(row => headers.map(h => {
+        const value = row[h.toLowerCase().replace(/ /g, '_')] || row[h] || '';
+        // Escape quotes and wrap in quotes if contains comma
+        const escaped = String(value).replace(/"/g, '""');
+        return escaped.includes(',') ? `"${escaped}"` : escaped;
+      }).join(','))
+    ].join('\n');
+
+    const blob = new Blob(['\ufeff' + csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `${filename}_${format(new Date(), 'yyyy-MM-dd')}.csv`;
+    link.click();
+  };
+
+  const exportToExcel = (data, filename, headers) => {
+    // Create a simple HTML table format that Excel can read
+    const tableContent = `
+      <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel">
+      <head><meta charset="UTF-8"></head>
+      <body>
+        <table border="1">
+          <tr>${headers.map(h => `<th style="background:#4F46E5;color:white;font-weight:bold;padding:8px">${h}</th>`).join('')}</tr>
+          ${data.map(row => `<tr>${headers.map(h => {
+            const key = h.toLowerCase().replace(/ /g, '_');
+            const value = row[key] || row[h] || '';
+            return `<td style="padding:6px">${value}</td>`;
+          }).join('')}</tr>`).join('')}
+        </table>
+      </body>
+      </html>
+    `;
+
+    const blob = new Blob([tableContent], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `${filename}_${format(new Date(), 'yyyy-MM-dd')}.xls`;
+    link.click();
+  };
+
+  const generatePDFReport = () => {
+    const reportContent = `
+      <!DOCTYPE html>
+      <html>
+      <head>
+        <meta charset="UTF-8">
+        <title>${t.title} - ${format(new Date(), 'dd/MM/yyyy')}</title>
+        <style>
+          body { font-family: Arial, sans-serif; padding: 40px; color: #333; }
+          h1 { color: #4F46E5; border-bottom: 2px solid #4F46E5; padding-bottom: 10px; }
+          h2 { color: #6366f1; margin-top: 30px; }
+          .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin: 20px 0; }
+          .stat-card { background: #f8fafc; padding: 20px; border-radius: 8px; text-align: center; }
+          .stat-value { font-size: 32px; font-weight: bold; color: #4F46E5; }
+          .stat-label { color: #64748b; margin-top: 5px; }
+          table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+          th { background: #4F46E5; color: white; padding: 12px; text-align: left; }
+          td { padding: 10px; border-bottom: 1px solid #e2e8f0; }
+          .footer { margin-top: 40px; text-align: center; color: #94a3b8; font-size: 12px; }
+          .privacy-note { background: #ecfdf5; padding: 15px; border-radius: 8px; margin: 20px 0; color: #065f46; }
+        </style>
+      </head>
+      <body>
+        <h1>📊 ${t.title}</h1>
+        <p>Rapport généré le ${format(new Date(), 'dd MMMM yyyy à HH:mm', { locale })}</p>
+        
+        <div class="privacy-note">
+          🔒 ${t.anonymizedNote}
+        </div>
+
+        <h2>Vue d'ensemble</h2>
+        <div class="stat-grid">
+          <div class="stat-card">
+            <div class="stat-value">${allUsers.length}</div>
+            <div class="stat-label">${t.totalUsers}</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value">${patients.length}</div>
+            <div class="stat-label">${t.patients}</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value">${specialists.length}</div>
+            <div class="stat-label">${t.specialists}</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value">${avgWellnessScore}%</div>
+            <div class="stat-label">${t.avgWellness}</div>
+          </div>
+        </div>
+
+        <h2>Activité</h2>
+        <div class="stat-grid">
+          <div class="stat-card">
+            <div class="stat-value">${allMoodEntries.length}</div>
+            <div class="stat-label">${t.moodEntries}</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value">${allAssessments.length}</div>
+            <div class="stat-label">${t.assessments}</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value">${allAppointments.length}</div>
+            <div class="stat-label">${t.appointments}</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value">${allMessages.length}</div>
+            <div class="stat-label">${t.messages}</div>
+          </div>
+        </div>
+
+        <h2>Distribution par pays</h2>
+        <table>
+          <tr><th>Pays</th><th>Nombre d'utilisateurs</th><th>Pourcentage</th></tr>
+          ${countryChartData.map(c => `
+            <tr>
+              <td>${c.name}</td>
+              <td>${c.value}</td>
+              <td>${((c.value / allUsers.length) * 100).toFixed(1)}%</td>
+            </tr>
+          `).join('')}
+        </table>
+
+        <h2>Distribution des humeurs</h2>
+        <table>
+          <tr><th>Humeur</th><th>Nombre</th><th>Pourcentage</th></tr>
+          ${moodChartData.map(m => `
+            <tr>
+              <td>${m.name}</td>
+              <td>${m.value}</td>
+              <td>${((m.value / allMoodEntries.length) * 100).toFixed(1)}%</td>
+            </tr>
+          `).join('')}
+        </table>
+
+        <h2>Niveaux de sévérité (Évaluations)</h2>
+        <table>
+          <tr><th>Niveau</th><th>Nombre</th><th>Pourcentage</th></tr>
+          ${severityChartData.map(s => `
+            <tr>
+              <td>${s.name}</td>
+              <td>${s.value}</td>
+              <td>${((s.value / allAssessments.length) * 100).toFixed(1)}%</td>
+            </tr>
+          `).join('')}
+        </table>
+
+        <div class="footer">
+          <p>Rapport confidentiel - Données anonymisées conformément au RGPD</p>
+          <p>© ${new Date().getFullYear()} Mon Esprit Sain</p>
+        </div>
+      </body>
+      </html>
+    `;
+
+    const printWindow = window.open('', '_blank');
+    printWindow.document.write(reportContent);
+    printWindow.document.close();
+    printWindow.print();
+  };
+
+  const handleExport = (type, dataType) => {
+    let data = [];
+    let headers = [];
+    let filename = '';
+
+    switch (dataType) {
+      case 'users':
+        data = allUsers.map(u => ({
+          id: u.id?.slice(0, 8) + '...',
+          profile_type: u.profile_type || 'Non défini',
+          country: countryNames[u.country] || u.country || 'Non défini',
+          created_date: u.created_date ? format(new Date(u.created_date), 'dd/MM/yyyy') : ''
+        }));
+        headers = ['ID', 'Profile_Type', 'Country', 'Created_Date'];
+        filename = 'utilisateurs_anonymises';
+        break;
+
+      case 'moods':
+        data = Object.entries(moodDistribution).map(([mood, count]) => ({
+          mood,
+          count,
+          percentage: ((count / allMoodEntries.length) * 100).toFixed(1) + '%'
+        }));
+        headers = ['Mood', 'Count', 'Percentage'];
+        filename = 'distribution_humeurs';
+        break;
+
+      case 'assessments':
+        data = Object.entries(severityDistribution).map(([level, count]) => ({
+          severity_level: t[level] || level,
+          count,
+          percentage: ((count / allAssessments.length) * 100).toFixed(1) + '%'
+        }));
+        headers = ['Severity_Level', 'Count', 'Percentage'];
+        filename = 'distribution_evaluations';
+        break;
+
+      case 'appointments':
+        const appointmentStats = allAppointments.reduce((acc, apt) => {
+          const status = apt.status || 'unknown';
+          acc[status] = (acc[status] || 0) + 1;
+          return acc;
+        }, {});
+        data = Object.entries(appointmentStats).map(([status, count]) => ({
+          status,
+          count,
+          percentage: ((count / allAppointments.length) * 100).toFixed(1) + '%'
+        }));
+        headers = ['Status', 'Count', 'Percentage'];
+        filename = 'statistiques_rdv';
+        break;
+
+      case 'all':
+        // Export summary
+        data = [
+          { metric: t.totalUsers, value: allUsers.length },
+          { metric: t.patients, value: patients.length },
+          { metric: t.specialists, value: specialists.length },
+          { metric: t.moodEntries, value: allMoodEntries.length },
+          { metric: t.assessments, value: allAssessments.length },
+          { metric: t.appointments, value: allAppointments.length },
+          { metric: t.messages, value: allMessages.length },
+          { metric: t.avgWellness, value: avgWellnessScore + '%' },
+          { metric: t.newThisMonth, value: newThisMonth }
+        ];
+        headers = ['Metric', 'Value'];
+        filename = 'rapport_complet';
+        break;
+    }
+
+    if (type === 'csv') {
+      exportToCSV(data, filename, headers);
+    } else if (type === 'excel') {
+      exportToExcel(data, filename, headers);
+    }
   };
 
   // Access denied for non-admins
@@ -382,10 +649,66 @@ export default function AdminAnalytics() {
               <RefreshCw className="w-4 h-4 mr-2" />
               {t.refresh}
             </Button>
-            <Button className="bg-indigo-600 hover:bg-indigo-700">
-              <Download className="w-4 h-4 mr-2" />
-              {t.exportData}
-            </Button>
+            
+            {/* Export Dropdown */}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button className="bg-indigo-600 hover:bg-indigo-700">
+                  <Download className="w-4 h-4 mr-2" />
+                  {t.exportData}
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-56">
+                <DropdownMenuLabel className="flex items-center gap-2">
+                  <FileSpreadsheet className="w-4 h-4" />
+                  {t.exportCSV}
+                </DropdownMenuLabel>
+                <DropdownMenuItem onClick={() => handleExport('csv', 'all')}>
+                  📊 {t.exportAll}
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => handleExport('csv', 'users')}>
+                  👥 {t.exportUsers}
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => handleExport('csv', 'moods')}>
+                  💜 {t.exportMoods}
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => handleExport('csv', 'assessments')}>
+                  📋 {t.exportAssessments}
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => handleExport('csv', 'appointments')}>
+                  📅 {t.exportAppointments}
+                </DropdownMenuItem>
+                
+                <DropdownMenuSeparator />
+                
+                <DropdownMenuLabel className="flex items-center gap-2">
+                  <FileDown className="w-4 h-4" />
+                  {t.exportExcel}
+                </DropdownMenuLabel>
+                <DropdownMenuItem onClick={() => handleExport('excel', 'all')}>
+                  📊 {t.exportAll}
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => handleExport('excel', 'users')}>
+                  👥 {t.exportUsers}
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => handleExport('excel', 'moods')}>
+                  💜 {t.exportMoods}
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => handleExport('excel', 'assessments')}>
+                  📋 {t.exportAssessments}
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => handleExport('excel', 'appointments')}>
+                  📅 {t.exportAppointments}
+                </DropdownMenuItem>
+                
+                <DropdownMenuSeparator />
+                
+                <DropdownMenuItem onClick={generatePDFReport} className="text-indigo-600 font-medium">
+                  <FileText className="w-4 h-4 mr-2" />
+                  {t.exportPDF}
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         </div>
 
