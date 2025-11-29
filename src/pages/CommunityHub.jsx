@@ -23,7 +23,7 @@ import {
 } from "lucide-react";
 import { createPageUrl } from "@/utils";
 import { PageTransition, ScaleIn, ListItemTransition, PressableCard } from "../components/ui/page-transition";
-import { SkeletonGroup, SkeletonCard } from "../components/ui/skeleton";
+import { Skeleton, SkeletonGroup, SkeletonCard } from "../components/ui/skeleton";
 import { PullToRefresh } from "../components/ui/pull-to-refresh";
 
 const translations = {
