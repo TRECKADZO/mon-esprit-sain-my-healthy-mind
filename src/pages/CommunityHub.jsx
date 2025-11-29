@@ -598,7 +598,10 @@ export default function CommunityHub() {
                     <Users className="w-12 h-12 md:w-16 md:h-16 text-gray-300 mx-auto mb-3 md:mb-4" />
                     <p className="text-gray-400 text-sm md:text-lg mb-4">{t.noGroups}</p>
                     <Button
-                      onClick={() => setSelectedFilter("all")}
+                      onClick={() => {
+                        setSelectedFilter("all");
+                        setSearchQuery("");
+                      }}
                       className="bg-gradient-to-r from-blue-500 to-purple-500 text-white h-10 md:h-auto text-xs md:text-base active:scale-95"
                     >
                       {t.exploreGroups}
