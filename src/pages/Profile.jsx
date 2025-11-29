@@ -114,9 +114,11 @@ export default function Profile() {
   const saveMutation = useMutation({
     mutationFn: async () => {
       // Update user's full_name
-      await base44.auth.updateMe({
+      console.log("Saving full_name:", formData.full_name.trim());
+      const updateResult = await base44.auth.updateMe({
         full_name: formData.full_name.trim()
       });
+      console.log("Update result:", updateResult);
 
       // Update or create settings
       const settings = await base44.entities.UserSettings.list();
