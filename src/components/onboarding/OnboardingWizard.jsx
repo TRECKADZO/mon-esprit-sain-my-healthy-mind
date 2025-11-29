@@ -320,18 +320,18 @@ export default function OnboardingWizard({ open, language = "fr", user }) {
     switch (currentStepName) {
       case 'welcome':
         return (
-          <div className="text-center py-8">
+          <div className="text-center py-6 flex flex-col items-center justify-center min-h-[50vh]">
             <motion.div
               initial={{ scale: 0 }}
               animate={{ scale: 1 }}
               transition={{ type: "spring", duration: 0.6 }}
-              className="w-24 h-24 bg-gradient-to-br from-blue-500 to-purple-600 rounded-3xl flex items-center justify-center mx-auto mb-6 shadow-2xl"
+              className="w-20 h-20 md:w-24 md:h-24 bg-gradient-to-br from-blue-500 to-purple-600 rounded-3xl flex items-center justify-center mx-auto mb-5 shadow-2xl"
             >
-              <Heart className="w-12 h-12 text-white" />
+              <Heart className="w-10 h-10 md:w-12 md:h-12 text-white" />
             </motion.div>
-            <h2 className="text-3xl font-bold text-gray-900 mb-3">{t.welcome.title}</h2>
-            <p className="text-xl text-gray-600 mb-4">{t.welcome.subtitle}</p>
-            <p className="text-gray-500">{t.welcome.description}</p>
+            <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mb-2 px-2">{t.welcome.title}</h2>
+            <p className="text-base md:text-xl text-gray-600 mb-3 px-4">{t.welcome.subtitle}</p>
+            <p className="text-sm text-gray-500 px-6">{t.welcome.description}</p>
           </div>
         );
 
