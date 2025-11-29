@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -19,8 +19,23 @@ import {
   Check,
   X,
   Shield,
-  Bell
+  Bell,
+  Search,
+  Filter,
+  TrendingUp,
+  Clock,
+  Sparkles,
+  SortAsc,
+  SortDesc,
+  Star
 } from "lucide-react";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import GroupNotifications from "./GroupNotifications";
 import { motion, AnimatePresence } from "framer-motion";
 import { format } from "date-fns";
@@ -52,6 +67,18 @@ const translations = {
     enterGroup: "Entrer",
     noGroups: "Aucun groupe",
     createFirst: "Créez votre premier groupe privé",
+    search: "Rechercher un groupe...",
+    filters: "Filtres",
+    allCategories: "Toutes catégories",
+    sortBy: "Trier par",
+    recommended: "Recommandés",
+    mostPopular: "Plus populaires",
+    newest: "Plus récents",
+    mostActive: "Plus actifs",
+    forYou: "Pour vous",
+    similarToYours: "Similaires à vos groupes",
+    noResults: "Aucun groupe trouvé",
+    tryDifferent: "Essayez d'autres filtres",
     categories: {
       support: "Soutien",
       experiences: "Partage d'expériences",
@@ -86,6 +113,18 @@ const translations = {
     enterGroup: "Enter",
     noGroups: "No groups",
     createFirst: "Create your first private group",
+    search: "Search a group...",
+    filters: "Filters",
+    allCategories: "All categories",
+    sortBy: "Sort by",
+    recommended: "Recommended",
+    mostPopular: "Most popular",
+    newest: "Newest",
+    mostActive: "Most active",
+    forYou: "For you",
+    similarToYours: "Similar to your groups",
+    noResults: "No groups found",
+    tryDifferent: "Try different filters",
     categories: {
       support: "Support",
       experiences: "Share experiences",
@@ -110,6 +149,10 @@ export default function PrivateGroups({ language = "fr", user, onSelectGroup }) 
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [activeTab, setActiveTab] = useState("myGroups");
   const [showNotifications, setShowNotifications] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState("all");
+  const [sortBy, setSortBy] = useState("recommended");
+  const [showFilters, setShowFilters] = useState(false);
   const [newGroup, setNewGroup] = useState({
     name: "",
     description: "",
@@ -133,11 +176,73 @@ export default function PrivateGroups({ language = "fr", user, onSelectGroup }) 
     g.member_emails?.includes(user?.email)
   );
 
-  const discoverGroups = groups.filter(g => 
-    g.is_active && 
-    g.creator_email !== user?.email && 
-    !g.member_emails?.includes(user?.email)
-  );
+  // Get user's group categories for recommendations
+  const userCategories = useMemo(() => {
+    const cats = myGroups.map(g => g.category).filter(Boolean);
+    return [...new Set(cats)];
+  }, [myGroups]);
+
+  // Filter and sort discover groups
+  const discoverGroups = useMemo(() => {
+    let filtered = groups.filter(g => 
+      g.is_active && 
+      g.creator_email !== user?.email && 
+      !g.member_emails?.includes(user?.email)
+    );
+
+    // Apply search filter
+    if (searchQuery.trim()) {
+      const query = searchQuery.toLowerCase();
+      filtered = filtered.filter(g => 
+        g.name?.toLowerCase().includes(query) ||
+        g.description?.toLowerCase().includes(query)
+      );
+    }
+
+    // Apply category filter
+    if (categoryFilter !== "all") {
+      filtered = filtered.filter(g => g.category === categoryFilter);
+    }
+
+    // Sort groups
+    switch (sortBy) {
+      case "recommended":
+        // Prioritize groups matching user's interests
+        filtered = filtered.sort((a, b) => {
+          const aMatch = userCategories.includes(a.category) ? 1 : 0;
+          const bMatch = userCategories.includes(b.category) ? 1 : 0;
+          if (bMatch !== aMatch) return bMatch - aMatch;
+          return (b.member_emails?.length || 0) - (a.member_emails?.length || 0);
+        });
+        break;
+      case "popular":
+        filtered = filtered.sort((a, b) => 
+          (b.member_emails?.length || 0) - (a.member_emails?.length || 0)
+        );
+        break;
+      case "newest":
+        filtered = filtered.sort((a, b) => 
+          new Date(b.created_date) - new Date(a.created_date)
+        );
+        break;
+      case "active":
+        // Sort by member count as proxy for activity
+        filtered = filtered.sort((a, b) => 
+          (b.member_emails?.length || 0) - (a.member_emails?.length || 0)
+        );
+        break;
+      default:
+        break;
+    }
+
+    return filtered;
+  }, [groups, user?.email, searchQuery, categoryFilter, sortBy, userCategories]);
+
+  // Get recommended groups (matching user categories)
+  const recommendedGroups = useMemo(() => {
+    if (userCategories.length === 0) return [];
+    return discoverGroups.filter(g => userCategories.includes(g.category)).slice(0, 3);
+  }, [discoverGroups, userCategories]);
 
   const createGroupMutation = useMutation({
     mutationFn: async (data) => {
@@ -419,7 +524,7 @@ export default function PrivateGroups({ language = "fr", user, onSelectGroup }) 
         <GroupNotifications user={user} language={language} />
       ) : (
         <>
-          <div className="flex gap-2">
+          <div className="flex gap-2 mb-4">
             <Button
               variant={activeTab === "myGroups" ? "default" : "outline"}
               onClick={() => setActiveTab("myGroups")}
@@ -435,6 +540,126 @@ export default function PrivateGroups({ language = "fr", user, onSelectGroup }) 
               {t.discover} ({discoverGroups.length})
             </Button>
           </div>
+
+          {/* Search and Filters for Discover Tab */}
+          {activeTab === "discover" && (
+            <Card className="border-none shadow-md mb-4">
+              <CardContent className="p-4">
+                <div className="flex flex-col gap-3">
+                  {/* Search Bar */}
+                  <div className="relative">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                    <Input
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      placeholder={t.search}
+                      className="pl-10"
+                    />
+                  </div>
+
+                  {/* Filter Toggle */}
+                  <div className="flex items-center justify-between">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setShowFilters(!showFilters)}
+                      className="text-gray-600"
+                    >
+                      <Filter className="w-4 h-4 mr-2" />
+                      {t.filters}
+                    </Button>
+                    
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs text-gray-500">{t.sortBy}:</span>
+                      <Select value={sortBy} onValueChange={setSortBy}>
+                        <SelectTrigger className="w-[140px] h-8 text-xs">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="recommended">
+                            <span className="flex items-center gap-1">
+                              <Sparkles className="w-3 h-3" />
+                              {t.recommended}
+                            </span>
+                          </SelectItem>
+                          <SelectItem value="popular">
+                            <span className="flex items-center gap-1">
+                              <TrendingUp className="w-3 h-3" />
+                              {t.mostPopular}
+                            </span>
+                          </SelectItem>
+                          <SelectItem value="newest">
+                            <span className="flex items-center gap-1">
+                              <Clock className="w-3 h-3" />
+                              {t.newest}
+                            </span>
+                          </SelectItem>
+                          <SelectItem value="active">
+                            <span className="flex items-center gap-1">
+                              <Users className="w-3 h-3" />
+                              {t.mostActive}
+                            </span>
+                          </SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+
+                  {/* Category Filters */}
+                  {showFilters && (
+                    <motion.div
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: "auto" }}
+                      exit={{ opacity: 0, height: 0 }}
+                      className="flex flex-wrap gap-2 pt-2 border-t"
+                    >
+                      <Button
+                        variant={categoryFilter === "all" ? "default" : "outline"}
+                        size="sm"
+                        onClick={() => setCategoryFilter("all")}
+                        className="text-xs"
+                      >
+                        {t.allCategories}
+                      </Button>
+                      {Object.entries(t.categories).map(([key, label]) => (
+                        <Button
+                          key={key}
+                          variant={categoryFilter === key ? "default" : "outline"}
+                          size="sm"
+                          onClick={() => setCategoryFilter(key)}
+                          className="text-xs"
+                        >
+                          {label}
+                        </Button>
+                      ))}
+                    </motion.div>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Recommended Section */}
+          {activeTab === "discover" && recommendedGroups.length > 0 && sortBy !== "recommended" && (
+            <div className="mb-6">
+              <div className="flex items-center gap-2 mb-3">
+                <Star className="w-5 h-5 text-yellow-500" />
+                <h3 className="font-bold text-gray-900">{t.forYou}</h3>
+                <Badge variant="secondary" className="text-xs">{t.similarToYours}</Badge>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                {recommendedGroups.map((group) => (
+                  <motion.div
+                    key={`rec-${group.id}`}
+                    initial={{ opacity: 0, scale: 0.95 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                  >
+                    <GroupCard group={group} />
+                  </motion.div>
+                ))}
+              </div>
+            </div>
+          )}
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         <AnimatePresence>
@@ -456,13 +681,26 @@ export default function PrivateGroups({ language = "fr", user, onSelectGroup }) 
             <Card className="border-none shadow-lg">
               <CardContent className="p-12 text-center">
                 <Users className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-                <p className="text-gray-400 mb-4">{t.noGroups}</p>
-                <Button
-                  onClick={() => setShowCreateModal(true)}
-                  className="bg-gradient-to-r from-purple-500 to-pink-500 text-white"
-                >
-                  {t.createFirst}
-                </Button>
+                <p className="text-gray-400 mb-2">
+                  {activeTab === "discover" && (searchQuery || categoryFilter !== "all") 
+                    ? t.noResults 
+                    : t.noGroups}
+                </p>
+                {activeTab === "discover" && (searchQuery || categoryFilter !== "all") ? (
+                  <Button
+                    variant="outline"
+                    onClick={() => { setSearchQuery(""); setCategoryFilter("all"); }}
+                  >
+                    {t.tryDifferent}
+                  </Button>
+                ) : (
+                  <Button
+                    onClick={() => setShowCreateModal(true)}
+                    className="bg-gradient-to-r from-purple-500 to-pink-500 text-white"
+                  >
+                    {t.createFirst}
+                  </Button>
+                )}
               </CardContent>
             </Card>
           )}
