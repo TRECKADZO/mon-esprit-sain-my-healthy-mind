@@ -341,18 +341,18 @@ export default function Layout({ children, currentPageName }) {
       showInMobile: false
     },
     {
-      title: t.community,
-      url: createPageUrl("Community"),
-      icon: MessageCircle,
-      show: true,
-      showInMobile: false
-    },
-    {
       title: t.communityHub,
       url: createPageUrl("CommunityHub"),
       icon: Users,
       show: true,
       showInMobile: true
+    },
+    {
+      title: t.community,
+      url: createPageUrl("Community"),
+      icon: MessageCircle,
+      show: true,
+      showInMobile: false
     },
       {
         title: t.profile,
