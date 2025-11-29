@@ -17,8 +17,11 @@ import {
   Settings,
   MessageCircle,
   Check,
-  X
+  X,
+  Shield,
+  Bell
 } from "lucide-react";
+import GroupNotifications from "./GroupNotifications";
 import { motion, AnimatePresence } from "framer-motion";
 import { format } from "date-fns";
 import { fr, enUS } from "date-fns/locale";
@@ -106,6 +109,7 @@ const categoryColors = {
 export default function PrivateGroups({ language = "fr", user, onSelectGroup }) {
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [activeTab, setActiveTab] = useState("myGroups");
+  const [showNotifications, setShowNotifications] = useState(false);
   const [newGroup, setNewGroup] = useState({
     name: "",
     description: "",
@@ -209,8 +213,18 @@ export default function PrivateGroups({ language = "fr", user, onSelectGroup }) 
     return group.join_requests?.some(r => r.email === user?.email);
   };
 
+  const { data: notifications } = useQuery({
+    queryKey: ['groupNotifications', user?.email],
+    queryFn: () => base44.entities.PrivateGroupNotification.list('-created_date', 50),
+    enabled: !!user?.email,
+    initialData: [],
+  });
+
+  const unreadNotificationsCount = notifications.filter(n => !n.is_read).length;
+
   const GroupCard = ({ group, showActions = true }) => {
     const isCreator = group.creator_email === user?.email;
+    const isModerator = group.moderator_emails?.includes(user?.email);
     const isMember = group.member_emails?.includes(user?.email);
     const pendingRequests = group.join_requests?.length || 0;
 
@@ -248,6 +262,12 @@ export default function PrivateGroups({ language = "fr", user, onSelectGroup }) 
               <Badge className="bg-yellow-100 text-yellow-800 text-xs">
                 <Crown className="w-3 h-3 mr-1" />
                 Créateur
+              </Badge>
+            )}
+            {isModerator && !isCreator && (
+              <Badge className="bg-purple-100 text-purple-800 text-xs">
+                <Shield className="w-3 h-3 mr-1" />
+                Mod
               </Badge>
             )}
           </div>
@@ -339,31 +359,49 @@ export default function PrivateGroups({ language = "fr", user, onSelectGroup }) 
           </h2>
           <p className="text-sm text-gray-600">{t.subtitle}</p>
         </div>
-        <Button
-          onClick={() => setShowCreateModal(true)}
-          className="bg-gradient-to-r from-purple-500 to-pink-500 text-white"
-        >
-          <Plus className="w-4 h-4 mr-2" />
-          {t.createGroup}
-        </Button>
+        <div className="flex gap-2">
+          <Button
+            variant="outline"
+            onClick={() => setShowNotifications(!showNotifications)}
+            className="relative"
+          >
+            <Bell className="w-4 h-4" />
+            {unreadNotificationsCount > 0 && (
+              <span className="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white text-xs rounded-full flex items-center justify-center">
+                {unreadNotificationsCount > 9 ? '9+' : unreadNotificationsCount}
+              </span>
+            )}
+          </Button>
+          <Button
+            onClick={() => setShowCreateModal(true)}
+            className="bg-gradient-to-r from-purple-500 to-pink-500 text-white"
+          >
+            <Plus className="w-4 h-4 mr-2" />
+            {t.createGroup}
+          </Button>
+        </div>
       </div>
 
-      <div className="flex gap-2">
-        <Button
-          variant={activeTab === "myGroups" ? "default" : "outline"}
-          onClick={() => setActiveTab("myGroups")}
-          size="sm"
-        >
-          {t.myGroups} ({myGroups.length})
-        </Button>
-        <Button
-          variant={activeTab === "discover" ? "default" : "outline"}
-          onClick={() => setActiveTab("discover")}
-          size="sm"
-        >
-          {t.discover} ({discoverGroups.length})
-        </Button>
-      </div>
+      {showNotifications ? (
+        <GroupNotifications user={user} language={language} />
+      ) : (
+        <>
+          <div className="flex gap-2">
+            <Button
+              variant={activeTab === "myGroups" ? "default" : "outline"}
+              onClick={() => setActiveTab("myGroups")}
+              size="sm"
+            >
+              {t.myGroups} ({myGroups.length})
+            </Button>
+            <Button
+              variant={activeTab === "discover" ? "default" : "outline"}
+              onClick={() => setActiveTab("discover")}
+              size="sm"
+            >
+              {t.discover} ({discoverGroups.length})
+            </Button>
+          </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         <AnimatePresence>
@@ -381,19 +419,21 @@ export default function PrivateGroups({ language = "fr", user, onSelectGroup }) 
         </AnimatePresence>
       </div>
 
-      {(activeTab === "myGroups" ? myGroups : discoverGroups).length === 0 && (
-        <Card className="border-none shadow-lg">
-          <CardContent className="p-12 text-center">
-            <Users className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-            <p className="text-gray-400 mb-4">{t.noGroups}</p>
-            <Button
-              onClick={() => setShowCreateModal(true)}
-              className="bg-gradient-to-r from-purple-500 to-pink-500 text-white"
-            >
-              {t.createFirst}
-            </Button>
-          </CardContent>
-        </Card>
+          {(activeTab === "myGroups" ? myGroups : discoverGroups).length === 0 && (
+            <Card className="border-none shadow-lg">
+              <CardContent className="p-12 text-center">
+                <Users className="w-16 h-16 text-gray-300 mx-auto mb-4" />
+                <p className="text-gray-400 mb-4">{t.noGroups}</p>
+                <Button
+                  onClick={() => setShowCreateModal(true)}
+                  className="bg-gradient-to-r from-purple-500 to-pink-500 text-white"
+                >
+                  {t.createFirst}
+                </Button>
+              </CardContent>
+            </Card>
+          )}
+        </>
       )}
 
       {/* Create Group Modal */}
