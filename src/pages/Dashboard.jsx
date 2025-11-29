@@ -145,7 +145,7 @@ export default function Dashboard() {
             <FadeIn>
               <div className="mb-4">
                 <h1 className="text-2xl font-bold text-gray-900 mb-1 truncate">
-                  {t.welcome} {user?.full_name ? `, ${user.full_name.split(' ')[0]}` : ''} 👋
+                  {t.welcome}{user?.full_name ? `, ${user.full_name.split(' ')[0]}` : ''} 👋
                 </h1>
                 <p className="text-sm text-gray-600 truncate">{t.subtitle}</p>
               </div>
