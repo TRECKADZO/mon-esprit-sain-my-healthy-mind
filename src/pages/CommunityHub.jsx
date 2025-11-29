@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { 
   Users, 
   Search, 
@@ -19,12 +20,18 @@ import {
   Unlock,
   Star,
   ArrowRight,
-  CheckCircle
+  CheckCircle,
+  Settings
 } from "lucide-react";
 import { createPageUrl } from "@/utils";
 import { PageTransition, ScaleIn, ListItemTransition, PressableCard } from "../components/ui/page-transition";
 import { Skeleton, SkeletonGroup, SkeletonCard } from "../components/ui/skeleton";
 import { PullToRefresh } from "../components/ui/pull-to-refresh";
+import ThematicForums from "../components/community/ThematicForums";
+import DirectMessaging from "../components/community/DirectMessaging";
+import PrivateGroups from "../components/community/PrivateGroups";
+import PrivateGroupChat from "../components/community/PrivateGroupChat";
+import PrivacySettings from "../components/community/PrivacySettings";
 
 const translations = {
   fr: {
