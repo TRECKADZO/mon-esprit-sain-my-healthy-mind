@@ -215,12 +215,15 @@ export default function CommunityHub() {
         throw new Error("User not authenticated");
       }
       
-      // Double vérification côté serveur - récupérer les adhésions actuelles
-      const currentMemberships = await base44.entities.GroupMembership.list();
-      const userMemberships = currentMemberships.filter(m => m.user_email === user.email);
-      const existingMembership = userMemberships.find(m => m.group_id === groupId);
+      // Vérification avec filter API - plus fiable
+      const existingMemberships = await base44.entities.GroupMembership.filter({
+        group_id: groupId,
+        user_email: user.email
+      });
       
-      if (existingMembership) {
+      if (existingMemberships && existingMemberships.length > 0) {
+        // Déjà membre - rafraîchir les données locales
+        await refetchMemberships();
         throw new Error("already_member");
       }
       
@@ -233,16 +236,21 @@ export default function CommunityHub() {
       const membership = await base44.entities.GroupMembership.create({
         group_id: groupId,
         user_email: user.email,
-        display_name: `Membre${Math.floor(Math.random() * 10000)}`,
+        display_name: user.full_name || `Membre${Math.floor(Math.random() * 10000)}`,
         role: 'member',
         joined_date: new Date().toISOString(),
         last_activity: new Date().toISOString(),
         status: 'active'
       });
 
-      // Mettre à jour le compteur du groupe
+      // Recalculer le nombre réel de membres actifs du groupe
+      const allGroupMemberships = await base44.entities.GroupMembership.filter({
+        group_id: groupId,
+        status: 'active'
+      });
+      
       await base44.entities.SupportGroup.update(groupId, {
-        member_count: (group.member_count || 0) + 1
+        member_count: allGroupMemberships.length
       });
       
       return membership;
