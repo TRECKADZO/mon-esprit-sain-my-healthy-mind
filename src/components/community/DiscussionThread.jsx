@@ -180,6 +180,90 @@ export default function DiscussionThread({
     }
   };
 
+  // Voice Recording Functions
+  const startRecording = async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      mediaRecorderRef.current = new MediaRecorder(stream);
+      audioChunksRef.current = [];
+
+      mediaRecorderRef.current.ondataavailable = (event) => {
+        audioChunksRef.current.push(event.data);
+      };
+
+      mediaRecorderRef.current.onstop = async () => {
+        const audioBlob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
+        stream.getTracks().forEach(track => track.stop());
+        await processVoiceMessage(audioBlob);
+      };
+
+      mediaRecorderRef.current.start();
+      setIsRecording(true);
+      setRecordingTime(0);
+      
+      recordingIntervalRef.current = setInterval(() => {
+        setRecordingTime(prev => prev + 1);
+      }, 1000);
+    } catch (error) {
+      console.error("Error starting recording:", error);
+      alert(language === 'fr' ? "Impossible d'accéder au microphone" : "Cannot access microphone");
+    }
+  };
+
+  const stopRecording = () => {
+    if (mediaRecorderRef.current && isRecording) {
+      mediaRecorderRef.current.stop();
+      setIsRecording(false);
+      if (recordingIntervalRef.current) {
+        clearInterval(recordingIntervalRef.current);
+      }
+    }
+  };
+
+  const processVoiceMessage = async (audioBlob) => {
+    setIsTranscribing(true);
+    try {
+      // Upload audio file
+      const { file_url } = await base44.integrations.Core.UploadFile({ file: audioBlob });
+      
+      // Transcribe using LLM
+      const transcriptionResult = await base44.integrations.Core.InvokeLLM({
+        prompt: `Transcris ce message vocal en texte. Retourne uniquement la transcription, sans commentaires.`,
+        file_urls: [file_url],
+        response_json_schema: {
+          type: "object",
+          properties: {
+            transcription: { type: "string", description: "La transcription du message vocal" }
+          },
+          required: ["transcription"]
+        }
+      });
+
+      const transcription = transcriptionResult.transcription || "";
+      
+      // Send voice message with transcription
+      sendMessageMutation.mutate({
+        content: transcription,
+        audioUrl: file_url,
+        audioDuration: recordingTime,
+        replyToId: replyingTo?.id
+      });
+
+    } catch (error) {
+      console.error("Error processing voice message:", error);
+      alert(language === 'fr' ? "Erreur lors du traitement du message vocal" : "Error processing voice message");
+    } finally {
+      setIsTranscribing(false);
+      setRecordingTime(0);
+    }
+  };
+
+  const formatRecordingTime = (seconds) => {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${mins}:${secs.toString().padStart(2, '0')}`;
+  };
+
   const formatMessageDate = (dateString) => {
     const date = new Date(dateString);
     if (isToday(date)) {
