@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Calendar, Heart, TrendingUp, ArrowLeft, Sparkles } from "lucide-react";
+import { Calendar, Heart, TrendingUp, ArrowLeft, ArrowRight, Sparkles } from "lucide-react";
 import { format } from "date-fns";
 import { fr, enUS } from "date-fns/locale";
 import MoodSelector from "../components/mood/MoodSelector";
