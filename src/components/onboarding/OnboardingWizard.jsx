@@ -560,94 +560,95 @@ export default function OnboardingWizard({ open, language = "fr", user }) {
   };
 
   return (
-    <Dialog open={open} onOpenChange={() => {}}>
-      <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto p-0">
-        {/* Progress bar */}
-        <div className="h-2 bg-gray-100">
-          <motion.div
-            className="h-full bg-gradient-to-r from-blue-500 to-purple-500"
-            initial={{ width: 0 }}
-            animate={{ width: `${progress}%` }}
-            transition={{ duration: 0.3 }}
-          />
-        </div>
+    <div className="fixed inset-0 z-50 bg-white flex flex-col safe-top safe-bottom">
+      {/* Progress bar - Fixed at top */}
+      <div className="h-1 bg-gray-100 flex-shrink-0">
+        <motion.div
+          className="h-full bg-gradient-to-r from-blue-500 to-purple-500"
+          initial={{ width: 0 }}
+          animate={{ width: `${progress}%` }}
+          transition={{ duration: 0.3 }}
+        />
+      </div>
 
-        {/* Step indicators */}
-        <div className="flex justify-center gap-2 py-4 border-b">
-          {steps.map((step, index) => (
+      {/* Step indicators - Compact for mobile */}
+      <div className="flex justify-center gap-1.5 py-3 border-b flex-shrink-0 px-4 overflow-x-auto no-scrollbar">
+        {steps.map((step, index) => (
+          <div
+            key={step}
+            className={`flex items-center ${index < steps.length - 1 ? 'gap-1.5' : ''}`}
+          >
             <div
-              key={step}
-              className={`flex items-center ${index < steps.length - 1 ? 'gap-2' : ''}`}
+              className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold transition-all flex-shrink-0 ${
+                index < currentStep
+                  ? 'bg-green-500 text-white'
+                  : index === currentStep
+                  ? 'bg-blue-500 text-white shadow-lg'
+                  : 'bg-gray-200 text-gray-400'
+              }`}
             >
-              <div
-                className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-all ${
-                  index < currentStep
-                    ? 'bg-green-500 text-white'
-                    : index === currentStep
-                    ? 'bg-blue-500 text-white'
-                    : 'bg-gray-200 text-gray-500'
-                }`}
-              >
-                {index < currentStep ? <CheckCircle className="w-4 h-4" /> : index + 1}
-              </div>
-              {index < steps.length - 1 && (
-                <div className={`w-8 h-0.5 ${index < currentStep ? 'bg-green-500' : 'bg-gray-200'}`} />
-              )}
+              {index < currentStep ? <CheckCircle className="w-3.5 h-3.5" /> : index + 1}
             </div>
-          ))}
-        </div>
-
-        {/* Content */}
-        <div className="px-6 pb-6">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={currentStepName}
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -20 }}
-              transition={{ duration: 0.3 }}
-            >
-              {renderStepContent()}
-            </motion.div>
-          </AnimatePresence>
-
-          {/* Navigation */}
-          <div className="flex justify-between items-center pt-6 border-t mt-6">
-            <Button
-              variant="outline"
-              onClick={handlePrev}
-              disabled={currentStep === 0}
-              className="min-w-[120px]"
-            >
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              {t.navigation.prev}
-            </Button>
-
-            <span className="text-sm text-gray-500">
-              {currentStep + 1} / {totalSteps}
-            </span>
-
-            {currentStepName === 'ready' ? (
-              <Button
-                onClick={handleFinish}
-                disabled={isProcessing}
-                className="min-w-[120px] bg-gradient-to-r from-green-500 to-emerald-500 hover:opacity-90 text-white"
-              >
-                {isProcessing ? '...' : t.ready.cta}
-              </Button>
-            ) : (
-              <Button
-                onClick={handleNext}
-                disabled={!canProceed()}
-                className="min-w-[120px] bg-gradient-to-r from-blue-500 to-purple-500 hover:opacity-90 text-white"
-              >
-                {t.navigation.next}
-                <ArrowRight className="w-4 h-4 ml-2" />
-              </Button>
+            {index < steps.length - 1 && (
+              <div className={`w-4 md:w-6 h-0.5 flex-shrink-0 ${index < currentStep ? 'bg-green-500' : 'bg-gray-200'}`} />
             )}
           </div>
-        </div>
-      </DialogContent>
-    </Dialog>
+        ))}
+      </div>
+
+      {/* Content - Scrollable area */}
+      <div className="flex-1 overflow-y-auto px-4 py-4">
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={currentStepName}
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -20 }}
+            transition={{ duration: 0.2 }}
+          >
+            {renderStepContent()}
+          </motion.div>
+        </AnimatePresence>
+      </div>
+
+      {/* Navigation - Fixed at bottom */}
+      <div className="flex-shrink-0 border-t bg-white px-4 py-3 flex items-center justify-between gap-3" style={{ paddingBottom: 'max(12px, env(safe-area-inset-bottom))' }}>
+        <Button
+          variant="outline"
+          onClick={handlePrev}
+          disabled={currentStep === 0}
+          size="lg"
+          className="flex-1 h-12"
+        >
+          <ArrowLeft className="w-4 h-4 mr-1" />
+          {t.navigation.prev}
+        </Button>
+
+        <span className="text-sm text-gray-500 font-medium flex-shrink-0 px-2">
+          {currentStep + 1}/{totalSteps}
+        </span>
+
+        {currentStepName === 'ready' ? (
+          <Button
+            onClick={handleFinish}
+            disabled={isProcessing}
+            size="lg"
+            className="flex-1 h-12 bg-gradient-to-r from-green-500 to-emerald-500 hover:opacity-90 text-white"
+          >
+            {isProcessing ? '...' : (language === 'fr' ? 'Terminer' : 'Finish')}
+          </Button>
+        ) : (
+          <Button
+            onClick={handleNext}
+            disabled={!canProceed()}
+            size="lg"
+            className="flex-1 h-12 bg-gradient-to-r from-blue-500 to-purple-500 hover:opacity-90 text-white"
+          >
+            {t.navigation.next}
+            <ArrowRight className="w-4 h-4 ml-1" />
+          </Button>
+        )}
+      </div>
+    </div>
   );
 }
