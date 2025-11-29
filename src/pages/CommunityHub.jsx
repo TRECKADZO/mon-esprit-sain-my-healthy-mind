@@ -515,9 +515,8 @@ export default function CommunityHub() {
 
               {/* Support Groups Tab (existing content) */}
               <TabsContent value="groups" className="mt-6">
-
-            {/* Stats - Mobile optimized with skeleton */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-6 mb-6">
+                {/* Stats - Mobile optimized with skeleton */}
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-6 mb-6">
               {loadingGroups ? (
                 <>
                   <Skeleton variant="card" />
