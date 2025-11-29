@@ -157,6 +157,8 @@ export default function CommunityHub() {
   const [user, setUser] = useState(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedFilter, setSelectedFilter] = useState("all");
+  const [activeTab, setActiveTab] = useState("groups");
+  const [selectedPrivateGroup, setSelectedPrivateGroup] = useState(null);
   const queryClient = useQueryClient();
   const t = translations[language];
 
