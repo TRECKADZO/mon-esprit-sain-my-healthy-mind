@@ -138,10 +138,10 @@ export default function Profile() {
       setSaveStatus('success');
       setTimeout(() => setSaveStatus(null), 3000);
       
-      // Reload to apply language change
-      if (formData.language !== language) {
+      // Always reload to apply changes (name + language)
+      setTimeout(() => {
         window.location.reload();
-      }
+      }, 1500);
     },
     onError: (error) => {
       console.error("Error saving profile:", error);
