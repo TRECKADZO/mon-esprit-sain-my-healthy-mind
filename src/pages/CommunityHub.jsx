@@ -430,6 +430,24 @@ export default function CommunityHub() {
     );
   };
 
+  // If viewing a private group chat
+  if (selectedPrivateGroup) {
+    return (
+      <PageTransition variant="slide">
+        <div className="w-full max-w-full overflow-x-hidden min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 p-3 md:p-8 pb-24 md:pb-8 safe-bottom">
+          <div className="max-w-4xl mx-auto">
+            <PrivateGroupChat
+              group={selectedPrivateGroup}
+              user={user}
+              language={language}
+              onBack={() => setSelectedPrivateGroup(null)}
+            />
+          </div>
+        </div>
+      </PageTransition>
+    );
+  }
+
   return (
     <PageTransition variant="slide">
       <div className="w-full max-w-full overflow-x-hidden min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 p-3 md:p-8 pb-24 md:pb-8 safe-bottom">
@@ -443,6 +461,60 @@ export default function CommunityHub() {
               </h1>
               <p className="text-sm md:text-lg text-gray-600 line-clamp-2">{t.subtitle}</p>
             </div>
+
+            {/* Main Tabs */}
+            <Tabs value={activeTab} onValueChange={setActiveTab} className="mb-6">
+              <TabsList className="grid w-full grid-cols-5 bg-white shadow-lg h-auto p-1">
+                <TabsTrigger value="groups" className="text-xs md:text-sm py-2">
+                  <Users className="w-4 h-4 md:mr-1" />
+                  <span className="hidden md:inline">{language === 'fr' ? 'Groupes' : 'Groups'}</span>
+                </TabsTrigger>
+                <TabsTrigger value="forums" className="text-xs md:text-sm py-2">
+                  <MessageCircle className="w-4 h-4 md:mr-1" />
+                  <span className="hidden md:inline">{language === 'fr' ? 'Forums' : 'Forums'}</span>
+                </TabsTrigger>
+                <TabsTrigger value="messages" className="text-xs md:text-sm py-2">
+                  <Heart className="w-4 h-4 md:mr-1" />
+                  <span className="hidden md:inline">{language === 'fr' ? 'Messages' : 'Messages'}</span>
+                </TabsTrigger>
+                <TabsTrigger value="private" className="text-xs md:text-sm py-2">
+                  <Lock className="w-4 h-4 md:mr-1" />
+                  <span className="hidden md:inline">{language === 'fr' ? 'Privés' : 'Private'}</span>
+                </TabsTrigger>
+                <TabsTrigger value="settings" className="text-xs md:text-sm py-2">
+                  <Settings className="w-4 h-4 md:mr-1" />
+                  <span className="hidden md:inline">{language === 'fr' ? 'Paramètres' : 'Settings'}</span>
+                </TabsTrigger>
+              </TabsList>
+
+              {/* Forums Tab */}
+              <TabsContent value="forums" className="mt-6">
+                <ThematicForums language={language} />
+              </TabsContent>
+
+              {/* Direct Messages Tab */}
+              <TabsContent value="messages" className="mt-6">
+                <DirectMessaging language={language} user={user} />
+              </TabsContent>
+
+              {/* Private Groups Tab */}
+              <TabsContent value="private" className="mt-6">
+                <PrivateGroups 
+                  language={language} 
+                  user={user} 
+                  onSelectGroup={(group) => setSelectedPrivateGroup(group)}
+                />
+              </TabsContent>
+
+              {/* Privacy Settings Tab */}
+              <TabsContent value="settings" className="mt-6">
+                <div className="max-w-2xl mx-auto">
+                  <PrivacySettings language={language} user={user} />
+                </div>
+              </TabsContent>
+
+              {/* Support Groups Tab (existing content) */}
+              <TabsContent value="groups" className="mt-6">
 
             {/* Stats - Mobile optimized with skeleton */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-6 mb-6">
