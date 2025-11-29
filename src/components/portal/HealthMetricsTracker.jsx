@@ -1,4 +1,6 @@
 import React, { useState } from "react";
+import { Link } from "react-router-dom";
+import { createPageUrl } from "@/utils";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -154,15 +156,11 @@ export default function HealthMetricsTracker({ language, moodEntries }) {
         <CardContent className="p-8 text-center">
           <BarChart3 className="w-16 h-16 text-gray-300 mx-auto mb-4" />
           <p className="text-gray-400 mb-4">{t.noData}</p>
-          <Button 
-            className="bg-gradient-to-r from-pink-500 to-purple-500 text-white"
-            onClick={() => {
-              const url = window.location.origin + '/MoodJournal';
-              window.location.href = url;
-            }}
-          >
-            {t.startTracking}
-          </Button>
+          <Link to={createPageUrl("MoodJournal")}>
+            <Button className="bg-gradient-to-r from-pink-500 to-purple-500 text-white">
+              {t.startTracking}
+            </Button>
+          </Link>
         </CardContent>
       </Card>
     );
@@ -299,15 +297,16 @@ export default function HealthMetricsTracker({ language, moodEntries }) {
           </TabsContent>
         </Tabs>
 
-        <Button 
-          variant="outline" 
-          size="sm"
-          className="w-full mt-3 h-9 text-xs"
-          onClick={() => window.location.href = '/MoodAnalytics'}
-        >
-          Voir analyse complète
-          <ArrowRight className="w-3 h-3 ml-1" />
-        </Button>
+        <Link to={createPageUrl("MoodAnalytics")} className="block mt-3">
+          <Button 
+            variant="outline" 
+            size="sm"
+            className="w-full h-9 text-xs"
+          >
+            Voir analyse complète
+            <ArrowRight className="w-3 h-3 ml-1" />
+          </Button>
+        </Link>
       </CardContent>
     </Card>
   );
