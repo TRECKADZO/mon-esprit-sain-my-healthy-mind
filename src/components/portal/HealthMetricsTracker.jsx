@@ -156,7 +156,10 @@ export default function HealthMetricsTracker({ language, moodEntries }) {
           <p className="text-gray-400 mb-4">{t.noData}</p>
           <Button 
             className="bg-gradient-to-r from-pink-500 to-purple-500 text-white"
-            onClick={() => window.location.href = '/MoodJournal'}
+            onClick={() => {
+              const url = window.location.origin + '/MoodJournal';
+              window.location.href = url;
+            }}
           >
             {t.startTracking}
           </Button>
