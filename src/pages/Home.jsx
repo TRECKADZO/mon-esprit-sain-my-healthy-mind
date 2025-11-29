@@ -665,12 +665,17 @@ export default function Home() {
               </p>
             </div>
             <div>
-              <h4 className="font-bold mb-4">100% Gratuit</h4>
-              <p className="text-gray-400">
-                {language === "fr" 
-                  ? "Toutes nos fonctionnalités sont gratuites pour les utilisateurs et les spécialistes."
-                  : "All our features are free for users and specialists."}
-              </p>
+              <h4 className="font-bold mb-4">{language === "fr" ? "Nos offres" : "Our plans"}</h4>
+              <div className="space-y-2">
+                <p className="text-gray-400">
+                  {language === "fr" 
+                    ? "✨ Gratuit pour les patients"
+                    : "✨ Free for patients"}
+                </p>
+                <Link to={createPageUrl("Pricing")} className="block text-gray-400 hover:text-white">
+                  {language === "fr" ? "Voir les tarifs professionnels →" : "See professional pricing →"}
+                </Link>
+              </div>
             </div>
             <div>
               <h4 className="font-bold mb-4">Contact</h4>
