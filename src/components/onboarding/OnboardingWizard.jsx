@@ -385,30 +385,29 @@ export default function OnboardingWizard({ open, language = "fr", user }) {
 
       case 'country':
         return (
-          <div className="py-6">
-            <div className="text-center mb-6">
-              <div className="w-16 h-16 bg-gradient-to-br from-green-500 to-emerald-500 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                <Globe className="w-8 h-8 text-white" />
+          <div className="py-4">
+            <div className="text-center mb-4">
+              <div className="w-14 h-14 bg-gradient-to-br from-green-500 to-emerald-500 rounded-2xl flex items-center justify-center mx-auto mb-3">
+                <Globe className="w-7 h-7 text-white" />
               </div>
-              <h2 className="text-2xl font-bold text-gray-900 mb-2">{t.country.title}</h2>
-              <p className="text-gray-600">{t.country.subtitle}</p>
+              <h2 className="text-xl font-bold text-gray-900 mb-1">{t.country.title}</h2>
+              <p className="text-sm text-gray-600">{t.country.subtitle}</p>
             </div>
             
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 max-h-[300px] overflow-y-auto">
+            <div className="grid grid-cols-3 gap-2">
               {countries.map((c) => (
                 <motion.div
                   key={c.code}
-                  whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
                   onClick={() => setCountry(c.code)}
-                  className={`p-4 rounded-xl border-2 cursor-pointer text-center transition-all ${
+                  className={`p-3 rounded-xl border-2 cursor-pointer text-center transition-all active:scale-95 ${
                     country === c.code
-                      ? 'border-green-500 bg-green-50'
-                      : 'border-gray-200 hover:border-green-300'
+                      ? 'border-green-500 bg-green-50 shadow-md'
+                      : 'border-gray-200'
                   }`}
                 >
-                  <span className="text-3xl mb-2 block">{c.flag}</span>
-                  <span className="text-sm font-medium text-gray-900">{c.name}</span>
+                  <span className="text-2xl block mb-1">{c.flag}</span>
+                  <span className="text-[10px] font-medium text-gray-900 line-clamp-1">{c.name}</span>
                 </motion.div>
               ))}
             </div>
