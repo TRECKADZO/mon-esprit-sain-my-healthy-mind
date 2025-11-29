@@ -31,6 +31,7 @@ import PWASetup from './pages/PWASetup';
 import UserManagement from './pages/UserManagement';
 import AdminAnalytics from './pages/AdminAnalytics';
 import Certificates from './pages/Certificates';
+import Profile from './pages/Profile';
 import __Layout from './Layout.jsx';
 
 
@@ -68,6 +69,7 @@ export const PAGES = {
     "UserManagement": UserManagement,
     "AdminAnalytics": AdminAnalytics,
     "Certificates": Certificates,
+    "Profile": Profile,
 }
 
 export const pagesConfig = {
