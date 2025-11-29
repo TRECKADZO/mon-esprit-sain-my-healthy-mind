@@ -92,12 +92,8 @@ export default function Dashboard() {
 
   useEffect(() => {
     const checkOnboarding = async () => {
-      if (user) {
-        if (!user.profile_type) {
-          setShowProfileSelector(true);
-        } else if (!user.profile_completed) {
-          setShowProfileSetup(true);
-        }
+      if (user && (!user.profile_type || !user.onboarding_completed)) {
+        setShowOnboarding(true);
       }
     };
     checkOnboarding();
