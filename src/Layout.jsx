@@ -656,20 +656,21 @@ export default function Layout({ children, currentPageName }) {
                 <h1 className="text-sm font-bold text-gray-900 truncate">{t.appTitle}</h1>
               </div>
               <div className="flex items-center gap-1.5 flex-shrink-0">
-                {unreadCount > 0 && (
-                  <Badge className="bg-red-500 text-white h-5 px-1.5 flex items-center justify-center text-[10px]">
-                    {unreadCount > 99 ? '99+' : unreadCount}
-                  </Badge>
-                )}
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={toggleLanguage}
-                  className="h-7 w-7"
-                >
-                  <Globe className="w-3.5 h-3.5" />
-                </Button>
-              </div>
+                    {unreadCount > 0 && (
+                      <Badge className="bg-red-500 text-white h-5 px-1.5 flex items-center justify-center text-[10px]">
+                        {unreadCount > 99 ? '99+' : unreadCount}
+                      </Badge>
+                    )}
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={toggleLanguage}
+                      className="h-7 px-2 text-xs font-medium"
+                    >
+                      <Globe className="w-3.5 h-3.5 mr-1" />
+                      {language === "fr" ? "EN" : "FR"}
+                    </Button>
+                  </div>
             </div>
           </header>
 
