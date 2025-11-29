@@ -167,7 +167,23 @@ export default function PrivateGroups({ language = "fr", user, onSelectGroup }) 
           message: '',
           requested_at: new Date().toISOString()
         });
-        return base44.entities.PrivateGroup.update(groupId, { join_requests: requests });
+        await base44.entities.PrivateGroup.update(groupId, { join_requests: requests });
+        
+        // Notify creator and moderators
+        const recipients = [group.creator_email, ...(group.moderator_emails || [])];
+        for (const email of recipients) {
+          await base44.entities.PrivateGroupNotification.create({
+            recipient_email: email,
+            group_id: groupId,
+            group_name: group.name,
+            type: 'join_request',
+            message: language === 'fr'
+              ? `${user.full_name || 'Un utilisateur'} souhaite rejoindre votre groupe`
+              : `${user.full_name || 'A user'} wants to join your group`,
+            related_user_email: user.email,
+            related_user_name: user.full_name
+          });
+        }
       } else {
         // Direct join
         const members = group.member_emails || [];
@@ -177,6 +193,7 @@ export default function PrivateGroups({ language = "fr", user, onSelectGroup }) 
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['privateGroups'] });
+      queryClient.invalidateQueries({ queryKey: ['groupNotifications'] });
     },
   });
 
@@ -199,13 +216,29 @@ export default function PrivateGroups({ language = "fr", user, onSelectGroup }) 
         members.push(requestEmail);
       }
       
-      return base44.entities.PrivateGroup.update(groupId, { 
+      await base44.entities.PrivateGroup.update(groupId, { 
         join_requests: requests,
         member_emails: members
+      });
+
+      // Notify the requester
+      await base44.entities.PrivateGroupNotification.create({
+        recipient_email: requestEmail,
+        group_id: groupId,
+        group_name: group.name,
+        type: approve ? 'join_approved' : 'join_rejected',
+        message: approve
+          ? (language === 'fr' 
+              ? `Votre demande pour rejoindre "${group.name}" a été acceptée !`
+              : `Your request to join "${group.name}" has been approved!`)
+          : (language === 'fr'
+              ? `Votre demande pour rejoindre "${group.name}" a été refusée`
+              : `Your request to join "${group.name}" has been declined`)
       });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['privateGroups'] });
+      queryClient.invalidateQueries({ queryKey: ['groupNotifications'] });
     },
   });
 
