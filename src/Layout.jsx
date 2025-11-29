@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { createPageUrl } from "@/utils";
@@ -31,7 +30,8 @@ import {
   Bot,
   X,
   Brain,
-  Settings
+  Settings,
+  Database
 } from "lucide-react";
 import {
   Sidebar,
@@ -79,7 +79,8 @@ const translations = {
     communityHub: "Hub",
     agenda: "Agenda",
     practiceManagement: "Gestion",
-    profile: "Profil"
+    profile: "Profil",
+    adminAnalytics: "Admin"
   },
   en: {
     appTitle: "Healthy Mind",
@@ -108,7 +109,8 @@ const translations = {
     communityHub: "Hub",
     agenda: "Schedule",
     practiceManagement: "Manage",
-    profile: "Profile"
+    profile: "Profile",
+    adminAnalytics: "Admin"
   }
 };
 
@@ -191,6 +193,7 @@ export default function Layout({ children, currentPageName }) {
 
   const isPatient = user?.profile_type === 'patient';
   const isSpecialist = user?.profile_type === 'specialist';
+  const isAdmin = user?.role === 'admin';
 
   const navigationItems = [
     {
@@ -348,6 +351,14 @@ export default function Layout({ children, currentPageName }) {
       icon: Phone,
       show: true,
       showInMobile: true
+    },
+    {
+      title: t.adminAnalytics,
+      url: createPageUrl("AdminAnalytics"),
+      icon: Database,
+      show: isAdmin,
+      showInMobile: false,
+      badge: "ADMIN"
     }
   ].filter(item => item.show);
 
