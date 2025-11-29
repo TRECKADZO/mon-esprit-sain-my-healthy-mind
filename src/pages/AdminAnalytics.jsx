@@ -30,7 +30,7 @@ import { fr, enUS } from "date-fns/locale";
 const translations = {
   fr: {
     title: "Tableau de bord Admin",
-    subtitle: "Données anonymisées & agrégées",
+    subtitle: "Données anonymisées & agrégées pour recherche & partenaires",
     accessDenied: "Accès refusé",
     accessDeniedDesc: "Vous devez être administrateur pour accéder à cette page.",
     overview: "Vue d'ensemble",
@@ -38,6 +38,71 @@ const translations = {
     wellness: "Bien-être",
     engagement: "Engagement",
     geography: "Géographie",
+    research: "Recherche",
+    insurance: "Assurances",
+    epidemiology: "Épidémiologie",
+    
+    // Research metrics
+    researchData: "Données de recherche",
+    clinicalInsights: "Insights cliniques",
+    treatmentEfficacy: "Efficacité des traitements",
+    symptomProgression: "Progression des symptômes",
+    recoveryRates: "Taux de rémission",
+    avgRecoveryTime: "Temps moyen de rémission",
+    treatmentAdherence: "Adhérence au traitement",
+    sessionCompletion: "Taux de complétion des sessions",
+    
+    // Insurance metrics
+    insuranceMetrics: "Métriques Assurances",
+    riskStratification: "Stratification des risques",
+    claimsPrediction: "Prédiction des réclamations",
+    utilizationRates: "Taux d'utilisation",
+    costAnalysis: "Analyse des coûts",
+    preventionROI: "ROI de la prévention",
+    highRiskPatients: "Patients à haut risque",
+    lowRiskPatients: "Patients à faible risque",
+    moderateRiskPatients: "Patients à risque modéré",
+    avgSessionsPerPatient: "Sessions moy./patient",
+    earlyIntervention: "Taux d'intervention précoce",
+    
+    // Epidemiology
+    epidemiologyData: "Données épidémiologiques",
+    prevalenceRates: "Taux de prévalence",
+    incidenceRates: "Taux d'incidence",
+    demographicBreakdown: "Répartition démographique",
+    seasonalTrends: "Tendances saisonnières",
+    comorbidityAnalysis: "Analyse des comorbidités",
+    anxietyPrevalence: "Prévalence anxiété",
+    depressionPrevalence: "Prévalence dépression",
+    stressPrevalence: "Prévalence stress",
+    ageDistribution: "Distribution par âge",
+    genderDistribution: "Distribution par genre",
+    urbanVsRural: "Urbain vs Rural",
+    
+    // Trends
+    weeklyTrends: "Tendances hebdomadaires",
+    monthlyTrends: "Tendances mensuelles",
+    yearOverYear: "Année sur année",
+    peakUsageHours: "Heures de pic d'usage",
+    crisisInterventions: "Interventions de crise",
+    
+    // Cohort analysis
+    cohortAnalysis: "Analyse de cohorte",
+    newUserRetention: "Rétention nouveaux utilisateurs",
+    treatmentOutcomes: "Résultats des traitements",
+    responseToTreatment: "Réponse au traitement",
+    remissionRates: "Taux de rémission",
+    relapseRates: "Taux de rechute",
+    
+    // Data quality
+    dataQuality: "Qualité des données",
+    completenessScore: "Score de complétude",
+    consistencyScore: "Score de cohérence",
+    
+    // Export labels
+    exportResearch: "Données recherche",
+    exportInsurance: "Métriques assurances",
+    exportEpidemiology: "Épidémiologie",
     totalUsers: "Utilisateurs totaux",
     patients: "Patients",
     specialists: "Spécialistes",
@@ -92,6 +157,71 @@ const translations = {
     wellness: "Wellness",
     engagement: "Engagement",
     geography: "Geography",
+    research: "Research",
+    insurance: "Insurance",
+    epidemiology: "Epidemiology",
+    
+    // Research metrics
+    researchData: "Research Data",
+    clinicalInsights: "Clinical Insights",
+    treatmentEfficacy: "Treatment Efficacy",
+    symptomProgression: "Symptom Progression",
+    recoveryRates: "Recovery Rates",
+    avgRecoveryTime: "Avg Recovery Time",
+    treatmentAdherence: "Treatment Adherence",
+    sessionCompletion: "Session Completion Rate",
+    
+    // Insurance metrics
+    insuranceMetrics: "Insurance Metrics",
+    riskStratification: "Risk Stratification",
+    claimsPrediction: "Claims Prediction",
+    utilizationRates: "Utilization Rates",
+    costAnalysis: "Cost Analysis",
+    preventionROI: "Prevention ROI",
+    highRiskPatients: "High Risk Patients",
+    lowRiskPatients: "Low Risk Patients",
+    moderateRiskPatients: "Moderate Risk Patients",
+    avgSessionsPerPatient: "Avg Sessions/Patient",
+    earlyIntervention: "Early Intervention Rate",
+    
+    // Epidemiology
+    epidemiologyData: "Epidemiological Data",
+    prevalenceRates: "Prevalence Rates",
+    incidenceRates: "Incidence Rates",
+    demographicBreakdown: "Demographic Breakdown",
+    seasonalTrends: "Seasonal Trends",
+    comorbidityAnalysis: "Comorbidity Analysis",
+    anxietyPrevalence: "Anxiety Prevalence",
+    depressionPrevalence: "Depression Prevalence",
+    stressPrevalence: "Stress Prevalence",
+    ageDistribution: "Age Distribution",
+    genderDistribution: "Gender Distribution",
+    urbanVsRural: "Urban vs Rural",
+    
+    // Trends
+    weeklyTrends: "Weekly Trends",
+    monthlyTrends: "Monthly Trends",
+    yearOverYear: "Year over Year",
+    peakUsageHours: "Peak Usage Hours",
+    crisisInterventions: "Crisis Interventions",
+    
+    // Cohort analysis
+    cohortAnalysis: "Cohort Analysis",
+    newUserRetention: "New User Retention",
+    treatmentOutcomes: "Treatment Outcomes",
+    responseToTreatment: "Response to Treatment",
+    remissionRates: "Remission Rates",
+    relapseRates: "Relapse Rates",
+    
+    // Data quality
+    dataQuality: "Data Quality",
+    completenessScore: "Completeness Score",
+    consistencyScore: "Consistency Score",
+    
+    // Export labels
+    exportResearch: "Research Data",
+    exportInsurance: "Insurance Metrics",
+    exportEpidemiology: "Epidemiology",
     totalUsers: "Total Users",
     patients: "Patients",
     specialists: "Specialists",
@@ -487,6 +617,47 @@ export default function AdminAnalytics() {
         headers = ['Metric', 'Value'];
         filename = 'rapport_complet';
         break;
+
+      case 'research':
+        data = [
+          { metric: t.treatmentEfficacy, value: treatmentEfficacyRate + '%' },
+          { metric: t.sessionCompletion, value: sessionCompletionRate + '%' },
+          { metric: t.avgSessionsPerPatient, value: avgSessionsPerPatient },
+          { metric: t.cohortAnalysis, value: Object.keys(assessmentsByUser).length },
+          { metric: t.anxietyPrevalence, value: prevalenceData[0].percentage + '%' },
+          { metric: t.depressionPrevalence, value: prevalenceData[1].percentage + '%' },
+          { metric: t.stressPrevalence, value: prevalenceData[2].percentage + '%' },
+          { metric: t.comorbidityAnalysis, value: comorbidityRate + '%' },
+          { metric: t.crisisInterventions, value: crisisCount }
+        ];
+        headers = ['Metric', 'Value'];
+        filename = 'donnees_recherche';
+        break;
+
+      case 'insurance':
+        data = [
+          { metric: t.highRiskPatients, value: highRiskCount, percentage: allAssessments.length > 0 ? ((highRiskCount/allAssessments.length)*100).toFixed(1) + '%' : '0%' },
+          { metric: t.moderateRiskPatients, value: moderateRiskCount, percentage: allAssessments.length > 0 ? ((moderateRiskCount/allAssessments.length)*100).toFixed(1) + '%' : '0%' },
+          { metric: t.lowRiskPatients, value: lowRiskCount, percentage: allAssessments.length > 0 ? ((lowRiskCount/allAssessments.length)*100).toFixed(1) + '%' : '0%' },
+          { metric: t.earlyIntervention, value: earlyInterventionRate + '%' },
+          { metric: t.treatmentEfficacy, value: treatmentEfficacyRate + '%' },
+          { metric: t.sessionCompletion, value: sessionCompletionRate + '%' },
+          { metric: t.avgSessionsPerPatient, value: avgSessionsPerPatient },
+          { metric: t.crisisInterventions, value: crisisCount }
+        ];
+        headers = ['Metric', 'Value', 'Percentage'];
+        filename = 'metriques_assurance';
+        break;
+
+      case 'epidemiology':
+        data = [
+          ...prevalenceData.map(p => ({ condition: p.condition, count: p.value, prevalence: p.percentage + '%' })),
+          { condition: t.comorbidityAnalysis, count: comorbidityCount, prevalence: comorbidityRate + '%' },
+          { condition: t.crisisInterventions, count: crisisCount, prevalence: allAssessments.length > 0 ? ((crisisCount/allAssessments.length)*100).toFixed(1) + '%' : '0%' }
+        ];
+        headers = ['Condition', 'Count', 'Prevalence'];
+        filename = 'donnees_epidemiologiques';
+        break;
     }
 
     if (type === 'csv') {
@@ -584,6 +755,145 @@ export default function AdminAnalytics() {
     ? Math.round(allAssessments.reduce((sum, a) => sum + (100 - (a.total_score || 0)), 0) / allAssessments.length)
     : 0;
 
+  // ============ RESEARCH DATA ============
+  // Treatment efficacy - improvement over time
+  const assessmentsByUser = allAssessments.reduce((acc, a) => {
+    const user = a.created_by || 'anonymous';
+    if (!acc[user]) acc[user] = [];
+    acc[user].push(a);
+    return acc;
+  }, {});
+
+  const usersWithImprovement = Object.values(assessmentsByUser).filter(userAssessments => {
+    if (userAssessments.length < 2) return false;
+    const sorted = userAssessments.sort((a, b) => new Date(a.date) - new Date(b.date));
+    const first = sorted[0].total_score || 0;
+    const last = sorted[sorted.length - 1].total_score || 0;
+    return last < first; // Lower score = improvement
+  }).length;
+
+  const treatmentEfficacyRate = Object.keys(assessmentsByUser).length > 0
+    ? Math.round((usersWithImprovement / Object.keys(assessmentsByUser).length) * 100)
+    : 0;
+
+  // Session completion rate
+  const completedAppointments = allAppointments.filter(a => a.status === 'completed').length;
+  const sessionCompletionRate = allAppointments.length > 0
+    ? Math.round((completedAppointments / allAppointments.length) * 100)
+    : 0;
+
+  // Average sessions per patient
+  const appointmentsByPatient = allAppointments.reduce((acc, a) => {
+    const patient = a.patient_email || 'anonymous';
+    acc[patient] = (acc[patient] || 0) + 1;
+    return acc;
+  }, {});
+  const avgSessionsPerPatient = Object.keys(appointmentsByPatient).length > 0
+    ? (allAppointments.length / Object.keys(appointmentsByPatient).length).toFixed(1)
+    : 0;
+
+  // ============ INSURANCE METRICS ============
+  // Risk stratification based on severity levels
+  const highRiskCount = allAssessments.filter(a => 
+    a.severity_level === 'severe' || a.severity_level === 'moderately_severe'
+  ).length;
+  const moderateRiskCount = allAssessments.filter(a => a.severity_level === 'moderate').length;
+  const lowRiskCount = allAssessments.filter(a => 
+    a.severity_level === 'minimal' || a.severity_level === 'mild'
+  ).length;
+
+  const riskDistributionData = [
+    { name: t.highRiskPatients, value: highRiskCount, color: '#ef4444' },
+    { name: t.moderateRiskPatients, value: moderateRiskCount, color: '#f59e0b' },
+    { name: t.lowRiskPatients, value: lowRiskCount, color: '#10b981' }
+  ];
+
+  // Early intervention rate (users who started within mild phase)
+  const earlyInterventionCount = allAssessments.filter(a => {
+    const userAssessments = assessmentsByUser[a.created_by] || [];
+    if (userAssessments.length === 0) return false;
+    const firstAssessment = userAssessments.sort((x, y) => new Date(x.date) - new Date(y.date))[0];
+    return firstAssessment.severity_level === 'minimal' || firstAssessment.severity_level === 'mild';
+  }).length;
+  const earlyInterventionRate = allAssessments.length > 0
+    ? Math.round((earlyInterventionCount / allAssessments.length) * 100)
+    : 0;
+
+  // ============ EPIDEMIOLOGY DATA ============
+  // Prevalence by assessment type
+  const assessmentTypeDistribution = allAssessments.reduce((acc, a) => {
+    const type = a.assessment_type || 'unknown';
+    acc[type] = (acc[type] || 0) + 1;
+    return acc;
+  }, {});
+
+  const prevalenceData = [
+    { 
+      condition: t.anxietyPrevalence, 
+      value: assessmentTypeDistribution['GAD-7'] || 0,
+      percentage: allAssessments.length > 0 ? ((assessmentTypeDistribution['GAD-7'] || 0) / allAssessments.length * 100).toFixed(1) : 0
+    },
+    { 
+      condition: t.depressionPrevalence, 
+      value: assessmentTypeDistribution['PHQ-9'] || 0,
+      percentage: allAssessments.length > 0 ? ((assessmentTypeDistribution['PHQ-9'] || 0) / allAssessments.length * 100).toFixed(1) : 0
+    },
+    { 
+      condition: t.stressPrevalence, 
+      value: assessmentTypeDistribution['PSS'] || 0,
+      percentage: allAssessments.length > 0 ? ((assessmentTypeDistribution['PSS'] || 0) / allAssessments.length * 100).toFixed(1) : 0
+    }
+  ];
+
+  // Seasonal trends (mood entries by month)
+  const moodByMonth = allMoodEntries.reduce((acc, entry) => {
+    const month = entry.date?.slice(0, 7) || 'Unknown';
+    if (!acc[month]) acc[month] = { positive: 0, negative: 0, neutral: 0 };
+    const mood = entry.primary_mood;
+    if (['joyful', 'happy', 'calm'].includes(mood)) acc[month].positive++;
+    else if (['anxious', 'sad', 'stressed', 'angry'].includes(mood)) acc[month].negative++;
+    else acc[month].neutral++;
+    return acc;
+  }, {});
+
+  const seasonalTrendsData = Object.entries(moodByMonth)
+    .sort((a, b) => a[0].localeCompare(b[0]))
+    .slice(-12)
+    .map(([month, data]) => ({
+      month: format(new Date(month + '-01'), 'MMM yy', { locale }),
+      positive: data.positive,
+      negative: data.negative,
+      neutral: data.neutral
+    }));
+
+  // Peak usage hours
+  const usageByHour = allMoodEntries.reduce((acc, entry) => {
+    const hour = entry.created_date ? new Date(entry.created_date).getHours() : 12;
+    acc[hour] = (acc[hour] || 0) + 1;
+    return acc;
+  }, {});
+
+  const peakHoursData = Array.from({ length: 24 }, (_, i) => ({
+    hour: `${i}h`,
+    entries: usageByHour[i] || 0
+  }));
+
+  // Crisis interventions (severe assessments)
+  const crisisCount = allAssessments.filter(a => a.severity_level === 'severe').length;
+
+  // Comorbidity analysis (users with multiple assessment types)
+  const userAssessmentTypes = allAssessments.reduce((acc, a) => {
+    const user = a.created_by || 'anonymous';
+    if (!acc[user]) acc[user] = new Set();
+    acc[user].add(a.assessment_type);
+    return acc;
+  }, {});
+
+  const comorbidityCount = Object.values(userAssessmentTypes).filter(types => types.size > 1).length;
+  const comorbidityRate = Object.keys(userAssessmentTypes).length > 0
+    ? Math.round((comorbidityCount / Object.keys(userAssessmentTypes).length) * 100)
+    : 0;
+
   // Monthly user growth
   const monthlyGrowth = allUsers.reduce((acc, user) => {
     const month = user.created_date?.slice(0, 7) || 'Unknown';
@@ -678,6 +988,15 @@ export default function AdminAnalytics() {
                 <DropdownMenuItem onClick={() => handleExport('csv', 'appointments')}>
                   📅 {t.exportAppointments}
                 </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => handleExport('csv', 'research')}>
+                  🔬 {t.exportResearch}
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => handleExport('csv', 'insurance')}>
+                  🛡️ {t.exportInsurance}
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => handleExport('csv', 'epidemiology')}>
+                  🌍 {t.exportEpidemiology}
+                </DropdownMenuItem>
                 
                 <DropdownMenuSeparator />
                 
@@ -699,6 +1018,15 @@ export default function AdminAnalytics() {
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => handleExport('excel', 'appointments')}>
                   📅 {t.exportAppointments}
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => handleExport('excel', 'research')}>
+                  🔬 {t.exportResearch}
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => handleExport('excel', 'insurance')}>
+                  🛡️ {t.exportInsurance}
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => handleExport('excel', 'epidemiology')}>
+                  🌍 {t.exportEpidemiology}
                 </DropdownMenuItem>
                 
                 <DropdownMenuSeparator />
@@ -730,11 +1058,13 @@ export default function AdminAnalytics() {
         </Card>
 
         <Tabs defaultValue="overview" className="space-y-6">
-          <TabsList className="bg-white shadow-md p-1 rounded-xl">
+          <TabsList className="bg-white shadow-md p-1 rounded-xl flex-wrap">
             <TabsTrigger value="overview" className="rounded-lg">{t.overview}</TabsTrigger>
             <TabsTrigger value="users" className="rounded-lg">{t.users}</TabsTrigger>
             <TabsTrigger value="wellness" className="rounded-lg">{t.wellness}</TabsTrigger>
-            <TabsTrigger value="engagement" className="rounded-lg">{t.engagement}</TabsTrigger>
+            <TabsTrigger value="research" className="rounded-lg text-purple-600">{t.research}</TabsTrigger>
+            <TabsTrigger value="insurance" className="rounded-lg text-green-600">{t.insurance}</TabsTrigger>
+            <TabsTrigger value="epidemiology" className="rounded-lg text-blue-600">{t.epidemiology}</TabsTrigger>
             <TabsTrigger value="geography" className="rounded-lg">{t.geography}</TabsTrigger>
           </TabsList>
 
@@ -910,6 +1240,330 @@ export default function AdminAnalytics() {
                     <Line type="monotone" dataKey="appointments" stroke="#f97316" strokeWidth={2} dot={{ r: 4 }} />
                   </LineChart>
                 </ResponsiveContainer>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Research Tab - For Labs & Research Centers */}
+          <TabsContent value="research" className="space-y-6">
+            <Card className="border-none shadow-lg bg-gradient-to-r from-purple-50 to-indigo-50">
+              <CardContent className="p-4 flex items-center gap-4">
+                <div className="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center">
+                  <Brain className="w-5 h-5 text-purple-600" />
+                </div>
+                <div>
+                  <p className="font-medium text-purple-800">{t.researchData}</p>
+                  <p className="text-sm text-purple-600">{language === 'fr' ? 'Données pour laboratoires et centres de recherche' : 'Data for laboratories and research centers'}</p>
+                </div>
+              </CardContent>
+            </Card>
+
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              <StatCard icon={TrendingUp} title={t.treatmentEfficacy} value={`${treatmentEfficacyRate}%`} color="purple" />
+              <StatCard icon={CheckCircle} title={t.sessionCompletion} value={`${sessionCompletionRate}%`} color="green" />
+              <StatCard icon={Users} title={t.avgSessionsPerPatient} value={avgSessionsPerPatient} color="blue" />
+              <StatCard icon={Target} title={t.cohortAnalysis} value={Object.keys(assessmentsByUser).length} subtitle={language === 'fr' ? 'cohortes suivies' : 'tracked cohorts'} color="indigo" />
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <Card className="border-none shadow-lg">
+                <CardHeader>
+                  <CardTitle>{t.treatmentOutcomes}</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <ResponsiveContainer width="100%" height={300}>
+                    <PieChart>
+                      <Pie
+                        data={[
+                          { name: language === 'fr' ? 'Amélioration' : 'Improvement', value: usersWithImprovement, color: '#10b981' },
+                          { name: language === 'fr' ? 'Stable' : 'Stable', value: Math.max(0, Object.keys(assessmentsByUser).length - usersWithImprovement), color: '#6366f1' }
+                        ]}
+                        cx="50%"
+                        cy="50%"
+                        innerRadius={60}
+                        outerRadius={100}
+                        paddingAngle={5}
+                        dataKey="value"
+                      >
+                        <Cell fill="#10b981" />
+                        <Cell fill="#6366f1" />
+                      </Pie>
+                      <Tooltip />
+                      <Legend />
+                    </PieChart>
+                  </ResponsiveContainer>
+                </CardContent>
+              </Card>
+
+              <Card className="border-none shadow-lg">
+                <CardHeader>
+                  <CardTitle>{t.symptomProgression}</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <ResponsiveContainer width="100%" height={300}>
+                    <AreaChart data={seasonalTrendsData}>
+                      <CartesianGrid strokeDasharray="3 3" />
+                      <XAxis dataKey="month" />
+                      <YAxis />
+                      <Tooltip />
+                      <Legend />
+                      <Area type="monotone" dataKey="negative" stackId="1" stroke="#ef4444" fill="#fca5a5" name={language === 'fr' ? 'Négatif' : 'Negative'} />
+                      <Area type="monotone" dataKey="neutral" stackId="1" stroke="#9ca3af" fill="#d1d5db" name={language === 'fr' ? 'Neutre' : 'Neutral'} />
+                      <Area type="monotone" dataKey="positive" stackId="1" stroke="#10b981" fill="#6ee7b7" name={language === 'fr' ? 'Positif' : 'Positive'} />
+                    </AreaChart>
+                  </ResponsiveContainer>
+                </CardContent>
+              </Card>
+            </div>
+
+            <Card className="border-none shadow-lg">
+              <CardHeader>
+                <CardTitle>{t.clinicalInsights}</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                  <div className="p-4 bg-purple-50 rounded-xl text-center">
+                    <p className="text-2xl font-bold text-purple-700">{prevalenceData[0].percentage}%</p>
+                    <p className="text-sm text-purple-600">{t.anxietyPrevalence}</p>
+                  </div>
+                  <div className="p-4 bg-blue-50 rounded-xl text-center">
+                    <p className="text-2xl font-bold text-blue-700">{prevalenceData[1].percentage}%</p>
+                    <p className="text-sm text-blue-600">{t.depressionPrevalence}</p>
+                  </div>
+                  <div className="p-4 bg-orange-50 rounded-xl text-center">
+                    <p className="text-2xl font-bold text-orange-700">{prevalenceData[2].percentage}%</p>
+                    <p className="text-sm text-orange-600">{t.stressPrevalence}</p>
+                  </div>
+                  <div className="p-4 bg-red-50 rounded-xl text-center">
+                    <p className="text-2xl font-bold text-red-700">{comorbidityRate}%</p>
+                    <p className="text-sm text-red-600">{t.comorbidityAnalysis}</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Insurance Tab */}
+          <TabsContent value="insurance" className="space-y-6">
+            <Card className="border-none shadow-lg bg-gradient-to-r from-green-50 to-emerald-50">
+              <CardContent className="p-4 flex items-center gap-4">
+                <div className="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
+                  <Shield className="w-5 h-5 text-green-600" />
+                </div>
+                <div>
+                  <p className="font-medium text-green-800">{t.insuranceMetrics}</p>
+                  <p className="text-sm text-green-600">{language === 'fr' ? 'Données pour compagnies d\'assurance et mutuelles' : 'Data for insurance companies'}</p>
+                </div>
+              </CardContent>
+            </Card>
+
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              <StatCard icon={AlertTriangle} title={t.highRiskPatients} value={highRiskCount} color="red" />
+              <StatCard icon={Activity} title={t.moderateRiskPatients} value={moderateRiskCount} color="yellow" />
+              <StatCard icon={CheckCircle} title={t.lowRiskPatients} value={lowRiskCount} color="green" />
+              <StatCard icon={TrendingUp} title={t.earlyIntervention} value={`${earlyInterventionRate}%`} color="blue" />
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <Card className="border-none shadow-lg">
+                <CardHeader>
+                  <CardTitle>{t.riskStratification}</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <ResponsiveContainer width="100%" height={300}>
+                    <PieChart>
+                      <Pie
+                        data={riskDistributionData}
+                        cx="50%"
+                        cy="50%"
+                        innerRadius={60}
+                        outerRadius={100}
+                        paddingAngle={5}
+                        dataKey="value"
+                      >
+                        {riskDistributionData.map((entry, index) => (
+                          <Cell key={`cell-${index}`} fill={entry.color} />
+                        ))}
+                      </Pie>
+                      <Tooltip />
+                      <Legend />
+                    </PieChart>
+                  </ResponsiveContainer>
+                </CardContent>
+              </Card>
+
+              <Card className="border-none shadow-lg">
+                <CardHeader>
+                  <CardTitle>{t.utilizationRates}</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-4">
+                    <div className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                      <span>{t.avgSessionsPerPatient}</span>
+                      <span className="font-bold text-lg">{avgSessionsPerPatient}</span>
+                    </div>
+                    <div className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                      <span>{t.sessionCompletion}</span>
+                      <span className="font-bold text-lg">{sessionCompletionRate}%</span>
+                    </div>
+                    <div className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                      <span>{t.crisisInterventions}</span>
+                      <span className="font-bold text-lg text-red-600">{crisisCount}</span>
+                    </div>
+                    <div className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                      <span>{t.treatmentEfficacy}</span>
+                      <span className="font-bold text-lg text-green-600">{treatmentEfficacyRate}%</span>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+
+            <Card className="border-none shadow-lg">
+              <CardHeader>
+                <CardTitle>{t.preventionROI}</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div className="p-6 bg-gradient-to-br from-green-100 to-emerald-100 rounded-xl text-center">
+                    <p className="text-3xl font-bold text-green-700">{earlyInterventionRate}%</p>
+                    <p className="text-sm text-green-600 mt-2">{t.earlyIntervention}</p>
+                    <p className="text-xs text-green-500 mt-1">{language === 'fr' ? 'Réduction potentielle des coûts' : 'Potential cost reduction'}</p>
+                  </div>
+                  <div className="p-6 bg-gradient-to-br from-blue-100 to-indigo-100 rounded-xl text-center">
+                    <p className="text-3xl font-bold text-blue-700">{sessionCompletionRate}%</p>
+                    <p className="text-sm text-blue-600 mt-2">{t.treatmentAdherence}</p>
+                    <p className="text-xs text-blue-500 mt-1">{language === 'fr' ? 'Meilleurs résultats' : 'Better outcomes'}</p>
+                  </div>
+                  <div className="p-6 bg-gradient-to-br from-purple-100 to-pink-100 rounded-xl text-center">
+                    <p className="text-3xl font-bold text-purple-700">{treatmentEfficacyRate}%</p>
+                    <p className="text-sm text-purple-600 mt-2">{t.recoveryRates}</p>
+                    <p className="text-xs text-purple-500 mt-1">{language === 'fr' ? 'Amélioration mesurée' : 'Measured improvement'}</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Epidemiology Tab */}
+          <TabsContent value="epidemiology" className="space-y-6">
+            <Card className="border-none shadow-lg bg-gradient-to-r from-blue-50 to-cyan-50">
+              <CardContent className="p-4 flex items-center gap-4">
+                <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+                  <Globe className="w-5 h-5 text-blue-600" />
+                </div>
+                <div>
+                  <p className="font-medium text-blue-800">{t.epidemiologyData}</p>
+                  <p className="text-sm text-blue-600">{language === 'fr' ? 'Données pour études épidémiologiques et santé publique' : 'Data for epidemiological studies and public health'}</p>
+                </div>
+              </CardContent>
+            </Card>
+
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              <StatCard icon={Brain} title={t.anxietyPrevalence} value={`${prevalenceData[0].percentage}%`} color="purple" />
+              <StatCard icon={Heart} title={t.depressionPrevalence} value={`${prevalenceData[1].percentage}%`} color="blue" />
+              <StatCard icon={Activity} title={t.stressPrevalence} value={`${prevalenceData[2].percentage}%`} color="orange" />
+              <StatCard icon={Users} title={t.comorbidityAnalysis} value={`${comorbidityRate}%`} color="red" />
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <Card className="border-none shadow-lg">
+                <CardHeader>
+                  <CardTitle>{t.seasonalTrends}</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <ResponsiveContainer width="100%" height={300}>
+                    <LineChart data={seasonalTrendsData}>
+                      <CartesianGrid strokeDasharray="3 3" />
+                      <XAxis dataKey="month" />
+                      <YAxis />
+                      <Tooltip />
+                      <Legend />
+                      <Line type="monotone" dataKey="positive" stroke="#10b981" strokeWidth={2} name={language === 'fr' ? 'Humeur positive' : 'Positive mood'} />
+                      <Line type="monotone" dataKey="negative" stroke="#ef4444" strokeWidth={2} name={language === 'fr' ? 'Humeur négative' : 'Negative mood'} />
+                      <Line type="monotone" dataKey="neutral" stroke="#9ca3af" strokeWidth={2} name={language === 'fr' ? 'Neutre' : 'Neutral'} />
+                    </LineChart>
+                  </ResponsiveContainer>
+                </CardContent>
+              </Card>
+
+              <Card className="border-none shadow-lg">
+                <CardHeader>
+                  <CardTitle>{t.peakUsageHours}</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <ResponsiveContainer width="100%" height={300}>
+                    <BarChart data={peakHoursData}>
+                      <CartesianGrid strokeDasharray="3 3" />
+                      <XAxis dataKey="hour" />
+                      <YAxis />
+                      <Tooltip />
+                      <Bar dataKey="entries" fill="#6366f1" radius={[4, 4, 0, 0]} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </CardContent>
+              </Card>
+            </div>
+
+            <Card className="border-none shadow-lg">
+              <CardHeader>
+                <CardTitle>{t.prevalenceRates}</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <ResponsiveContainer width="100%" height={300}>
+                  <BarChart data={prevalenceData} layout="vertical">
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis type="number" />
+                    <YAxis dataKey="condition" type="category" width={150} />
+                    <Tooltip />
+                    <Bar dataKey="value" radius={[0, 4, 4, 0]}>
+                      <Cell fill="#8b5cf6" />
+                      <Cell fill="#3b82f6" />
+                      <Cell fill="#f97316" />
+                    </Bar>
+                  </BarChart>
+                </ResponsiveContainer>
+              </CardContent>
+            </Card>
+
+            <Card className="border-none shadow-lg">
+              <CardHeader>
+                <CardTitle>{t.demographicBreakdown}</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div>
+                    <h4 className="font-medium mb-4">{t.topCountries}</h4>
+                    <div className="space-y-2">
+                      {countryChartData.slice(0, 5).map((country, idx) => (
+                        <div key={idx} className="flex items-center justify-between p-2 bg-gray-50 rounded-lg">
+                          <span>{country.name}</span>
+                          <div className="flex items-center gap-2">
+                            <div className="w-24 h-2 bg-gray-200 rounded-full overflow-hidden">
+                              <div 
+                                className="h-full bg-indigo-500 rounded-full"
+                                style={{ width: `${(country.value / allUsers.length) * 100}%` }}
+                              />
+                            </div>
+                            <span className="text-sm font-medium w-12 text-right">{country.value}</span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                  <div>
+                    <h4 className="font-medium mb-4">{t.crisisInterventions}</h4>
+                    <div className="p-6 bg-red-50 rounded-xl">
+                      <div className="text-center">
+                        <p className="text-4xl font-bold text-red-600">{crisisCount}</p>
+                        <p className="text-sm text-red-500 mt-2">{language === 'fr' ? 'Cas sévères identifiés' : 'Severe cases identified'}</p>
+                        <p className="text-xs text-red-400 mt-1">
+                          {allAssessments.length > 0 ? ((crisisCount / allAssessments.length) * 100).toFixed(1) : 0}% {language === 'fr' ? 'du total' : 'of total'}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
               </CardContent>
             </Card>
           </TabsContent>
