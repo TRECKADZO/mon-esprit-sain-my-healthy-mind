@@ -215,15 +215,9 @@ export default function CommunityHub() {
         throw new Error("User not authenticated");
       }
       
-      // Vérification avec filter API - plus fiable
-      const existingMemberships = await base44.entities.GroupMembership.filter({
-        group_id: groupId,
-        user_email: user.email
-      });
-      
-      if (existingMemberships && existingMemberships.length > 0) {
-        // Déjà membre - rafraîchir les données locales
-        await refetchMemberships();
+      // Vérification locale d'abord
+      const alreadyMemberLocal = memberships.some(m => m.group_id === groupId);
+      if (alreadyMemberLocal) {
         throw new Error("already_member");
       }
       
@@ -243,14 +237,9 @@ export default function CommunityHub() {
         status: 'active'
       });
 
-      // Recalculer le nombre réel de membres actifs du groupe
-      const allGroupMemberships = await base44.entities.GroupMembership.filter({
-        group_id: groupId,
-        status: 'active'
-      });
-      
+      // Mettre à jour le compteur du groupe
       await base44.entities.SupportGroup.update(groupId, {
-        member_count: allGroupMemberships.length
+        member_count: (group.member_count || 0) + 1
       });
       
       return membership;
