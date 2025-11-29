@@ -39,8 +39,7 @@ const translations = {
 export default function Dashboard() {
   const [language, setLanguage] = useState("fr");
   const [user, setUser] = useState(null);
-  const [showProfileSelector, setShowProfileSelector] = useState(false);
-  const [showProfileSetup, setShowProfileSetup] = useState(false);
+  const [showOnboarding, setShowOnboarding] = useState(false);
   const t = translations[language];
 
   const { data: settings, isLoading: loadingSettings } = useQuery({
