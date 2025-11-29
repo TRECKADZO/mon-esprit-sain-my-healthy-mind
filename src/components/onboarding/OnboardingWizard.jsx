@@ -1,0 +1,658 @@
+import React, { useState, useEffect } from "react";
+import { base44 } from "@/api/base44Client";
+import { useMutation } from "@tanstack/react-query";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Checkbox } from "@/components/ui/checkbox";
+import { motion, AnimatePresence } from "framer-motion";
+import {
+  Users,
+  Stethoscope,
+  Heart,
+  Brain,
+  Moon,
+  MessageCircle,
+  Sparkles,
+  Target,
+  ClipboardCheck,
+  ArrowRight,
+  ArrowLeft,
+  CheckCircle,
+  Globe,
+  Bell,
+  Zap,
+  BookOpen,
+  Calendar,
+  Shield
+} from "lucide-react";
+
+const translations = {
+  fr: {
+    steps: {
+      welcome: "Bienvenue",
+      profile: "Votre profil",
+      country: "Localisation",
+      interests: "Vos intérêts",
+      features: "Découverte",
+      notifications: "Notifications",
+      ready: "Prêt !"
+    },
+    welcome: {
+      title: "Bienvenue sur Mon Esprit Sain ! 🎉",
+      subtitle: "Votre compagnon pour un bien-être mental équilibré",
+      description: "Nous allons personnaliser votre expérience en quelques étapes simples.",
+      start: "Commencer"
+    },
+    profile: {
+      title: "Qui êtes-vous ?",
+      subtitle: "Choisissez le profil qui vous correspond",
+      patient: {
+        title: "Patient",
+        description: "Je cherche du soutien pour mon bien-être mental",
+        features: ["Journal d'humeur", "Auto-évaluations", "Ressources", "Communauté"]
+      },
+      specialist: {
+        title: "Professionnel",
+        description: "Je suis un professionnel de la santé mentale",
+        features: ["Gestion patients", "Consultations", "Calendrier", "Rapports"]
+      }
+    },
+    country: {
+      title: "Où êtes-vous situé ?",
+      subtitle: "Pour vous proposer des ressources locales",
+      placeholder: "Sélectionnez votre pays"
+    },
+    interests: {
+      title: "Qu'est-ce qui vous intéresse ?",
+      subtitle: "Sélectionnez les domaines pour personnaliser votre contenu",
+      options: [
+        { id: "anxiety", label: "Anxiété", icon: Brain },
+        { id: "depression", label: "Dépression", icon: Heart },
+        { id: "stress", label: "Stress", icon: Zap },
+        { id: "sleep", label: "Sommeil", icon: Moon },
+        { id: "relationships", label: "Relations", icon: Users },
+        { id: "selfCare", label: "Bien-être", icon: Sparkles }
+      ]
+    },
+    features: {
+      title: "Découvrez les fonctionnalités",
+      subtitle: "Voici ce que vous pouvez faire avec l'application",
+      items: [
+        { icon: Heart, title: "Journal d'humeur", description: "Suivez vos émotions quotidiennes" },
+        { icon: ClipboardCheck, title: "Auto-évaluations", description: "Tests validés scientifiquement" },
+        { icon: MessageCircle, title: "Consultations", description: "Connectez-vous avec des spécialistes" },
+        { icon: Target, title: "Objectifs", description: "Définissez et atteignez vos buts" },
+        { icon: BookOpen, title: "Ressources", description: "Articles et exercices personnalisés" },
+        { icon: Users, title: "Communauté", description: "Groupes de soutien bienveillants" }
+      ]
+    },
+    notifications: {
+      title: "Restez connecté",
+      subtitle: "Configurez vos préférences de notifications",
+      dailyReminder: "Rappel quotidien pour le journal d'humeur",
+      weeklyTips: "Conseils de bien-être hebdomadaires",
+      appointmentReminders: "Rappels de rendez-vous"
+    },
+    ready: {
+      title: "Vous êtes prêt ! 🚀",
+      subtitle: "Votre profil est configuré",
+      description: "Commencez votre parcours vers un meilleur bien-être mental.",
+      cta: "Accéder au tableau de bord"
+    },
+    navigation: {
+      next: "Suivant",
+      prev: "Précédent",
+      skip: "Passer",
+      finish: "Terminer"
+    }
+  },
+  en: {
+    steps: {
+      welcome: "Welcome",
+      profile: "Your profile",
+      country: "Location",
+      interests: "Interests",
+      features: "Discovery",
+      notifications: "Notifications",
+      ready: "Ready!"
+    },
+    welcome: {
+      title: "Welcome to My Healthy Mind! 🎉",
+      subtitle: "Your companion for balanced mental wellness",
+      description: "We'll personalize your experience in a few simple steps.",
+      start: "Get Started"
+    },
+    profile: {
+      title: "Who are you?",
+      subtitle: "Choose the profile that fits you",
+      patient: {
+        title: "Patient",
+        description: "I'm looking for support for my mental wellbeing",
+        features: ["Mood journal", "Self-assessments", "Resources", "Community"]
+      },
+      specialist: {
+        title: "Professional",
+        description: "I'm a mental health professional",
+        features: ["Patient management", "Consultations", "Calendar", "Reports"]
+      }
+    },
+    country: {
+      title: "Where are you located?",
+      subtitle: "To offer you local resources",
+      placeholder: "Select your country"
+    },
+    interests: {
+      title: "What interests you?",
+      subtitle: "Select areas to personalize your content",
+      options: [
+        { id: "anxiety", label: "Anxiety", icon: Brain },
+        { id: "depression", label: "Depression", icon: Heart },
+        { id: "stress", label: "Stress", icon: Zap },
+        { id: "sleep", label: "Sleep", icon: Moon },
+        { id: "relationships", label: "Relationships", icon: Users },
+        { id: "selfCare", label: "Wellness", icon: Sparkles }
+      ]
+    },
+    features: {
+      title: "Discover the features",
+      subtitle: "Here's what you can do with the app",
+      items: [
+        { icon: Heart, title: "Mood Journal", description: "Track your daily emotions" },
+        { icon: ClipboardCheck, title: "Self-assessments", description: "Scientifically validated tests" },
+        { icon: MessageCircle, title: "Consultations", description: "Connect with specialists" },
+        { icon: Target, title: "Goals", description: "Set and achieve your objectives" },
+        { icon: BookOpen, title: "Resources", description: "Personalized articles and exercises" },
+        { icon: Users, title: "Community", description: "Supportive peer groups" }
+      ]
+    },
+    notifications: {
+      title: "Stay connected",
+      subtitle: "Configure your notification preferences",
+      dailyReminder: "Daily mood journal reminder",
+      weeklyTips: "Weekly wellness tips",
+      appointmentReminders: "Appointment reminders"
+    },
+    ready: {
+      title: "You're ready! 🚀",
+      subtitle: "Your profile is set up",
+      description: "Start your journey toward better mental wellness.",
+      cta: "Go to dashboard"
+    },
+    navigation: {
+      next: "Next",
+      prev: "Previous",
+      skip: "Skip",
+      finish: "Finish"
+    }
+  }
+};
+
+const countries = [
+  { code: "CI", name: "Côte d'Ivoire", flag: "🇨🇮" },
+  { code: "SN", name: "Sénégal", flag: "🇸🇳" },
+  { code: "CM", name: "Cameroun", flag: "🇨🇲" },
+  { code: "BJ", name: "Bénin", flag: "🇧🇯" },
+  { code: "BF", name: "Burkina Faso", flag: "🇧🇫" },
+  { code: "ML", name: "Mali", flag: "🇲🇱" },
+  { code: "GN", name: "Guinée", flag: "🇬🇳" },
+  { code: "TG", name: "Togo", flag: "🇹🇬" },
+  { code: "NE", name: "Niger", flag: "🇳🇪" },
+  { code: "GA", name: "Gabon", flag: "🇬🇦" },
+  { code: "CG", name: "Congo", flag: "🇨🇬" },
+  { code: "CD", name: "RD Congo", flag: "🇨🇩" },
+  { code: "FR", name: "France", flag: "🇫🇷" },
+  { code: "CA", name: "Canada", flag: "🇨🇦" },
+  { code: "BE", name: "Belgique", flag: "🇧🇪" },
+  { code: "CH", name: "Suisse", flag: "🇨🇭" }
+];
+
+export default function OnboardingWizard({ open, language = "fr", user }) {
+  const [currentStep, setCurrentStep] = useState(0);
+  const [profileType, setProfileType] = useState(null);
+  const [country, setCountry] = useState("");
+  const [interests, setInterests] = useState([]);
+  const [notifications, setNotifications] = useState({
+    dailyReminder: true,
+    weeklyTips: true,
+    appointmentReminders: true
+  });
+  const [isProcessing, setIsProcessing] = useState(false);
+  
+  const t = translations[language];
+  
+  // Define steps based on profile type
+  const getSteps = () => {
+    if (profileType === 'specialist') {
+      return ['welcome', 'profile', 'country', 'features', 'ready'];
+    }
+    return ['welcome', 'profile', 'country', 'interests', 'features', 'notifications', 'ready'];
+  };
+  
+  const steps = getSteps();
+  const currentStepName = steps[currentStep];
+  const totalSteps = steps.length;
+  const progress = ((currentStep + 1) / totalSteps) * 100;
+
+  const completeMutation = useMutation({
+    mutationFn: async () => {
+      // Update user profile
+      await base44.auth.updateMe({
+        profile_type: profileType,
+        country: country,
+        interests: interests,
+        profile_completed: true,
+        onboarding_completed: true
+      });
+
+      // Create or update user settings
+      const settings = await base44.entities.UserSettings.list();
+      const settingsData = {
+        language: language,
+        mood_reminders: notifications.dailyReminder,
+        wellness_tips: notifications.weeklyTips,
+        assessment_reminders: notifications.appointmentReminders,
+        emergency_contact_country: country,
+        onboarding_completed: true
+      };
+
+      if (settings.length === 0) {
+        await base44.entities.UserSettings.create(settingsData);
+      } else {
+        await base44.entities.UserSettings.update(settings[0].id, settingsData);
+      }
+
+      // Create user progress for gamification
+      const progress = await base44.entities.UserProgress.list();
+      if (progress.length === 0) {
+        await base44.entities.UserProgress.create({
+          total_points: 50, // Welcome bonus
+          level: 1,
+          badges: [{
+            id: 'welcome',
+            name: language === 'fr' ? 'Bienvenue' : 'Welcome',
+            description: language === 'fr' ? 'A rejoint la communauté' : 'Joined the community',
+            icon: '🎉',
+            earned_date: new Date().toISOString()
+          }],
+          current_streak: 0,
+          longest_streak: 0
+        });
+      }
+    },
+    onSuccess: () => {
+      window.location.href = '/Dashboard';
+    },
+  });
+
+  const handleNext = () => {
+    if (currentStep < totalSteps - 1) {
+      setCurrentStep(currentStep + 1);
+    }
+  };
+
+  const handlePrev = () => {
+    if (currentStep > 0) {
+      setCurrentStep(currentStep - 1);
+    }
+  };
+
+  const handleFinish = () => {
+    setIsProcessing(true);
+    completeMutation.mutate();
+  };
+
+  const toggleInterest = (id) => {
+    setInterests(prev =>
+      prev.includes(id) ? prev.filter(i => i !== id) : [...prev, id]
+    );
+  };
+
+  const canProceed = () => {
+    switch (currentStepName) {
+      case 'profile':
+        return !!profileType;
+      case 'country':
+        return !!country;
+      default:
+        return true;
+    }
+  };
+
+  const renderStepContent = () => {
+    switch (currentStepName) {
+      case 'welcome':
+        return (
+          <div className="text-center py-8">
+            <motion.div
+              initial={{ scale: 0 }}
+              animate={{ scale: 1 }}
+              transition={{ type: "spring", duration: 0.6 }}
+              className="w-24 h-24 bg-gradient-to-br from-blue-500 to-purple-600 rounded-3xl flex items-center justify-center mx-auto mb-6 shadow-2xl"
+            >
+              <Heart className="w-12 h-12 text-white" />
+            </motion.div>
+            <h2 className="text-3xl font-bold text-gray-900 mb-3">{t.welcome.title}</h2>
+            <p className="text-xl text-gray-600 mb-4">{t.welcome.subtitle}</p>
+            <p className="text-gray-500">{t.welcome.description}</p>
+          </div>
+        );
+
+      case 'profile':
+        return (
+          <div className="py-6">
+            <h2 className="text-2xl font-bold text-gray-900 mb-2 text-center">{t.profile.title}</h2>
+            <p className="text-gray-600 mb-6 text-center">{t.profile.subtitle}</p>
+            
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {[
+                { type: 'patient', icon: Users, gradient: 'from-blue-500 to-cyan-500', data: t.profile.patient },
+                { type: 'specialist', icon: Stethoscope, gradient: 'from-purple-500 to-pink-500', data: t.profile.specialist }
+              ].map((profile) => (
+                <motion.div
+                  key={profile.type}
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
+                  onClick={() => setProfileType(profile.type)}
+                  className={`p-6 rounded-2xl border-2 cursor-pointer transition-all ${
+                    profileType === profile.type
+                      ? 'border-blue-500 bg-blue-50 shadow-lg'
+                      : 'border-gray-200 hover:border-blue-300 bg-white'
+                  }`}
+                >
+                  <div className={`w-16 h-16 bg-gradient-to-br ${profile.gradient} rounded-2xl flex items-center justify-center mb-4 shadow-lg`}>
+                    <profile.icon className="w-8 h-8 text-white" />
+                  </div>
+                  <h3 className="text-xl font-bold text-gray-900 mb-2">{profile.data.title}</h3>
+                  <p className="text-gray-600 text-sm mb-4">{profile.data.description}</p>
+                  <div className="space-y-2">
+                    {profile.data.features.map((feature, idx) => (
+                      <div key={idx} className="flex items-center gap-2 text-sm text-gray-700">
+                        <CheckCircle className="w-4 h-4 text-green-500" />
+                        {feature}
+                      </div>
+                    ))}
+                  </div>
+                  {profileType === profile.type && (
+                    <div className="mt-4 flex items-center justify-center gap-2 text-blue-600 font-medium">
+                      <CheckCircle className="w-5 h-5" />
+                      Sélectionné
+                    </div>
+                  )}
+                </motion.div>
+              ))}
+            </div>
+          </div>
+        );
+
+      case 'country':
+        return (
+          <div className="py-6">
+            <div className="text-center mb-6">
+              <div className="w-16 h-16 bg-gradient-to-br from-green-500 to-emerald-500 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                <Globe className="w-8 h-8 text-white" />
+              </div>
+              <h2 className="text-2xl font-bold text-gray-900 mb-2">{t.country.title}</h2>
+              <p className="text-gray-600">{t.country.subtitle}</p>
+            </div>
+            
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 max-h-[300px] overflow-y-auto">
+              {countries.map((c) => (
+                <motion.div
+                  key={c.code}
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  onClick={() => setCountry(c.code)}
+                  className={`p-4 rounded-xl border-2 cursor-pointer text-center transition-all ${
+                    country === c.code
+                      ? 'border-green-500 bg-green-50'
+                      : 'border-gray-200 hover:border-green-300'
+                  }`}
+                >
+                  <span className="text-3xl mb-2 block">{c.flag}</span>
+                  <span className="text-sm font-medium text-gray-900">{c.name}</span>
+                </motion.div>
+              ))}
+            </div>
+          </div>
+        );
+
+      case 'interests':
+        const interestOptions = t.interests.options;
+        return (
+          <div className="py-6">
+            <div className="text-center mb-6">
+              <div className="w-16 h-16 bg-gradient-to-br from-purple-500 to-pink-500 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                <Sparkles className="w-8 h-8 text-white" />
+              </div>
+              <h2 className="text-2xl font-bold text-gray-900 mb-2">{t.interests.title}</h2>
+              <p className="text-gray-600">{t.interests.subtitle}</p>
+            </div>
+            
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+              {interestOptions.map((option) => {
+                const Icon = option.icon;
+                const isSelected = interests.includes(option.id);
+                return (
+                  <motion.div
+                    key={option.id}
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
+                    onClick={() => toggleInterest(option.id)}
+                    className={`p-4 rounded-xl border-2 cursor-pointer text-center transition-all ${
+                      isSelected
+                        ? 'border-purple-500 bg-purple-50'
+                        : 'border-gray-200 hover:border-purple-300'
+                    }`}
+                  >
+                    <Icon className={`w-8 h-8 mx-auto mb-2 ${isSelected ? 'text-purple-600' : 'text-gray-500'}`} />
+                    <span className={`font-medium ${isSelected ? 'text-purple-900' : 'text-gray-700'}`}>
+                      {option.label}
+                    </span>
+                    {isSelected && (
+                      <CheckCircle className="w-5 h-5 text-purple-600 mx-auto mt-2" />
+                    )}
+                  </motion.div>
+                );
+              })}
+            </div>
+          </div>
+        );
+
+      case 'features':
+        return (
+          <div className="py-6">
+            <div className="text-center mb-6">
+              <div className="w-16 h-16 bg-gradient-to-br from-orange-500 to-red-500 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                <Zap className="w-8 h-8 text-white" />
+              </div>
+              <h2 className="text-2xl font-bold text-gray-900 mb-2">{t.features.title}</h2>
+              <p className="text-gray-600">{t.features.subtitle}</p>
+            </div>
+            
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+              {t.features.items.map((item, index) => {
+                const Icon = item.icon;
+                return (
+                  <motion.div
+                    key={index}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: index * 0.1 }}
+                    className="p-4 bg-gradient-to-br from-gray-50 to-white rounded-xl border border-gray-100 text-center"
+                  >
+                    <div className="w-12 h-12 bg-gradient-to-br from-blue-100 to-purple-100 rounded-xl flex items-center justify-center mx-auto mb-3">
+                      <Icon className="w-6 h-6 text-blue-600" />
+                    </div>
+                    <h4 className="font-bold text-gray-900 mb-1 text-sm">{item.title}</h4>
+                    <p className="text-xs text-gray-600">{item.description}</p>
+                  </motion.div>
+                );
+              })}
+            </div>
+          </div>
+        );
+
+      case 'notifications':
+        return (
+          <div className="py-6">
+            <div className="text-center mb-6">
+              <div className="w-16 h-16 bg-gradient-to-br from-yellow-500 to-orange-500 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                <Bell className="w-8 h-8 text-white" />
+              </div>
+              <h2 className="text-2xl font-bold text-gray-900 mb-2">{t.notifications.title}</h2>
+              <p className="text-gray-600">{t.notifications.subtitle}</p>
+            </div>
+            
+            <div className="space-y-4 max-w-md mx-auto">
+              {[
+                { key: 'dailyReminder', label: t.notifications.dailyReminder, icon: Heart },
+                { key: 'weeklyTips', label: t.notifications.weeklyTips, icon: Sparkles },
+                { key: 'appointmentReminders', label: t.notifications.appointmentReminders, icon: Calendar }
+              ].map((item) => {
+                const Icon = item.icon;
+                return (
+                  <div
+                    key={item.key}
+                    className="flex items-center gap-4 p-4 bg-gray-50 rounded-xl cursor-pointer hover:bg-gray-100 transition-colors"
+                    onClick={() => setNotifications(prev => ({ ...prev, [item.key]: !prev[item.key] }))}
+                  >
+                    <Icon className="w-6 h-6 text-gray-500" />
+                    <span className="flex-1 font-medium text-gray-900">{item.label}</span>
+                    <Checkbox
+                      checked={notifications[item.key]}
+                      onCheckedChange={(checked) => setNotifications(prev => ({ ...prev, [item.key]: checked }))}
+                    />
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        );
+
+      case 'ready':
+        return (
+          <div className="text-center py-8">
+            <motion.div
+              initial={{ scale: 0, rotate: -180 }}
+              animate={{ scale: 1, rotate: 0 }}
+              transition={{ type: "spring", duration: 0.8 }}
+              className="w-24 h-24 bg-gradient-to-br from-green-500 to-emerald-500 rounded-full flex items-center justify-center mx-auto mb-6 shadow-2xl"
+            >
+              <CheckCircle className="w-12 h-12 text-white" />
+            </motion.div>
+            <h2 className="text-3xl font-bold text-gray-900 mb-3">{t.ready.title}</h2>
+            <p className="text-xl text-gray-600 mb-2">{t.ready.subtitle}</p>
+            <p className="text-gray-500 mb-6">{t.ready.description}</p>
+            
+            <div className="flex items-center justify-center gap-4 p-4 bg-blue-50 rounded-xl max-w-sm mx-auto">
+              <div className="w-12 h-12 bg-blue-500 rounded-full flex items-center justify-center">
+                <span className="text-white font-bold text-lg">+50</span>
+              </div>
+              <div className="text-left">
+                <p className="font-bold text-blue-900">Points de bienvenue</p>
+                <p className="text-sm text-blue-700">Badge "Bienvenue" débloqué ! 🎉</p>
+              </div>
+            </div>
+          </div>
+        );
+
+      default:
+        return null;
+    }
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={() => {}}>
+      <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto p-0">
+        {/* Progress bar */}
+        <div className="h-2 bg-gray-100">
+          <motion.div
+            className="h-full bg-gradient-to-r from-blue-500 to-purple-500"
+            initial={{ width: 0 }}
+            animate={{ width: `${progress}%` }}
+            transition={{ duration: 0.3 }}
+          />
+        </div>
+
+        {/* Step indicators */}
+        <div className="flex justify-center gap-2 py-4 border-b">
+          {steps.map((step, index) => (
+            <div
+              key={step}
+              className={`flex items-center ${index < steps.length - 1 ? 'gap-2' : ''}`}
+            >
+              <div
+                className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-all ${
+                  index < currentStep
+                    ? 'bg-green-500 text-white'
+                    : index === currentStep
+                    ? 'bg-blue-500 text-white'
+                    : 'bg-gray-200 text-gray-500'
+                }`}
+              >
+                {index < currentStep ? <CheckCircle className="w-4 h-4" /> : index + 1}
+              </div>
+              {index < steps.length - 1 && (
+                <div className={`w-8 h-0.5 ${index < currentStep ? 'bg-green-500' : 'bg-gray-200'}`} />
+              )}
+            </div>
+          ))}
+        </div>
+
+        {/* Content */}
+        <div className="px-6 pb-6">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={currentStepName}
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -20 }}
+              transition={{ duration: 0.3 }}
+            >
+              {renderStepContent()}
+            </motion.div>
+          </AnimatePresence>
+
+          {/* Navigation */}
+          <div className="flex justify-between items-center pt-6 border-t mt-6">
+            <Button
+              variant="outline"
+              onClick={handlePrev}
+              disabled={currentStep === 0}
+              className="min-w-[120px]"
+            >
+              <ArrowLeft className="w-4 h-4 mr-2" />
+              {t.navigation.prev}
+            </Button>
+
+            <span className="text-sm text-gray-500">
+              {currentStep + 1} / {totalSteps}
+            </span>
+
+            {currentStepName === 'ready' ? (
+              <Button
+                onClick={handleFinish}
+                disabled={isProcessing}
+                className="min-w-[120px] bg-gradient-to-r from-green-500 to-emerald-500 hover:opacity-90 text-white"
+              >
+                {isProcessing ? '...' : t.ready.cta}
+              </Button>
+            ) : (
+              <Button
+                onClick={handleNext}
+                disabled={!canProceed()}
+                className="min-w-[120px] bg-gradient-to-r from-blue-500 to-purple-500 hover:opacity-90 text-white"
+              >
+                {t.navigation.next}
+                <ArrowRight className="w-4 h-4 ml-2" />
+              </Button>
+            )}
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
