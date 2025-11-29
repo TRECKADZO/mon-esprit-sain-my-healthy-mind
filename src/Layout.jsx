@@ -348,12 +348,12 @@ export default function Layout({ children, currentPageName }) {
       showInMobile: false
     },
     {
-        title: t.communityHub,
-        url: createPageUrl("CommunityHub"),
-        icon: Users,
-        show: true,
-        showInMobile: true
-      },
+      title: t.communityHub,
+      url: createPageUrl("CommunityHub"),
+      icon: Users,
+      show: true,
+      showInMobile: true
+    },
       {
         title: t.profile,
         url: createPageUrl("Profile"),
