@@ -655,21 +655,25 @@ export default function Layout({ children, currentPageName }) {
                 </div>
                 <h1 className="text-sm font-bold text-gray-900 truncate">{t.appTitle}</h1>
               </div>
-              <div className="flex items-center gap-1.5 flex-shrink-0">
+              <div className="flex items-center gap-2 flex-shrink-0">
                     {unreadCount > 0 && (
                       <Badge className="bg-red-500 text-white h-5 px-1.5 flex items-center justify-center text-[10px]">
                         {unreadCount > 99 ? '99+' : unreadCount}
                       </Badge>
                     )}
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={toggleLanguage}
-                      className="h-7 px-2 text-xs font-medium"
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        toggleLanguage();
+                      }}
+                      className="flex items-center gap-1 h-8 px-3 bg-blue-50 hover:bg-blue-100 active:bg-blue-200 text-blue-700 rounded-full text-xs font-semibold transition-colors"
+                      style={{ WebkitTapHighlightColor: 'transparent', touchAction: 'manipulation' }}
                     >
-                      <Globe className="w-3.5 h-3.5 mr-1" />
-                      {language === "fr" ? "EN" : "FR"}
-                    </Button>
+                      <Globe className="w-4 h-4" />
+                      <span>{language === "fr" ? "EN" : "FR"}</span>
+                    </button>
                   </div>
             </div>
           </header>
