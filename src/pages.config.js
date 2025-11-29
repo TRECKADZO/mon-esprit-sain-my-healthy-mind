@@ -29,6 +29,7 @@ import Agenda from './pages/Agenda';
 import PracticeManagement from './pages/PracticeManagement';
 import PWASetup from './pages/PWASetup';
 import UserManagement from './pages/UserManagement';
+import AdminAnalytics from './pages/AdminAnalytics';
 import __Layout from './Layout.jsx';
 
 
@@ -64,6 +65,7 @@ export const PAGES = {
     "PracticeManagement": PracticeManagement,
     "PWASetup": PWASetup,
     "UserManagement": UserManagement,
+    "AdminAnalytics": AdminAnalytics,
 }
 
 export const pagesConfig = {
