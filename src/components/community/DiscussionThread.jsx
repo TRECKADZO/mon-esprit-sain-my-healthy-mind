@@ -222,36 +222,54 @@ export default function DiscussionThread({
 
   const processVoiceMessage = async (audioBlob) => {
     setIsTranscribing(true);
+    const duration = recordingTime;
+    
     try {
-      // Upload audio file
-      const { file_url } = await base44.integrations.Core.UploadFile({ file: audioBlob });
+      // Convert blob to File for upload
+      const audioFile = new File([audioBlob], `voice_${Date.now()}.webm`, { type: 'audio/webm' });
       
-      // Transcribe using LLM
-      const transcriptionResult = await base44.integrations.Core.InvokeLLM({
-        prompt: `Transcris ce message vocal en texte. Retourne uniquement la transcription, sans commentaires.`,
-        file_urls: [file_url],
-        response_json_schema: {
-          type: "object",
-          properties: {
-            transcription: { type: "string", description: "La transcription du message vocal" }
-          },
-          required: ["transcription"]
-        }
-      });
+      // Upload audio file
+      const uploadResult = await base44.integrations.Core.UploadFile({ file: audioFile });
+      const file_url = uploadResult?.file_url;
+      
+      if (!file_url) {
+        throw new Error("Upload failed");
+      }
 
-      const transcription = transcriptionResult.transcription || "";
+      // Try to transcribe, but don't fail if transcription doesn't work
+      let transcription = language === 'fr' ? "Message vocal" : "Voice message";
+      
+      try {
+        const transcriptionResult = await base44.integrations.Core.InvokeLLM({
+          prompt: `Transcris ce message vocal en texte. Si tu ne peux pas transcrire, retourne "Message vocal". Retourne uniquement la transcription.`,
+          file_urls: [file_url],
+          response_json_schema: {
+            type: "object",
+            properties: {
+              transcription: { type: "string", description: "La transcription du message vocal" }
+            },
+            required: ["transcription"]
+          }
+        });
+        
+        if (transcriptionResult?.transcription) {
+          transcription = transcriptionResult.transcription;
+        }
+      } catch (transcribeError) {
+        console.warn("Transcription failed, using default:", transcribeError);
+      }
       
       // Send voice message with transcription
-      sendMessageMutation.mutate({
+      await sendMessageMutation.mutateAsync({
         content: transcription,
         audioUrl: file_url,
-        audioDuration: recordingTime,
+        audioDuration: duration,
         replyToId: replyingTo?.id
       });
 
     } catch (error) {
       console.error("Error processing voice message:", error);
-      alert(language === 'fr' ? "Erreur lors du traitement du message vocal" : "Error processing voice message");
+      alert(language === 'fr' ? "Erreur lors de l'envoi du message vocal. Veuillez réessayer." : "Error sending voice message. Please try again.");
     } finally {
       setIsTranscribing(false);
       setRecordingTime(0);
