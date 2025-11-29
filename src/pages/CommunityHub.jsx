@@ -712,6 +712,8 @@ export default function CommunityHub() {
                 </CardContent>
               </Card>
             </ScaleIn>
+              </TabsContent>
+            </Tabs>
           </div>
         </PullToRefresh>
       </div>
