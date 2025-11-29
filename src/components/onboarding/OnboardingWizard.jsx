@@ -497,35 +497,41 @@ export default function OnboardingWizard({ open, language = "fr", user }) {
 
       case 'notifications':
         return (
-          <div className="py-6">
-            <div className="text-center mb-6">
-              <div className="w-16 h-16 bg-gradient-to-br from-yellow-500 to-orange-500 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                <Bell className="w-8 h-8 text-white" />
+          <div className="py-4">
+            <div className="text-center mb-4">
+              <div className="w-14 h-14 bg-gradient-to-br from-yellow-500 to-orange-500 rounded-2xl flex items-center justify-center mx-auto mb-3">
+                <Bell className="w-7 h-7 text-white" />
               </div>
-              <h2 className="text-2xl font-bold text-gray-900 mb-2">{t.notifications.title}</h2>
-              <p className="text-gray-600">{t.notifications.subtitle}</p>
+              <h2 className="text-xl font-bold text-gray-900 mb-1">{t.notifications.title}</h2>
+              <p className="text-sm text-gray-600">{t.notifications.subtitle}</p>
             </div>
             
-            <div className="space-y-4 max-w-md mx-auto">
+            <div className="space-y-2">
               {[
                 { key: 'dailyReminder', label: t.notifications.dailyReminder, icon: Heart },
                 { key: 'weeklyTips', label: t.notifications.weeklyTips, icon: Sparkles },
                 { key: 'appointmentReminders', label: t.notifications.appointmentReminders, icon: Calendar }
               ].map((item) => {
                 const Icon = item.icon;
+                const isEnabled = notifications[item.key];
                 return (
-                  <div
+                  <motion.div
                     key={item.key}
-                    className="flex items-center gap-4 p-4 bg-gray-50 rounded-xl cursor-pointer hover:bg-gray-100 transition-colors"
+                    whileTap={{ scale: 0.98 }}
+                    className={`flex items-center gap-3 p-4 rounded-xl cursor-pointer transition-all active:scale-98 ${
+                      isEnabled ? 'bg-yellow-50 border-2 border-yellow-400' : 'bg-gray-50 border-2 border-transparent'
+                    }`}
                     onClick={() => setNotifications(prev => ({ ...prev, [item.key]: !prev[item.key] }))}
                   >
-                    <Icon className="w-6 h-6 text-gray-500" />
-                    <span className="flex-1 font-medium text-gray-900">{item.label}</span>
+                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${isEnabled ? 'bg-yellow-100' : 'bg-gray-200'}`}>
+                      <Icon className={`w-5 h-5 ${isEnabled ? 'text-yellow-600' : 'text-gray-500'}`} />
+                    </div>
+                    <span className={`flex-1 font-medium text-sm ${isEnabled ? 'text-gray-900' : 'text-gray-600'}`}>{item.label}</span>
                     <Checkbox
-                      checked={notifications[item.key]}
+                      checked={isEnabled}
                       onCheckedChange={(checked) => setNotifications(prev => ({ ...prev, [item.key]: checked }))}
                     />
-                  </div>
+                  </motion.div>
                 );
               })}
             </div>
