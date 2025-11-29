@@ -359,7 +359,7 @@ export default function Layout({ children, currentPageName }) {
         url: createPageUrl("Profile"),
         icon: User,
         show: true,
-        showInMobile: false
+        showInMobile: true
       },
     {
       title: t.emergency,
