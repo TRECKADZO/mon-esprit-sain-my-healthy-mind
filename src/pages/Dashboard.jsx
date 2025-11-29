@@ -123,16 +123,8 @@ export default function Dashboard() {
     return Math.round(avg);
   };
 
-  if (showProfileSelector && user) {
-    return <ProfileTypeSelector open={showProfileSelector} language={language} />;
-  }
-
-  if (showProfileSetup && user) {
-    if (user.profile_type === "patient") {
-      return <PatientProfileSetup open={showProfileSetup} language={language} />;
-    } else if (user.profile_type === "specialist") {
-      return <SpecialistProfileSetup open={showProfileSetup} language={language} country={user.country} />;
-    }
+  if (showOnboarding && user) {
+    return <OnboardingWizard open={showOnboarding} language={language} user={user} />;
   }
 
   const todayMood = getTodayMood();
