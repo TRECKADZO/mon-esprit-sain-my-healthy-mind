@@ -459,6 +459,24 @@ export default function DiscussionThread({
 
       {/* Input Area */}
       <div className="border-t bg-white p-3">
+        {/* Recording Indicator */}
+        {(isRecording || isTranscribing) && (
+          <div className="flex items-center justify-center gap-3 mb-3 py-2 bg-red-50 rounded-xl">
+            {isRecording ? (
+              <>
+                <div className="w-3 h-3 bg-red-500 rounded-full animate-pulse" />
+                <span className="text-red-600 font-medium">{t.recording}</span>
+                <span className="text-red-600 font-mono">{formatRecordingTime(recordingTime)}</span>
+              </>
+            ) : (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin text-blue-500" />
+                <span className="text-blue-600">{language === 'fr' ? 'Transcription en cours...' : 'Transcribing...'}</span>
+              </>
+            )}
+          </div>
+        )}
+
         <form onSubmit={handleSend} className="flex items-end gap-2">
           <div className="flex-1 relative">
             <Textarea
@@ -469,13 +487,31 @@ export default function DiscussionThread({
               placeholder={t.writeMessage}
               className="min-h-[44px] max-h-[120px] resize-none pr-10 rounded-2xl border-gray-200"
               rows={1}
-              disabled={sendMessageMutation.isPending}
+              disabled={sendMessageMutation.isPending || isRecording || isTranscribing}
             />
           </div>
           
+          {/* Voice Recording Button */}
+          <Button
+            type="button"
+            onClick={isRecording ? stopRecording : startRecording}
+            disabled={sendMessageMutation.isPending || isTranscribing}
+            className={`h-11 w-11 rounded-full p-0 flex-shrink-0 ${
+              isRecording 
+                ? 'bg-red-500 hover:bg-red-600 animate-pulse' 
+                : 'bg-gray-100 hover:bg-gray-200 text-gray-600'
+            }`}
+          >
+            {isRecording ? (
+              <MicOff className="w-5 h-5 text-white" />
+            ) : (
+              <Mic className="w-5 h-5" />
+            )}
+          </Button>
+          
           <Button
             type="submit"
-            disabled={!newMessage.trim() || sendMessageMutation.isPending}
+            disabled={!newMessage.trim() || sendMessageMutation.isPending || isRecording || isTranscribing}
             className="h-11 w-11 rounded-full bg-gradient-to-r from-blue-500 to-purple-500 text-white p-0 flex-shrink-0"
           >
             {sendMessageMutation.isPending ? (
