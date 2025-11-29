@@ -584,133 +584,133 @@ export default function CommunityHub() {
                     </Card>
                   </ScaleIn>
                 </>
-              )}
-            </div>
-
-            {/* Search & Filters - Mobile optimized */}
-            <Card className="border-none shadow-md mb-6 overflow-hidden">
-              <CardContent className="p-3 md:p-6">
-                <div className="flex flex-col gap-3">
-                  <div className="relative">
-                    <Search className="absolute left-2 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
-                    <Input
-                      type="text"
-                      placeholder={t.search}
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      className="pl-8 h-10 text-sm"
-                    />
-                  </div>
-                  <div className="flex gap-1.5 overflow-x-auto pb-2 -mx-3 px-3 no-scrollbar">
-                    <Button
-                      variant={selectedFilter === "all" ? "default" : "outline"}
-                      onClick={() => setSelectedFilter("all")}
-                      size="sm"
-                      className="h-8 text-xs px-3 whitespace-nowrap flex-shrink-0 active:scale-95"
-                    >
-                      {t.all}
-                    </Button>
-                    <Button
-                      variant={selectedFilter === "myGroups" ? "default" : "outline"}
-                      onClick={() => setSelectedFilter("myGroups")}
-                      size="sm"
-                      className="h-8 text-xs px-3 whitespace-nowrap flex-shrink-0 active:scale-95"
-                    >
-                      {t.myGroups}
-                    </Button>
-                    <Button
-                      variant={selectedFilter === "suggested" ? "default" : "outline"}
-                      onClick={() => setSelectedFilter("suggested")}
-                      size="sm"
-                      className="h-8 text-xs px-3 whitespace-nowrap flex-shrink-0 active:scale-95"
-                    >
-                      <Star className="w-3 h-3 mr-1" />
-                      <span className="hidden md:inline">{t.suggested}</span>
-                      <span className="md:hidden">Suggérés</span>
-                    </Button>
-                    <Button
-                      variant={selectedFilter === "popular" ? "default" : "outline"}
-                      onClick={() => setSelectedFilter("popular")}
-                      size="sm"
-                      className="h-8 text-xs px-3 whitespace-nowrap flex-shrink-0 active:scale-95"
-                    >
-                      <TrendingUp className="w-3 h-3 mr-1" />
-                      <span className="hidden md:inline">{t.popular}</span>
-                      <span className="md:hidden">Populaires</span>
-                    </Button>
-                  </div>
+                )}
                 </div>
-              </CardContent>
-            </Card>
 
-            {/* Groups Grid - With skeleton and animations */}
-            {loadingGroups || loadingMemberships ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
-                <SkeletonGroup />
-                <SkeletonGroup />
-                <SkeletonGroup />
-                <SkeletonGroup />
-                <SkeletonGroup />
-                <SkeletonGroup />
-              </div>
-            ) : filteredGroups.length > 0 ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
-                {filteredGroups.map((group, index) => (
-                  <ListItemTransition key={group.id} index={index} delay={0.05}>
-                    <GroupCard group={group} />
-                  </ListItemTransition>
-                ))}
-              </div>
-            ) : (
-              <ScaleIn>
-                <Card className="border-none shadow-lg overflow-hidden">
-                  <CardContent className="p-8 md:p-12 text-center empty-state">
-                    <Users className="w-12 h-12 md:w-16 md:h-16 text-gray-300 mx-auto mb-3 md:mb-4" />
-                    <p className="text-gray-400 text-sm md:text-lg mb-4">{t.noGroups}</p>
-                    <Button
-                      onClick={() => {
-                        setSelectedFilter("all");
-                        setSearchQuery("");
-                      }}
-                      className="bg-gradient-to-r from-blue-500 to-purple-500 text-white h-10 md:h-auto text-xs md:text-base active:scale-95"
-                    >
-                      {t.exploreGroups}
-                    </Button>
+                {/* Search & Filters - Mobile optimized */}
+                <Card className="border-none shadow-md mb-6 overflow-hidden">
+                  <CardContent className="p-3 md:p-6">
+                    <div className="flex flex-col gap-3">
+                      <div className="relative">
+                        <Search className="absolute left-2 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+                        <Input
+                          type="text"
+                          placeholder={t.search}
+                          value={searchQuery}
+                          onChange={(e) => setSearchQuery(e.target.value)}
+                          className="pl-8 h-10 text-sm"
+                        />
+                      </div>
+                      <div className="flex gap-1.5 overflow-x-auto pb-2 -mx-3 px-3 no-scrollbar">
+                        <Button
+                          variant={selectedFilter === "all" ? "default" : "outline"}
+                          onClick={() => setSelectedFilter("all")}
+                          size="sm"
+                          className="h-8 text-xs px-3 whitespace-nowrap flex-shrink-0 active:scale-95"
+                        >
+                          {t.all}
+                        </Button>
+                        <Button
+                          variant={selectedFilter === "myGroups" ? "default" : "outline"}
+                          onClick={() => setSelectedFilter("myGroups")}
+                          size="sm"
+                          className="h-8 text-xs px-3 whitespace-nowrap flex-shrink-0 active:scale-95"
+                        >
+                          {t.myGroups}
+                        </Button>
+                        <Button
+                          variant={selectedFilter === "suggested" ? "default" : "outline"}
+                          onClick={() => setSelectedFilter("suggested")}
+                          size="sm"
+                          className="h-8 text-xs px-3 whitespace-nowrap flex-shrink-0 active:scale-95"
+                        >
+                          <Star className="w-3 h-3 mr-1" />
+                          <span className="hidden md:inline">{t.suggested}</span>
+                          <span className="md:hidden">Suggérés</span>
+                        </Button>
+                        <Button
+                          variant={selectedFilter === "popular" ? "default" : "outline"}
+                          onClick={() => setSelectedFilter("popular")}
+                          size="sm"
+                          className="h-8 text-xs px-3 whitespace-nowrap flex-shrink-0 active:scale-95"
+                        >
+                          <TrendingUp className="w-3 h-3 mr-1" />
+                          <span className="hidden md:inline">{t.popular}</span>
+                          <span className="md:hidden">Populaires</span>
+                        </Button>
+                      </div>
+                    </div>
                   </CardContent>
                 </Card>
-              </ScaleIn>
-            )}
 
-            {/* Benefits Section - Mobile optimized */}
-            <ScaleIn delay={0.5}>
-              <Card className="border-none shadow-lg mt-8 md:mt-12 bg-gradient-to-r from-blue-500 to-purple-500 text-white overflow-hidden">
-                <CardContent className="p-6 md:p-12">
-                  <h2 className="text-xl md:text-3xl font-bold mb-4 md:mb-6 text-center">{t.benefits.title}</h2>
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
-                    <div className="text-center">
-                      <Users className="w-8 h-8 md:w-12 h-12 mx-auto mb-2 md:mb-3" />
-                      <h3 className="font-bold text-xs md:text-base mb-1 md:mb-2">{t.benefits.community}</h3>
-                      <p className="text-[10px] md:text-sm text-white/80 line-clamp-2">Connexions authentiques</p>
-                    </div>
-                    <div className="text-center">
-                      <Heart className="w-8 h-8 md:w-12 h-12 mx-auto mb-2 md:mb-3" />
-                      <h3 className="font-bold text-xs md:text-base mb-1 md:mb-2">{t.benefits.support}</h3>
-                      <p className="text-[10px] md:text-sm text-white/80 line-clamp-2">Entraide 24/7</p>
-                    </div>
-                    <div className="text-center">
-                      <Shield className="w-8 h-8 md:w-12 h-12 mx-auto mb-2 md:mb-3" />
-                      <h3 className="font-bold text-xs md:text-base mb-1 md:mb-2">{t.benefits.resources}</h3>
-                      <p className="text-[10px] md:text-sm text-white/80 line-clamp-2">Outils partagés</p>
-                    </div>
-                    <div className="text-center">
-                      <Calendar className="w-8 h-8 md:w-12 h-12 mx-auto mb-2 md:mb-3" />
-                      <h3 className="font-bold text-xs md:text-base mb-1 md:mb-2">{t.benefits.meetings}</h3>
-                      <p className="text-[10px] md:text-sm text-white/80 line-clamp-2">Événements virtuels</p>
-                    </div>
+                {/* Groups Grid - With skeleton and animations */}
+                {loadingGroups || loadingMemberships ? (
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
+                    <SkeletonGroup />
+                    <SkeletonGroup />
+                    <SkeletonGroup />
+                    <SkeletonGroup />
+                    <SkeletonGroup />
+                    <SkeletonGroup />
                   </div>
-                </CardContent>
-              </Card>
-            </ScaleIn>
+                ) : filteredGroups.length > 0 ? (
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
+                    {filteredGroups.map((group, index) => (
+                      <ListItemTransition key={group.id} index={index} delay={0.05}>
+                        <GroupCard group={group} />
+                      </ListItemTransition>
+                    ))}
+                  </div>
+                ) : (
+                  <ScaleIn>
+                    <Card className="border-none shadow-lg overflow-hidden">
+                      <CardContent className="p-8 md:p-12 text-center empty-state">
+                        <Users className="w-12 h-12 md:w-16 md:h-16 text-gray-300 mx-auto mb-3 md:mb-4" />
+                        <p className="text-gray-400 text-sm md:text-lg mb-4">{t.noGroups}</p>
+                        <Button
+                          onClick={() => {
+                            setSelectedFilter("all");
+                            setSearchQuery("");
+                          }}
+                          className="bg-gradient-to-r from-blue-500 to-purple-500 text-white h-10 md:h-auto text-xs md:text-base active:scale-95"
+                        >
+                          {t.exploreGroups}
+                        </Button>
+                      </CardContent>
+                    </Card>
+                  </ScaleIn>
+                )}
+
+                {/* Benefits Section - Mobile optimized */}
+                <ScaleIn delay={0.5}>
+                  <Card className="border-none shadow-lg mt-8 md:mt-12 bg-gradient-to-r from-blue-500 to-purple-500 text-white overflow-hidden">
+                    <CardContent className="p-6 md:p-12">
+                      <h2 className="text-xl md:text-3xl font-bold mb-4 md:mb-6 text-center">{t.benefits.title}</h2>
+                      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
+                        <div className="text-center">
+                          <Users className="w-8 h-8 md:w-12 h-12 mx-auto mb-2 md:mb-3" />
+                          <h3 className="font-bold text-xs md:text-base mb-1 md:mb-2">{t.benefits.community}</h3>
+                          <p className="text-[10px] md:text-sm text-white/80 line-clamp-2">Connexions authentiques</p>
+                        </div>
+                        <div className="text-center">
+                          <Heart className="w-8 h-8 md:w-12 h-12 mx-auto mb-2 md:mb-3" />
+                          <h3 className="font-bold text-xs md:text-base mb-1 md:mb-2">{t.benefits.support}</h3>
+                          <p className="text-[10px] md:text-sm text-white/80 line-clamp-2">Entraide 24/7</p>
+                        </div>
+                        <div className="text-center">
+                          <Shield className="w-8 h-8 md:w-12 h-12 mx-auto mb-2 md:mb-3" />
+                          <h3 className="font-bold text-xs md:text-base mb-1 md:mb-2">{t.benefits.resources}</h3>
+                          <p className="text-[10px] md:text-sm text-white/80 line-clamp-2">Outils partagés</p>
+                        </div>
+                        <div className="text-center">
+                          <Calendar className="w-8 h-8 md:w-12 h-12 mx-auto mb-2 md:mb-3" />
+                          <h3 className="font-bold text-xs md:text-base mb-1 md:mb-2">{t.benefits.meetings}</h3>
+                          <p className="text-[10px] md:text-sm text-white/80 line-clamp-2">Événements virtuels</p>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </ScaleIn>
               </TabsContent>
             </Tabs>
           </div>
