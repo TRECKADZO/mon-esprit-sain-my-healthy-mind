@@ -1,11 +1,8 @@
-
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { 
@@ -13,28 +10,19 @@ import {
   MessageCircle, 
   Calendar, 
   BookOpen, 
-  Send,
   ArrowLeft,
   Shield,
   Clock,
-  MapPin,
   Video,
   Heart,
-  Plus,
   Star,
-  TrendingUp,
-  BarChart3,
-  Settings,
-  UserPlus,
-  Mic // Added Mic icon
+  UserPlus
 } from "lucide-react";
 import { motion } from "framer-motion";
 import { format } from "date-fns";
 import { fr, enUS } from "date-fns/locale";
 import { createPageUrl } from "@/utils";
-import VoiceMessageRecorder from "../components/community/VoiceMessageRecorder"; // Changed import
-import VoiceMessagePlayer from "../components/community/VoiceMessagePlayer";   // Changed import
-import { analyzeContent, getContentStatus } from "../components/community/ContentAnalyzer";
+import DiscussionThread from "../components/community/DiscussionThread";
 
 const translations = {
   fr: {
@@ -92,7 +80,6 @@ const translations = {
 export default function SupportGroupDetail() {
   const [language, setLanguage] = useState("fr");
   const [user, setUser] = useState(null);
-  const [newMessage, setNewMessage] = useState("");
   const [groupId, setGroupId] = useState(null);
   const queryClient = useQueryClient();
   const t = translations[language];
@@ -199,52 +186,7 @@ export default function SupportGroupDetail() {
     },
   });
 
-  const sendMessageMutation = useMutation({
-    mutationFn: async ({ content, audioUrl = null, audioDuration = 0 }) => {
-      const analysis = await analyzeContent(content, language, 'group_message');
-      const status = getContentStatus(analysis);
 
-      await base44.entities.GroupMessage.create({
-        group_id: groupId,
-        sender_email: user.email,
-        sender_display_name: membership?.display_name || `Membre${Math.floor(Math.random() * 10000)}`,
-        content,
-        audio_url: audioUrl,
-        audio_duration: audioDuration,
-        audio_transcription: audioUrl ? content : null, // Added audio_transcription
-        has_audio: !!audioUrl,
-        message_type: audioUrl ? 'voice' : 'text', // Added message_type
-        status,
-        ai_analysis: analysis
-      });
-
-      if (membership) {
-        await base44.entities.GroupMembership.update(membership.id, {
-          last_activity: new Date().toISOString()
-        });
-      }
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['groupMessages'] });
-      setNewMessage("");
-    },
-  });
-
-  // Removed uploadAudioMutation as VoiceMessageRecorder handles upload
-
-  const handleSendTextMessage = (e) => {
-    e.preventDefault();
-    if (!newMessage.trim()) return;
-    sendMessageMutation.mutate({ content: newMessage });
-  };
-
-  const handleSendVoiceMessage = async (transcription, audioUrl, duration) => {
-    sendMessageMutation.mutate({
-      content: transcription || "[Message vocal]", // Use transcription for content, or a placeholder
-      audioUrl,
-      audioDuration: duration
-    });
-  };
 
   if (!group) {
     return (
@@ -381,102 +323,15 @@ export default function SupportGroupDetail() {
 
               {/* Discussions Tab */}
               <TabsContent value="discussions">
-                <Card className="border-none shadow-xl">
-                  <CardContent className="p-6">
-                    {isMember ? (
-                      <>
-                        <div className="mb-6 space-y-4">
-                          <form onSubmit={handleSendTextMessage}> {/* Changed onSubmit handler */}
-                            <div className="flex gap-3">
-                              <Textarea
-                                value={newMessage}
-                                onChange={(e) => setNewMessage(e.target.value)}
-                                placeholder={t.writeMessage}
-                                className="flex-1 min-h-[80px]"
-                                disabled={sendMessageMutation.isPending}
-                              />
-                              <Button 
-                                type="submit"
-                                disabled={!newMessage.trim() || sendMessageMutation.isPending}
-                                className="bg-gradient-to-r from-blue-500 to-purple-500 text-white self-end"
-                              >
-                                <Send className="w-5 h-5" />
-                              </Button>
-                            </div>
-                          </form>
-                          
-                          <VoiceMessageRecorder // Changed component
-                            onSend={handleSendVoiceMessage} // Changed onSend handler
-                            language={language}
-                            disabled={sendMessageMutation.isPending}
-                          />
-                        </div>
-
-                        <div className="space-y-4">
-                          {messages.map((message, idx) => (
-                            <motion.div
-                              key={message.id}
-                              initial={{ opacity: 0, y: 10 }}
-                              animate={{ opacity: 1, y: 0 }}
-                              transition={{ delay: idx * 0.05 }}
-                              className="p-4 bg-gray-50 rounded-xl"
-                            >
-                              <div className="flex items-start justify-between mb-2">
-                                <div className="flex items-center gap-2">
-                                  <div className="w-8 h-8 bg-gradient-to-br from-blue-400 to-purple-500 rounded-full flex items-center justify-center">
-                                    <span className="text-white font-bold text-xs">
-                                      {message.sender_display_name?.[0]?.toUpperCase()}
-                                    </span>
-                                  </div>
-                                  <div>
-                                    <p className="font-semibold text-gray-900">{message.sender_display_name}</p>
-                                    <p className="text-xs text-gray-500">
-                                      {format(new Date(message.created_date), "d MMM 'à' HH:mm", { locale })}
-                                    </p>
-                                  </div>
-                                </div>
-                                {message.message_type === 'voice' && ( // Added badge for voice messages
-                                  <Badge className="bg-purple-100 text-purple-800">
-                                    <Mic className="w-3 h-3 mr-1" />
-                                    Vocal
-                                  </Badge>
-                                )}
-                              </div>
-                              
-                              {message.has_audio && message.audio_url && (
-                                <div className="mb-3">
-                                  <VoiceMessagePlayer // Changed component
-                                    audioUrl={message.audio_url}
-                                    duration={message.audio_duration || 0}
-                                    transcription={message.audio_transcription || message.content} // Added transcription prop
-                                    compact={true}
-                                    language={language}
-                                  />
-                                </div>
-                              )}
-                              
-                              {/* Display text content only if it's not an audio message */}
-                              {!message.has_audio && (
-                                <p className="text-gray-700">{message.content}</p>
-                              )}
-                            </motion.div>
-                          ))}
-                        </div>
-                      </>
-                    ) : (
-                      <div className="text-center py-12">
-                        <Users className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-                        <p className="text-gray-500 mb-4">Rejoignez le groupe pour participer aux discussions</p>
-                        <Button
-                          onClick={() => joinGroupMutation.mutate()}
-                          className="bg-gradient-to-r from-blue-500 to-purple-500 text-white"
-                        >
-                          <UserPlus className="w-4 h-4 mr-2" />
-                          {t.join}
-                        </Button>
-                      </div>
-                    )}
-                  </CardContent>
+                <Card className="border-none shadow-xl overflow-hidden">
+                  <DiscussionThread
+                    groupId={groupId}
+                    messages={messages}
+                    membership={membership}
+                    user={user}
+                    language={language}
+                    onJoinGroup={() => joinGroupMutation.mutate()}
+                  />
                 </Card>
               </TabsContent>
 
