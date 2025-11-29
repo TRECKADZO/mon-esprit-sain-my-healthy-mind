@@ -71,6 +71,51 @@
   }
 }
 
+/* Fix white text visibility on colored backgrounds */
+.gradient-bg,
+[class*="bg-gradient"],
+[class*="from-pink"],
+[class*="from-purple"],
+[class*="from-blue"],
+[class*="from-green"],
+[class*="from-red"],
+[class*="from-orange"],
+[class*="from-indigo"] {
+  color: white;
+}
+
+.gradient-bg input,
+.gradient-bg select,
+.gradient-bg textarea,
+[class*="bg-gradient"] input,
+[class*="bg-gradient"] select,
+[class*="bg-gradient"] textarea {
+  color: #1e293b !important;
+  background-color: white !important;
+}
+
+.gradient-bg input::placeholder,
+[class*="bg-gradient"] input::placeholder {
+  color: #64748b !important;
+}
+
+/* Cards on gradient backgrounds */
+.gradient-bg .bg-white,
+[class*="bg-gradient"] .bg-white {
+  color: #1e293b;
+}
+
+/* Ensure buttons are visible on gradients */
+.gradient-bg button,
+[class*="bg-gradient"] button {
+  color: white;
+}
+
+.gradient-bg button.bg-white,
+[class*="bg-gradient"] button.bg-white {
+  color: #1e293b !important;
+}
+
 /* Scrollbar Styling */
 ::-webkit-scrollbar {
   width: 8px;
