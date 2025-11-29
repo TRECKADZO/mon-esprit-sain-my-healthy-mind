@@ -39,6 +39,7 @@ const translations = {
       in_person: "En personne"
     },
     price: "Tarif",
+    free: "✨ Gratuit",
     duration: "Durée : 50 minutes",
     summary: "Récapitulatif"
   },
@@ -61,6 +62,7 @@ const translations = {
       in_person: "In person"
     },
     price: "Price",
+    free: "✨ Free",
     duration: "Duration: 50 minutes",
     summary: "Summary"
   }
@@ -274,7 +276,7 @@ export default function AppointmentBooking({ therapist, onBack, language, presel
 
                 <div className="p-4 bg-gradient-to-br from-green-50 to-emerald-50 rounded-xl">
                   <p className="text-sm text-gray-600 mb-1">{t.price}</p>
-                  <p className="text-3xl font-bold text-gray-900">${therapist.price_per_session}</p>
+                  <p className="text-3xl font-bold text-green-600">{t.free}</p>
                   <p className="text-sm text-gray-500 mt-1">{t.duration}</p>
                 </div>
 

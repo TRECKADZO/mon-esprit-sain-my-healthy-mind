@@ -297,9 +297,7 @@ export default function Home() {
               <button onClick={() => setLanguage(language === "fr" ? "en" : "fr")} className="text-gray-600 hover:text-gray-900">
                 <Globe className="w-5 h-5" />
               </button>
-              <Link to={createPageUrl("Pricing")} className="text-gray-700 hover:text-blue-600 font-medium">
-                {t.pricing}
-              </Link>
+
               
               {isAuthenticated ? (
                 <>
@@ -349,9 +347,6 @@ export default function Home() {
               className="md:hidden bg-white border-t"
             >
               <div className="px-4 py-4 space-y-3">
-                <Link to={createPageUrl("Pricing")} className="block py-2 text-gray-700">
-                  {t.pricing}
-                </Link>
                 
                 {isAuthenticated ? (
                   <>
@@ -670,12 +665,12 @@ export default function Home() {
               </p>
             </div>
             <div>
-              <h4 className="font-bold mb-4">Liens rapides</h4>
-              <div className="space-y-2">
-                <Link to={createPageUrl("Pricing")} className="block text-gray-400 hover:text-white">
-                  {t.pricing}
-                </Link>
-              </div>
+              <h4 className="font-bold mb-4">100% Gratuit</h4>
+              <p className="text-gray-400">
+                {language === "fr" 
+                  ? "Toutes nos fonctionnalités sont gratuites pour les utilisateurs et les spécialistes."
+                  : "All our features are free for users and specialists."}
+              </p>
             </div>
             <div>
               <h4 className="font-bold mb-4">Contact</h4>

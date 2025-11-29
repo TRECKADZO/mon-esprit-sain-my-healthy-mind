@@ -32,20 +32,16 @@ const translations = {
     viewProfile: "Voir le profil",
     yearsExp: "ans d'expérience",
     languages: "Langues",
-    from: "À partir de",
     testimonials: "témoignages",
-    fcfa: "FCFA",
-    session: "/séance"
+    free: "✨ Gratuit"
   },
   en: {
     bookAppointment: "Book Appointment",
     viewProfile: "View Profile",
     yearsExp: "years experience",
     languages: "Languages",
-    from: "From",
     testimonials: "testimonials",
-    fcfa: "FCFA",
-    session: "/session"
+    free: "✨ Free"
   }
 };
 
@@ -56,18 +52,7 @@ export default function TherapistCard({ therapist, onSelect, onViewProfile, lang
   const ProfessionIcon = professionIcons[therapist.profession_type] || Brain;
   const professionColor = professionColors[therapist.profession_type] || "from-blue-400 to-indigo-500";
 
-  // Get the lowest price from session_prices or fall back to price_per_session
-  const getLowestPrice = () => {
-    if (therapist.session_prices) {
-      const prices = Object.values(therapist.session_prices).filter(p => p > 0);
-      if (prices.length > 0) {
-        return Math.min(...prices);
-      }
-    }
-    return therapist.price_per_session || null;
-  };
 
-  const lowestPrice = getLowestPrice();
 
   return (
     <motion.div
@@ -165,16 +150,9 @@ export default function TherapistCard({ therapist, onSelect, onViewProfile, lang
 
         <CardFooter className="p-6 pt-0">
           <div className="w-full space-y-3">
-            {lowestPrice && lowestPrice > 0 && (
-              <div className="flex items-center justify-between p-3 bg-gradient-to-r from-green-50 to-emerald-50 rounded-xl">
-                <span className="text-sm font-medium text-gray-700">{t.from}</span>
-                <div className="text-right">
-                  <span className="text-2xl font-bold text-gray-900">{lowestPrice.toLocaleString()}</span>
-                  <span className="text-sm text-gray-600 ml-1">{t.fcfa}</span>
-                  <p className="text-xs text-gray-500">{t.session}</p>
-                </div>
-              </div>
-            )}
+            <div className="flex items-center justify-center p-3 bg-gradient-to-r from-green-50 to-emerald-50 rounded-xl">
+              <span className="text-lg font-bold text-green-600">{t.free}</span>
+            </div>
             <div className="grid grid-cols-2 gap-2">
               <Button
                 onClick={onViewProfile}
