@@ -417,38 +417,41 @@ export default function OnboardingWizard({ open, language = "fr", user }) {
       case 'interests':
         const interestOptions = t.interests.options;
         return (
-          <div className="py-6">
-            <div className="text-center mb-6">
-              <div className="w-16 h-16 bg-gradient-to-br from-purple-500 to-pink-500 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                <Sparkles className="w-8 h-8 text-white" />
+          <div className="py-4">
+            <div className="text-center mb-4">
+              <div className="w-14 h-14 bg-gradient-to-br from-purple-500 to-pink-500 rounded-2xl flex items-center justify-center mx-auto mb-3">
+                <Sparkles className="w-7 h-7 text-white" />
               </div>
-              <h2 className="text-2xl font-bold text-gray-900 mb-2">{t.interests.title}</h2>
-              <p className="text-gray-600">{t.interests.subtitle}</p>
+              <h2 className="text-xl font-bold text-gray-900 mb-1">{t.interests.title}</h2>
+              <p className="text-sm text-gray-600">{t.interests.subtitle}</p>
             </div>
             
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+            <div className="grid grid-cols-2 gap-2">
               {interestOptions.map((option) => {
                 const Icon = option.icon;
                 const isSelected = interests.includes(option.id);
                 return (
                   <motion.div
                     key={option.id}
-                    whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
                     onClick={() => toggleInterest(option.id)}
-                    className={`p-4 rounded-xl border-2 cursor-pointer text-center transition-all ${
+                    className={`p-3 rounded-xl border-2 cursor-pointer transition-all active:scale-95 ${
                       isSelected
-                        ? 'border-purple-500 bg-purple-50'
-                        : 'border-gray-200 hover:border-purple-300'
+                        ? 'border-purple-500 bg-purple-50 shadow-md'
+                        : 'border-gray-200'
                     }`}
                   >
-                    <Icon className={`w-8 h-8 mx-auto mb-2 ${isSelected ? 'text-purple-600' : 'text-gray-500'}`} />
-                    <span className={`font-medium ${isSelected ? 'text-purple-900' : 'text-gray-700'}`}>
-                      {option.label}
-                    </span>
-                    {isSelected && (
-                      <CheckCircle className="w-5 h-5 text-purple-600 mx-auto mt-2" />
-                    )}
+                    <div className="flex items-center gap-3">
+                      <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${isSelected ? 'bg-purple-100' : 'bg-gray-100'}`}>
+                        <Icon className={`w-5 h-5 ${isSelected ? 'text-purple-600' : 'text-gray-500'}`} />
+                      </div>
+                      <span className={`font-medium text-sm ${isSelected ? 'text-purple-900' : 'text-gray-700'}`}>
+                        {option.label}
+                      </span>
+                      {isSelected && (
+                        <CheckCircle className="w-4 h-4 text-purple-600 ml-auto flex-shrink-0" />
+                      )}
+                    </div>
                   </motion.div>
                 );
               })}
