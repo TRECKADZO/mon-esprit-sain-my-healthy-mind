@@ -540,28 +540,33 @@ export default function OnboardingWizard({ open, language = "fr", user }) {
 
       case 'ready':
         return (
-          <div className="text-center py-8">
+          <div className="text-center py-6 flex flex-col items-center justify-center min-h-[50vh]">
             <motion.div
               initial={{ scale: 0, rotate: -180 }}
               animate={{ scale: 1, rotate: 0 }}
               transition={{ type: "spring", duration: 0.8 }}
-              className="w-24 h-24 bg-gradient-to-br from-green-500 to-emerald-500 rounded-full flex items-center justify-center mx-auto mb-6 shadow-2xl"
+              className="w-20 h-20 bg-gradient-to-br from-green-500 to-emerald-500 rounded-full flex items-center justify-center mx-auto mb-5 shadow-2xl"
             >
-              <CheckCircle className="w-12 h-12 text-white" />
+              <CheckCircle className="w-10 h-10 text-white" />
             </motion.div>
-            <h2 className="text-3xl font-bold text-gray-900 mb-3">{t.ready.title}</h2>
-            <p className="text-xl text-gray-600 mb-2">{t.ready.subtitle}</p>
-            <p className="text-gray-500 mb-6">{t.ready.description}</p>
+            <h2 className="text-2xl font-bold text-gray-900 mb-2">{t.ready.title}</h2>
+            <p className="text-base text-gray-600 mb-1">{t.ready.subtitle}</p>
+            <p className="text-sm text-gray-500 mb-5 px-4">{t.ready.description}</p>
             
-            <div className="flex items-center justify-center gap-4 p-4 bg-blue-50 rounded-xl max-w-sm mx-auto">
-              <div className="w-12 h-12 bg-blue-500 rounded-full flex items-center justify-center">
+            <motion.div 
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.3 }}
+              className="flex items-center gap-3 p-4 bg-blue-50 rounded-xl w-full max-w-xs"
+            >
+              <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-purple-500 rounded-full flex items-center justify-center flex-shrink-0">
                 <span className="text-white font-bold text-lg">+50</span>
               </div>
               <div className="text-left">
-                <p className="font-bold text-blue-900">Points de bienvenue</p>
-                <p className="text-sm text-blue-700">Badge "Bienvenue" débloqué ! 🎉</p>
+                <p className="font-bold text-blue-900 text-sm">{language === 'fr' ? 'Points de bienvenue' : 'Welcome points'}</p>
+                <p className="text-xs text-blue-700">{language === 'fr' ? 'Badge "Bienvenue" débloqué ! 🎉' : '"Welcome" badge unlocked! 🎉'}</p>
               </div>
-            </div>
+            </motion.div>
           </div>
         );
 
