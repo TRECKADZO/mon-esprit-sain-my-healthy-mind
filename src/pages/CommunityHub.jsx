@@ -374,36 +374,48 @@ export default function CommunityHub() {
             )}
 
             <div className="flex gap-2">
-              {!isMember && (
+              {isMember ? (
                 <Button
                   onClick={(e) => {
                     e.stopPropagation();
-                    handleJoin();
+                    window.location.href = `${createPageUrl("SupportGroupDetail")}?id=${group.id}`;
                   }}
-                  disabled={joinGroupMutation.isPending || isMember}
-                  className="flex-1 bg-gradient-to-r from-blue-500 to-purple-500 text-white h-9 text-xs active:scale-95 disabled:opacity-50"
+                  className="flex-1 bg-gradient-to-r from-green-500 to-emerald-500 text-white h-9 text-xs active:scale-95"
                 >
-                  {joinGroupMutation.isPending ? (
-                    <>Adhésion...</>
-                  ) : (
-                    <>
-                      <Plus className="w-3 h-3 mr-1" />
-                      {t.join}
-                    </>
-                  )}
+                  <MessageCircle className="w-3 h-3 mr-1" />
+                  {language === 'fr' ? 'Participer' : 'Participate'}
                 </Button>
+              ) : (
+                <>
+                  <Button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleJoin();
+                    }}
+                    disabled={joinGroupMutation.isPending}
+                    className="flex-1 bg-gradient-to-r from-blue-500 to-purple-500 text-white h-9 text-xs active:scale-95 disabled:opacity-50"
+                  >
+                    {joinGroupMutation.isPending ? (
+                      <>Adhésion...</>
+                    ) : (
+                      <>
+                        <Plus className="w-3 h-3 mr-1" />
+                        {t.join}
+                      </>
+                    )}
+                  </Button>
+                  <Button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      window.location.href = `${createPageUrl("SupportGroupDetail")}?id=${group.id}`;
+                    }}
+                    variant="outline"
+                    className="h-9 text-xs active:scale-95 px-3"
+                  >
+                    <ArrowRight className="w-3 h-3" />
+                  </Button>
+                </>
               )}
-              <Button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  window.location.href = `${createPageUrl("SupportGroupDetail")}?id=${group.id}`;
-                }}
-                variant={isMember ? "default" : "outline"}
-                className={isMember ? "flex-1 bg-gradient-to-r from-blue-500 to-purple-500 text-white h-9 text-xs active:scale-95" : "flex-1 h-9 text-xs active:scale-95"}
-              >
-                {t.viewGroup}
-                <ArrowRight className="w-3 h-3 ml-1" />
-              </Button>
             </div>
           </CardContent>
         </Card>
