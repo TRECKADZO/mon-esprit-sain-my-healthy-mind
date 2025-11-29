@@ -11,8 +11,19 @@ import {
   Users,
   Settings,
   Crown,
-  Reply
+  Reply,
+  Flag,
+  Shield,
+  MoreVertical
 } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import GroupModeration from "./GroupModeration";
+import ReportMemberDialog from "./ReportMemberDialog";
 import { motion } from "framer-motion";
 import { format } from "date-fns";
 import { fr, enUS } from "date-fns/locale";
@@ -35,10 +46,15 @@ const translations = {
 export default function PrivateGroupChat({ group, user, language = "fr", onBack }) {
   const [newMessage, setNewMessage] = useState("");
   const [replyTo, setReplyTo] = useState(null);
+  const [showModeration, setShowModeration] = useState(false);
+  const [reportTarget, setReportTarget] = useState(null);
   const messagesEndRef = useRef(null);
   const queryClient = useQueryClient();
   const t = translations[language];
   const locale = language === "fr" ? fr : enUS;
+
+  const isCreator = group.creator_email === user?.email;
+  const isModerator = group.moderator_emails?.includes(user?.email) || isCreator;
 
   const { data: messages } = useQuery({
     queryKey: ['privateGroupMessages', group.id],
@@ -100,7 +116,6 @@ export default function PrivateGroupChat({ group, user, language = "fr", onBack 
   };
 
   const messageGroups = groupMessagesByDate(sortedMessages);
-  const isCreator = group.creator_email === user?.email;
 
   return (
     <Card className="border-none shadow-xl h-[600px] flex flex-col overflow-hidden">
@@ -116,15 +131,37 @@ export default function PrivateGroupChat({ group, user, language = "fr", onBack 
             <div className="flex items-center gap-2">
               <p className="font-semibold">{group.name}</p>
               {isCreator && <Crown className="w-4 h-4 text-yellow-300" />}
+              {isModerator && !isCreator && <Shield className="w-4 h-4 text-purple-200" />}
             </div>
             <p className="text-xs text-white/80">
               {group.member_emails?.length || 0} {t.members}
             </p>
           </div>
+          {isModerator && (
+            <Button 
+              variant="ghost" 
+              size="sm" 
+              onClick={() => setShowModeration(!showModeration)} 
+              className="text-white hover:bg-white/20"
+            >
+              <Settings className="w-4 h-4" />
+            </Button>
+          )}
         </div>
       </CardHeader>
       
       <CardContent className="flex-1 overflow-y-auto p-4 bg-gray-50">
+        {showModeration && isModerator && (
+          <div className="mb-4">
+            <GroupModeration 
+              group={group} 
+              user={user} 
+              language={language}
+              onUpdate={() => queryClient.invalidateQueries({ queryKey: ['privateGroups'] })}
+            />
+          </div>
+        )}
+        
         {Object.entries(messageGroups).map(([date, msgs]) => (
           <div key={date}>
             <div className="flex items-center justify-center my-4">
@@ -157,18 +194,46 @@ export default function PrivateGroupChat({ group, user, language = "fr", onBack 
                       </div>
                     )}
                     
-                    <div 
-                      className={`p-3 rounded-2xl ${
-                        isMine 
-                          ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-br-md' 
-                          : 'bg-white text-gray-900 rounded-bl-md shadow-sm'
-                      }`}
-                      onClick={() => !isMine && setReplyTo(msg)}
-                    >
-                      <p className="text-sm">{msg.content}</p>
-                      <p className={`text-xs mt-1 ${isMine ? 'text-white/70' : 'text-gray-500'}`}>
-                        {format(new Date(msg.created_date), "HH:mm", { locale })}
-                      </p>
+                    <div className="relative group/msg">
+                      <div 
+                        className={`p-3 rounded-2xl ${
+                          isMine 
+                            ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-br-md' 
+                            : 'bg-white text-gray-900 rounded-bl-md shadow-sm'
+                        }`}
+                        onClick={() => !isMine && setReplyTo(msg)}
+                      >
+                        <p className="text-sm">{msg.content}</p>
+                        <p className={`text-xs mt-1 ${isMine ? 'text-white/70' : 'text-gray-500'}`}>
+                          {format(new Date(msg.created_date), "HH:mm", { locale })}
+                        </p>
+                      </div>
+                      {!isMine && (
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              className="absolute -right-8 top-1 opacity-0 group-hover/msg:opacity-100 h-6 w-6 p-0"
+                            >
+                              <MoreVertical className="w-3 h-3" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent>
+                            <DropdownMenuItem onClick={() => setReplyTo(msg)}>
+                              <Reply className="w-3 h-3 mr-2" />
+                              {language === 'fr' ? 'Répondre' : 'Reply'}
+                            </DropdownMenuItem>
+                            <DropdownMenuItem 
+                              onClick={() => setReportTarget({ type: 'message', messageId: msg.id, email: msg.sender_email })}
+                              className="text-red-600"
+                            >
+                              <Flag className="w-3 h-3 mr-2" />
+                              {language === 'fr' ? 'Signaler' : 'Report'}
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      )}
                     </div>
                   </div>
                 </motion.div>
@@ -208,6 +273,18 @@ export default function PrivateGroupChat({ group, user, language = "fr", onBack 
           </Button>
         </form>
       </div>
+
+      {/* Report Dialog */}
+      <ReportMemberDialog
+        isOpen={!!reportTarget}
+        onClose={() => setReportTarget(null)}
+        group={group}
+        user={user}
+        language={language}
+        reportType={reportTarget?.type || 'message'}
+        targetEmail={reportTarget?.email}
+        targetMessageId={reportTarget?.messageId}
+      />
     </Card>
   );
 }
