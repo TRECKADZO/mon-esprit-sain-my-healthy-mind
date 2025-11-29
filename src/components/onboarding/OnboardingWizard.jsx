@@ -461,31 +461,33 @@ export default function OnboardingWizard({ open, language = "fr", user }) {
 
       case 'features':
         return (
-          <div className="py-6">
-            <div className="text-center mb-6">
-              <div className="w-16 h-16 bg-gradient-to-br from-orange-500 to-red-500 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                <Zap className="w-8 h-8 text-white" />
+          <div className="py-4">
+            <div className="text-center mb-4">
+              <div className="w-14 h-14 bg-gradient-to-br from-orange-500 to-red-500 rounded-2xl flex items-center justify-center mx-auto mb-3">
+                <Zap className="w-7 h-7 text-white" />
               </div>
-              <h2 className="text-2xl font-bold text-gray-900 mb-2">{t.features.title}</h2>
-              <p className="text-gray-600">{t.features.subtitle}</p>
+              <h2 className="text-xl font-bold text-gray-900 mb-1">{t.features.title}</h2>
+              <p className="text-sm text-gray-600">{t.features.subtitle}</p>
             </div>
             
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+            <div className="space-y-2">
               {t.features.items.map((item, index) => {
                 const Icon = item.icon;
                 return (
                   <motion.div
                     key={index}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: index * 0.1 }}
-                    className="p-4 bg-gradient-to-br from-gray-50 to-white rounded-xl border border-gray-100 text-center"
+                    initial={{ opacity: 0, x: -20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: index * 0.08 }}
+                    className="p-3 bg-gradient-to-r from-gray-50 to-white rounded-xl border border-gray-100 flex items-center gap-3"
                   >
-                    <div className="w-12 h-12 bg-gradient-to-br from-blue-100 to-purple-100 rounded-xl flex items-center justify-center mx-auto mb-3">
-                      <Icon className="w-6 h-6 text-blue-600" />
+                    <div className="w-10 h-10 bg-gradient-to-br from-blue-100 to-purple-100 rounded-xl flex items-center justify-center flex-shrink-0">
+                      <Icon className="w-5 h-5 text-blue-600" />
                     </div>
-                    <h4 className="font-bold text-gray-900 mb-1 text-sm">{item.title}</h4>
-                    <p className="text-xs text-gray-600">{item.description}</p>
+                    <div className="flex-1 min-w-0">
+                      <h4 className="font-bold text-gray-900 text-sm">{item.title}</h4>
+                      <p className="text-xs text-gray-600">{item.description}</p>
+                    </div>
                   </motion.div>
                 );
               })}
