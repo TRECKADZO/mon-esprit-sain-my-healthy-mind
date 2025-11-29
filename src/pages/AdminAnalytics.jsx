@@ -24,8 +24,11 @@ import {
   DropdownMenuLabel
 } from "@/components/ui/dropdown-menu";
 import { motion } from "framer-motion";
-import { format, subDays, startOfMonth, endOfMonth, eachDayOfInterval } from "date-fns";
+import { format, subDays, startOfMonth, endOfMonth, eachDayOfInterval, differenceInDays } from "date-fns";
 import { fr, enUS } from "date-fns/locale";
+import ResearchMetrics from "../components/admin/ResearchMetrics";
+import InsuranceMetrics from "../components/admin/InsuranceMetrics";
+import EpidemiologyMetrics from "../components/admin/EpidemiologyMetrics";
 
 const translations = {
   fr: {
@@ -1246,326 +1249,36 @@ export default function AdminAnalytics() {
 
           {/* Research Tab - For Labs & Research Centers */}
           <TabsContent value="research" className="space-y-6">
-            <Card className="border-none shadow-lg bg-gradient-to-r from-purple-50 to-indigo-50">
-              <CardContent className="p-4 flex items-center gap-4">
-                <div className="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center">
-                  <Brain className="w-5 h-5 text-purple-600" />
-                </div>
-                <div>
-                  <p className="font-medium text-purple-800">{t.researchData}</p>
-                  <p className="text-sm text-purple-600">{language === 'fr' ? 'Données pour laboratoires et centres de recherche' : 'Data for laboratories and research centers'}</p>
-                </div>
-              </CardContent>
-            </Card>
-
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              <StatCard icon={TrendingUp} title={t.treatmentEfficacy} value={`${treatmentEfficacyRate}%`} color="purple" />
-              <StatCard icon={CheckCircle} title={t.sessionCompletion} value={`${sessionCompletionRate}%`} color="green" />
-              <StatCard icon={Users} title={t.avgSessionsPerPatient} value={avgSessionsPerPatient} color="blue" />
-              <StatCard icon={Target} title={t.cohortAnalysis} value={Object.keys(assessmentsByUser).length} subtitle={language === 'fr' ? 'cohortes suivies' : 'tracked cohorts'} color="indigo" />
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <Card className="border-none shadow-lg">
-                <CardHeader>
-                  <CardTitle>{t.treatmentOutcomes}</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <ResponsiveContainer width="100%" height={300}>
-                    <PieChart>
-                      <Pie
-                        data={[
-                          { name: language === 'fr' ? 'Amélioration' : 'Improvement', value: usersWithImprovement, color: '#10b981' },
-                          { name: language === 'fr' ? 'Stable' : 'Stable', value: Math.max(0, Object.keys(assessmentsByUser).length - usersWithImprovement), color: '#6366f1' }
-                        ]}
-                        cx="50%"
-                        cy="50%"
-                        innerRadius={60}
-                        outerRadius={100}
-                        paddingAngle={5}
-                        dataKey="value"
-                      >
-                        <Cell fill="#10b981" />
-                        <Cell fill="#6366f1" />
-                      </Pie>
-                      <Tooltip />
-                      <Legend />
-                    </PieChart>
-                  </ResponsiveContainer>
-                </CardContent>
-              </Card>
-
-              <Card className="border-none shadow-lg">
-                <CardHeader>
-                  <CardTitle>{t.symptomProgression}</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <ResponsiveContainer width="100%" height={300}>
-                    <AreaChart data={seasonalTrendsData}>
-                      <CartesianGrid strokeDasharray="3 3" />
-                      <XAxis dataKey="month" />
-                      <YAxis />
-                      <Tooltip />
-                      <Legend />
-                      <Area type="monotone" dataKey="negative" stackId="1" stroke="#ef4444" fill="#fca5a5" name={language === 'fr' ? 'Négatif' : 'Negative'} />
-                      <Area type="monotone" dataKey="neutral" stackId="1" stroke="#9ca3af" fill="#d1d5db" name={language === 'fr' ? 'Neutre' : 'Neutral'} />
-                      <Area type="monotone" dataKey="positive" stackId="1" stroke="#10b981" fill="#6ee7b7" name={language === 'fr' ? 'Positif' : 'Positive'} />
-                    </AreaChart>
-                  </ResponsiveContainer>
-                </CardContent>
-              </Card>
-            </div>
-
-            <Card className="border-none shadow-lg">
-              <CardHeader>
-                <CardTitle>{t.clinicalInsights}</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                  <div className="p-4 bg-purple-50 rounded-xl text-center">
-                    <p className="text-2xl font-bold text-purple-700">{prevalenceData[0].percentage}%</p>
-                    <p className="text-sm text-purple-600">{t.anxietyPrevalence}</p>
-                  </div>
-                  <div className="p-4 bg-blue-50 rounded-xl text-center">
-                    <p className="text-2xl font-bold text-blue-700">{prevalenceData[1].percentage}%</p>
-                    <p className="text-sm text-blue-600">{t.depressionPrevalence}</p>
-                  </div>
-                  <div className="p-4 bg-orange-50 rounded-xl text-center">
-                    <p className="text-2xl font-bold text-orange-700">{prevalenceData[2].percentage}%</p>
-                    <p className="text-sm text-orange-600">{t.stressPrevalence}</p>
-                  </div>
-                  <div className="p-4 bg-red-50 rounded-xl text-center">
-                    <p className="text-2xl font-bold text-red-700">{comorbidityRate}%</p>
-                    <p className="text-sm text-red-600">{t.comorbidityAnalysis}</p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
+            <ResearchMetrics
+              moodEntries={allMoodEntries}
+              assessments={allAssessments}
+              appointments={allAppointments}
+              therapists={allTherapists}
+              language={language}
+            />
           </TabsContent>
 
           {/* Insurance Tab */}
           <TabsContent value="insurance" className="space-y-6">
-            <Card className="border-none shadow-lg bg-gradient-to-r from-green-50 to-emerald-50">
-              <CardContent className="p-4 flex items-center gap-4">
-                <div className="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
-                  <Shield className="w-5 h-5 text-green-600" />
-                </div>
-                <div>
-                  <p className="font-medium text-green-800">{t.insuranceMetrics}</p>
-                  <p className="text-sm text-green-600">{language === 'fr' ? 'Données pour compagnies d\'assurance et mutuelles' : 'Data for insurance companies'}</p>
-                </div>
-              </CardContent>
-            </Card>
-
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              <StatCard icon={AlertTriangle} title={t.highRiskPatients} value={highRiskCount} color="red" />
-              <StatCard icon={Activity} title={t.moderateRiskPatients} value={moderateRiskCount} color="yellow" />
-              <StatCard icon={CheckCircle} title={t.lowRiskPatients} value={lowRiskCount} color="green" />
-              <StatCard icon={TrendingUp} title={t.earlyIntervention} value={`${earlyInterventionRate}%`} color="blue" />
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <Card className="border-none shadow-lg">
-                <CardHeader>
-                  <CardTitle>{t.riskStratification}</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <ResponsiveContainer width="100%" height={300}>
-                    <PieChart>
-                      <Pie
-                        data={riskDistributionData}
-                        cx="50%"
-                        cy="50%"
-                        innerRadius={60}
-                        outerRadius={100}
-                        paddingAngle={5}
-                        dataKey="value"
-                      >
-                        {riskDistributionData.map((entry, index) => (
-                          <Cell key={`cell-${index}`} fill={entry.color} />
-                        ))}
-                      </Pie>
-                      <Tooltip />
-                      <Legend />
-                    </PieChart>
-                  </ResponsiveContainer>
-                </CardContent>
-              </Card>
-
-              <Card className="border-none shadow-lg">
-                <CardHeader>
-                  <CardTitle>{t.utilizationRates}</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-4">
-                    <div className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
-                      <span>{t.avgSessionsPerPatient}</span>
-                      <span className="font-bold text-lg">{avgSessionsPerPatient}</span>
-                    </div>
-                    <div className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
-                      <span>{t.sessionCompletion}</span>
-                      <span className="font-bold text-lg">{sessionCompletionRate}%</span>
-                    </div>
-                    <div className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
-                      <span>{t.crisisInterventions}</span>
-                      <span className="font-bold text-lg text-red-600">{crisisCount}</span>
-                    </div>
-                    <div className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
-                      <span>{t.treatmentEfficacy}</span>
-                      <span className="font-bold text-lg text-green-600">{treatmentEfficacyRate}%</span>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
-
-            <Card className="border-none shadow-lg">
-              <CardHeader>
-                <CardTitle>{t.preventionROI}</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <div className="p-6 bg-gradient-to-br from-green-100 to-emerald-100 rounded-xl text-center">
-                    <p className="text-3xl font-bold text-green-700">{earlyInterventionRate}%</p>
-                    <p className="text-sm text-green-600 mt-2">{t.earlyIntervention}</p>
-                    <p className="text-xs text-green-500 mt-1">{language === 'fr' ? 'Réduction potentielle des coûts' : 'Potential cost reduction'}</p>
-                  </div>
-                  <div className="p-6 bg-gradient-to-br from-blue-100 to-indigo-100 rounded-xl text-center">
-                    <p className="text-3xl font-bold text-blue-700">{sessionCompletionRate}%</p>
-                    <p className="text-sm text-blue-600 mt-2">{t.treatmentAdherence}</p>
-                    <p className="text-xs text-blue-500 mt-1">{language === 'fr' ? 'Meilleurs résultats' : 'Better outcomes'}</p>
-                  </div>
-                  <div className="p-6 bg-gradient-to-br from-purple-100 to-pink-100 rounded-xl text-center">
-                    <p className="text-3xl font-bold text-purple-700">{treatmentEfficacyRate}%</p>
-                    <p className="text-sm text-purple-600 mt-2">{t.recoveryRates}</p>
-                    <p className="text-xs text-purple-500 mt-1">{language === 'fr' ? 'Amélioration mesurée' : 'Measured improvement'}</p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
+            <InsuranceMetrics
+              users={allUsers}
+              moodEntries={allMoodEntries}
+              assessments={allAssessments}
+              appointments={allAppointments}
+              messages={allMessages}
+              language={language}
+            />
           </TabsContent>
 
           {/* Epidemiology Tab */}
           <TabsContent value="epidemiology" className="space-y-6">
-            <Card className="border-none shadow-lg bg-gradient-to-r from-blue-50 to-cyan-50">
-              <CardContent className="p-4 flex items-center gap-4">
-                <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
-                  <Globe className="w-5 h-5 text-blue-600" />
-                </div>
-                <div>
-                  <p className="font-medium text-blue-800">{t.epidemiologyData}</p>
-                  <p className="text-sm text-blue-600">{language === 'fr' ? 'Données pour études épidémiologiques et santé publique' : 'Data for epidemiological studies and public health'}</p>
-                </div>
-              </CardContent>
-            </Card>
-
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              <StatCard icon={Brain} title={t.anxietyPrevalence} value={`${prevalenceData[0].percentage}%`} color="purple" />
-              <StatCard icon={Heart} title={t.depressionPrevalence} value={`${prevalenceData[1].percentage}%`} color="blue" />
-              <StatCard icon={Activity} title={t.stressPrevalence} value={`${prevalenceData[2].percentage}%`} color="orange" />
-              <StatCard icon={Users} title={t.comorbidityAnalysis} value={`${comorbidityRate}%`} color="red" />
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <Card className="border-none shadow-lg">
-                <CardHeader>
-                  <CardTitle>{t.seasonalTrends}</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <ResponsiveContainer width="100%" height={300}>
-                    <LineChart data={seasonalTrendsData}>
-                      <CartesianGrid strokeDasharray="3 3" />
-                      <XAxis dataKey="month" />
-                      <YAxis />
-                      <Tooltip />
-                      <Legend />
-                      <Line type="monotone" dataKey="positive" stroke="#10b981" strokeWidth={2} name={language === 'fr' ? 'Humeur positive' : 'Positive mood'} />
-                      <Line type="monotone" dataKey="negative" stroke="#ef4444" strokeWidth={2} name={language === 'fr' ? 'Humeur négative' : 'Negative mood'} />
-                      <Line type="monotone" dataKey="neutral" stroke="#9ca3af" strokeWidth={2} name={language === 'fr' ? 'Neutre' : 'Neutral'} />
-                    </LineChart>
-                  </ResponsiveContainer>
-                </CardContent>
-              </Card>
-
-              <Card className="border-none shadow-lg">
-                <CardHeader>
-                  <CardTitle>{t.peakUsageHours}</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <ResponsiveContainer width="100%" height={300}>
-                    <BarChart data={peakHoursData}>
-                      <CartesianGrid strokeDasharray="3 3" />
-                      <XAxis dataKey="hour" />
-                      <YAxis />
-                      <Tooltip />
-                      <Bar dataKey="entries" fill="#6366f1" radius={[4, 4, 0, 0]} />
-                    </BarChart>
-                  </ResponsiveContainer>
-                </CardContent>
-              </Card>
-            </div>
-
-            <Card className="border-none shadow-lg">
-              <CardHeader>
-                <CardTitle>{t.prevalenceRates}</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <ResponsiveContainer width="100%" height={300}>
-                  <BarChart data={prevalenceData} layout="vertical">
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis type="number" />
-                    <YAxis dataKey="condition" type="category" width={150} />
-                    <Tooltip />
-                    <Bar dataKey="value" radius={[0, 4, 4, 0]}>
-                      <Cell fill="#8b5cf6" />
-                      <Cell fill="#3b82f6" />
-                      <Cell fill="#f97316" />
-                    </Bar>
-                  </BarChart>
-                </ResponsiveContainer>
-              </CardContent>
-            </Card>
-
-            <Card className="border-none shadow-lg">
-              <CardHeader>
-                <CardTitle>{t.demographicBreakdown}</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div>
-                    <h4 className="font-medium mb-4">{t.topCountries}</h4>
-                    <div className="space-y-2">
-                      {countryChartData.slice(0, 5).map((country, idx) => (
-                        <div key={idx} className="flex items-center justify-between p-2 bg-gray-50 rounded-lg">
-                          <span>{country.name}</span>
-                          <div className="flex items-center gap-2">
-                            <div className="w-24 h-2 bg-gray-200 rounded-full overflow-hidden">
-                              <div 
-                                className="h-full bg-indigo-500 rounded-full"
-                                style={{ width: `${(country.value / allUsers.length) * 100}%` }}
-                              />
-                            </div>
-                            <span className="text-sm font-medium w-12 text-right">{country.value}</span>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                  <div>
-                    <h4 className="font-medium mb-4">{t.crisisInterventions}</h4>
-                    <div className="p-6 bg-red-50 rounded-xl">
-                      <div className="text-center">
-                        <p className="text-4xl font-bold text-red-600">{crisisCount}</p>
-                        <p className="text-sm text-red-500 mt-2">{language === 'fr' ? 'Cas sévères identifiés' : 'Severe cases identified'}</p>
-                        <p className="text-xs text-red-400 mt-1">
-                          {allAssessments.length > 0 ? ((crisisCount / allAssessments.length) * 100).toFixed(1) : 0}% {language === 'fr' ? 'du total' : 'of total'}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
+            <EpidemiologyMetrics
+              users={allUsers}
+              moodEntries={allMoodEntries}
+              assessments={allAssessments}
+              appointments={allAppointments}
+              language={language}
+            />
           </TabsContent>
 
           {/* Geography Tab */}
