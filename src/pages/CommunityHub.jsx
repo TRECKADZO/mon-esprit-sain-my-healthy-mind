@@ -181,8 +181,9 @@ export default function CommunityHub() {
     queryKey: ['groupMemberships', user?.email],
     queryFn: async () => {
       if (!user?.email) return [];
-      const allMemberships = await base44.entities.GroupMembership.list();
-      return allMemberships.filter(m => m.user_email === user.email && m.status !== 'banned');
+      // Les RLS filtrent déjà par user_email, donc on récupère directement les adhésions de l'utilisateur
+      const userMemberships = await base44.entities.GroupMembership.list();
+      return userMemberships.filter(m => m.status !== 'banned');
     },
     enabled: !!user?.email,
     initialData: [],
