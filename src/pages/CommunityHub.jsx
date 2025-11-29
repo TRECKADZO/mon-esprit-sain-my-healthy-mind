@@ -158,7 +158,6 @@ export default function CommunityHub() {
       try {
         const currentUser = await base44.auth.me();
         setUser(currentUser);
-        console.log("👤 User loaded:", currentUser);
       } catch (error) {
         console.error("Error loading user:", error);
       }
@@ -181,20 +180,12 @@ export default function CommunityHub() {
   const { data: memberships, refetch: refetchMemberships, isLoading: loadingMemberships } = useQuery({
     queryKey: ['groupMemberships', user?.email],
     queryFn: async () => {
-      if (!user?.email) {
-        console.log("⚠️ No user email, returning empty memberships");
-        return [];
-      }
-      console.log("📡 Fetching memberships for:", user.email);
+      if (!user?.email) return [];
       const allMemberships = await base44.entities.GroupMembership.list();
-      console.log("📥 All memberships:", allMemberships);
-      const userMemberships = allMemberships.filter(m => m.user_email === user.email);
-      console.log("✅ User memberships:", userMemberships);
-      return userMemberships;
+      return allMemberships.filter(m => m.user_email === user.email && m.status !== 'banned');
     },
     enabled: !!user?.email,
     initialData: [],
-    refetchInterval: 5000,
   });
 
   const { data: meetings } = useQuery({
@@ -209,11 +200,7 @@ export default function CommunityHub() {
     }
   }, [settings]);
 
-  useEffect(() => {
-    console.log("🔄 Memberships updated:", memberships);
-    console.log("🔄 Groups:", groups);
-    console.log("🔄 Selected filter:", selectedFilter);
-  }, [memberships, groups, selectedFilter]);
+
 
   const handleRefresh = async () => {
     await Promise.all([
@@ -224,50 +211,50 @@ export default function CommunityHub() {
 
   const joinGroupMutation = useMutation({
     mutationFn: async (groupId) => {
-      console.log("🔵 Joining group:", groupId);
-      console.log("👤 User:", user);
-      
       if (!user || !user.email) {
         throw new Error("User not authenticated");
       }
       
-      // Vérifier si déjà membre
-      const existingMembership = memberships.find(m => m.group_id === groupId);
+      // Double vérification côté serveur - récupérer les adhésions actuelles
+      const currentMemberships = await base44.entities.GroupMembership.list();
+      const userMemberships = currentMemberships.filter(m => m.user_email === user.email);
+      const existingMembership = userMemberships.find(m => m.group_id === groupId);
+      
       if (existingMembership) {
-        console.log("⚠️ Already a member of this group");
-        throw new Error("Vous êtes déjà membre de ce groupe");
+        throw new Error("already_member");
       }
       
       const group = groups.find(g => g.id === groupId);
-      console.log("📋 Group found:", group);
+      if (!group) {
+        throw new Error("Group not found");
+      }
       
+      // Créer l'adhésion
       const membership = await base44.entities.GroupMembership.create({
         group_id: groupId,
         user_email: user.email,
         display_name: `Membre${Math.floor(Math.random() * 10000)}`,
         role: 'member',
         joined_date: new Date().toISOString(),
-        last_activity: new Date().toISOString()
+        last_activity: new Date().toISOString(),
+        status: 'active'
       });
-      
-      console.log("✅ Membership created:", membership);
 
+      // Mettre à jour le compteur du groupe
       await base44.entities.SupportGroup.update(groupId, {
         member_count: (group.member_count || 0) + 1
       });
       
-      console.log("✅ Group count updated");
-      
       return membership;
     },
     onSuccess: () => {
-      console.log("🎉 Join successful - invalidating queries");
       queryClient.invalidateQueries({ queryKey: ['groupMemberships'] });
       queryClient.invalidateQueries({ queryKey: ['supportGroups'] });
-      refetchMemberships();
     },
     onError: (error) => {
-      console.error("❌ Error joining group:", error);
+      if (error.message !== "already_member") {
+        console.error("Error joining group:", error);
+      }
     }
   });
 
@@ -282,13 +269,6 @@ export default function CommunityHub() {
     
     if (selectedFilter === "myGroups") {
       const isMember = memberships.some(m => m.group_id === group.id);
-      console.log(`🔍 Checking group ${group.name}:`, { 
-        isMember, 
-        groupId: group.id, 
-        membershipGroupIds: memberships.map(m => m.group_id),
-        matchesSearch,
-        isActive: group.is_active
-      });
       return matchesSearch && isMember && group.is_active;
     }
     
@@ -300,9 +280,6 @@ export default function CommunityHub() {
     }
     return matchesSearch && group.is_active;
   });
-
-  console.log("📊 Filtered groups count:", filteredGroups.length);
-  console.log("📊 Filter:", selectedFilter);
 
   const myGroupIds = memberships.map(m => m.group_id);
   const upcomingMeetings = meetings.filter(m => 
@@ -321,15 +298,18 @@ export default function CommunityHub() {
 
     const handleJoin = async () => {
       if (!user) {
-        alert("Veuillez vous connecter pour rejoindre un groupe");
+        alert(language === 'fr' ? "Veuillez vous connecter pour rejoindre un groupe" : "Please log in to join a group");
         return;
       }
       
       // Bloquer si déjà membre ou mutation en cours
       if (isMember || joinGroupMutation.isPending) return;
       
-      console.log("🟢 Join button clicked for group:", group.id);
-      await joinGroupMutation.mutateAsync(group.id);
+      try {
+        await joinGroupMutation.mutateAsync(group.id);
+      } catch (error) {
+        // Silently handle already_member error
+      }
     };
 
     return (
