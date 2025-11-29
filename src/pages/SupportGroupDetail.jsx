@@ -417,27 +417,60 @@ export default function SupportGroupDetail() {
               <TabsContent value="members">
                 <Card className="border-none shadow-xl">
                   <CardContent className="p-6">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      {members.map((member) => (
-                        <div key={member.id} className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
-                          <div className="w-10 h-10 bg-gradient-to-br from-blue-400 to-purple-500 rounded-full flex items-center justify-center">
-                            <span className="text-white font-bold">
-                              {member.display_name?.[0]?.toUpperCase()}
-                            </span>
-                          </div>
-                          <div className="flex-1 min-w-0">
-                            <p className="font-semibold text-gray-900 truncate">{member.display_name}</p>
-                            <div className="flex items-center gap-2">
-                              <Badge className="text-xs">{member.role}</Badge>
-                              {member.participation_level && (
-                                <Badge variant="outline" className="text-xs">
-                                  {member.participation_level}
-                                </Badge>
+                    <div className="space-y-3">
+                      {members.map((member) => {
+                        const lastActivity = member.last_activity ? new Date(member.last_activity) : null;
+                        const now = new Date();
+                        const isRecentlyActive = lastActivity && (now - lastActivity) < 24 * 60 * 60 * 1000; // 24h
+                        const isOnline = lastActivity && (now - lastActivity) < 5 * 60 * 1000; // 5 min
+                        
+                        return (
+                          <div key={member.id} className="flex items-center gap-3 p-4 bg-gray-50 rounded-xl hover:bg-gray-100 transition-colors">
+                            <div className="relative">
+                              <div className="w-12 h-12 bg-gradient-to-br from-blue-400 to-purple-500 rounded-full flex items-center justify-center">
+                                <span className="text-white font-bold text-lg">
+                                  {member.display_name?.[0]?.toUpperCase()}
+                                </span>
+                              </div>
+                              {/* Activity indicator */}
+                              {isOnline ? (
+                                <div className="absolute -bottom-0.5 -right-0.5 w-4 h-4 bg-green-500 rounded-full border-2 border-white" title={language === 'fr' ? 'En ligne' : 'Online'} />
+                              ) : isRecentlyActive ? (
+                                <div className="absolute -bottom-0.5 -right-0.5 w-4 h-4 bg-yellow-500 rounded-full border-2 border-white" title={language === 'fr' ? 'Actif récemment' : 'Recently active'} />
+                              ) : (
+                                <div className="absolute -bottom-0.5 -right-0.5 w-4 h-4 bg-gray-300 rounded-full border-2 border-white" title={language === 'fr' ? 'Inactif' : 'Inactive'} />
                               )}
                             </div>
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center gap-2 mb-1">
+                                <p className="font-semibold text-gray-900 truncate">{member.display_name}</p>
+                                <Badge className={`text-xs ${member.role === 'admin' ? 'bg-red-100 text-red-800' : member.role === 'moderator' ? 'bg-yellow-100 text-yellow-800' : 'bg-blue-100 text-blue-800'}`}>
+                                  {member.role}
+                                </Badge>
+                              </div>
+                              <div className="flex items-center gap-3 text-xs text-gray-500">
+                                <span className="flex items-center gap-1">
+                                  <Clock className="w-3 h-3" />
+                                  {lastActivity ? (
+                                    isOnline ? (
+                                      <span className="text-green-600 font-medium">{language === 'fr' ? 'En ligne' : 'Online'}</span>
+                                    ) : (
+                                      format(lastActivity, language === 'fr' ? "d MMM 'à' HH:mm" : "MMM d 'at' HH:mm", { locale })
+                                    )
+                                  ) : (
+                                    <span className="text-gray-400">{language === 'fr' ? 'Jamais' : 'Never'}</span>
+                                  )}
+                                </span>
+                                {member.participation_level && (
+                                  <Badge variant="outline" className="text-[10px]">
+                                    {member.participation_level}
+                                  </Badge>
+                                )}
+                              </div>
+                            </div>
                           </div>
-                        </div>
-                      ))}
+                        );
+                      })}
                     </div>
                   </CardContent>
                 </Card>
