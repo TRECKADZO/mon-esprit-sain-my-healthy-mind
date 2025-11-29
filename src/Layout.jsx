@@ -320,6 +320,13 @@ export default function Layout({ children, currentPageName }) {
       showInMobile: false
     },
     {
+      title: language === 'fr' ? 'Certificats' : 'Certificates',
+      url: createPageUrl("Certificates"),
+      icon: ClipboardCheck,
+      show: true,
+      showInMobile: false
+    },
+    {
       title: t.analytics,
       url: createPageUrl("MoodAnalytics"),
       icon: BarChart3,
