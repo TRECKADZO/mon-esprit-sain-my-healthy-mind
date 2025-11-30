@@ -8,14 +8,18 @@ import AssessmentCard from "../components/assessment/AssessmentCard";
 import AssessmentTest from "../components/assessment/AssessmentTest";
 import AssessmentResults from "../components/assessment/AssessmentResults";
 import AssessmentHistory from "../components/assessment/AssessmentHistory";
+import AssessmentDashboard from "../components/assessment/AssessmentDashboard";
 import { PageTransition, ScaleIn, ListItemTransition } from "../components/ui/page-transition";
 import { PullToRefresh } from "../components/ui/pull-to-refresh";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 const translations = {
   fr: {
     title: "Auto-évaluation",
     subtitle: "Évaluez votre bien-être mental avec des tests validés scientifiquement",
     chooseTest: "Choisissez un test",
+    dashboard: "Tableau de bord",
+    tests: "Tests disponibles",
     phq9: {
       title: "Test de dépression (PHQ-9)",
       description: "Évaluation complète des symptômes de dépression au cours des 2 dernières semaines",
@@ -118,6 +122,8 @@ const translations = {
     title: "Self-Assessment",
     subtitle: "Evaluate your mental well-being with scientifically validated tests",
     chooseTest: "Choose a test",
+    dashboard: "Dashboard",
+    tests: "Available Tests",
     phq9: {
       title: "Depression Test (PHQ-9)",
       description: "Complete assessment of depression symptoms over the past 2 weeks",
@@ -222,6 +228,7 @@ export default function Assessments() {
   const [language, setLanguage] = useState("fr");
   const [selectedTest, setSelectedTest] = useState(null);
   const [showResults, setShowResults] = useState(null);
+  const [activeTab, setActiveTab] = useState("dashboard");
 
   const queryClient = useQueryClient();
 
@@ -461,37 +468,58 @@ export default function Assessments() {
         <PullToRefresh onRefresh={refetchAssessments}>
           <div className="max-w-7xl mx-auto">
             <ScaleIn>
-              <div className="mb-8">
-                <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-2">
+              <div className="mb-6">
+                <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-2">
                   {t.title}
                 </h1>
-                <p className="text-lg text-gray-600">{t.subtitle}</p>
+                <p className="text-gray-600">{t.subtitle}</p>
               </div>
             </ScaleIn>
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
-              <div className="lg:col-span-2">
-                <ScaleIn delay={0.1}>
-                  <h2 className="text-2xl font-bold text-gray-900 mb-6">{t.chooseTest}</h2>
-                </ScaleIn>
-                <div className="grid grid-cols-1 gap-4">
-                  {tests.map((test, index) => (
-                    <ListItemTransition key={test.id} index={index}>
-                      <AssessmentCard
-                        test={test}
-                        onSelect={() => setSelectedTest(test.id)}
-                      />
-                    </ListItemTransition>
-                  ))}
-                </div>
-              </div>
+            <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+              <TabsList className="grid w-full grid-cols-2 mb-6">
+                <TabsTrigger value="dashboard" className="text-sm md:text-base">
+                  {t.dashboard}
+                </TabsTrigger>
+                <TabsTrigger value="tests" className="text-sm md:text-base">
+                  {t.tests}
+                </TabsTrigger>
+              </TabsList>
 
-              <div>
-                <ScaleIn delay={0.2}>
-                  <AssessmentHistory assessments={assessments} language={language} />
-                </ScaleIn>
-              </div>
-            </div>
+              <TabsContent value="dashboard">
+                <AssessmentDashboard 
+                  assessments={assessments} 
+                  language={language}
+                  onStartAssessment={() => setActiveTab("tests")}
+                />
+              </TabsContent>
+
+              <TabsContent value="tests">
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                  <div className="lg:col-span-2">
+                    <ScaleIn delay={0.1}>
+                      <h2 className="text-2xl font-bold text-gray-900 mb-6">{t.chooseTest}</h2>
+                    </ScaleIn>
+                    <div className="grid grid-cols-1 gap-4">
+                      {tests.map((test, index) => (
+                        <ListItemTransition key={test.id} index={index}>
+                          <AssessmentCard
+                            test={test}
+                            onSelect={() => setSelectedTest(test.id)}
+                          />
+                        </ListItemTransition>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div>
+                    <ScaleIn delay={0.2}>
+                      <AssessmentHistory assessments={assessments} language={language} />
+                    </ScaleIn>
+                  </div>
+                </div>
+              </TabsContent>
+            </Tabs>
           </div>
         </PullToRefresh>
       </div>
