@@ -57,7 +57,12 @@ const translations = {
     },
     copsoq: {
       title: "Stress au travail (COPSOQ)",
-      description: "Évaluation psychosociale en milieu professionnel",
+      description: "Évaluation psychosociale en milieu professionnel (44 questions)",
+      duration: "8-10 minutes"
+    },
+    jcq: {
+      title: "Demande-Contrôle (JCQ)",
+      description: "Questionnaire de Karasek sur les conditions de travail",
       duration: "4-5 minutes"
     },
     audit: {
@@ -102,8 +107,8 @@ const translations = {
     },
     satin: {
       title: "Questionnaire Satin (INRS)",
-      description: "Évaluation santé et bien-être au travail - France",
-      duration: "6-8 minutes"
+      description: "Évaluation santé et bien-être au travail - France (40 questions)",
+      duration: "8-10 minutes"
     },
     cdcworksite: {
       title: "Santé au travail (CDC)",
@@ -161,7 +166,12 @@ const translations = {
     },
     copsoq: {
       title: "Work Stress (COPSOQ)",
-      description: "Psychosocial assessment in the workplace",
+      description: "Psychosocial assessment in the workplace (44 questions)",
+      duration: "8-10 minutes"
+    },
+    jcq: {
+      title: "Job Demand-Control (JCQ)",
+      description: "Karasek questionnaire on work conditions",
       duration: "4-5 minutes"
     },
     audit: {
@@ -206,8 +216,8 @@ const translations = {
     },
     satin: {
       title: "Satin Questionnaire (INRS)",
-      description: "Health and well-being at work assessment - France",
-      duration: "6-8 minutes"
+      description: "Health and well-being at work assessment - France (40 questions)",
+      duration: "8-10 minutes"
     },
     cdcworksite: {
       title: "Worksite Health (CDC)",
@@ -316,6 +326,14 @@ export default function Assessments() {
       duration: t.copsoq.duration,
       icon: Briefcase,
       gradient: "from-cyan-500 to-blue-500"
+    },
+    {
+      id: "JCQ",
+      title: t.jcq.title,
+      description: t.jcq.description,
+      duration: t.jcq.duration,
+      icon: Target,
+      gradient: "from-slate-500 to-zinc-600"
     },
     {
       id: "AUDIT",
