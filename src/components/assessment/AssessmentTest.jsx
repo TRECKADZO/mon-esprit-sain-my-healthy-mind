@@ -464,7 +464,13 @@ const responseOptions = {
       2: ["Jamais", "Moins d'une fois par mois", "Mensuel", "Hebdomadaire", "Quotidien ou presque"],
       8: ["Non", "", "Oui, mais pas au cours de l'année écoulée", "", "Oui, au cours de l'année écoulée"],
       9: ["Non", "", "Oui, mais pas au cours de l'année écoulée", "", "Oui, au cours de l'année écoulée"]
-    }
+    },
+    "WEMWBS": ["Jamais", "Rarement", "Parfois", "Souvent", "Tout le temps"],
+    "UWES-9": ["Jamais", "Presque jamais", "Rarement", "Parfois", "Souvent", "Très souvent", "Toujours"],
+    "ERI": ["Pas du tout d'accord", "Pas d'accord", "D'accord", "Tout à fait d'accord"],
+    "JAWS": ["Jamais", "Rarement", "Parfois", "Assez souvent", "Très souvent"],
+    "MAYO-WBI": ["Oui", "Non"],
+    "PSS-10": ["Jamais", "Presque jamais", "Parfois", "Assez souvent", "Très souvent"]
   },
   en: {
     "PHQ-9": ["Not at all", "Several days", "More than half the days", "Nearly every day"],
@@ -481,7 +487,13 @@ const responseOptions = {
       2: ["Never", "Less than monthly", "Monthly", "Weekly", "Daily or almost daily"],
       8: ["No", "", "Yes, but not in the last year", "", "Yes, during the last year"],
       9: ["No", "", "Yes, but not in the last year", "", "Yes, during the last year"]
-    }
+    },
+    "WEMWBS": ["None of the time", "Rarely", "Some of the time", "Often", "All of the time"],
+    "UWES-9": ["Never", "Almost never", "Rarely", "Sometimes", "Often", "Very often", "Always"],
+    "ERI": ["Strongly disagree", "Disagree", "Agree", "Strongly agree"],
+    "JAWS": ["Never", "Rarely", "Sometimes", "Quite often", "Very often"],
+    "MAYO-WBI": ["Yes", "No"],
+    "PSS-10": ["Never", "Almost never", "Sometimes", "Fairly often", "Very often"]
   }
 };
 
