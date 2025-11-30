@@ -3,7 +3,7 @@ import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Brain, TrendingUp, FileText, ArrowLeft, Heart, Shield, Smile, Activity, Briefcase, Wine } from "lucide-react";
+import { Brain, TrendingUp, FileText, ArrowLeft, Heart, Shield, Smile, Activity, Briefcase, Wine, Sparkles, Users, Zap, Target, BarChart3, Clock } from "lucide-react";
 import AssessmentCard from "../components/assessment/AssessmentCard";
 import AssessmentTest from "../components/assessment/AssessmentTest";
 import AssessmentResults from "../components/assessment/AssessmentResults";
@@ -61,6 +61,36 @@ const translations = {
       description: "Test de dépistage des troubles liés à l'alcool",
       duration: "2-3 minutes"
     },
+    wemwbs: {
+      title: "Bien-être mental (WEMWBS)",
+      description: "Échelle de bien-être mental Warwick-Edinburgh",
+      duration: "3-4 minutes"
+    },
+    uwes: {
+      title: "Engagement au travail (UWES-9)",
+      description: "Mesurez votre niveau d'engagement professionnel",
+      duration: "2-3 minutes"
+    },
+    eri: {
+      title: "Effort-Récompense (ERI)",
+      description: "Évaluation du déséquilibre effort-récompense au travail",
+      duration: "3-4 minutes"
+    },
+    jaws: {
+      title: "Bien-être au travail (JAWS)",
+      description: "Échelle de bien-être affectif lié au travail",
+      duration: "4-5 minutes"
+    },
+    mayowbi: {
+      title: "Indice Mayo Clinic (WBI)",
+      description: "Indice de bien-être des employés Mayo Clinic",
+      duration: "2-3 minutes"
+    },
+    pss: {
+      title: "Stress perçu (PSS-10)",
+      description: "Échelle de stress perçu en 10 questions",
+      duration: "2-3 minutes"
+    },
     history: "Historique des évaluations",
     back: "Retour"
   },
@@ -111,6 +141,36 @@ const translations = {
     audit: {
       title: "Alcohol Use (AUDIT)",
       description: "Screening test for alcohol-related disorders",
+      duration: "2-3 minutes"
+    },
+    wemwbs: {
+      title: "Mental Well-being (WEMWBS)",
+      description: "Warwick-Edinburgh Mental Well-being Scale",
+      duration: "3-4 minutes"
+    },
+    uwes: {
+      title: "Work Engagement (UWES-9)",
+      description: "Measure your level of work engagement",
+      duration: "2-3 minutes"
+    },
+    eri: {
+      title: "Effort-Reward (ERI)",
+      description: "Effort-reward imbalance assessment at work",
+      duration: "3-4 minutes"
+    },
+    jaws: {
+      title: "Work Well-being (JAWS)",
+      description: "Job-related affective well-being scale",
+      duration: "4-5 minutes"
+    },
+    mayowbi: {
+      title: "Mayo Clinic Index (WBI)",
+      description: "Mayo Clinic Employee Well-Being Index",
+      duration: "2-3 minutes"
+    },
+    pss: {
+      title: "Perceived Stress (PSS-10)",
+      description: "Perceived Stress Scale in 10 questions",
       duration: "2-3 minutes"
     },
     history: "Assessment History",
@@ -217,6 +277,54 @@ export default function Assessments() {
       duration: t.audit.duration,
       icon: Wine,
       gradient: "from-purple-600 to-pink-600"
+    },
+    {
+      id: "WEMWBS",
+      title: t.wemwbs.title,
+      description: t.wemwbs.description,
+      duration: t.wemwbs.duration,
+      icon: Sparkles,
+      gradient: "from-emerald-500 to-teal-500"
+    },
+    {
+      id: "UWES-9",
+      title: t.uwes.title,
+      description: t.uwes.description,
+      duration: t.uwes.duration,
+      icon: Zap,
+      gradient: "from-amber-500 to-orange-500"
+    },
+    {
+      id: "ERI",
+      title: t.eri.title,
+      description: t.eri.description,
+      duration: t.eri.duration,
+      icon: Target,
+      gradient: "from-red-500 to-rose-500"
+    },
+    {
+      id: "JAWS",
+      title: t.jaws.title,
+      description: t.jaws.description,
+      duration: t.jaws.duration,
+      icon: Users,
+      gradient: "from-sky-500 to-blue-500"
+    },
+    {
+      id: "MAYO-WBI",
+      title: t.mayowbi.title,
+      description: t.mayowbi.description,
+      duration: t.mayowbi.duration,
+      icon: BarChart3,
+      gradient: "from-violet-500 to-purple-500"
+    },
+    {
+      id: "PSS-10",
+      title: t.pss.title,
+      description: t.pss.description,
+      duration: t.pss.duration,
+      icon: Clock,
+      gradient: "from-fuchsia-500 to-pink-500"
     }
   ];
 
