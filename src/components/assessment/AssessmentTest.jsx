@@ -632,7 +632,11 @@ const responseOptions = {
     "ERI": ["Pas du tout d'accord", "Pas d'accord", "D'accord", "Tout à fait d'accord"],
     "JAWS": ["Jamais", "Rarement", "Parfois", "Assez souvent", "Très souvent"],
     "MAYO-WBI": ["Oui", "Non"],
-    "PSS-10": ["Jamais", "Presque jamais", "Parfois", "Assez souvent", "Très souvent"]
+    "PSS-10": ["Jamais", "Presque jamais", "Parfois", "Assez souvent", "Très souvent"],
+    "NIOSH": ["Pas du tout d'accord", "Pas d'accord", "Neutre", "D'accord", "Tout à fait d'accord"],
+    "SATIN": ["Pas du tout", "Un peu", "Modérément", "Assez", "Beaucoup"],
+    "CDC-WORKSITE": ["Non", "Partiellement", "Oui"],
+    "COPSOQ-FULL": ["Jamais/Presque jamais", "Rarement", "Parfois", "Souvent", "Toujours"]
   },
   en: {
     "PHQ-9": ["Not at all", "Several days", "More than half the days", "Nearly every day"],
@@ -655,7 +659,11 @@ const responseOptions = {
     "ERI": ["Strongly disagree", "Disagree", "Agree", "Strongly agree"],
     "JAWS": ["Never", "Rarely", "Sometimes", "Quite often", "Very often"],
     "MAYO-WBI": ["Yes", "No"],
-    "PSS-10": ["Never", "Almost never", "Sometimes", "Fairly often", "Very often"]
+    "PSS-10": ["Never", "Almost never", "Sometimes", "Fairly often", "Very often"],
+    "NIOSH": ["Strongly disagree", "Disagree", "Neutral", "Agree", "Strongly agree"],
+    "SATIN": ["Not at all", "A little", "Moderately", "Quite a bit", "Very much"],
+    "CDC-WORKSITE": ["No", "Partially", "Yes"],
+    "COPSOQ-FULL": ["Never/Hardly ever", "Seldom", "Sometimes", "Often", "Always"]
   }
 };
 
@@ -810,6 +818,30 @@ export default function AssessmentTest({ testType, onComplete, language }) {
       if (score <= 13) return "minimal";
       if (score <= 20) return "mild";
       if (score <= 26) return "moderate";
+      return "severe";
+    } else if (testType === "NIOSH") {
+      // NIOSH: higher = better (0-60 range for 15 questions)
+      if (score >= 52) return "minimal";
+      if (score >= 40) return "mild";
+      if (score >= 28) return "moderate";
+      return "severe";
+    } else if (testType === "SATIN") {
+      // SATIN: higher = better for positive items, complex scoring
+      if (score >= 60) return "minimal";
+      if (score >= 45) return "mild";
+      if (score >= 30) return "moderate";
+      return "severe";
+    } else if (testType === "CDC-WORKSITE") {
+      // CDC: higher = better workplace health support
+      if (score >= 20) return "minimal";
+      if (score >= 14) return "mild";
+      if (score >= 8) return "moderate";
+      return "severe";
+    } else if (testType === "COPSOQ-FULL") {
+      // COPSOQ Full: complex, overall lower stress = better
+      if (score <= 40) return "minimal";
+      if (score <= 60) return "mild";
+      if (score <= 80) return "moderate";
       return "severe";
     }
     return "minimal";
