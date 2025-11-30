@@ -200,32 +200,122 @@ const questions = {
   },
   "COPSOQ": {
     fr: [
-      "Avez-vous la possibilité d'influencer les décisions importantes pour votre travail ?",
-      "Avez-vous la possibilité d'organiser votre travail comme vous le souhaitez ?",
-      "Pouvez-vous utiliser vos compétences ou en développer de nouvelles ?",
-      "Votre travail est-il stimulant sur le plan intellectuel ?",
+      // Exigences quantitatives (1-4)
       "Devez-vous travailler très vite ?",
       "Votre travail nécessite-t-il que vous travailliez intensément ?",
-      "Avez-vous le temps de faire tout votre travail ?",
-      "Recevez-vous de l'aide et du soutien de vos collègues ?",
-      "Recevez-vous de l'aide et du soutien de votre supérieur immédiat ?",
-      "Êtes-vous reconnu(e) et apprécié(e) par votre direction ?",
-      "La direction vous traite-t-elle avec respect ?",
-      "Êtes-vous exposé(e) à des conflits ou des désaccords au travail ?"
+      "Avez-vous suffisamment de temps pour accomplir vos tâches ?",
+      "Êtes-vous en retard dans votre travail ?",
+      // Rythme de travail (5-7)
+      "Travaillez-vous à un rythme élevé tout au long de la journée ?",
+      "Le rythme de travail est-il déterminé par des demandes directes ?",
+      "Devez-vous respecter des délais stricts ?",
+      // Exigences cognitives (8-11)
+      "Votre travail exige-t-il de mémoriser beaucoup de choses ?",
+      "Votre travail nécessite-t-il de prendre des décisions difficiles ?",
+      "Votre travail demande-t-il de traiter des problèmes complexes ?",
+      "Votre travail exige-t-il une attention constante ?",
+      // Exigences émotionnelles (12-15)
+      "Votre travail vous place-t-il dans des situations émotionnellement éprouvantes ?",
+      "Votre travail exige-t-il de cacher vos émotions ?",
+      "Êtes-vous affecté(e) émotionnellement par votre travail ?",
+      "Votre travail vous oblige-t-il à traiter les problèmes personnels des autres ?",
+      // Influence au travail (16-19)
+      "Avez-vous la possibilité d'influencer les décisions importantes ?",
+      "Avez-vous votre mot à dire sur le choix de vos collègues ?",
+      "Pouvez-vous influencer la quantité de travail qui vous est attribuée ?",
+      "Avez-vous de l'influence sur ce que vous faites au travail ?",
+      // Possibilités de développement (20-23)
+      "Votre travail vous permet-il d'apprendre de nouvelles choses ?",
+      "Pouvez-vous utiliser vos compétences dans votre travail ?",
+      "Votre travail est-il varié ?",
+      "Avez-vous des opportunités de développement professionnel ?",
+      // Sens du travail (24-26)
+      "Votre travail a-t-il du sens pour vous ?",
+      "Avez-vous l'impression de contribuer à quelque chose d'utile ?",
+      "Vous sentez-vous motivé(e) et impliqué(e) dans votre travail ?",
+      // Engagement (27-29)
+      "Appréciez-vous de parler de votre travail aux autres ?",
+      "Vous sentez-vous attaché(e) à votre lieu de travail ?",
+      "Les problèmes de votre lieu de travail sont-ils aussi les vôtres ?",
+      // Qualité du leadership (30-33)
+      "Votre supérieur immédiat planifie-t-il bien le travail ?",
+      "Votre supérieur résout-il bien les conflits ?",
+      "Votre supérieur communique-t-il bien avec les employés ?",
+      "Votre supérieur vous donne-t-il l'opportunité de vous développer ?",
+      // Soutien social des collègues (34-36)
+      "Recevez-vous de l'aide de vos collègues quand vous en avez besoin ?",
+      "Vos collègues sont-ils prêts à vous écouter ?",
+      "Vos collègues apprécient-ils votre travail ?",
+      // Soutien social des supérieurs (37-39)
+      "Votre supérieur vous aide-t-il quand vous en avez besoin ?",
+      "Votre supérieur vous parle-t-il de la qualité de votre travail ?",
+      "Votre supérieur est-il à l'écoute de vos problèmes ?",
+      // Reconnaissance (40-42)
+      "Êtes-vous traité(e) équitablement au travail ?",
+      "Votre travail est-il reconnu et apprécié ?",
+      "Êtes-vous respecté(e) et considéré(e) au travail ?",
+      // Conflits de rôle (43-44)
+      "Recevez-vous des demandes contradictoires au travail ?",
+      "Devez-vous faire des choses que vous pensez devoir être faites différemment ?"
     ],
     en: [
-      "Do you have the opportunity to influence decisions that are important for your work?",
-      "Can you organize your work the way you want?",
-      "Can you use your skills or develop new ones?",
-      "Is your work intellectually stimulating?",
+      // Quantitative demands (1-4)
       "Do you have to work very fast?",
       "Does your work require you to work intensively?",
-      "Do you have enough time to do your work?",
-      "Do you get help and support from your colleagues?",
-      "Do you get help and support from your immediate superior?",
-      "Are you recognized and appreciated by your management?",
-      "Does management treat you with respect?",
-      "Are you exposed to conflicts or disagreements at work?"
+      "Do you have enough time to complete your tasks?",
+      "Are you behind with your work?",
+      // Work pace (5-7)
+      "Do you work at a high pace throughout the day?",
+      "Is your work pace determined by direct demands?",
+      "Do you have to meet strict deadlines?",
+      // Cognitive demands (8-11)
+      "Does your work require you to remember many things?",
+      "Does your work require you to make difficult decisions?",
+      "Does your work require handling complex problems?",
+      "Does your work demand constant attention?",
+      // Emotional demands (12-15)
+      "Does your work put you in emotionally distressing situations?",
+      "Does your work require you to hide your emotions?",
+      "Are you emotionally affected by your work?",
+      "Does your work require you to deal with other people's personal problems?",
+      // Influence at work (16-19)
+      "Do you have the opportunity to influence important decisions?",
+      "Do you have a say in the choice of your colleagues?",
+      "Can you influence the amount of work assigned to you?",
+      "Do you have influence on what you do at work?",
+      // Development possibilities (20-23)
+      "Does your work allow you to learn new things?",
+      "Can you use your skills in your work?",
+      "Is your work varied?",
+      "Do you have professional development opportunities?",
+      // Meaning of work (24-26)
+      "Does your work have meaning for you?",
+      "Do you feel you contribute to something useful?",
+      "Do you feel motivated and involved in your work?",
+      // Commitment (27-29)
+      "Do you enjoy talking about your work to others?",
+      "Do you feel attached to your workplace?",
+      "Are your workplace's problems also your problems?",
+      // Quality of leadership (30-33)
+      "Does your immediate supervisor plan the work well?",
+      "Does your supervisor resolve conflicts well?",
+      "Does your supervisor communicate well with employees?",
+      "Does your supervisor give you the opportunity to develop?",
+      // Social support from colleagues (34-36)
+      "Do you get help from your colleagues when you need it?",
+      "Are your colleagues willing to listen to you?",
+      "Do your colleagues appreciate your work?",
+      // Social support from supervisors (37-39)
+      "Does your supervisor help you when you need it?",
+      "Does your supervisor talk to you about the quality of your work?",
+      "Is your supervisor attentive to your problems?",
+      // Recognition (40-42)
+      "Are you treated fairly at work?",
+      "Is your work recognized and appreciated?",
+      "Are you respected and considered at work?",
+      // Role conflicts (43-44)
+      "Do you receive contradictory demands at work?",
+      "Do you have to do things you think should be done differently?"
     ]
   },
   "AUDIT": {
@@ -516,56 +606,102 @@ const questions = {
   },
   "SATIN": {
     fr: [
-      "Votre travail vous permet-il d'utiliser vos compétences ?",
-      "Votre travail est-il varié et intéressant ?",
-      "Avez-vous la possibilité d'apprendre de nouvelles choses ?",
-      "Pouvez-vous organiser votre travail comme vous le souhaitez ?",
-      "Recevez-vous des informations claires sur ce qu'on attend de vous ?",
-      "Vos objectifs de travail sont-ils réalistes et atteignables ?",
-      "Disposez-vous des moyens nécessaires pour faire votre travail ?",
-      "Êtes-vous consulté(e) avant les décisions vous concernant ?",
-      "Pouvez-vous compter sur l'aide de vos collègues ?",
-      "Pouvez-vous compter sur l'aide de votre hiérarchie ?",
-      "Vos efforts sont-ils reconnus à leur juste valeur ?",
-      "Êtes-vous traité(e) avec respect et considération ?",
-      "Votre travail vous semble-t-il utile à la société ?",
-      "Êtes-vous fier(ère) de votre travail ?",
+      // Exigences du travail (1-8)
+      "Votre travail exige-t-il de travailler très vite ?",
+      "Votre travail exige-t-il de travailler intensément ?",
+      "Disposez-vous du temps nécessaire pour faire correctement votre travail ?",
+      "Recevez-vous des ordres ou des indications contradictoires ?",
+      "Devez-vous penser à trop de choses à la fois ?",
+      "Votre travail vous oblige-t-il à cacher vos émotions ?",
+      "Votre travail vous met-il en contact avec des personnes en détresse ?",
+      "Êtes-vous exposé(e) à des risques d'agression verbale ou physique ?",
+      // Autonomie et marges de manœuvre (9-14)
+      "Avez-vous la possibilité de prendre des décisions vous-même ?",
+      "Pouvez-vous interrompre momentanément votre travail quand vous le souhaitez ?",
+      "Votre travail vous permet-il d'apprendre des choses nouvelles ?",
+      "Votre travail vous permet-il d'être créatif(ve) ?",
+      "Pouvez-vous organiser votre travail de la manière qui vous convient ?",
+      "Pouvez-vous influencer les décisions qui sont importantes pour votre travail ?",
+      // Rapports sociaux et relations au travail (15-22)
+      "Recevez-vous de l'aide de vos collègues quand vous en avez besoin ?",
+      "Vos collègues sont-ils à l'écoute de vos difficultés ?",
+      "Votre supérieur vous aide-t-il quand c'est nécessaire ?",
+      "Votre supérieur prête-t-il attention à ce que vous dites ?",
+      "Votre supérieur vous traite-t-il avec respect ?",
+      "Votre travail est-il reconnu à sa juste valeur ?",
+      "Êtes-vous traité(e) équitablement au travail ?",
+      "Les informations dont vous avez besoin vous sont-elles communiquées ?",
+      // Conflits de valeurs (23-26)
+      "Devez-vous faire des choses que vous désapprouvez ?",
+      "Êtes-vous fier(ère) de travailler dans cette organisation ?",
+      "Votre travail vous semble-t-il utile aux autres ?",
+      "Avez-vous le sentiment de faire un travail de qualité ?",
+      // Insécurité de la situation de travail (27-30)
+      "Avez-vous peur de perdre votre emploi ?",
+      "Craignez-vous des changements non souhaités dans votre situation de travail ?",
+      "Votre situation de travail est-elle source d'incertitude ?",
+      "Êtes-vous inquiet(e) pour l'avenir de votre entreprise ?",
+      // Santé perçue et bien-être (31-35)
+      "Comment jugez-vous votre état de santé général ?",
+      "Vous sentez-vous fatigué(e) ?",
+      "Avez-vous des difficultés à dormir ?",
+      "Ressentez-vous des douleurs physiques liées au travail ?",
+      "Avez-vous des maux de tête fréquents ?",
+      // Vécu au travail (36-40)
+      "Vous sentez-vous épuisé(e) émotionnellement par votre travail ?",
+      "Vous arrive-t-il d'être débordé(e) par les exigences du travail ?",
+      "Arrivez-vous à récupérer de la fatigue du travail ?",
       "Votre travail vous procure-t-il du plaisir ?",
-      "Ressentez-vous du stress au travail ?",
-      "Arrivez-vous à récupérer après le travail ?",
-      "Votre sommeil est-il perturbé par le travail ?",
-      "Avez-vous des conflits avec vos collègues ?",
-      "Votre charge de travail est-elle excessive ?",
-      "Vous sentez-vous épuisé(e) émotionnellement ?",
-      "Avez-vous des difficultés à concilier vie pro/perso ?",
-      "Ressentez-vous de l'anxiété liée au travail ?",
-      "Avez-vous des douleurs physiques liées au travail ?"
+      "Êtes-vous globalement satisfait(e) de votre travail ?"
     ],
     en: [
-      "Does your work allow you to use your skills?",
-      "Is your work varied and interesting?",
-      "Do you have the opportunity to learn new things?",
-      "Can you organize your work as you wish?",
-      "Do you receive clear information about what is expected of you?",
-      "Are your work objectives realistic and achievable?",
-      "Do you have the necessary means to do your work?",
-      "Are you consulted before decisions that affect you?",
-      "Can you count on help from your colleagues?",
-      "Can you count on help from your management?",
-      "Are your efforts recognized fairly?",
-      "Are you treated with respect and consideration?",
-      "Does your work seem useful to society?",
-      "Are you proud of your work?",
+      // Work demands (1-8)
+      "Does your work require you to work very fast?",
+      "Does your work require you to work intensively?",
+      "Do you have the time needed to do your work properly?",
+      "Do you receive contradictory orders or instructions?",
+      "Do you have to think about too many things at once?",
+      "Does your work require you to hide your emotions?",
+      "Does your work put you in contact with distressed people?",
+      "Are you exposed to risks of verbal or physical aggression?",
+      // Autonomy and decision latitude (9-14)
+      "Do you have the possibility to make decisions yourself?",
+      "Can you temporarily interrupt your work when you wish?",
+      "Does your work allow you to learn new things?",
+      "Does your work allow you to be creative?",
+      "Can you organize your work the way that suits you?",
+      "Can you influence decisions that are important for your work?",
+      // Social relationships and work relations (15-22)
+      "Do you receive help from your colleagues when you need it?",
+      "Are your colleagues attentive to your difficulties?",
+      "Does your supervisor help you when necessary?",
+      "Does your supervisor pay attention to what you say?",
+      "Does your supervisor treat you with respect?",
+      "Is your work recognized at its fair value?",
+      "Are you treated fairly at work?",
+      "Is the information you need communicated to you?",
+      // Value conflicts (23-26)
+      "Do you have to do things you disapprove of?",
+      "Are you proud to work in this organization?",
+      "Does your work seem useful to others?",
+      "Do you feel you do quality work?",
+      // Job insecurity (27-30)
+      "Are you afraid of losing your job?",
+      "Do you fear unwanted changes in your work situation?",
+      "Is your work situation a source of uncertainty?",
+      "Are you worried about the future of your company?",
+      // Perceived health and well-being (31-35)
+      "How do you rate your general health?",
+      "Do you feel tired?",
+      "Do you have difficulty sleeping?",
+      "Do you experience physical pain related to work?",
+      "Do you have frequent headaches?",
+      // Work experience (36-40)
+      "Do you feel emotionally exhausted by your work?",
+      "Do you sometimes feel overwhelmed by work demands?",
+      "Can you recover from work fatigue?",
       "Does your work give you pleasure?",
-      "Do you feel stressed at work?",
-      "Can you recover after work?",
-      "Is your sleep disturbed by work?",
-      "Do you have conflicts with colleagues?",
-      "Is your workload excessive?",
-      "Do you feel emotionally exhausted?",
-      "Do you have difficulties balancing work/life?",
-      "Do you feel work-related anxiety?",
-      "Do you have physical pain related to work?"
+      "Are you overall satisfied with your work?"
     ]
   },
   "CDC-WORKSITE": {
@@ -898,6 +1034,66 @@ const questions = {
       "Is there an accident prevention policy?"
     ]
   },
+  "JCQ": {
+    fr: [
+      // Latitude décisionnelle - Utilisation des compétences (1-6)
+      "Mon travail me permet d'apprendre des choses nouvelles",
+      "Mon travail demande un niveau élevé de qualification",
+      "Dans mon travail, je dois faire preuve de créativité",
+      "Mon travail consiste à refaire toujours les mêmes choses",
+      "Mon travail me permet de prendre souvent des décisions moi-même",
+      "Mon travail demande beaucoup de variété",
+      // Latitude décisionnelle - Autorité décisionnelle (7-9)
+      "J'ai la possibilité d'influencer le déroulement de mon travail",
+      "J'ai la liberté de décider comment je fais mon travail",
+      "J'ai mon mot à dire sur ce qui se passe dans mon travail",
+      // Demande psychologique (10-14)
+      "Mon travail demande de travailler très vite",
+      "Mon travail demande de travailler intensément",
+      "On me demande d'effectuer une quantité de travail excessive",
+      "Je dispose du temps nécessaire pour exécuter correctement mon travail",
+      "Je reçois des ordres contradictoires de la part d'autres personnes",
+      // Soutien social des collègues (15-18)
+      "Les collègues avec qui je travaille sont des gens professionnellement compétents",
+      "Les collègues avec qui je travaille me manifestent de l'intérêt",
+      "Les collègues avec qui je travaille sont amicaux",
+      "Les collègues avec qui je travaille m'aident à mener les tâches à bien",
+      // Soutien social de la hiérarchie (19-22)
+      "Mon supérieur se sent concerné par le bien-être de ses subordonnés",
+      "Mon supérieur prête attention à ce que je dis",
+      "Mon supérieur m'aide à mener ma tâche à bien",
+      "Mon supérieur réussit facilement à faire collaborer ses subordonnés"
+    ],
+    en: [
+      // Decision latitude - Skill discretion (1-6)
+      "My job allows me to learn new things",
+      "My job requires a high level of skill",
+      "In my work, I have to be creative",
+      "My job consists of doing the same things over and over",
+      "My job allows me to make decisions on my own",
+      "My job requires a lot of variety",
+      // Decision latitude - Decision authority (7-9)
+      "I have the opportunity to influence how my work is done",
+      "I have the freedom to decide how I do my job",
+      "I have a say in what happens in my work",
+      // Psychological demands (10-14)
+      "My job requires working very fast",
+      "My job requires working intensively",
+      "I am asked to do an excessive amount of work",
+      "I have enough time to get my work done properly",
+      "I receive conflicting demands from others",
+      // Co-worker social support (15-18)
+      "The colleagues I work with are professionally competent",
+      "The colleagues I work with show interest in me",
+      "The colleagues I work with are friendly",
+      "The colleagues I work with help me get the work done",
+      // Supervisor social support (19-22)
+      "My supervisor is concerned about the welfare of subordinates",
+      "My supervisor pays attention to what I say",
+      "My supervisor helps me get my work done",
+      "My supervisor is successful in getting people to work together"
+    ]
+  },
   "COPSOQ-FULL": {
     fr: [
       "Votre travail exige-t-il que vous travailliez très vite ?",
@@ -964,6 +1160,7 @@ const responseOptions = {
     "WHO-5": ["Jamais", "Rarement", "Moins de la moitié du temps", "Plus de la moitié du temps", "La plupart du temps", "Tout le temps"],
     "K10": ["Jamais", "Rarement", "Parfois", "La plupart du temps", "Tout le temps"],
     "COPSOQ": ["Jamais/Presque jamais", "Rarement", "Parfois", "Souvent", "Toujours"],
+    "JCQ": ["Pas du tout d'accord", "Pas d'accord", "D'accord", "Tout à fait d'accord"],
     "AUDIT": {
       0: ["Jamais", "Mensuel ou moins", "2-4 fois par mois", "2-3 fois par semaine", "4 fois ou plus par semaine"],
       1: ["1 ou 2", "3 ou 4", "5 ou 6", "7 à 9", "10 ou plus"],
@@ -991,6 +1188,7 @@ const responseOptions = {
     "WHO-5": ["At no time", "Some of the time", "Less than half the time", "More than half the time", "Most of the time", "All of the time"],
     "K10": ["None of the time", "A little of the time", "Some of the time", "Most of the time", "All of the time"],
     "COPSOQ": ["Never/Hardly ever", "Seldom", "Sometimes", "Often", "Always"],
+    "JCQ": ["Strongly disagree", "Disagree", "Agree", "Strongly agree"],
     "AUDIT": {
       0: ["Never", "Monthly or less", "2-4 times a month", "2-3 times a week", "4 or more times a week"],
       1: ["1 or 2", "3 or 4", "5 or 6", "7 to 9", "10 or more"],
@@ -1105,9 +1303,16 @@ export default function AssessmentTest({ testType, onComplete, language }) {
       if (score <= 29) return "moderate";
       return "severe";
     } else if (testType === "COPSOQ") {
-      if (score <= 24) return "minimal";
-      if (score <= 36) return "mild";
-      if (score <= 48) return "moderate";
+      // COPSOQ: 44 questions, 0-4 each (0-176 range)
+      if (score >= 140) return "minimal";
+      if (score >= 105) return "mild";
+      if (score >= 70) return "moderate";
+      return "severe";
+    } else if (testType === "JCQ") {
+      // JCQ: 22 questions, 0-3 each (0-66 range), higher = better work conditions
+      if (score >= 52) return "minimal";
+      if (score >= 40) return "mild";
+      if (score >= 28) return "moderate";
       return "severe";
     } else if (testType === "AUDIT") {
       if (score <= 7) return "minimal";
@@ -1170,10 +1375,10 @@ export default function AssessmentTest({ testType, onComplete, language }) {
       if (score >= 55) return "moderate";
       return "severe";
     } else if (testType === "SATIN") {
-      // SATIN: 24 questions, complex scoring (items 16-24 are reversed)
-      if (score >= 80) return "minimal";
-      if (score >= 60) return "mild";
-      if (score >= 40) return "moderate";
+      // SATIN: 40 questions, 0-4 each (0-160 range), higher = better
+      if (score >= 128) return "minimal";
+      if (score >= 96) return "mild";
+      if (score >= 64) return "moderate";
       return "severe";
     } else if (testType === "CDC-WORKSITE") {
       // CDC: 154 questions oui/non (0-1), higher = better workplace health support
