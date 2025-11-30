@@ -253,6 +253,198 @@ const questions = {
       "Have you or someone else been injured as a result of your drinking?",
       "Has a relative, friend, doctor, or other health care worker been concerned about your drinking or suggested you cut down?"
     ]
+  },
+  "WEMWBS": {
+    fr: [
+      "Je me suis senti(e) optimiste quant à l'avenir",
+      "Je me suis senti(e) utile",
+      "Je me suis senti(e) détendu(e)",
+      "Je me suis senti(e) intéressé(e) par les autres",
+      "J'ai eu de l'énergie à revendre",
+      "J'ai bien géré les problèmes",
+      "J'ai pu penser clairement",
+      "Je me suis senti(e) bien dans ma peau",
+      "Je me suis senti(e) proche des autres",
+      "Je me suis senti(e) confiant(e)",
+      "J'ai pu prendre mes propres décisions",
+      "Je me suis senti(e) aimé(e)",
+      "J'ai été intéressé(e) par des choses nouvelles",
+      "Je me suis senti(e) joyeux(se)"
+    ],
+    en: [
+      "I've been feeling optimistic about the future",
+      "I've been feeling useful",
+      "I've been feeling relaxed",
+      "I've been feeling interested in other people",
+      "I've had energy to spare",
+      "I've been dealing with problems well",
+      "I've been thinking clearly",
+      "I've been feeling good about myself",
+      "I've been feeling close to other people",
+      "I've been feeling confident",
+      "I've been able to make up my own mind about things",
+      "I've been feeling loved",
+      "I've been interested in new things",
+      "I've been feeling cheerful"
+    ]
+  },
+  "UWES-9": {
+    fr: [
+      "Au travail, je déborde d'énergie",
+      "Je suis enthousiaste pour mon travail",
+      "Je suis immergé(e) dans mon travail",
+      "Je me sens fort(e) et vigoureux(se) pour mon travail",
+      "Mon travail m'inspire",
+      "Quand je travaille, j'oublie tout ce qui se passe autour de moi",
+      "Mon travail me passionne",
+      "Je me sens heureux(se) quand je travaille intensément",
+      "Je suis fier(ère) de mon travail"
+    ],
+    en: [
+      "At my work, I feel bursting with energy",
+      "I am enthusiastic about my job",
+      "I am immersed in my work",
+      "I feel strong and vigorous for my work",
+      "My job inspires me",
+      "When I am working, I forget everything else around me",
+      "I am passionate about my job",
+      "I feel happy when I am working intensely",
+      "I am proud of the work that I do"
+    ]
+  },
+  "ERI": {
+    fr: [
+      "Je suis souvent contraint(e) de faire des heures supplémentaires",
+      "Mon travail exige beaucoup d'effort physique",
+      "Mon travail est devenu de plus en plus exigeant",
+      "J'ai souvent des interruptions et perturbations au travail",
+      "Mon travail comporte beaucoup de responsabilités",
+      "Je suis souvent sous pression au travail",
+      "Je reçois le respect que je mérite de mes supérieurs",
+      "Je reçois le respect que je mérite de mes collègues",
+      "Je reçois un soutien adéquat dans les situations difficiles",
+      "Je suis traité(e) équitablement au travail",
+      "Mes perspectives de promotion sont satisfaisantes",
+      "Mon salaire est adéquat",
+      "Ma sécurité d'emploi est satisfaisante",
+      "Ma position professionnelle correspond à ma formation",
+      "Je reçois la reconnaissance que je mérite",
+      "La situation que j'occupe correspond à mes efforts"
+    ],
+    en: [
+      "I am often required to work overtime",
+      "My job requires a lot of physical effort",
+      "My job has become more and more demanding",
+      "I often have interruptions and disturbances at work",
+      "My job involves a lot of responsibility",
+      "I am often under time pressure at work",
+      "I receive the respect I deserve from my superiors",
+      "I receive the respect I deserve from my colleagues",
+      "I receive adequate support in difficult situations",
+      "I am treated fairly at work",
+      "My job promotion prospects are satisfactory",
+      "My salary is adequate",
+      "My job security is satisfactory",
+      "My job status corresponds to my education and training",
+      "I receive the recognition I deserve",
+      "My current position corresponds to my efforts"
+    ]
+  },
+  "JAWS": {
+    fr: [
+      "Mon travail m'a rendu(e) content(e)",
+      "Mon travail m'a rendu(e) enthousiaste",
+      "Mon travail m'a inspiré(e)",
+      "Au travail, je me suis senti(e) plein(e) d'énergie",
+      "Mon travail m'a procuré de la satisfaction",
+      "Mon travail m'a rendu(e) excité(e)",
+      "Au travail, je me suis senti(e) calme",
+      "Au travail, je me suis senti(e) détendu(e)",
+      "Mon travail m'a rendu(e) paisible",
+      "Au travail, je me suis senti(e) à l'aise",
+      "Mon travail m'a rendu(e) anxieux(se)",
+      "Mon travail m'a rendu(e) nerveux(se)",
+      "Mon travail m'a effrayé(e)",
+      "Mon travail m'a rendu(e) tendu(e)",
+      "Mon travail m'a rendu(e) en colère",
+      "Mon travail m'a frustré(e)",
+      "Mon travail m'a rendu(e) furieux(se)",
+      "Mon travail m'a mis(e) de mauvaise humeur",
+      "Mon travail m'a découragé(e)",
+      "Mon travail m'a déprimé(e)"
+    ],
+    en: [
+      "My job made me feel happy",
+      "My job made me feel enthusiastic",
+      "My job inspired me",
+      "At work, I felt full of energy",
+      "My job gave me a sense of satisfaction",
+      "My job made me feel excited",
+      "At work, I felt calm",
+      "At work, I felt relaxed",
+      "My job made me feel peaceful",
+      "At work, I felt at ease",
+      "My job made me feel anxious",
+      "My job made me feel nervous",
+      "My job frightened me",
+      "My job made me feel tense",
+      "My job made me feel angry",
+      "My job frustrated me",
+      "My job made me feel furious",
+      "My job put me in a bad mood",
+      "My job discouraged me",
+      "My job made me feel depressed"
+    ]
+  },
+  "MAYO-WBI": {
+    fr: [
+      "Avez-vous ressenti du sens dans votre travail ?",
+      "Avez-vous trouvé votre travail satisfaisant ?",
+      "Votre charge de travail était-elle raisonnable ?",
+      "Aviez-vous un bon équilibre entre vie professionnelle et vie personnelle ?",
+      "Vous êtes-vous senti(e) soutenu(e) par votre environnement de travail ?",
+      "Avez-vous disposé de suffisamment de contrôle sur vos tâches ?",
+      "Avez-vous eu le sentiment d'être épuisé(e) ?",
+      "Avez-vous eu des pensées de quitter votre emploi ?",
+      "Vous êtes-vous senti(e) globalement bien dans votre travail ?"
+    ],
+    en: [
+      "Have you found meaning in your work?",
+      "Have you found your work satisfying?",
+      "Has your workload been reasonable?",
+      "Have you had a good work-life balance?",
+      "Have you felt supported by your work environment?",
+      "Have you had sufficient control over your tasks?",
+      "Have you felt burned out?",
+      "Have you had thoughts of leaving your job?",
+      "Have you felt overall good about your work?"
+    ]
+  },
+  "PSS-10": {
+    fr: [
+      "Combien de fois avez-vous été dérangé(e) par quelque chose d'inattendu ?",
+      "Combien de fois avez-vous eu l'impression de ne pas pouvoir contrôler les choses importantes de votre vie ?",
+      "Combien de fois vous êtes-vous senti(e) nerveux(se) et stressé(e) ?",
+      "Combien de fois avez-vous traité avec succès les petits problèmes et ennuis quotidiens ?",
+      "Combien de fois avez-vous senti que vous faisiez face efficacement aux changements importants dans votre vie ?",
+      "Combien de fois avez-vous eu confiance en votre capacité à gérer vos problèmes personnels ?",
+      "Combien de fois avez-vous senti que les choses allaient dans votre sens ?",
+      "Combien de fois avez-vous pensé que vous ne pouviez pas faire face à toutes les choses que vous deviez faire ?",
+      "Combien de fois avez-vous pu contrôler les irritations de votre vie ?",
+      "Combien de fois avez-vous senti que vous maîtrisiez la situation ?"
+    ],
+    en: [
+      "How often have you been upset because of something that happened unexpectedly?",
+      "How often have you felt that you were unable to control the important things in your life?",
+      "How often have you felt nervous and stressed?",
+      "How often have you dealt successfully with day to day problems and annoyances?",
+      "How often have you felt that you were effectively coping with important changes in your life?",
+      "How often have you felt confident about your ability to handle your personal problems?",
+      "How often have you felt that things were going your way?",
+      "How often have you found that you could not cope with all the things you had to do?",
+      "How often have you been able to control irritations in your life?",
+      "How often have you felt that you were on top of things?"
+    ]
   }
 };
 
