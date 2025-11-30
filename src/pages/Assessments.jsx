@@ -3,7 +3,7 @@ import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Brain, TrendingUp, FileText, ArrowLeft, Heart, Shield, Smile, Activity, Briefcase, Wine, Sparkles, Users, Zap, Target, BarChart3, Clock, Building2, Clipboard, HeartPulse, ListChecks } from "lucide-react";
+import { Brain, TrendingUp, FileText, ArrowLeft, Heart, Shield, Smile, Activity, Briefcase, Wine, Sparkles, Users, Zap, Target, BarChart3, Clock, Building2, Clipboard, HeartPulse, ListChecks, ChevronDown, ChevronUp } from "lucide-react";
 import AssessmentCard from "../components/assessment/AssessmentCard";
 import AssessmentTest from "../components/assessment/AssessmentTest";
 import AssessmentResults from "../components/assessment/AssessmentResults";
@@ -12,6 +12,7 @@ import AssessmentDashboard from "../components/assessment/AssessmentDashboard";
 import { PageTransition, ScaleIn, ListItemTransition } from "../components/ui/page-transition";
 import { PullToRefresh } from "../components/ui/pull-to-refresh";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 
 const translations = {
   fr: {
@@ -20,6 +21,16 @@ const translations = {
     chooseTest: "Choisissez un test",
     dashboard: "Tableau de bord",
     tests: "Tests disponibles",
+    categories: {
+      mental_health: "Santé mentale",
+      mental_health_desc: "Dépression, anxiété, stress, TSPT",
+      wellbeing: "Bien-être général",
+      wellbeing_desc: "Satisfaction de vie, épanouissement",
+      work: "Travail & Emploi",
+      work_desc: "Stress professionnel, engagement, conditions de travail",
+      lifestyle: "Mode de vie",
+      lifestyle_desc: "Consommation d'alcool, habitudes"
+    },
     phq9: {
       title: "Test de dépression (PHQ-9)",
       description: "Évaluation complète des symptômes de dépression au cours des 2 dernières semaines",
@@ -134,6 +145,16 @@ const translations = {
     chooseTest: "Choose a test",
     dashboard: "Dashboard",
     tests: "Available Tests",
+    categories: {
+      mental_health: "Mental Health",
+      mental_health_desc: "Depression, anxiety, stress, PTSD",
+      wellbeing: "General Well-being",
+      wellbeing_desc: "Life satisfaction, flourishing",
+      work: "Work & Employment",
+      work_desc: "Occupational stress, engagement, work conditions",
+      lifestyle: "Lifestyle",
+      lifestyle_desc: "Alcohol use, habits"
+    },
     phq9: {
       title: "Depression Test (PHQ-9)",
       description: "Complete assessment of depression symptoms over the past 2 weeks",
@@ -270,16 +291,29 @@ export default function Assessments() {
     }
   }, [settings]);
 
+  const [openCategories, setOpenCategories] = useState({
+    mental_health: true,
+    wellbeing: true,
+    work: false,
+    lifestyle: false
+  });
+
+  const toggleCategory = (category) => {
+    setOpenCategories(prev => ({ ...prev, [category]: !prev[category] }));
+  };
+
   const t = translations[language];
 
-  const tests = [
+  const allTests = [
+    // Santé mentale
     {
       id: "PHQ-2",
       title: t.phq2.title,
       description: t.phq2.description,
       duration: t.phq2.duration,
       icon: Heart,
-      gradient: "from-pink-500 to-rose-500"
+      gradient: "from-pink-500 to-rose-500",
+      category: "mental_health"
     },
     {
       id: "PHQ-9",
@@ -287,7 +321,8 @@ export default function Assessments() {
       description: t.phq9.description,
       duration: t.phq9.duration,
       icon: Brain,
-      gradient: "from-blue-500 to-cyan-500"
+      gradient: "from-blue-500 to-cyan-500",
+      category: "mental_health"
     },
     {
       id: "GAD-7",
@@ -295,7 +330,8 @@ export default function Assessments() {
       description: t.gad7.description,
       duration: t.gad7.duration,
       icon: TrendingUp,
-      gradient: "from-purple-500 to-pink-500"
+      gradient: "from-purple-500 to-pink-500",
+      category: "mental_health"
     },
     {
       id: "DASS",
@@ -303,7 +339,8 @@ export default function Assessments() {
       description: t.dass.description,
       duration: t.dass.duration,
       icon: Activity,
-      gradient: "from-orange-500 to-red-500"
+      gradient: "from-orange-500 to-red-500",
+      category: "mental_health"
     },
     {
       id: "PCL-5",
@@ -311,15 +348,8 @@ export default function Assessments() {
       description: t.pcl5.description,
       duration: t.pcl5.duration,
       icon: Shield,
-      gradient: "from-indigo-500 to-purple-500"
-    },
-    {
-      id: "WHO-5",
-      title: t.who5.title,
-      description: t.who5.description,
-      duration: t.who5.duration,
-      icon: Smile,
-      gradient: "from-green-500 to-emerald-500"
+      gradient: "from-indigo-500 to-purple-500",
+      category: "mental_health"
     },
     {
       id: "K10",
@@ -327,79 +357,8 @@ export default function Assessments() {
       description: t.k10.description,
       duration: t.k10.duration,
       icon: FileText,
-      gradient: "from-yellow-500 to-orange-500"
-    },
-    {
-      id: "COPSOQ",
-      title: t.copsoq.title,
-      description: t.copsoq.description,
-      duration: t.copsoq.duration,
-      icon: Briefcase,
-      gradient: "from-cyan-500 to-blue-500"
-    },
-    {
-      id: "JCQ",
-      title: t.jcq.title,
-      description: t.jcq.description,
-      duration: t.jcq.duration,
-      icon: Target,
-      gradient: "from-slate-500 to-zinc-600"
-    },
-    {
-      id: "AUDIT",
-      title: t.audit.title,
-      description: t.audit.description,
-      duration: t.audit.duration,
-      icon: Wine,
-      gradient: "from-purple-600 to-pink-600"
-    },
-    {
-      id: "WEMWBS",
-      title: t.wemwbs.title,
-      description: t.wemwbs.description,
-      duration: t.wemwbs.duration,
-      icon: Sparkles,
-      gradient: "from-emerald-500 to-teal-500"
-    },
-    {
-      id: "UWES-9",
-      title: t.uwes.title,
-      description: t.uwes.description,
-      duration: t.uwes.duration,
-      icon: Zap,
-      gradient: "from-amber-500 to-orange-500"
-    },
-    {
-      id: "DIENER",
-      title: t.diener.title,
-      description: t.diener.description,
-      duration: t.diener.duration,
-      icon: Smile,
-      gradient: "from-lime-500 to-green-500"
-    },
-    {
-      id: "ERI",
-      title: t.eri.title,
-      description: t.eri.description,
-      duration: t.eri.duration,
-      icon: Target,
-      gradient: "from-red-500 to-rose-500"
-    },
-    {
-      id: "JAWS",
-      title: t.jaws.title,
-      description: t.jaws.description,
-      duration: t.jaws.duration,
-      icon: Users,
-      gradient: "from-sky-500 to-blue-500"
-    },
-    {
-      id: "MAYO-WBI",
-      title: t.mayowbi.title,
-      description: t.mayowbi.description,
-      duration: t.mayowbi.duration,
-      icon: BarChart3,
-      gradient: "from-violet-500 to-purple-500"
+      gradient: "from-yellow-500 to-orange-500",
+      category: "mental_health"
     },
     {
       id: "PSS-10",
@@ -407,7 +366,91 @@ export default function Assessments() {
       description: t.pss.description,
       duration: t.pss.duration,
       icon: Clock,
-      gradient: "from-fuchsia-500 to-pink-500"
+      gradient: "from-fuchsia-500 to-pink-500",
+      category: "mental_health"
+    },
+    // Bien-être général
+    {
+      id: "WHO-5",
+      title: t.who5.title,
+      description: t.who5.description,
+      duration: t.who5.duration,
+      icon: Smile,
+      gradient: "from-green-500 to-emerald-500",
+      category: "wellbeing"
+    },
+    {
+      id: "WEMWBS",
+      title: t.wemwbs.title,
+      description: t.wemwbs.description,
+      duration: t.wemwbs.duration,
+      icon: Sparkles,
+      gradient: "from-emerald-500 to-teal-500",
+      category: "wellbeing"
+    },
+    {
+      id: "DIENER",
+      title: t.diener.title,
+      description: t.diener.description,
+      duration: t.diener.duration,
+      icon: Smile,
+      gradient: "from-lime-500 to-green-500",
+      category: "wellbeing"
+    },
+    // Travail & Emploi
+    {
+      id: "COPSOQ",
+      title: t.copsoq.title,
+      description: t.copsoq.description,
+      duration: t.copsoq.duration,
+      icon: Briefcase,
+      gradient: "from-cyan-500 to-blue-500",
+      category: "work"
+    },
+    {
+      id: "JCQ",
+      title: t.jcq.title,
+      description: t.jcq.description,
+      duration: t.jcq.duration,
+      icon: Target,
+      gradient: "from-slate-500 to-zinc-600",
+      category: "work"
+    },
+    {
+      id: "UWES-9",
+      title: t.uwes.title,
+      description: t.uwes.description,
+      duration: t.uwes.duration,
+      icon: Zap,
+      gradient: "from-amber-500 to-orange-500",
+      category: "work"
+    },
+    {
+      id: "ERI",
+      title: t.eri.title,
+      description: t.eri.description,
+      duration: t.eri.duration,
+      icon: Target,
+      gradient: "from-red-500 to-rose-500",
+      category: "work"
+    },
+    {
+      id: "JAWS",
+      title: t.jaws.title,
+      description: t.jaws.description,
+      duration: t.jaws.duration,
+      icon: Users,
+      gradient: "from-sky-500 to-blue-500",
+      category: "work"
+    },
+    {
+      id: "MAYO-WBI",
+      title: t.mayowbi.title,
+      description: t.mayowbi.description,
+      duration: t.mayowbi.duration,
+      icon: BarChart3,
+      gradient: "from-violet-500 to-purple-500",
+      category: "work"
     },
     {
       id: "NIOSH",
@@ -415,7 +458,8 @@ export default function Assessments() {
       description: t.niosh.description,
       duration: t.niosh.duration,
       icon: Building2,
-      gradient: "from-slate-500 to-gray-600"
+      gradient: "from-slate-500 to-gray-600",
+      category: "work"
     },
     {
       id: "SATIN",
@@ -423,7 +467,8 @@ export default function Assessments() {
       description: t.satin.description,
       duration: t.satin.duration,
       icon: Clipboard,
-      gradient: "from-blue-600 to-indigo-600"
+      gradient: "from-blue-600 to-indigo-600",
+      category: "work"
     },
     {
       id: "CDC-WORKSITE",
@@ -431,7 +476,8 @@ export default function Assessments() {
       description: t.cdcworksite.description,
       duration: t.cdcworksite.duration,
       icon: HeartPulse,
-      gradient: "from-rose-500 to-red-600"
+      gradient: "from-rose-500 to-red-600",
+      category: "work"
     },
     {
       id: "COPSOQ-FULL",
@@ -439,9 +485,27 @@ export default function Assessments() {
       description: t.copsoqfull.description,
       duration: t.copsoqfull.duration,
       icon: ListChecks,
-      gradient: "from-teal-500 to-cyan-600"
+      gradient: "from-teal-500 to-cyan-600",
+      category: "work"
+    },
+    // Mode de vie
+    {
+      id: "AUDIT",
+      title: t.audit.title,
+      description: t.audit.description,
+      duration: t.audit.duration,
+      icon: Wine,
+      gradient: "from-purple-600 to-pink-600",
+      category: "lifestyle"
     }
-  ];
+    ];
+
+    const categories = [
+    { id: "mental_health", title: t.categories.mental_health, desc: t.categories.mental_health_desc, icon: Brain, color: "from-blue-500 to-purple-500" },
+    { id: "wellbeing", title: t.categories.wellbeing, desc: t.categories.wellbeing_desc, icon: Smile, color: "from-green-500 to-emerald-500" },
+    { id: "work", title: t.categories.work, desc: t.categories.work_desc, icon: Briefcase, color: "from-orange-500 to-amber-500" },
+    { id: "lifestyle", title: t.categories.lifestyle, desc: t.categories.lifestyle_desc, icon: Wine, color: "from-purple-500 to-pink-500" }
+    ];
 
   const handleTestComplete = (result) => {
     setShowResults(result);
@@ -536,15 +600,50 @@ export default function Assessments() {
                     <ScaleIn delay={0.1}>
                       <h2 className="text-2xl font-bold text-gray-900 mb-6">{t.chooseTest}</h2>
                     </ScaleIn>
-                    <div className="grid grid-cols-1 gap-4">
-                      {tests.map((test, index) => (
-                        <ListItemTransition key={test.id} index={index}>
-                          <AssessmentCard
-                            test={test}
-                            onSelect={() => setSelectedTest(test.id)}
-                          />
-                        </ListItemTransition>
-                      ))}
+                    <div className="space-y-4">
+                      {categories.map((category, catIndex) => {
+                        const categoryTests = allTests.filter(test => test.category === category.id);
+                        const CategoryIcon = category.icon;
+
+                        return (
+                          <Collapsible 
+                            key={category.id} 
+                            open={openCategories[category.id]}
+                            onOpenChange={() => toggleCategory(category.id)}
+                          >
+                            <CollapsibleTrigger className="w-full">
+                              <div className={`flex items-center justify-between p-4 rounded-xl bg-gradient-to-r ${category.color} text-white shadow-lg hover:shadow-xl transition-all`}>
+                                <div className="flex items-center gap-3">
+                                  <div className="p-2 bg-white/20 rounded-lg">
+                                    <CategoryIcon className="w-5 h-5" />
+                                  </div>
+                                  <div className="text-left">
+                                    <h3 className="font-bold text-lg">{category.title}</h3>
+                                    <p className="text-sm text-white/80">{category.desc} • {categoryTests.length} tests</p>
+                                  </div>
+                                </div>
+                                {openCategories[category.id] ? (
+                                  <ChevronUp className="w-5 h-5" />
+                                ) : (
+                                  <ChevronDown className="w-5 h-5" />
+                                )}
+                              </div>
+                            </CollapsibleTrigger>
+                            <CollapsibleContent>
+                              <div className="grid grid-cols-1 gap-3 mt-3 pl-2">
+                                {categoryTests.map((test, index) => (
+                                  <ListItemTransition key={test.id} index={index}>
+                                    <AssessmentCard
+                                      test={test}
+                                      onSelect={() => setSelectedTest(test.id)}
+                                    />
+                                  </ListItemTransition>
+                                ))}
+                              </div>
+                            </CollapsibleContent>
+                          </Collapsible>
+                        );
+                      })}
                     </div>
                   </div>
 
