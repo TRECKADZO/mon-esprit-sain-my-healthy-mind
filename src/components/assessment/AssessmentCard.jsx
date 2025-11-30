@@ -1,44 +1,40 @@
 import React from "react";
 import { Card, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Clock, ArrowRight } from "lucide-react";
-import { motion } from "framer-motion";
+import { Clock, ChevronRight } from "lucide-react";
 
 export default function AssessmentCard({ test, onSelect }) {
   const Icon = test.icon;
 
   return (
-    <motion.div
-      whileHover={{ scale: 1.02 }}
-      transition={{ duration: 0.2 }}
+    <button
+      onClick={onSelect}
+      className="w-full text-left active:scale-[0.98] transition-transform"
     >
-      <Card className="border-none shadow-xl hover:shadow-2xl transition-shadow cursor-pointer overflow-hidden">
-        <div className={`h-2 bg-gradient-to-r ${test.gradient}`} />
-        <CardContent className="p-6">
-          <div className="flex items-start gap-4">
-            <div className={`p-4 rounded-2xl bg-gradient-to-br ${test.gradient}`}>
-              <Icon className="w-8 h-8 text-white" />
+      <Card className="border-none shadow-md hover:shadow-lg transition-shadow bg-white overflow-hidden">
+        <CardContent className="p-3 md:p-4">
+          <div className="flex items-center gap-3">
+            {/* Icon compact */}
+            <div className={`p-2.5 md:p-3 rounded-xl bg-gradient-to-br ${test.gradient} flex-shrink-0`}>
+              <Icon className="w-5 h-5 md:w-6 md:h-6 text-white" />
             </div>
-            <div className="flex-1">
-              <h3 className="text-xl font-bold text-gray-900 mb-2">{test.title}</h3>
-              <p className="text-gray-600 mb-4">{test.description}</p>
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2 text-sm text-gray-500">
-                  <Clock className="w-4 h-4" />
-                  <span>{test.duration}</span>
-                </div>
-                <Button
-                  onClick={onSelect}
-                  className={`bg-gradient-to-r ${test.gradient} hover:opacity-90 text-white`}
-                >
-                  Commencer
-                  <ArrowRight className="w-4 h-4 ml-2" />
-                </Button>
+            
+            {/* Content */}
+            <div className="flex-1 min-w-0">
+              <h3 className="text-sm md:text-base font-semibold text-gray-900 truncate">{test.title}</h3>
+              <p className="text-xs md:text-sm text-gray-500 line-clamp-1">{test.description}</p>
+              <div className="flex items-center gap-1.5 mt-1 text-xs text-gray-400">
+                <Clock className="w-3 h-3" />
+                <span>{test.duration}</span>
               </div>
+            </div>
+            
+            {/* Arrow */}
+            <div className={`p-2 rounded-full bg-gradient-to-br ${test.gradient} bg-opacity-10 flex-shrink-0`}>
+              <ChevronRight className="w-4 h-4 text-gray-400" />
             </div>
           </div>
         </CardContent>
       </Card>
-    </motion.div>
+    </button>
   );
 }
