@@ -9,6 +9,7 @@ import AssessmentTest from "../components/assessment/AssessmentTest";
 import AssessmentResults from "../components/assessment/AssessmentResults";
 import AssessmentHistory from "../components/assessment/AssessmentHistory";
 import AssessmentDashboard from "../components/assessment/AssessmentDashboard";
+import AssessmentReportGenerator from "../components/assessment/AssessmentReportGenerator";
 import { PageTransition, ScaleIn, ListItemTransition } from "../components/ui/page-transition";
 import { PullToRefresh } from "../components/ui/pull-to-refresh";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -21,6 +22,7 @@ const translations = {
     chooseTest: "Choisissez un test",
     dashboard: "Tableau de bord",
     tests: "Tests disponibles",
+    reports: "Rapports",
     categories: {
       mental_health: "Santé mentale",
       mental_health_desc: "Dépression, anxiété, stress, TSPT",
@@ -145,6 +147,7 @@ const translations = {
     chooseTest: "Choose a test",
     dashboard: "Dashboard",
     tests: "Available Tests",
+    reports: "Reports",
     categories: {
       mental_health: "Mental Health",
       mental_health_desc: "Depression, anxiety, stress, PTSD",
@@ -577,12 +580,15 @@ export default function Assessments() {
             </ScaleIn>
 
             <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-              <TabsList className="grid w-full grid-cols-2 mb-6">
+              <TabsList className="grid w-full grid-cols-3 mb-6">
                 <TabsTrigger value="dashboard" className="text-sm md:text-base">
                   {t.dashboard}
                 </TabsTrigger>
                 <TabsTrigger value="tests" className="text-sm md:text-base">
                   {t.tests}
+                </TabsTrigger>
+                <TabsTrigger value="reports" className="text-sm md:text-base">
+                  {t.reports}
                 </TabsTrigger>
               </TabsList>
 
@@ -654,9 +660,16 @@ export default function Assessments() {
                   </div>
                 </div>
               </TabsContent>
-            </Tabs>
-          </div>
-        </PullToRefresh>
+
+              <TabsContent value="reports">
+                <AssessmentReportGenerator 
+                  assessments={assessments} 
+                  language={language} 
+                />
+              </TabsContent>
+              </Tabs>
+              </div>
+              </PullToRefresh>
       </div>
     </PageTransition>
   );
