@@ -3,7 +3,7 @@ import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Brain, TrendingUp, FileText, ArrowLeft, Heart, Shield, Smile, Activity, Briefcase, Wine, Sparkles, Users, Zap, Target, BarChart3, Clock } from "lucide-react";
+import { Brain, TrendingUp, FileText, ArrowLeft, Heart, Shield, Smile, Activity, Briefcase, Wine, Sparkles, Users, Zap, Target, BarChart3, Clock, Building2, Clipboard, HeartPulse, ListChecks } from "lucide-react";
 import AssessmentCard from "../components/assessment/AssessmentCard";
 import AssessmentTest from "../components/assessment/AssessmentTest";
 import AssessmentResults from "../components/assessment/AssessmentResults";
@@ -91,6 +91,26 @@ const translations = {
       description: "Échelle de stress perçu en 10 questions",
       duration: "2-3 minutes"
     },
+    niosh: {
+      title: "Bien-être au travail (NIOSH)",
+      description: "Questionnaire de bien-être des travailleurs CDC/NIOSH",
+      duration: "5-6 minutes"
+    },
+    satin: {
+      title: "Questionnaire Satin (INRS)",
+      description: "Évaluation santé et bien-être au travail - France",
+      duration: "6-8 minutes"
+    },
+    cdcworksite: {
+      title: "Santé au travail (CDC)",
+      description: "Évaluation de la santé sur le lieu de travail",
+      duration: "4-5 minutes"
+    },
+    copsoqfull: {
+      title: "COPSOQ Complet",
+      description: "Évaluation psychosociale approfondie au travail",
+      duration: "8-10 minutes"
+    },
     history: "Historique des évaluations",
     back: "Retour"
   },
@@ -172,6 +192,26 @@ const translations = {
       title: "Perceived Stress (PSS-10)",
       description: "Perceived Stress Scale in 10 questions",
       duration: "2-3 minutes"
+    },
+    niosh: {
+      title: "Worker Well-Being (NIOSH)",
+      description: "CDC/NIOSH Worker Well-Being Questionnaire",
+      duration: "5-6 minutes"
+    },
+    satin: {
+      title: "Satin Questionnaire (INRS)",
+      description: "Health and well-being at work assessment - France",
+      duration: "6-8 minutes"
+    },
+    cdcworksite: {
+      title: "Worksite Health (CDC)",
+      description: "CDC Worksite health assessment",
+      duration: "4-5 minutes"
+    },
+    copsoqfull: {
+      title: "COPSOQ Full",
+      description: "Comprehensive psychosocial assessment at work",
+      duration: "8-10 minutes"
     },
     history: "Assessment History",
     back: "Back"
@@ -325,6 +365,38 @@ export default function Assessments() {
       duration: t.pss.duration,
       icon: Clock,
       gradient: "from-fuchsia-500 to-pink-500"
+    },
+    {
+      id: "NIOSH",
+      title: t.niosh.title,
+      description: t.niosh.description,
+      duration: t.niosh.duration,
+      icon: Building2,
+      gradient: "from-slate-500 to-gray-600"
+    },
+    {
+      id: "SATIN",
+      title: t.satin.title,
+      description: t.satin.description,
+      duration: t.satin.duration,
+      icon: Clipboard,
+      gradient: "from-blue-600 to-indigo-600"
+    },
+    {
+      id: "CDC-WORKSITE",
+      title: t.cdcworksite.title,
+      description: t.cdcworksite.description,
+      duration: t.cdcworksite.duration,
+      icon: HeartPulse,
+      gradient: "from-rose-500 to-red-600"
+    },
+    {
+      id: "COPSOQ-FULL",
+      title: t.copsoqfull.title,
+      description: t.copsoqfull.description,
+      duration: t.copsoqfull.duration,
+      icon: ListChecks,
+      gradient: "from-teal-500 to-cyan-600"
     }
   ];
 
