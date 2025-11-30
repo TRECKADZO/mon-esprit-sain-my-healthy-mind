@@ -77,8 +77,13 @@ const translations = {
     },
     uwes: {
       title: "Engagement au travail (UWES-9)",
-      description: "Mesurez votre niveau d'engagement professionnel",
+      description: "Mesurez votre niveau d'engagement professionnel (9 questions)",
       duration: "2-3 minutes"
+    },
+    diener: {
+      title: "Échelle de Diener",
+      description: "Échelle de satisfaction de vie et d'épanouissement",
+      duration: "2 minutes"
     },
     eri: {
       title: "Effort-Récompense (ERI)",
@@ -186,8 +191,13 @@ const translations = {
     },
     uwes: {
       title: "Work Engagement (UWES-9)",
-      description: "Measure your level of work engagement",
+      description: "Measure your level of work engagement (9 questions)",
       duration: "2-3 minutes"
+    },
+    diener: {
+      title: "Diener Scale",
+      description: "Life satisfaction and flourishing scale",
+      duration: "2 minutes"
     },
     eri: {
       title: "Effort-Reward (ERI)",
@@ -358,6 +368,14 @@ export default function Assessments() {
       duration: t.uwes.duration,
       icon: Zap,
       gradient: "from-amber-500 to-orange-500"
+    },
+    {
+      id: "DIENER",
+      title: t.diener.title,
+      description: t.diener.description,
+      duration: t.diener.duration,
+      icon: Smile,
+      gradient: "from-lime-500 to-green-500"
     },
     {
       id: "ERI",

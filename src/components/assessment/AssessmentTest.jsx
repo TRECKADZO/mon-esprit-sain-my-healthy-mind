@@ -381,25 +381,47 @@ const questions = {
   "UWES-9": {
     fr: [
       "Au travail, je déborde d'énergie",
+      "Je trouve le travail que je fais plein de sens et d'objectifs",
+      "Le temps file quand je travaille",
+      "Au travail, je me sens fort(e) et vigoureux(se)",
       "Je suis enthousiaste pour mon travail",
-      "Je suis immergé(e) dans mon travail",
-      "Je me sens fort(e) et vigoureux(se) pour mon travail",
-      "Mon travail m'inspire",
       "Quand je travaille, j'oublie tout ce qui se passe autour de moi",
-      "Mon travail me passionne",
-      "Je me sens heureux(se) quand je travaille intensément",
-      "Je suis fier(ère) de mon travail"
+      "Mon travail m'inspire",
+      "Quand je me lève le matin, j'ai envie d'aller travailler",
+      "Je suis heureux(se) quand je suis absorbé(e) par mon travail"
     ],
     en: [
       "At my work, I feel bursting with energy",
+      "I find the work that I do full of meaning and purpose",
+      "Time flies when I am working",
+      "At my job, I feel strong and vigorous",
       "I am enthusiastic about my job",
-      "I am immersed in my work",
-      "I feel strong and vigorous for my work",
-      "My job inspires me",
       "When I am working, I forget everything else around me",
-      "I am passionate about my job",
-      "I feel happy when I am working intensely",
-      "I am proud of the work that I do"
+      "My job inspires me",
+      "When I get up in the morning, I feel like going to work",
+      "I feel happy when I am working intensely"
+    ]
+  },
+  "DIENER": {
+    fr: [
+      "Dans la plupart des domaines, ma vie correspond à mes idéaux",
+      "Mes conditions de vie sont excellentes",
+      "Je suis satisfait(e) de ma vie",
+      "Jusqu'à présent, j'ai obtenu les choses importantes que je voulais de la vie",
+      "Si je pouvais recommencer ma vie, je n'y changerais presque rien",
+      "Je prends plaisir à ce que je fais au quotidien",
+      "Mes relations sociales sont épanouissantes",
+      "Je contribue activement au bonheur et au bien-être des autres"
+    ],
+    en: [
+      "In most ways my life is close to my ideal",
+      "The conditions of my life are excellent",
+      "I am satisfied with my life",
+      "So far I have gotten the important things I want in life",
+      "If I could live my life over, I would change almost nothing",
+      "I enjoy the things I do every day",
+      "My social relationships are fulfilling",
+      "I actively contribute to the happiness and well-being of others"
     ]
   },
   "ERI": {
@@ -1170,6 +1192,7 @@ const responseOptions = {
     },
     "WEMWBS": ["Jamais", "Rarement", "Parfois", "Souvent", "Tout le temps"],
     "UWES-9": ["Jamais", "Presque jamais", "Rarement", "Parfois", "Souvent", "Très souvent", "Toujours"],
+    "DIENER": ["Pas du tout d'accord", "Pas d'accord", "Légèrement pas d'accord", "Ni d'accord ni pas d'accord", "Légèrement d'accord", "D'accord", "Tout à fait d'accord"],
     "ERI": ["Pas du tout d'accord", "Pas d'accord", "D'accord", "Tout à fait d'accord"],
     "JAWS": ["Jamais", "Rarement", "Parfois", "Assez souvent", "Très souvent"],
     "MAYO-WBI": ["Oui", "Non"],
@@ -1198,6 +1221,7 @@ const responseOptions = {
     },
     "WEMWBS": ["None of the time", "Rarely", "Some of the time", "Often", "All of the time"],
     "UWES-9": ["Never", "Almost never", "Rarely", "Sometimes", "Often", "Very often", "Always"],
+    "DIENER": ["Strongly disagree", "Disagree", "Slightly disagree", "Neither agree nor disagree", "Slightly agree", "Agree", "Strongly agree"],
     "ERI": ["Strongly disagree", "Disagree", "Agree", "Strongly agree"],
     "JAWS": ["Never", "Rarely", "Sometimes", "Quite often", "Very often"],
     "MAYO-WBI": ["Yes", "No"],
@@ -1325,10 +1349,16 @@ export default function AssessmentTest({ testType, onComplete, language }) {
       if (score >= 32) return "moderate";
       return "severe";
     } else if (testType === "UWES-9") {
-      // UWES-9: higher = more engaged (0-54 range)
+      // UWES-9: 9 questions, 0-6 each (0-54 range), higher = more engaged
       if (score >= 45) return "minimal";
       if (score >= 36) return "mild";
       if (score >= 27) return "moderate";
+      return "severe";
+    } else if (testType === "DIENER") {
+      // Diener Flourishing Scale: 8 questions, 0-6 each (0-48 range), higher = better
+      if (score >= 40) return "minimal";
+      if (score >= 32) return "mild";
+      if (score >= 24) return "moderate";
       return "severe";
     } else if (testType === "ERI") {
       // ERI: effort (1-6) vs reward (7-16) imbalance
