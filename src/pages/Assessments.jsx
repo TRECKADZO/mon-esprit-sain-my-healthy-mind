@@ -567,47 +567,55 @@ export default function Assessments() {
 
   return (
     <PageTransition variant="fade">
-      <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50 p-4 md:p-8 pb-24 safe-bottom">
-        <PullToRefresh onRefresh={refetchAssessments}>
+      <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50 safe-bottom">
+        {/* Header sticky natif */}
+        <div className="sticky top-0 z-20 bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50 px-4 pt-4 pb-2 md:px-8 md:pt-6">
           <div className="max-w-7xl mx-auto">
-            <ScaleIn>
-              <div className="mb-6">
-                <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-2">
-                  {t.title}
-                </h1>
-                <p className="text-gray-600">{t.subtitle}</p>
-              </div>
-            </ScaleIn>
+            <h1 className="text-2xl md:text-4xl font-bold text-gray-900">
+              {t.title}
+            </h1>
+            <p className="text-sm md:text-base text-gray-600 mt-1">{t.subtitle}</p>
+          </div>
+        </div>
 
+        {/* Tabs sticky */}
+        <div className="sticky top-[72px] md:top-[88px] z-10 bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50 px-4 pb-3 md:px-8">
+          <div className="max-w-7xl mx-auto">
             <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-              <TabsList className="grid w-full grid-cols-3 mb-6">
-                <TabsTrigger value="dashboard" className="text-sm md:text-base">
+              <TabsList className="grid w-full grid-cols-3 h-12 p-1 bg-white/80 backdrop-blur-sm shadow-sm">
+                <TabsTrigger value="dashboard" className="text-xs md:text-sm font-medium data-[state=active]:bg-gradient-to-r data-[state=active]:from-indigo-500 data-[state=active]:to-purple-500 data-[state=active]:text-white rounded-lg transition-all">
                   {t.dashboard}
                 </TabsTrigger>
-                <TabsTrigger value="tests" className="text-sm md:text-base">
+                <TabsTrigger value="tests" className="text-xs md:text-sm font-medium data-[state=active]:bg-gradient-to-r data-[state=active]:from-indigo-500 data-[state=active]:to-purple-500 data-[state=active]:text-white rounded-lg transition-all">
                   {t.tests}
                 </TabsTrigger>
-                <TabsTrigger value="reports" className="text-sm md:text-base">
+                <TabsTrigger value="reports" className="text-xs md:text-sm font-medium data-[state=active]:bg-gradient-to-r data-[state=active]:from-indigo-500 data-[state=active]:to-purple-500 data-[state=active]:text-white rounded-lg transition-all">
                   {t.reports}
                 </TabsTrigger>
               </TabsList>
 
-              <TabsContent value="dashboard">
-                <AssessmentDashboard 
-                  assessments={assessments} 
-                  language={language}
-                  onStartAssessment={() => setActiveTab("tests")}
-                />
-              </TabsContent>
+          </div>
+        </div>
 
-              <TabsContent value="tests">
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                  <div className="lg:col-span-2">
-                    <ScaleIn delay={0.1}>
-                      <h2 className="text-2xl font-bold text-gray-900 mb-6">{t.chooseTest}</h2>
-                    </ScaleIn>
-                    <div className="space-y-4">
-                      {categories.map((category, catIndex) => {
+        {/* Content avec PullToRefresh */}
+        <div className="px-4 pb-24 md:px-8">
+          <PullToRefresh onRefresh={refetchAssessments}>
+            <div className="max-w-7xl mx-auto">
+              <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+                <TabsContent value="dashboard" className="mt-0 focus-visible:outline-none">
+                  <AssessmentDashboard 
+                    assessments={assessments} 
+                    language={language}
+                    onStartAssessment={() => setActiveTab("tests")}
+                  />
+                </TabsContent>
+
+                <TabsContent value="tests" className="mt-0 focus-visible:outline-none">
+                  <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-6">
+                    <div className="lg:col-span-2 space-y-3">
+                      <h2 className="text-lg md:text-2xl font-bold text-gray-900">{t.chooseTest}</h2>
+                      
+                      {categories.map((category) => {
                         const categoryTests = allTests.filter(test => test.category === category.id);
                         const CategoryIcon = category.icon;
 
@@ -617,26 +625,28 @@ export default function Assessments() {
                             open={openCategories[category.id]}
                             onOpenChange={() => toggleCategory(category.id)}
                           >
-                            <CollapsibleTrigger className="w-full">
-                              <div className={`flex items-center justify-between p-4 rounded-xl bg-gradient-to-r ${category.color} text-white shadow-lg hover:shadow-xl transition-all`}>
+                            <CollapsibleTrigger className="w-full active:scale-[0.98] transition-transform">
+                              <div className={`flex items-center justify-between p-3 md:p-4 rounded-2xl bg-gradient-to-r ${category.color} text-white shadow-lg`}>
                                 <div className="flex items-center gap-3">
-                                  <div className="p-2 bg-white/20 rounded-lg">
+                                  <div className="p-2 bg-white/20 rounded-xl">
                                     <CategoryIcon className="w-5 h-5" />
                                   </div>
                                   <div className="text-left">
-                                    <h3 className="font-bold text-lg">{category.title}</h3>
-                                    <p className="text-sm text-white/80">{category.desc} • {categoryTests.length} tests</p>
+                                    <h3 className="font-bold text-base md:text-lg">{category.title}</h3>
+                                    <p className="text-xs md:text-sm text-white/80">{categoryTests.length} tests</p>
                                   </div>
                                 </div>
-                                {openCategories[category.id] ? (
-                                  <ChevronUp className="w-5 h-5" />
-                                ) : (
-                                  <ChevronDown className="w-5 h-5" />
-                                )}
+                                <div className="p-2">
+                                  {openCategories[category.id] ? (
+                                    <ChevronUp className="w-5 h-5" />
+                                  ) : (
+                                    <ChevronDown className="w-5 h-5" />
+                                  )}
+                                </div>
                               </div>
                             </CollapsibleTrigger>
                             <CollapsibleContent>
-                              <div className="grid grid-cols-1 gap-3 mt-3 pl-2">
+                              <div className="space-y-2 mt-2">
                                 {categoryTests.map((test, index) => (
                                   <ListItemTransition key={test.id} index={index}>
                                     <AssessmentCard
@@ -651,25 +661,28 @@ export default function Assessments() {
                         );
                       })}
                     </div>
-                  </div>
 
-                  <div>
-                    <ScaleIn delay={0.2}>
+                    <div className="hidden lg:block">
                       <AssessmentHistory assessments={assessments} language={language} />
-                    </ScaleIn>
+                    </div>
                   </div>
-                </div>
-              </TabsContent>
 
-              <TabsContent value="reports">
-                <AssessmentReportGenerator 
-                  assessments={assessments} 
-                  language={language} 
-                />
-              </TabsContent>
+                  {/* Historique mobile - affiché en bas sur mobile */}
+                  <div className="lg:hidden mt-6">
+                    <AssessmentHistory assessments={assessments} language={language} />
+                  </div>
+                </TabsContent>
+
+                <TabsContent value="reports" className="mt-0 focus-visible:outline-none">
+                  <AssessmentReportGenerator 
+                    assessments={assessments} 
+                    language={language} 
+                  />
+                </TabsContent>
               </Tabs>
-              </div>
-              </PullToRefresh>
+            </div>
+          </PullToRefresh>
+        </div>
       </div>
     </PageTransition>
   );
