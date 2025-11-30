@@ -53,13 +53,24 @@ export default function PrivateGroupChat({ group, user, language = "fr", onBack 
   const t = translations[language];
   const locale = language === "fr" ? fr : enUS;
 
-  const isCreator = group.creator_email === user?.email;
-  const isModerator = group.moderator_emails?.includes(user?.email) || isCreator;
+  // Handle case where user or group is not loaded yet
+  if (!user || !group) {
+    return (
+      <Card className="border-none shadow-xl h-[600px] flex items-center justify-center">
+        <div className="text-center text-gray-500">
+          {language === "fr" ? "Chargement..." : "Loading..."}
+        </div>
+      </Card>
+    );
+  }
 
-  const { data: messages } = useQuery({
-    queryKey: ['privateGroupMessages', group.id],
+  const isCreator = group.creator_email === user.email;
+  const isModerator = group.moderator_emails?.includes(user.email) || isCreator;
+
+  const { data: messages = [] } = useQuery({
+    queryKey: ['privateGroupMessages', group?.id],
     queryFn: () => base44.entities.PrivateGroupMessage.filter({ group_id: group.id }),
-    initialData: [],
+    enabled: !!group?.id,
     refetchInterval: 3000,
   });
 
@@ -69,6 +80,9 @@ export default function PrivateGroupChat({ group, user, language = "fr", onBack 
 
   const sendMessageMutation = useMutation({
     mutationFn: async (content) => {
+      if (!user?.email || !group?.id) {
+        throw new Error("User or group not available");
+      }
       return base44.entities.PrivateGroupMessage.create({
         group_id: group.id,
         sender_email: user.email,
@@ -82,6 +96,9 @@ export default function PrivateGroupChat({ group, user, language = "fr", onBack 
       setNewMessage("");
       setReplyTo(null);
     },
+    onError: (error) => {
+      console.error("Error sending message:", error);
+    }
   });
 
   useEffect(() => {
@@ -170,7 +187,7 @@ export default function PrivateGroupChat({ group, user, language = "fr", onBack 
               </span>
             </div>
             {msgs.map((msg, idx) => {
-              const isMine = msg.sender_email === user?.email;
+            const isMine = msg.sender_email === user.email;
               const repliedMessage = msg.reply_to_id ? sortedMessages.find(m => m.id === msg.reply_to_id) : null;
               
               return (
