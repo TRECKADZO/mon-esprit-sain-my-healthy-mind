@@ -599,7 +599,58 @@ export default function AssessmentTest({ testType, onComplete, language }) {
       if (score <= 7) return "minimal";
       if (score <= 15) return "moderate";
       return "severe";
+    } else if (testType === "WEMWBS") {
+      // WEMWBS: higher = better (14-70 range)
+      if (score >= 52) return "minimal";
+      if (score >= 40) return "mild";
+      if (score >= 32) return "moderate";
+      return "severe";
+    } else if (testType === "UWES-9") {
+      // UWES-9: higher = more engaged (0-54 range)
+      if (score >= 45) return "minimal";
+      if (score >= 36) return "mild";
+      if (score >= 27) return "moderate";
+      return "severe";
+    } else if (testType === "ERI") {
+      // ERI: effort (1-6) vs reward (7-16) imbalance
+      const effortScore = Object.entries(responses)
+        .filter(([k]) => parseInt(k) < 6)
+        .reduce((sum, [, v]) => sum + v, 0);
+      const rewardScore = Object.entries(responses)
+        .filter(([k]) => parseInt(k) >= 6)
+        .reduce((sum, [, v]) => sum + v, 0);
+      const ratio = effortScore / (rewardScore || 1);
+      if (ratio <= 0.8) return "minimal";
+      if (ratio <= 1.0) return "mild";
+      if (ratio <= 1.2) return "moderate";
+      return "severe";
+    } else if (testType === "JAWS") {
+      // JAWS: items 1-10 positive, 11-20 negative
+      const positiveScore = Object.entries(responses)
+        .filter(([k]) => parseInt(k) < 10)
+        .reduce((sum, [, v]) => sum + v, 0);
+      const negativeScore = Object.entries(responses)
+        .filter(([k]) => parseInt(k) >= 10)
+        .reduce((sum, [, v]) => sum + v, 0);
+      const wellbeing = positiveScore - negativeScore;
+      if (wellbeing >= 20) return "minimal";
+      if (wellbeing >= 10) return "mild";
+      if (wellbeing >= 0) return "moderate";
+      return "severe";
+    } else if (testType === "MAYO-WBI") {
+      // Mayo WBI: 0-9, lower = better
+      if (score <= 2) return "minimal";
+      if (score <= 4) return "mild";
+      if (score <= 6) return "moderate";
+      return "severe";
+    } else if (testType === "PSS-10") {
+      // PSS-10: 0-40, lower = less stress
+      if (score <= 13) return "minimal";
+      if (score <= 20) return "mild";
+      if (score <= 26) return "moderate";
+      return "severe";
     }
+    return "minimal";
   };
 
   const getRecommendations = (severityLevel, lang) => {
