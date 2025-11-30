@@ -406,118 +406,103 @@ export default function AssessmentReportGenerator({ assessments, language }) {
     value
   })) : [];
 
-  return (
-    <div className="space-y-6">
-      {/* Filters Card */}
-      <Card className="border-none shadow-lg">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Filter className="w-5 h-5 text-indigo-500" />
-            {t.filters}
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-6">
-          {/* Period Filter */}
-          <div>
-            <label className="text-sm font-medium text-gray-700 mb-2 block">{t.period}</label>
-            <Select value={period} onValueChange={setPeriod}>
-              <SelectTrigger className="w-full md:w-64">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="last7days">{t.last7days}</SelectItem>
-                <SelectItem value="last30days">{t.last30days}</SelectItem>
-                <SelectItem value="last3months">{t.last3months}</SelectItem>
-                <SelectItem value="last6months">{t.last6months}</SelectItem>
-                <SelectItem value="lastYear">{t.lastYear}</SelectItem>
-                <SelectItem value="allTime">{t.allTime}</SelectItem>
-                <SelectItem value="custom">{t.custom}</SelectItem>
-              </SelectContent>
-            </Select>
-            
-            {period === "custom" && (
-              <div className="flex flex-wrap gap-4 mt-4">
-                <Popover>
-                  <PopoverTrigger asChild>
-                    <Button variant="outline" className="gap-2">
-                      <CalendarIcon className="w-4 h-4" />
-                      {customDateRange.from ? format(customDateRange.from, "dd/MM/yyyy") : t.from}
-                    </Button>
-                  </PopoverTrigger>
-                  <PopoverContent className="w-auto p-0">
-                    <Calendar
-                      mode="single"
-                      selected={customDateRange.from}
-                      onSelect={(date) => setCustomDateRange(prev => ({ ...prev, from: date }))}
-                      locale={locale}
-                    />
-                  </PopoverContent>
-                </Popover>
-                <Popover>
-                  <PopoverTrigger asChild>
-                    <Button variant="outline" className="gap-2">
-                      <CalendarIcon className="w-4 h-4" />
-                      {customDateRange.to ? format(customDateRange.to, "dd/MM/yyyy") : t.to}
-                    </Button>
-                  </PopoverTrigger>
-                  <PopoverContent className="w-auto p-0">
-                    <Calendar
-                      mode="single"
-                      selected={customDateRange.to}
-                      onSelect={(date) => setCustomDateRange(prev => ({ ...prev, to: date }))}
-                      locale={locale}
-                    />
-                  </PopoverContent>
-                </Popover>
-              </div>
-            )}
-          </div>
+  const periodOptions = [
+    { value: "last7days", label: t.last7days },
+    { value: "last30days", label: t.last30days },
+    { value: "last3months", label: t.last3months },
+    { value: "last6months", label: t.last6months },
+    { value: "lastYear", label: t.lastYear },
+    { value: "allTime", label: t.allTime }
+  ];
 
-          {/* Assessment Types Filter */}
+  const severityOptions = [
+    { value: "all", label: t.all },
+    { value: "minimal", label: t.minimal },
+    { value: "mild", label: t.mild },
+    { value: "moderate", label: t.moderate },
+    { value: "severe", label: t.severe }
+  ];
+
+  return (
+    <div className="space-y-4">
+      {/* Filters - Mobile optimized */}
+      <Card className="border-none shadow-md">
+        <CardContent className="p-4 space-y-4">
+          {/* Period Filter - Horizontal scroll chips */}
           <div>
-            <div className="flex items-center justify-between mb-2">
-              <label className="text-sm font-medium text-gray-700">{t.assessmentTypes}</label>
-              <div className="flex gap-2">
-                <Button variant="ghost" size="sm" onClick={handleSelectAll}>{t.selectAll}</Button>
-                <Button variant="ghost" size="sm" onClick={handleDeselectAll}>{t.deselectAll}</Button>
-              </div>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {allTypes.map(type => (
-                <Badge
-                  key={type}
-                  variant={selectedTypes.includes(type) ? "default" : "outline"}
-                  className="cursor-pointer hover:opacity-80 transition-opacity"
-                  onClick={() => handleToggleType(type)}
+            <label className="text-xs font-medium text-gray-500 uppercase tracking-wide mb-2 block">{t.period}</label>
+            <div className="flex gap-2 overflow-x-auto pb-2 -mx-1 px-1 no-scrollbar">
+              {periodOptions.map(opt => (
+                <button
+                  key={opt.value}
+                  onClick={() => setPeriod(opt.value)}
+                  className={`flex-shrink-0 px-3 py-2 rounded-full text-xs font-medium transition-all active:scale-95 ${
+                    period === opt.value 
+                      ? "bg-gradient-to-r from-indigo-500 to-purple-500 text-white shadow-md" 
+                      : "bg-gray-100 text-gray-600"
+                  }`}
                 >
-                  {type}
-                </Badge>
+                  {opt.label}
+                </button>
               ))}
             </div>
           </div>
 
-          {/* Severity Filter */}
+          {/* Assessment Types - Compact chips */}
+          {allTypes.length > 0 && (
+            <div>
+              <div className="flex items-center justify-between mb-2">
+                <label className="text-xs font-medium text-gray-500 uppercase tracking-wide">{t.assessmentTypes}</label>
+                <button 
+                  onClick={selectedTypes.length === allTypes.length ? handleDeselectAll : handleSelectAll}
+                  className="text-xs text-indigo-600 font-medium"
+                >
+                  {selectedTypes.length === allTypes.length ? t.deselectAll : t.selectAll}
+                </button>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {allTypes.map(type => (
+                  <button
+                    key={type}
+                    onClick={() => handleToggleType(type)}
+                    className={`px-2.5 py-1 rounded-full text-xs font-medium transition-all active:scale-95 ${
+                      selectedTypes.includes(type)
+                        ? "bg-indigo-100 text-indigo-700 border border-indigo-300"
+                        : "bg-gray-50 text-gray-400 border border-gray-200"
+                    }`}
+                  >
+                    {type}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Severity Filter - Compact */}
           <div>
-            <label className="text-sm font-medium text-gray-700 mb-2 block">{t.severityFilter}</label>
-            <Select value={severityFilter} onValueChange={setSeverityFilter}>
-              <SelectTrigger className="w-full md:w-64">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">{t.all}</SelectItem>
-                <SelectItem value="minimal">{t.minimal}</SelectItem>
-                <SelectItem value="mild">{t.mild}</SelectItem>
-                <SelectItem value="moderate">{t.moderate}</SelectItem>
-                <SelectItem value="severe">{t.severe}</SelectItem>
-              </SelectContent>
-            </Select>
+            <label className="text-xs font-medium text-gray-500 uppercase tracking-wide mb-2 block">{t.severityFilter}</label>
+            <div className="flex gap-1.5 flex-wrap">
+              {severityOptions.map(opt => (
+                <button
+                  key={opt.value}
+                  onClick={() => setSeverityFilter(opt.value)}
+                  className={`px-3 py-1.5 rounded-full text-xs font-medium transition-all active:scale-95 ${
+                    severityFilter === opt.value 
+                      ? "bg-indigo-500 text-white" 
+                      : "bg-gray-100 text-gray-600"
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
           </div>
 
-          {/* Generate Button */}
-          <div className="flex gap-4 pt-4">
+          {/* Action Buttons - Full width on mobile */}
+          <div className="flex gap-2 pt-2">
             <Button 
               onClick={() => setShowReport(true)}
-              className="bg-gradient-to-r from-indigo-500 to-purple-500 text-white"
+              className="flex-1 bg-gradient-to-r from-indigo-500 to-purple-500 text-white h-12 text-sm font-semibold active:scale-[0.98]"
             >
               <BarChart3 className="w-4 h-4 mr-2" />
               {t.generateReport}
@@ -527,13 +512,13 @@ export default function AssessmentReportGenerator({ assessments, language }) {
                 onClick={exportToPdf}
                 variant="outline"
                 disabled={isExporting}
+                className="h-12 px-4 active:scale-[0.98]"
               >
                 {isExporting ? (
-                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                  <Loader2 className="w-5 h-5 animate-spin" />
                 ) : (
-                  <Download className="w-4 h-4 mr-2" />
+                  <Download className="w-5 h-5" />
                 )}
-                {isExporting ? t.exporting : t.exportPdf}
               </Button>
             )}
           </div>
