@@ -529,68 +529,55 @@ export default function AssessmentReportGenerator({ assessments, language }) {
       {showReport && (
         <div id="report-content" ref={reportRef}>
           {!stats || filteredAssessments.length === 0 ? (
-            <Card className="border-none shadow-lg">
-              <CardContent className="py-12 text-center">
-                <AlertCircle className="w-12 h-12 mx-auto text-gray-400 mb-4" />
-                <p className="text-gray-600">{t.noData}</p>
+            <Card className="border-none shadow-md">
+              <CardContent className="py-10 text-center">
+                <AlertCircle className="w-10 h-10 mx-auto text-gray-300 mb-3" />
+                <p className="text-sm text-gray-500">{t.noData}</p>
               </CardContent>
             </Card>
           ) : (
-            <div className="space-y-6">
-              {/* Summary Cards */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <Card className="border-none shadow-lg bg-gradient-to-br from-indigo-500 to-purple-500 text-white">
-                  <CardContent className="pt-6">
-                    <div className="text-center">
-                      <div className="text-4xl font-bold">{stats.total}</div>
-                      <div className="text-indigo-100 mt-1">{t.totalAssessments}</div>
-                    </div>
-                  </CardContent>
-                </Card>
-                <Card className="border-none shadow-lg bg-gradient-to-br from-blue-500 to-cyan-500 text-white">
-                  <CardContent className="pt-6">
-                    <div className="text-center">
-                      <div className="text-4xl font-bold">{stats.avgScore}</div>
-                      <div className="text-blue-100 mt-1">{t.averageScore}</div>
-                    </div>
-                  </CardContent>
-                </Card>
-                <Card className="border-none shadow-lg bg-gradient-to-br from-emerald-500 to-teal-500 text-white">
-                  <CardContent className="pt-6">
-                    <div className="text-center flex flex-col items-center">
-                      <div className="flex items-center gap-2 text-2xl font-bold">
-                        {stats.trend === "improving" && <TrendingDown className="w-8 h-8" />}
-                        {stats.trend === "stable" && <Minus className="w-8 h-8" />}
-                        {stats.trend === "declining" && <TrendingUp className="w-8 h-8" />}
-                        {stats.trend === "improving" ? t.improving : stats.trend === "declining" ? t.declining : t.stable}
-                      </div>
-                      <div className="text-emerald-100 mt-1">{t.trend}</div>
-                    </div>
-                  </CardContent>
-                </Card>
+            <div className="space-y-4">
+              {/* Summary Cards - Compact grid */}
+              <div className="grid grid-cols-3 gap-2">
+                <div className="bg-gradient-to-br from-indigo-500 to-purple-500 rounded-2xl p-3 text-white text-center">
+                  <div className="text-2xl md:text-3xl font-bold">{stats.total}</div>
+                  <div className="text-[10px] md:text-xs text-indigo-100 mt-0.5">{t.totalAssessments}</div>
+                </div>
+                <div className="bg-gradient-to-br from-blue-500 to-cyan-500 rounded-2xl p-3 text-white text-center">
+                  <div className="text-2xl md:text-3xl font-bold">{stats.avgScore}</div>
+                  <div className="text-[10px] md:text-xs text-blue-100 mt-0.5">{t.averageScore}</div>
+                </div>
+                <div className="bg-gradient-to-br from-emerald-500 to-teal-500 rounded-2xl p-3 text-white text-center">
+                  <div className="flex items-center justify-center gap-1">
+                    {stats.trend === "improving" && <TrendingDown className="w-5 h-5" />}
+                    {stats.trend === "stable" && <Minus className="w-5 h-5" />}
+                    {stats.trend === "declining" && <TrendingUp className="w-5 h-5" />}
+                  </div>
+                  <div className="text-[10px] md:text-xs text-emerald-100 mt-0.5">
+                    {stats.trend === "improving" ? t.improving : stats.trend === "declining" ? t.declining : t.stable}
+                  </div>
+                </div>
               </div>
 
-              {/* Charts */}
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {/* Charts - Stacked on mobile */}
+              <div className="space-y-4">
                 {/* Timeline Chart */}
-                <Card className="border-none shadow-lg">
-                  <CardHeader>
-                    <CardTitle className="text-lg">{t.timeline}</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="h-64">
+                <Card className="border-none shadow-md overflow-hidden">
+                  <CardContent className="p-3">
+                    <h3 className="text-sm font-semibold text-gray-800 mb-2">{t.timeline}</h3>
+                    <div className="h-48 -mx-2">
                       <ResponsiveContainer width="100%" height="100%">
                         <LineChart data={stats.timelineData}>
-                          <CartesianGrid strokeDasharray="3 3" />
-                          <XAxis dataKey="date" />
-                          <YAxis />
-                          <Tooltip />
+                          <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
+                          <XAxis dataKey="date" tick={{ fontSize: 10 }} />
+                          <YAxis tick={{ fontSize: 10 }} width={30} />
+                          <Tooltip contentStyle={{ fontSize: 12 }} />
                           <Line 
                             type="monotone" 
                             dataKey="score" 
                             stroke="#6366f1" 
                             strokeWidth={2}
-                            dot={{ fill: "#6366f1" }}
+                            dot={{ fill: "#6366f1", r: 3 }}
                           />
                         </LineChart>
                       </ResponsiveContainer>
@@ -599,29 +586,32 @@ export default function AssessmentReportGenerator({ assessments, language }) {
                 </Card>
 
                 {/* Distribution Chart */}
-                <Card className="border-none shadow-lg">
-                  <CardHeader>
-                    <CardTitle className="text-lg">{t.distribution}</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="h-64">
+                <Card className="border-none shadow-md overflow-hidden">
+                  <CardContent className="p-3">
+                    <h3 className="text-sm font-semibold text-gray-800 mb-2">{t.distribution}</h3>
+                    <div className="h-48">
                       <ResponsiveContainer width="100%" height="100%">
                         <RechartsPie>
                           <Pie
                             data={pieData}
                             cx="50%"
                             cy="50%"
-                            innerRadius={60}
-                            outerRadius={80}
+                            innerRadius={40}
+                            outerRadius={60}
                             paddingAngle={5}
                             dataKey="value"
-                            label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
+                            label={({ name, percent }) => `${(percent * 100).toFixed(0)}%`}
+                            labelLine={false}
                           >
                             {pieData.map((entry, index) => (
                               <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                             ))}
                           </Pie>
-                          <Tooltip />
+                          <Legend 
+                            wrapperStyle={{ fontSize: 11 }}
+                            iconSize={8}
+                          />
+                          <Tooltip contentStyle={{ fontSize: 12 }} />
                         </RechartsPie>
                       </ResponsiveContainer>
                     </div>
@@ -629,63 +619,55 @@ export default function AssessmentReportGenerator({ assessments, language }) {
                 </Card>
               </div>
 
-              {/* Details Table */}
-              <Card className="border-none shadow-lg">
-                <CardHeader>
-                  <CardTitle className="text-lg">{t.details}</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="overflow-x-auto">
-                    <table className="w-full">
-                      <thead>
-                        <tr className="border-b">
-                          <th className="text-left py-3 px-4 font-medium text-gray-600">{t.date}</th>
-                          <th className="text-left py-3 px-4 font-medium text-gray-600">{t.type}</th>
-                          <th className="text-left py-3 px-4 font-medium text-gray-600">{t.score}</th>
-                          <th className="text-left py-3 px-4 font-medium text-gray-600">{t.severity}</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {filteredAssessments.slice(0, 10).map((assessment, idx) => (
-                          <tr key={idx} className="border-b last:border-0 hover:bg-gray-50">
-                            <td className="py-3 px-4">{format(parseISO(assessment.date), "dd/MM/yyyy", { locale })}</td>
-                            <td className="py-3 px-4">
-                              <Badge variant="outline">{assessment.assessment_type}</Badge>
-                            </td>
-                            <td className="py-3 px-4 font-medium">{assessment.total_score}</td>
-                            <td className="py-3 px-4">
-                              <Badge 
-                                style={{ backgroundColor: severityColors[assessment.severity_level] + "20", color: severityColors[assessment.severity_level] }}
-                              >
-                                {t[assessment.severity_level] || assessment.severity_level}
-                              </Badge>
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
+              {/* Details - Mobile-friendly list */}
+              <Card className="border-none shadow-md">
+                <CardContent className="p-3">
+                  <h3 className="text-sm font-semibold text-gray-800 mb-3">{t.details}</h3>
+                  <div className="space-y-2">
+                    {filteredAssessments.slice(0, 10).map((assessment, idx) => (
+                      <div 
+                        key={idx} 
+                        className="flex items-center justify-between p-3 bg-gray-50 rounded-xl"
+                      >
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2">
+                            <span className="text-xs font-medium text-gray-900">{assessment.assessment_type}</span>
+                            <Badge 
+                              className="text-[10px] px-1.5 py-0"
+                              style={{ backgroundColor: severityColors[assessment.severity_level] + "20", color: severityColors[assessment.severity_level] }}
+                            >
+                              {t[assessment.severity_level] || assessment.severity_level}
+                            </Badge>
+                          </div>
+                          <div className="text-[11px] text-gray-500 mt-0.5">
+                            {format(parseISO(assessment.date), "dd MMM yyyy", { locale })}
+                          </div>
+                        </div>
+                        <div className="text-lg font-bold text-gray-900 ml-3">
+                          {assessment.total_score}
+                        </div>
+                      </div>
+                    ))}
                   </div>
                 </CardContent>
               </Card>
 
-              {/* Recommendations */}
+              {/* Recommendations - Compact */}
               {stats.recommendations?.length > 0 && (
-                <Card className="border-none shadow-lg bg-gradient-to-br from-blue-50 to-indigo-50">
-                  <CardHeader>
-                    <CardTitle className="text-lg flex items-center gap-2">
-                      <CheckCircle2 className="w-5 h-5 text-indigo-500" />
-                      {t.recommendations}
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <ul className="space-y-2">
+                <Card className="border-none shadow-md bg-gradient-to-br from-blue-50 to-indigo-50">
+                  <CardContent className="p-3">
+                    <div className="flex items-center gap-2 mb-2">
+                      <CheckCircle2 className="w-4 h-4 text-indigo-500" />
+                      <h3 className="text-sm font-semibold text-gray-800">{t.recommendations}</h3>
+                    </div>
+                    <div className="space-y-1.5">
                       {stats.recommendations.map((rec, idx) => (
-                        <li key={idx} className="flex items-start gap-2">
-                          <div className="w-2 h-2 rounded-full bg-indigo-500 mt-2 flex-shrink-0" />
-                          <span className="text-gray-700">{rec}</span>
-                        </li>
+                        <div key={idx} className="flex items-start gap-2">
+                          <div className="w-1.5 h-1.5 rounded-full bg-indigo-500 mt-1.5 flex-shrink-0" />
+                          <span className="text-xs text-gray-700">{rec}</span>
+                        </div>
                       ))}
-                    </ul>
+                    </div>
                   </CardContent>
                 </Card>
               )}
