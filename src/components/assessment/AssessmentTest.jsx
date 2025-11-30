@@ -467,7 +467,18 @@ const questions = {
       "Avez-vous accès à des ressources de soutien en santé mentale ?",
       "Êtes-vous satisfait(e) de vos avantages sociaux ?",
       "Votre travail vous permet-il d'utiliser vos compétences ?",
-      "Vous sentez-vous en sécurité d'emploi ?"
+      "Vous sentez-vous en sécurité d'emploi ?",
+      "Votre employeur se soucie-t-il de votre bien-être ?",
+      "Avez-vous des opportunités d'avancement ?",
+      "Votre travail contribue-t-il à votre épanouissement personnel ?",
+      "Êtes-vous satisfait(e) de votre horaire de travail ?",
+      "Votre travail est-il stimulant intellectuellement ?",
+      "Avez-vous confiance en la direction de votre organisation ?",
+      "Votre environnement physique de travail est-il confortable ?",
+      "Recevez-vous un feedback régulier sur votre travail ?",
+      "Votre travail vous permet-il de maintenir une bonne santé physique ?",
+      "Vous sentez-vous respecté(e) par vos supérieurs ?",
+      "Êtes-vous optimiste quant à votre avenir professionnel ?"
     ],
     en: [
       "Overall, are you satisfied with your life?",
@@ -489,7 +500,18 @@ const questions = {
       "Do you have access to mental health support resources?",
       "Are you satisfied with your benefits?",
       "Does your work allow you to use your skills?",
-      "Do you feel job security?"
+      "Do you feel job security?",
+      "Does your employer care about your well-being?",
+      "Do you have advancement opportunities?",
+      "Does your work contribute to your personal fulfillment?",
+      "Are you satisfied with your work schedule?",
+      "Is your work intellectually stimulating?",
+      "Do you trust your organization's leadership?",
+      "Is your physical work environment comfortable?",
+      "Do you receive regular feedback on your work?",
+      "Does your work allow you to maintain good physical health?",
+      "Do you feel respected by your superiors?",
+      "Are you optimistic about your professional future?"
     ]
   },
   "SATIN": {
@@ -848,10 +870,10 @@ export default function AssessmentTest({ testType, onComplete, language }) {
       if (score <= 26) return "moderate";
       return "severe";
     } else if (testType === "NIOSH") {
-      // NIOSH: higher = better (0-80 range for 20 questions)
-      if (score >= 68) return "minimal";
-      if (score >= 52) return "mild";
-      if (score >= 36) return "moderate";
+      // NIOSH: higher = better (0-124 range for 31 questions, 0-4 each)
+      if (score >= 105) return "minimal";
+      if (score >= 80) return "mild";
+      if (score >= 55) return "moderate";
       return "severe";
     } else if (testType === "SATIN") {
       // SATIN: 24 questions, complex scoring (items 16-24 are reversed)
