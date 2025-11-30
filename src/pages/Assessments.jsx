@@ -12,7 +12,7 @@ import AssessmentDashboard from "../components/assessment/AssessmentDashboard";
 import AssessmentReportGenerator from "../components/assessment/AssessmentReportGenerator";
 import { PageTransition, ScaleIn, ListItemTransition } from "../components/ui/page-transition";
 import { PullToRefresh } from "../components/ui/pull-to-refresh";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 
 const translations = {
@@ -581,19 +581,26 @@ export default function Assessments() {
         {/* Tabs sticky */}
         <div className="sticky top-[72px] md:top-[88px] z-10 bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50 px-4 pb-3 md:px-8">
           <div className="max-w-7xl mx-auto">
-            <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-              <TabsList className="grid w-full grid-cols-3 h-12 p-1 bg-white/80 backdrop-blur-sm shadow-sm">
-                <TabsTrigger value="dashboard" className="text-xs md:text-sm font-medium data-[state=active]:bg-gradient-to-r data-[state=active]:from-indigo-500 data-[state=active]:to-purple-500 data-[state=active]:text-white rounded-lg transition-all">
-                  {t.dashboard}
-                </TabsTrigger>
-                <TabsTrigger value="tests" className="text-xs md:text-sm font-medium data-[state=active]:bg-gradient-to-r data-[state=active]:from-indigo-500 data-[state=active]:to-purple-500 data-[state=active]:text-white rounded-lg transition-all">
-                  {t.tests}
-                </TabsTrigger>
-                <TabsTrigger value="reports" className="text-xs md:text-sm font-medium data-[state=active]:bg-gradient-to-r data-[state=active]:from-indigo-500 data-[state=active]:to-purple-500 data-[state=active]:text-white rounded-lg transition-all">
-                  {t.reports}
-                </TabsTrigger>
-              </TabsList>
-
+            <div className="grid w-full grid-cols-3 h-12 p-1 bg-white/80 backdrop-blur-sm shadow-sm rounded-lg">
+              <button 
+                onClick={() => setActiveTab("dashboard")}
+                className={`text-xs md:text-sm font-medium rounded-lg transition-all ${activeTab === "dashboard" ? "bg-gradient-to-r from-indigo-500 to-purple-500 text-white" : "text-gray-600"}`}
+              >
+                {t.dashboard}
+              </button>
+              <button 
+                onClick={() => setActiveTab("tests")}
+                className={`text-xs md:text-sm font-medium rounded-lg transition-all ${activeTab === "tests" ? "bg-gradient-to-r from-indigo-500 to-purple-500 text-white" : "text-gray-600"}`}
+              >
+                {t.tests}
+              </button>
+              <button 
+                onClick={() => setActiveTab("reports")}
+                className={`text-xs md:text-sm font-medium rounded-lg transition-all ${activeTab === "reports" ? "bg-gradient-to-r from-indigo-500 to-purple-500 text-white" : "text-gray-600"}`}
+              >
+                {t.reports}
+              </button>
+            </div>
           </div>
         </div>
 
@@ -601,16 +608,16 @@ export default function Assessments() {
         <div className="px-4 pb-24 md:px-8">
           <PullToRefresh onRefresh={refetchAssessments}>
             <div className="max-w-7xl mx-auto">
-              <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-                <TabsContent value="dashboard" className="mt-0 focus-visible:outline-none">
-                  <AssessmentDashboard 
-                    assessments={assessments} 
-                    language={language}
-                    onStartAssessment={() => setActiveTab("tests")}
-                  />
-                </TabsContent>
+              {activeTab === "dashboard" && (
+                <AssessmentDashboard 
+                  assessments={assessments} 
+                  language={language}
+                  onStartAssessment={() => setActiveTab("tests")}
+                />
+              )}
 
-                <TabsContent value="tests" className="mt-0 focus-visible:outline-none">
+              {activeTab === "tests" && (
+                <>
                   <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-6">
                     <div className="lg:col-span-2 space-y-3">
                       <h2 className="text-lg md:text-2xl font-bold text-gray-900">{t.chooseTest}</h2>
@@ -667,19 +674,18 @@ export default function Assessments() {
                     </div>
                   </div>
 
-                  {/* Historique mobile - affiché en bas sur mobile */}
                   <div className="lg:hidden mt-6">
                     <AssessmentHistory assessments={assessments} language={language} />
                   </div>
-                </TabsContent>
+                </>
+              )}
 
-                <TabsContent value="reports" className="mt-0 focus-visible:outline-none">
-                  <AssessmentReportGenerator 
-                    assessments={assessments} 
-                    language={language} 
-                  />
-                </TabsContent>
-              </Tabs>
+              {activeTab === "reports" && (
+                <AssessmentReportGenerator 
+                  assessments={assessments} 
+                  language={language} 
+                />
+              )}
             </div>
           </PullToRefresh>
         </div>
