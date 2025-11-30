@@ -24,7 +24,9 @@ import {
   Menu,
   X,
   LogOut,
-  User
+  User,
+  FileText,
+  ClipboardCheck
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -80,6 +82,14 @@ const translations = {
     feature6: {
       title: "Objectifs personnalisés",
       description: "Définissez et suivez vos objectifs de bien-être"
+    },
+    feature7: {
+      title: "Rapports personnalisés",
+      description: "Générez des rapports détaillés de vos évaluations exportables en PDF"
+    },
+    feature8: {
+      title: "20+ tests validés",
+      description: "PHQ-9, GAD-7, DASS, COPSOQ, JCQ et bien d'autres tests scientifiques"
     },
     stats: {
       specialists: "Spécialistes",
@@ -163,6 +173,14 @@ const translations = {
     feature6: {
       title: "Personalized goals",
       description: "Set and track your wellness goals"
+    },
+    feature7: {
+      title: "Custom reports",
+      description: "Generate detailed assessment reports exportable to PDF"
+    },
+    feature8: {
+      title: "20+ validated tests",
+      description: "PHQ-9, GAD-7, DASS, COPSOQ, JCQ and many more scientific tests"
     },
     stats: {
       specialists: "Specialists",
@@ -273,10 +291,12 @@ export default function Home() {
   const features = [
     { icon: Video, title: t.feature1.title, description: t.feature1.description, color: "blue" },
     { icon: Heart, title: t.feature2.title, description: t.feature2.description, color: "pink" },
-    { icon: Shield, title: t.feature3.title, description: t.feature3.description, color: "purple" },
-    { icon: Brain, title: t.feature4.title, description: t.feature4.description, color: "indigo" },
+    { icon: ClipboardCheck, title: t.feature8.title, description: t.feature8.description, color: "purple", highlight: true },
+    { icon: FileText, title: t.feature7.title, description: t.feature7.description, color: "indigo", highlight: true },
+    { icon: Brain, title: t.feature4.title, description: t.feature4.description, color: "cyan" },
     { icon: MessageCircle, title: t.feature5.title, description: t.feature5.description, color: "green" },
-    { icon: Target, title: t.feature6.title, description: t.feature6.description, color: "orange" }
+    { icon: Target, title: t.feature6.title, description: t.feature6.description, color: "orange" },
+    { icon: Shield, title: t.feature3.title, description: t.feature3.description, color: "teal" }
   ];
 
   return (
@@ -571,8 +591,13 @@ export default function Home() {
                 whileInView={{ opacity: 1, y: 0 }}
                 transition={{ delay: index * 0.1 }}
               >
-                <Card className="border-none shadow-lg hover:shadow-2xl transition-all h-full">
-                  <CardContent className="p-8">
+                <Card className={`border-none shadow-lg hover:shadow-2xl transition-all h-full ${feature.highlight ? 'ring-2 ring-purple-400 ring-offset-2' : ''}`}>
+                  <CardContent className="p-8 relative">
+                    {feature.highlight && (
+                      <span className="absolute top-3 right-3 bg-gradient-to-r from-purple-500 to-pink-500 text-white text-xs font-bold px-2 py-1 rounded-full">
+                        NEW
+                      </span>
+                    )}
                     <div className={`w-14 h-14 bg-gradient-to-br from-${feature.color}-400 to-${feature.color}-500 rounded-2xl flex items-center justify-center mb-6 shadow-lg`}>
                       {React.createElement(feature.icon, { className: "w-7 h-7 text-white" })}
                     </div>
