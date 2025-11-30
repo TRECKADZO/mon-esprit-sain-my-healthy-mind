@@ -453,16 +453,21 @@ const questions = {
       "Votre travail a-t-il un sens pour vous ?",
       "Vous sentez-vous engagé(e) dans votre travail ?",
       "Avez-vous suffisamment d'énergie pour accomplir vos tâches ?",
-      "Votre environnement de travail est-il sûr ?",
+      "Votre environnement de travail est-il sûr et sain ?",
       "Avez-vous accès aux ressources nécessaires pour votre travail ?",
       "Vos relations avec vos collègues sont-elles positives ?",
       "Vos relations avec votre superviseur sont-elles positives ?",
       "Pouvez-vous équilibrer travail et vie personnelle ?",
       "Avez-vous des opportunités de développement professionnel ?",
-      "Vous sentez-vous valorisé(e) au travail ?",
-      "Votre rémunération est-elle équitable ?",
+      "Vous sentez-vous valorisé(e) et reconnu(e) au travail ?",
+      "Votre rémunération est-elle équitable par rapport à votre travail ?",
       "Votre charge de travail est-elle gérable ?",
-      "Avez-vous de l'autonomie dans votre travail ?"
+      "Avez-vous de l'autonomie dans votre travail ?",
+      "Votre lieu de travail offre-t-il des programmes de bien-être ?",
+      "Avez-vous accès à des ressources de soutien en santé mentale ?",
+      "Êtes-vous satisfait(e) de vos avantages sociaux ?",
+      "Votre travail vous permet-il d'utiliser vos compétences ?",
+      "Vous sentez-vous en sécurité d'emploi ?"
     ],
     en: [
       "Overall, are you satisfied with your life?",
@@ -470,58 +475,75 @@ const questions = {
       "Does your work feel meaningful to you?",
       "Do you feel engaged in your work?",
       "Do you have enough energy to complete your tasks?",
-      "Is your work environment safe?",
+      "Is your work environment safe and healthy?",
       "Do you have access to necessary resources for your job?",
       "Are your relationships with colleagues positive?",
       "Are your relationships with your supervisor positive?",
       "Can you balance work and personal life?",
       "Do you have professional development opportunities?",
-      "Do you feel valued at work?",
-      "Is your compensation fair?",
+      "Do you feel valued and recognized at work?",
+      "Is your compensation fair relative to your work?",
       "Is your workload manageable?",
-      "Do you have autonomy in your work?"
+      "Do you have autonomy in your work?",
+      "Does your workplace offer wellness programs?",
+      "Do you have access to mental health support resources?",
+      "Are you satisfied with your benefits?",
+      "Does your work allow you to use your skills?",
+      "Do you feel job security?"
     ]
   },
   "SATIN": {
     fr: [
       "Votre travail vous permet-il d'utiliser vos compétences ?",
-      "Votre travail est-il varié ?",
+      "Votre travail est-il varié et intéressant ?",
       "Avez-vous la possibilité d'apprendre de nouvelles choses ?",
       "Pouvez-vous organiser votre travail comme vous le souhaitez ?",
       "Recevez-vous des informations claires sur ce qu'on attend de vous ?",
-      "Vos objectifs de travail sont-ils réalistes ?",
+      "Vos objectifs de travail sont-ils réalistes et atteignables ?",
       "Disposez-vous des moyens nécessaires pour faire votre travail ?",
       "Êtes-vous consulté(e) avant les décisions vous concernant ?",
       "Pouvez-vous compter sur l'aide de vos collègues ?",
       "Pouvez-vous compter sur l'aide de votre hiérarchie ?",
       "Vos efforts sont-ils reconnus à leur juste valeur ?",
       "Êtes-vous traité(e) avec respect et considération ?",
-      "Votre travail vous semble-t-il utile ?",
+      "Votre travail vous semble-t-il utile à la société ?",
       "Êtes-vous fier(ère) de votre travail ?",
       "Votre travail vous procure-t-il du plaisir ?",
       "Ressentez-vous du stress au travail ?",
       "Arrivez-vous à récupérer après le travail ?",
-      "Votre sommeil est-il perturbé par le travail ?"
+      "Votre sommeil est-il perturbé par le travail ?",
+      "Avez-vous des conflits avec vos collègues ?",
+      "Votre charge de travail est-elle excessive ?",
+      "Vous sentez-vous épuisé(e) émotionnellement ?",
+      "Avez-vous des difficultés à concilier vie pro/perso ?",
+      "Ressentez-vous de l'anxiété liée au travail ?",
+      "Avez-vous des douleurs physiques liées au travail ?"
     ],
     en: [
       "Does your work allow you to use your skills?",
-      "Is your work varied?",
+      "Is your work varied and interesting?",
       "Do you have the opportunity to learn new things?",
       "Can you organize your work as you wish?",
       "Do you receive clear information about what is expected of you?",
-      "Are your work objectives realistic?",
+      "Are your work objectives realistic and achievable?",
       "Do you have the necessary means to do your work?",
       "Are you consulted before decisions that affect you?",
       "Can you count on help from your colleagues?",
       "Can you count on help from your management?",
       "Are your efforts recognized fairly?",
       "Are you treated with respect and consideration?",
-      "Does your work seem useful?",
+      "Does your work seem useful to society?",
       "Are you proud of your work?",
       "Does your work give you pleasure?",
       "Do you feel stressed at work?",
       "Can you recover after work?",
-      "Is your sleep disturbed by work?"
+      "Is your sleep disturbed by work?",
+      "Do you have conflicts with colleagues?",
+      "Is your workload excessive?",
+      "Do you feel emotionally exhausted?",
+      "Do you have difficulties balancing work/life?",
+      "Do you feel work-related anxiety?",
+      "Do you have physical pain related to work?"
     ]
   },
   "CDC-WORKSITE": {
@@ -532,12 +554,15 @@ const questions = {
       "Avez-vous accès à des options alimentaires saines au travail ?",
       "Votre employeur soutient-il l'arrêt du tabac ?",
       "Y a-t-il des politiques de gestion du stress au travail ?",
-      "Votre employeur propose-t-il des bilans de santé ?",
-      "Y a-t-il une politique de prévention des risques ?",
+      "Votre employeur propose-t-il des bilans de santé réguliers ?",
+      "Y a-t-il une politique de prévention des risques professionnels ?",
       "Êtes-vous informé(e) des ressources de santé disponibles ?",
       "Votre environnement de travail favorise-t-il la santé ?",
       "Avez-vous des pauses suffisantes pendant la journée ?",
-      "Votre poste de travail est-il ergonomique ?"
+      "Votre poste de travail est-il ergonomique ?",
+      "La direction soutient-elle les initiatives de santé ?",
+      "Y a-t-il des programmes de vaccination au travail ?",
+      "Votre employeur encourage-t-il les examens de dépistage ?"
     ],
     en: [
       "Does your employer offer wellness programs?",
@@ -546,12 +571,15 @@ const questions = {
       "Do you have access to healthy food options at work?",
       "Does your employer support smoking cessation?",
       "Are there stress management policies at work?",
-      "Does your employer offer health screenings?",
-      "Is there a risk prevention policy?",
+      "Does your employer offer regular health screenings?",
+      "Is there an occupational risk prevention policy?",
       "Are you informed about available health resources?",
       "Does your work environment promote health?",
       "Do you have sufficient breaks during the day?",
-      "Is your workstation ergonomic?"
+      "Is your workstation ergonomic?",
+      "Does leadership support health initiatives?",
+      "Are there vaccination programs at work?",
+      "Does your employer encourage preventive screening?"
     ]
   },
   "COPSOQ-FULL": {
@@ -820,22 +848,22 @@ export default function AssessmentTest({ testType, onComplete, language }) {
       if (score <= 26) return "moderate";
       return "severe";
     } else if (testType === "NIOSH") {
-      // NIOSH: higher = better (0-60 range for 15 questions)
-      if (score >= 52) return "minimal";
-      if (score >= 40) return "mild";
-      if (score >= 28) return "moderate";
+      // NIOSH: higher = better (0-80 range for 20 questions)
+      if (score >= 68) return "minimal";
+      if (score >= 52) return "mild";
+      if (score >= 36) return "moderate";
       return "severe";
     } else if (testType === "SATIN") {
-      // SATIN: higher = better for positive items, complex scoring
-      if (score >= 60) return "minimal";
-      if (score >= 45) return "mild";
-      if (score >= 30) return "moderate";
+      // SATIN: 24 questions, complex scoring (items 16-24 are reversed)
+      if (score >= 80) return "minimal";
+      if (score >= 60) return "mild";
+      if (score >= 40) return "moderate";
       return "severe";
     } else if (testType === "CDC-WORKSITE") {
-      // CDC: higher = better workplace health support
-      if (score >= 20) return "minimal";
-      if (score >= 14) return "mild";
-      if (score >= 8) return "moderate";
+      // CDC: higher = better workplace health support (15 questions, 0-2 each)
+      if (score >= 24) return "minimal";
+      if (score >= 18) return "mild";
+      if (score >= 10) return "moderate";
       return "severe";
     } else if (testType === "COPSOQ-FULL") {
       // COPSOQ Full: complex, overall lower stress = better
