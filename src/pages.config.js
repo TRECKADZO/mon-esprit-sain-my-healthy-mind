@@ -32,6 +32,9 @@ import UserManagement from './pages/UserManagement';
 import AdminAnalytics from './pages/AdminAnalytics';
 import Certificates from './pages/Certificates';
 import Profile from './pages/Profile';
+import DashboardLite from './pages/DashboardLite';
+import AssessmentsLite from './pages/AssessmentsLite';
+import LiteSettings from './pages/LiteSettings';
 import __Layout from './Layout.jsx';
 
 
@@ -70,6 +73,9 @@ export const PAGES = {
     "AdminAnalytics": AdminAnalytics,
     "Certificates": Certificates,
     "Profile": Profile,
+    "DashboardLite": DashboardLite,
+    "AssessmentsLite": AssessmentsLite,
+    "LiteSettings": LiteSettings,
 }
 
 export const pagesConfig = {
