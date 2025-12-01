@@ -6,8 +6,9 @@ import PWAInstallPrompt from "@/components/pwa/PWAInstallPrompt";
 import PWAUpdateNotification from "@/components/pwa/PWAUpdateNotification";
 import PWAManager from "@/components/pwa/PWAManager";
 import PWAInstallButton from "@/components/pwa/PWAInstallButton";
-import SyncManager from "@/components/offline/SyncManager"; // NEW Import
-import OfflineIndicator from "@/components/offline/OfflineIndicator"; // NEW Import
+import SyncManager from "@/components/offline/SyncManager";
+import OfflineIndicator from "@/components/offline/OfflineIndicator";
+import { LiteModeProvider, useLiteMode, LiteModeToggle } from "@/components/lite/LiteMode";
 import {
   LayoutDashboard,
   Heart,
@@ -114,7 +115,7 @@ const translations = {
   }
 };
 
-export default function Layout({ children, currentPageName }) {
+function LayoutContent({ children, currentPageName }) {
   const location = useLocation();
   const [language, setLanguage] = useState("fr");
   const [user, setUser] = useState(null);
@@ -624,7 +625,8 @@ export default function Layout({ children, currentPageName }) {
 
           <SidebarFooter className="border-t border-gray-200 p-3 lg:p-4 space-y-2 lg:space-y-3">
             <PWAInstallButton language={language} />
-            <Button
+                      <LiteModeToggle language={language} />
+                      <Button
               variant="outline"
               size="sm"
               onClick={toggleLanguage}
@@ -727,7 +729,17 @@ export default function Layout({ children, currentPageName }) {
       <OfflineIndicator language={language} />
       
       <PWAManager />
-      <PWAUpdateNotification language={language} />
-    </SidebarProvider>
-  );
-}
+            <PWAUpdateNotification language={language} />
+          </SidebarProvider>
+        );
+      }
+
+      export default function Layout({ children, currentPageName }) {
+      return (
+      <LiteModeProvider>
+      <LayoutContent currentPageName={currentPageName}>
+        {children}
+      </LayoutContent>
+      </LiteModeProvider>
+      );
+      }
