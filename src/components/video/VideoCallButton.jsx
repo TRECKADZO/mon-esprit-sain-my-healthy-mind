@@ -1,31 +1,20 @@
 import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { 
   Video, 
-  Phone,
-  Copy,
-  Check,
-  ExternalLink,
   Shield,
   Users,
   Clock
 } from "lucide-react";
-import { motion } from "framer-motion";
-import JitsiVideoCall from "./JitsiVideoCall";
+import VideoConsultation from "./VideoConsultation";
 
 const translations = {
   fr: {
     startCall: "Démarrer la consultation vidéo",
     joinCall: "Rejoindre la consultation",
-    preparing: "Préparation...",
-    roomReady: "Salle prête",
-    copyLink: "Copier le lien",
-    linkCopied: "Copié !",
-    shareInfo: "Partagez ce lien avec le participant",
     secureCall: "Appel sécurisé",
-    openSource: "Propulsé par Jitsi (Open Source)",
+    simulation: "Mode simulation",
     participants: "Participants",
     duration: "Durée estimée",
     minutes: "minutes",
@@ -41,13 +30,8 @@ const translations = {
   en: {
     startCall: "Start video consultation",
     joinCall: "Join consultation",
-    preparing: "Preparing...",
-    roomReady: "Room ready",
-    copyLink: "Copy link",
-    linkCopied: "Copied!",
-    shareInfo: "Share this link with the participant",
     secureCall: "Secure call",
-    openSource: "Powered by Jitsi (Open Source)",
+    simulation: "Simulation mode",
     participants: "Participants",
     duration: "Estimated duration",
     minutes: "minutes",
@@ -78,22 +62,8 @@ export default function VideoCallButton({
 }) {
   const [showPreCall, setShowPreCall] = useState(false);
   const [showCall, setShowCall] = useState(false);
-  const [linkCopied, setLinkCopied] = useState(false);
   
   const t = translations[language];
-  
-  const generatedRoomId = roomId || `monesprit-consultation-${appointmentId || Date.now()}`;
-  const meetingUrl = `https://meet.jit.si/${generatedRoomId}`;
-
-  const handleCopyLink = async () => {
-    try {
-      await navigator.clipboard.writeText(meetingUrl);
-      setLinkCopied(true);
-      setTimeout(() => setLinkCopied(false), 2000);
-    } catch (err) {
-      console.error('Failed to copy:', err);
-    }
-  };
 
   const handleStartCall = () => {
     setShowPreCall(false);
@@ -131,11 +101,11 @@ export default function VideoCallButton({
 
           <div className="space-y-4 py-4">
             {/* Security Badge */}
-            <div className="flex items-center gap-2 p-3 bg-green-50 rounded-lg border border-green-200">
-              <Shield className="w-5 h-5 text-green-600" />
+            <div className="flex items-center gap-2 p-3 bg-yellow-50 rounded-lg border border-yellow-200">
+              <Shield className="w-5 h-5 text-yellow-600" />
               <div>
-                <p className="text-sm font-medium text-green-800">{t.secureCall}</p>
-                <p className="text-xs text-green-600">{t.openSource}</p>
+                <p className="text-sm font-medium text-yellow-800">{t.secureCall}</p>
+                <p className="text-xs text-yellow-600">{t.simulation}</p>
               </div>
             </div>
 
@@ -156,33 +126,6 @@ export default function VideoCallButton({
                 <p className="font-semibold">2</p>
               </div>
             </div>
-
-            {/* Share Link (for host) */}
-            {isHost && (
-              <div className="p-3 bg-blue-50 rounded-lg border border-blue-200">
-                <p className="text-xs text-blue-700 mb-2">{t.shareInfo}</p>
-                <div className="flex gap-2">
-                  <input
-                    type="text"
-                    value={meetingUrl}
-                    readOnly
-                    className="flex-1 text-xs bg-white border rounded px-2 py-1.5 truncate"
-                  />
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={handleCopyLink}
-                    className="flex-shrink-0"
-                  >
-                    {linkCopied ? (
-                      <Check className="w-4 h-4 text-green-500" />
-                    ) : (
-                      <Copy className="w-4 h-4" />
-                    )}
-                  </Button>
-                </div>
-              </div>
-            )}
 
             {/* Tips */}
             <div className="space-y-2">
@@ -218,15 +161,13 @@ export default function VideoCallButton({
 
       {/* Video Call */}
       {showCall && (
-        <JitsiVideoCall
+        <VideoConsultation
           appointmentId={appointmentId}
-          roomId={generatedRoomId}
+          roomId={roomId}
           userName={userName}
           userEmail={userEmail}
-          isHost={isHost}
           language={language}
           onClose={handleEndCall}
-          onCallEnd={handleEndCall}
         />
       )}
     </>
