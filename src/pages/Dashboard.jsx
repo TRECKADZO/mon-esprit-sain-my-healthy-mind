@@ -105,6 +105,9 @@ export default function Dashboard() {
     }
   }, [settings]);
 
+  // Get display name from settings or fallback to user.full_name
+  const displayName = settings?.[0]?.display_name || user?.full_name || "";
+
   const handleRefresh = async () => {
     await Promise.all([
       refetchMood(),
@@ -145,7 +148,7 @@ export default function Dashboard() {
             <FadeIn>
               <div className="mb-4">
                 <h1 className="text-2xl font-bold text-gray-900 mb-1 truncate">
-                  {t.welcome}{user?.full_name ? `, ${user.full_name}` : ''} 👋
+                  {t.welcome}{displayName ? `, ${displayName}` : ''} 👋
                 </h1>
                 <p className="text-sm text-gray-600 truncate">{t.subtitle}</p>
               </div>
