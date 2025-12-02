@@ -7,7 +7,6 @@ import {
   Users,
   Clock
 } from "lucide-react";
-import VideoConsultation from "./VideoConsultation";
 
 const translations = {
   fr: {
