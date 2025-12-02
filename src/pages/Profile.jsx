@@ -113,12 +113,12 @@ export default function Profile() {
 
   const saveMutation = useMutation({
     mutationFn: async () => {
-      // Update user's full_name
-      console.log("Saving full_name:", formData.full_name.trim());
-      const updateResult = await base44.auth.updateMe({
-        full_name: formData.full_name.trim()
-      });
-      console.log("Update result:", updateResult);
+      // Update user's full_name using auth.updateMe (bypasses RLS)
+      if (formData.full_name.trim()) {
+        await base44.auth.updateMe({
+          full_name: formData.full_name.trim()
+        });
+      }
 
       // Update or create settings
       const settings = await base44.entities.UserSettings.list();
@@ -134,16 +134,20 @@ export default function Profile() {
       } else {
         await base44.entities.UserSettings.create(settingsData);
       }
+      
+      // Refresh user data
+      const updatedUser = await base44.auth.me();
+      return updatedUser;
     },
-    onSuccess: () => {
+    onSuccess: (updatedUser) => {
+      setUser(updatedUser);
       queryClient.invalidateQueries({ queryKey: ['userSettings'] });
       setSaveStatus('success');
-      setTimeout(() => setSaveStatus(null), 3000);
       
-      // Always reload to apply changes (name + language)
+      // Reload to apply language changes
       setTimeout(() => {
         window.location.reload();
-      }, 1500);
+      }, 1000);
     },
     onError: (error) => {
       console.error("Error saving profile:", error);
