@@ -33,6 +33,9 @@ import EngagementMetrics from "../components/admin/EngagementMetrics";
 import TreatmentOutcomesMetrics from "../components/admin/TreatmentOutcomesMetrics";
 import CostSavingsMetrics from "../components/admin/CostSavingsMetrics";
 import PredictiveAnalytics from "../components/admin/PredictiveAnalytics";
+import BenchmarkMetrics from "../components/admin/BenchmarkMetrics";
+import CommunityAnalytics from "../components/admin/CommunityAnalytics";
+import SpecialistPerformanceMetrics from "../components/admin/SpecialistPerformanceMetrics";
 
 const translations = {
   fr: {
@@ -52,6 +55,9 @@ const translations = {
     outcomes: "Outcomes",
     savings: "Économies",
     predictions: "Prédictif",
+    benchmarks: "Benchmarks",
+    community: "Communauté",
+    specialists: "Spécialistes",
     
     // Research metrics
     researchData: "Données de recherche",
@@ -175,6 +181,9 @@ const translations = {
     outcomes: "Outcomes",
     savings: "Savings",
     predictions: "Predictive",
+    benchmarks: "Benchmarks",
+    community: "Community",
+    specialists: "Specialists",
     
     // Research metrics
     researchData: "Research Data",
@@ -400,6 +409,13 @@ export default function AdminAnalytics() {
   const { data: allForumPosts } = useQuery({
     queryKey: ['adminForumPosts'],
     queryFn: () => base44.entities.ForumPost.list('-created_date', 500),
+    enabled: isAdmin,
+    initialData: [],
+  });
+
+  const { data: allForumComments } = useQuery({
+    queryKey: ['adminForumComments'],
+    queryFn: () => base44.entities.ForumComment.list('-created_date', 500),
     enabled: isAdmin,
     initialData: [],
   });
@@ -1098,6 +1114,9 @@ export default function AdminAnalytics() {
             <TabsTrigger value="outcomes" className="rounded-lg text-emerald-600">{t.outcomes}</TabsTrigger>
             <TabsTrigger value="savings" className="rounded-lg text-green-600">{t.savings}</TabsTrigger>
             <TabsTrigger value="predictions" className="rounded-lg text-purple-600">{t.predictions}</TabsTrigger>
+            <TabsTrigger value="benchmarks" className="rounded-lg text-amber-600">{t.benchmarks}</TabsTrigger>
+            <TabsTrigger value="community" className="rounded-lg text-pink-600">{t.community}</TabsTrigger>
+            <TabsTrigger value="specialists" className="rounded-lg text-teal-600">{t.specialists}</TabsTrigger>
             <TabsTrigger value="geography" className="rounded-lg">{t.geography}</TabsTrigger>
           </TabsList>
 
@@ -1351,6 +1370,39 @@ export default function AdminAnalytics() {
               moodEntries={allMoodEntries}
               assessments={allAssessments}
               appointments={allAppointments}
+              language={language}
+            />
+          </TabsContent>
+
+          {/* Benchmarks Tab */}
+          <TabsContent value="benchmarks" className="space-y-6">
+            <BenchmarkMetrics
+              users={allUsers}
+              assessments={allAssessments}
+              appointments={allAppointments}
+              moodEntries={allMoodEntries}
+              language={language}
+            />
+          </TabsContent>
+
+          {/* Community Tab */}
+          <TabsContent value="community" className="space-y-6">
+            <CommunityAnalytics
+              forumPosts={allForumPosts}
+              forumComments={allForumComments}
+              messages={allMessages}
+              users={allUsers}
+              language={language}
+            />
+          </TabsContent>
+
+          {/* Specialists Tab */}
+          <TabsContent value="specialists" className="space-y-6">
+            <SpecialistPerformanceMetrics
+              therapists={allTherapists}
+              appointments={allAppointments}
+              messages={allMessages}
+              assessments={allAssessments}
               language={language}
             />
           </TabsContent>
