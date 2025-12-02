@@ -62,11 +62,16 @@ export default function DashboardLite() {
   
   const t = translations[language];
 
+  const [displayName, setDisplayName] = useState("");
+
   // Load user once
   useEffect(() => {
     base44.auth.me().then(setUser).catch(() => {});
     base44.entities.UserSettings.list().then(s => {
-      if (s?.[0]?.language) setLanguage(s[0].language);
+      if (s?.[0]) {
+        if (s[0].language) setLanguage(s[0].language);
+        if (s[0].display_name) setDisplayName(s[0].display_name);
+      }
     }).catch(() => {});
   }, []);
 
@@ -103,7 +108,7 @@ export default function DashboardLite() {
       {/* Header - Minimal */}
       <div className="mb-4">
         <h1 className="text-lg font-bold text-gray-900">
-          {t.welcome}{user?.full_name ? `, ${user.full_name.split(' ')[0]}` : ''}
+          {t.welcome}{displayName ? `, ${displayName.split(' ')[0]}` : (user?.full_name ? `, ${user.full_name.split(' ')[0]}` : '')}
         </h1>
       </div>
 
