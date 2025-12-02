@@ -61,8 +61,10 @@ const translations = {
     selectAtLeastOne: "Sélectionnez au moins un type de consultation",
     errorDetails: "Détails de l'erreur",
     separateByType: "Créneaux séparés par type",
-    separateByTypeDesc: "Créer un créneau distinct pour chaque type de consultation",
-    slotsToCreate: "créneaux seront créés"
+    separateByTypeDesc: "Créer un créneau distinct pour chaque type (mêmes horaires)",
+    slotsToCreate: "créneaux seront créés",
+    tipMultipleSlots: "Astuce :",
+    tipMultipleSlotsDesc: "Pour avoir des horaires différents par type, créez plusieurs créneaux séparément."
   },
   en: {
     title: "Availability Management",
@@ -100,8 +102,10 @@ const translations = {
     selectAtLeastOne: "Select at least one session type",
     errorDetails: "Error details",
     separateByType: "Separate slots by type",
-    separateByTypeDesc: "Create a distinct slot for each session type",
-    slotsToCreate: "slots will be created"
+    separateByTypeDesc: "Create a distinct slot for each type (same hours)",
+    slotsToCreate: "slots will be created",
+    tipMultipleSlots: "Tip:",
+    tipMultipleSlotsDesc: "For different hours per type, create separate slots."
   }
 };
 
@@ -544,7 +548,7 @@ export default function AvailabilityManager({ specialistEmail, language = "fr" }
                       <motion.div 
                         initial={{ opacity: 0, height: 0 }}
                         animate={{ opacity: 1, height: "auto" }}
-                        className="mt-4 p-4 bg-blue-50 rounded-xl border border-blue-200"
+                        className="mt-4 p-4 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-xl border border-blue-200"
                       >
                         <div className="flex items-start gap-3">
                           <Switch
@@ -558,12 +562,40 @@ export default function AvailabilityManager({ specialistEmail, language = "fr" }
                             </Label>
                             <p className="text-xs text-blue-700 mt-1">{t.separateByTypeDesc}</p>
                             {separateByType && (
-                              <Badge className="mt-2 bg-blue-500 text-white">
-                                {formData.session_types_allowed.length} {t.slotsToCreate}
-                              </Badge>
+                              <div className="mt-3 space-y-2">
+                                <Badge className="bg-blue-500 text-white">
+                                  {formData.session_types_allowed.length} {t.slotsToCreate}
+                                </Badge>
+                                <div className="flex flex-wrap gap-1.5">
+                                  {formData.session_types_allowed.map(type => {
+                                    const Icon = sessionTypeIcons[type];
+                                    return (
+                                      <div key={type} className="flex items-center gap-1 px-2 py-1 bg-white rounded-lg text-xs text-gray-700 border">
+                                        <Icon className="w-3 h-3" />
+                                        <span>{t.sessionTypeLabels[type]}</span>
+                                        <span className="text-gray-400">→</span>
+                                        <span className="font-medium">{formData.start_time}-{formData.end_time}</span>
+                                      </div>
+                                    );
+                                  })}
+                                </div>
+                              </div>
                             )}
                           </div>
                         </div>
+                      </motion.div>
+                    )}
+
+                    {/* Tip pour créer plusieurs créneaux */}
+                    {formData.session_types_allowed.length === 1 && !editingSlot && (
+                      <motion.div
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        className="mt-3 p-3 bg-amber-50 rounded-lg border border-amber-200"
+                      >
+                        <p className="text-xs text-amber-800">
+                          💡 <strong>{t.tipMultipleSlots}</strong> {t.tipMultipleSlotsDesc}
+                        </p>
                       </motion.div>
                     )}
                   </div>
