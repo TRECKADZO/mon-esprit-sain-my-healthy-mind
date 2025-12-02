@@ -85,51 +85,63 @@ const sessionLabels = {
 };
 
 export default function TherapistProfile({ therapist, onBack, onBook, language }) {
-  const [videoPlaying, setVideoPlaying] = useState(false);
+  const [activeTab, setActiveTab] = useState("about");
   const t = translations[language];
   const locale = language === "fr" ? fr : enUS;
   const bio = language === "fr" ? therapist.bio_fr : therapist.bio_en;
   const title = language === "fr" ? therapist.title_fr : therapist.title_en;
 
-  return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 p-4 md:p-8">
-      <div className="max-w-6xl mx-auto">
-        <Button
-          variant="ghost"
-          onClick={onBack}
-          className="mb-6"
-        >
-          <ArrowLeft className="w-4 h-4 mr-2" />
-          {t.back}
-        </Button>
+  const tabs = [
+    { id: "about", label: t.about, icon: BookOpen },
+    { id: "education", label: t.education, icon: GraduationCap },
+    { id: "approaches", label: t.approaches, icon: Award },
+    { id: "testimonials", label: t.testimonials, icon: MessageSquare },
+    ...(therapist.video_url ? [{ id: "video", label: t.video, icon: Play }] : [])
+  ];
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div className="lg:col-span-2 space-y-6">
-            <Card className="border-none shadow-xl">
-              <CardContent className="p-8">
-                <div className="flex items-start gap-6 mb-6">
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 pb-24 md:pb-8">
+      {/* Header sticky natif */}
+      <div className="sticky top-0 z-20 bg-white/95 backdrop-blur-lg border-b border-gray-100 px-4 py-3 safe-top">
+        <button
+          onClick={onBack}
+          className="flex items-center gap-2 text-gray-700 font-medium active:scale-95 transition-transform"
+        >
+          <ArrowLeft className="w-5 h-5" />
+          <span>{t.back}</span>
+        </button>
+      </div>
+
+      <div className="max-w-6xl mx-auto px-4 py-4">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-6">
+          <div className="lg:col-span-2 space-y-4">
+            {/* Profile Card - Mobile optimized */}
+            <Card className="border-none shadow-lg overflow-hidden">
+              <CardContent className="p-4 md:p-8">
+                {/* Profile Header - Responsive */}
+                <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4 mb-5">
                   {therapist.photo_url ? (
                     <img 
                       src={therapist.photo_url}
                       alt={therapist.full_name}
-                      className="w-32 h-32 rounded-2xl object-cover shadow-lg"
+                      className="w-24 h-24 md:w-32 md:h-32 rounded-2xl object-cover shadow-lg flex-shrink-0"
                     />
                   ) : (
-                    <div className="w-32 h-32 bg-gradient-to-br from-blue-400 to-indigo-500 rounded-2xl flex items-center justify-center text-white text-4xl font-bold shadow-lg">
+                    <div className="w-24 h-24 md:w-32 md:h-32 bg-gradient-to-br from-blue-400 to-indigo-500 rounded-2xl flex items-center justify-center text-white text-3xl md:text-4xl font-bold shadow-lg flex-shrink-0">
                       {therapist.full_name.charAt(0)}
                     </div>
                   )}
                   
-                  <div className="flex-1">
-                    <h1 className="text-3xl font-bold text-gray-900 mb-2">
+                  <div className="flex-1 text-center sm:text-left min-w-0">
+                    <h1 className="text-xl md:text-3xl font-bold text-gray-900 mb-1 truncate">
                       {therapist.full_name}
                     </h1>
-                    <p className="text-lg text-gray-600 mb-3">{title}</p>
-                    <Badge className="mb-3 bg-indigo-100 text-indigo-800 text-base px-4 py-1">
+                    {title && <p className="text-sm md:text-lg text-gray-600 mb-2 truncate">{title}</p>}
+                    <Badge className="mb-2 bg-indigo-100 text-indigo-800 text-xs md:text-sm px-3 py-1">
                       {therapist.profession_type}
                     </Badge>
                     
-                    <div className="flex items-center gap-4 text-sm text-gray-600">
+                    <div className="flex items-center justify-center sm:justify-start gap-3 text-xs md:text-sm text-gray-600 mt-2">
                       {therapist.rating && (
                         <div className="flex items-center gap-1">
                           <Star className="w-4 h-4 text-yellow-500 fill-current" />
@@ -138,7 +150,7 @@ export default function TherapistProfile({ therapist, onBack, onBook, language }
                       )}
                       {therapist.years_experience && (
                         <div className="flex items-center gap-1">
-                          <Award className="w-4 h-4" />
+                          <Award className="w-4 h-4 text-indigo-500" />
                           <span>{therapist.years_experience} {t.yearsExp}</span>
                         </div>
                       )}
@@ -146,153 +158,161 @@ export default function TherapistProfile({ therapist, onBack, onBook, language }
                   </div>
                 </div>
 
-                <Tabs defaultValue="about" className="w-full">
-                  <TabsList className="grid w-full grid-cols-4 lg:grid-cols-5">
-                    <TabsTrigger value="about">
-                      <BookOpen className="w-4 h-4 mr-2" />
-                      {t.about}
-                    </TabsTrigger>
-                    <TabsTrigger value="education">
-                      <GraduationCap className="w-4 h-4 mr-2" />
-                      {t.education}
-                    </TabsTrigger>
-                    <TabsTrigger value="approaches">
-                      <Award className="w-4 h-4 mr-2" />
-                      {t.approaches}
-                    </TabsTrigger>
-                    <TabsTrigger value="testimonials">
-                      <MessageSquare className="w-4 h-4 mr-2" />
-                      {t.testimonials}
-                    </TabsTrigger>
-                    {therapist.video_url && (
-                      <TabsTrigger value="video">
-                        <Play className="w-4 h-4 mr-2" />
-                        {t.video}
-                      </TabsTrigger>
-                    )}
-                  </TabsList>
+                {/* Tabs - Scrollable horizontal sur mobile */}
+                <div className="overflow-x-auto -mx-4 px-4 pb-2 no-scrollbar">
+                  <div className="flex gap-2 min-w-max">
+                    {tabs.map((tab) => {
+                      const Icon = tab.icon;
+                      const isActive = activeTab === tab.id;
+                      return (
+                        <button
+                          key={tab.id}
+                          onClick={() => setActiveTab(tab.id)}
+                          className={`flex items-center gap-1.5 px-3 py-2 rounded-full text-xs md:text-sm font-medium whitespace-nowrap transition-all active:scale-95 ${
+                            isActive
+                              ? "bg-indigo-500 text-white shadow-md"
+                              : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                          }`}
+                        >
+                          <Icon className="w-3.5 h-3.5 md:w-4 md:h-4" />
+                          <span>{tab.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
 
-                  <TabsContent value="about" className="mt-6">
-                    <div className="prose prose-gray max-w-none">
-                      <p className="text-gray-700 leading-relaxed whitespace-pre-line">
+                {/* Tab Content */}
+                <div className="mt-4">
+                  {activeTab === "about" && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      className="space-y-4"
+                    >
+                      <p className="text-sm md:text-base text-gray-700 leading-relaxed whitespace-pre-line">
                         {bio || "Information non disponible"}
                       </p>
-                    </div>
 
-                    {therapist.specialties && therapist.specialties.length > 0 && (
-                      <div className="mt-6">
-                        <h3 className="font-semibold text-gray-900 mb-3">{t.specialties}</h3>
-                        <div className="flex flex-wrap gap-2">
-                          {therapist.specialties.map((specialty, index) => (
-                            <Badge key={index} variant="outline" className="text-sm">
-                              {specialty}
-                            </Badge>
-                          ))}
+                      {therapist.specialties && therapist.specialties.length > 0 && (
+                        <div>
+                          <h3 className="font-semibold text-gray-900 text-sm md:text-base mb-2">{t.specialties}</h3>
+                          <div className="flex flex-wrap gap-1.5">
+                            {therapist.specialties.map((specialty, index) => (
+                              <Badge key={index} variant="outline" className="text-xs">
+                                {specialty}
+                              </Badge>
+                            ))}
+                          </div>
                         </div>
-                      </div>
-                    )}
+                      )}
 
-                    {therapist.languages && therapist.languages.length > 0 && (
-                      <div className="mt-4">
-                        <h3 className="font-semibold text-gray-900 mb-2">{t.languages}</h3>
-                        <p className="text-gray-700">{therapist.languages.join(", ")}</p>
-                      </div>
-                    )}
-                  </TabsContent>
+                      {therapist.languages && therapist.languages.length > 0 && (
+                        <div>
+                          <h3 className="font-semibold text-gray-900 text-sm md:text-base mb-1">{t.languages}</h3>
+                          <p className="text-sm text-gray-700">{therapist.languages.join(", ")}</p>
+                        </div>
+                      )}
+                    </motion.div>
+                  )}
 
-                  <TabsContent value="education" className="mt-6">
-                    {therapist.education && therapist.education.length > 0 ? (
-                      <div className="space-y-4">
-                        {therapist.education.map((edu, index) => (
-                          <motion.div
+                  {activeTab === "education" && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      className="space-y-3"
+                    >
+                      {therapist.education && therapist.education.length > 0 ? (
+                        therapist.education.map((edu, index) => (
+                          <div
                             key={index}
-                            initial={{ opacity: 0, x: -20 }}
-                            animate={{ opacity: 1, x: 0 }}
-                            transition={{ delay: index * 0.1 }}
-                            className="p-4 bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl"
+                            className="p-3 bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl"
                           >
-                            <div className="flex items-start gap-3">
-                              <GraduationCap className="w-5 h-5 text-blue-600 mt-1" />
-                              <div>
-                                <h4 className="font-semibold text-gray-900">{edu.degree}</h4>
-                                <p className="text-gray-700">{edu.institution}</p>
+                            <div className="flex items-start gap-2.5">
+                              <GraduationCap className="w-4 h-4 text-blue-600 mt-0.5 flex-shrink-0" />
+                              <div className="min-w-0">
+                                <h4 className="font-semibold text-gray-900 text-sm">{edu.degree}</h4>
+                                <p className="text-xs text-gray-700 truncate">{edu.institution}</p>
                                 {edu.year && (
-                                  <p className="text-sm text-gray-500 mt-1">{edu.year}</p>
+                                  <p className="text-xs text-gray-500 mt-0.5">{edu.year}</p>
                                 )}
                               </div>
                             </div>
-                          </motion.div>
-                        ))}
-                      </div>
-                    ) : (
-                      <p className="text-gray-500">Information non disponible</p>
-                    )}
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-sm text-gray-500">Information non disponible</p>
+                      )}
 
-                    {therapist.certifications && therapist.certifications.length > 0 && (
-                      <div className="mt-6">
-                        <h3 className="font-semibold text-gray-900 mb-3">{t.certifications}</h3>
-                        <div className="space-y-2">
-                          {therapist.certifications.map((cert, index) => (
-                            <div key={index} className="flex items-center gap-2">
-                              <Award className="w-4 h-4 text-indigo-600" />
-                              <span className="text-gray-700">{cert}</span>
+                      {therapist.certifications && therapist.certifications.length > 0 && (
+                        <div className="mt-4">
+                          <h3 className="font-semibold text-gray-900 text-sm mb-2">{t.certifications}</h3>
+                          <div className="space-y-1.5">
+                            {therapist.certifications.map((cert, index) => (
+                              <div key={index} className="flex items-center gap-2">
+                                <Award className="w-3.5 h-3.5 text-indigo-600 flex-shrink-0" />
+                                <span className="text-xs text-gray-700">{cert}</span>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </motion.div>
+                  )}
+
+                  {activeTab === "approaches" && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                    >
+                      {therapist.therapeutic_approaches && therapist.therapeutic_approaches.length > 0 ? (
+                        <div className="grid grid-cols-1 gap-2">
+                          {therapist.therapeutic_approaches.map((approach, index) => (
+                            <div
+                              key={index}
+                              className="p-3 bg-gradient-to-br from-purple-50 to-pink-50 rounded-xl border border-purple-100"
+                            >
+                              <p className="text-sm text-gray-900 font-medium">{approach}</p>
                             </div>
                           ))}
                         </div>
-                      </div>
-                    )}
-                  </TabsContent>
+                      ) : (
+                        <p className="text-sm text-gray-500">Information non disponible</p>
+                      )}
+                    </motion.div>
+                  )}
 
-                  <TabsContent value="approaches" className="mt-6">
-                    {therapist.therapeutic_approaches && therapist.therapeutic_approaches.length > 0 ? (
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                        {therapist.therapeutic_approaches.map((approach, index) => (
-                          <motion.div
+                  {activeTab === "testimonials" && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      className="space-y-3"
+                    >
+                      {therapist.testimonials && therapist.testimonials.length > 0 ? (
+                        therapist.testimonials.map((testimonial, index) => (
+                          <div
                             key={index}
-                            initial={{ opacity: 0, scale: 0.95 }}
-                            animate={{ opacity: 1, scale: 1 }}
-                            transition={{ delay: index * 0.05 }}
-                            className="p-4 bg-gradient-to-br from-purple-50 to-pink-50 rounded-xl border border-purple-100"
+                            className="p-4 bg-white rounded-xl border border-gray-100 shadow-sm"
                           >
-                            <p className="text-gray-900 font-medium">{approach}</p>
-                          </motion.div>
-                        ))}
-                      </div>
-                    ) : (
-                      <p className="text-gray-500">Information non disponible</p>
-                    )}
-                  </TabsContent>
-
-                  <TabsContent value="testimonials" className="mt-6">
-                    {therapist.testimonials && therapist.testimonials.length > 0 ? (
-                      <div className="space-y-4">
-                        {therapist.testimonials.map((testimonial, index) => (
-                          <motion.div
-                            key={index}
-                            initial={{ opacity: 0, y: 20 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: index * 0.1 }}
-                            className="p-6 bg-white rounded-xl border border-gray-200 shadow-sm"
-                          >
-                            <div className="flex items-center justify-between mb-3">
+                            <div className="flex items-center justify-between mb-2">
                               <div className="flex items-center gap-2">
-                                <div className="w-10 h-10 bg-gradient-to-br from-blue-400 to-indigo-500 rounded-full flex items-center justify-center text-white font-semibold">
+                                <div className="w-8 h-8 bg-gradient-to-br from-blue-400 to-indigo-500 rounded-full flex items-center justify-center text-white text-xs font-semibold">
                                   {testimonial.client_initials}
                                 </div>
                                 <div>
-                                  <p className="font-semibold text-gray-900">{testimonial.client_initials}</p>
+                                  <p className="font-semibold text-gray-900 text-sm">{testimonial.client_initials}</p>
                                   {testimonial.date && (
-                                    <p className="text-xs text-gray-500">
+                                    <p className="text-[10px] text-gray-500">
                                       {format(new Date(testimonial.date), "MMM yyyy", { locale })}
                                     </p>
                                   )}
                                 </div>
                               </div>
-                              <div className="flex items-center gap-1">
+                              <div className="flex items-center gap-0.5">
                                 {[...Array(5)].map((_, i) => (
                                   <Star 
                                     key={i}
-                                    className={`w-4 h-4 ${
+                                    className={`w-3 h-3 ${
                                       i < testimonial.rating 
                                         ? 'text-yellow-500 fill-current' 
                                         : 'text-gray-300'
@@ -301,17 +321,20 @@ export default function TherapistProfile({ therapist, onBack, onBook, language }
                                 ))}
                               </div>
                             </div>
-                            <p className="text-gray-700 leading-relaxed">{testimonial.comment}</p>
-                          </motion.div>
-                        ))}
-                      </div>
-                    ) : (
-                      <p className="text-gray-500">Aucun témoignage disponible</p>
-                    )}
-                  </TabsContent>
+                            <p className="text-sm text-gray-700 leading-relaxed">{testimonial.comment}</p>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-sm text-gray-500">Aucun témoignage disponible</p>
+                      )}
+                    </motion.div>
+                  )}
 
-                  {therapist.video_url && (
-                    <TabsContent value="video" className="mt-6">
+                  {activeTab === "video" && therapist.video_url && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                    >
                       <div className="rounded-xl overflow-hidden shadow-lg">
                         <video 
                           controls 
@@ -322,36 +345,36 @@ export default function TherapistProfile({ therapist, onBack, onBook, language }
                           {t.noVideo}
                         </video>
                       </div>
-                    </TabsContent>
+                    </motion.div>
                   )}
-                </Tabs>
+                </div>
               </CardContent>
             </Card>
           </div>
 
-          <div>
-            <Card className="border-none shadow-xl sticky top-8">
-              <CardHeader>
-                <CardTitle>{t.price}</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-6">
-                <div className="text-center p-6 bg-gradient-to-br from-green-50 to-emerald-50 rounded-2xl">
-                  <p className="text-4xl font-bold text-gray-900 mb-1">
-                    ${therapist.price_per_session}
+          {/* Sidebar - Prix et booking */}
+          <div className="lg:sticky lg:top-20">
+            <Card className="border-none shadow-lg">
+              <CardContent className="p-4 space-y-4">
+                {/* Prix */}
+                <div className="text-center p-4 bg-gradient-to-br from-green-50 to-emerald-50 rounded-2xl">
+                  <p className="text-3xl md:text-4xl font-bold text-gray-900">
+                    ${therapist.price_per_session || 0}
                   </p>
-                  <p className="text-sm text-gray-600">{t.perSession}</p>
+                  <p className="text-xs md:text-sm text-gray-600">{t.perSession}</p>
                 </div>
 
+                {/* Types de session */}
                 {therapist.session_types && therapist.session_types.length > 0 && (
                   <div>
-                    <h3 className="font-semibold text-gray-900 mb-3">{t.sessionTypes}</h3>
-                    <div className="grid grid-cols-2 gap-2">
+                    <h3 className="font-semibold text-gray-900 text-sm mb-2">{t.sessionTypes}</h3>
+                    <div className="grid grid-cols-2 gap-1.5">
                       {therapist.session_types.map((type) => {
                         const Icon = sessionIcons[type];
                         return (
-                          <div key={type} className="p-3 bg-gray-50 rounded-lg flex items-center gap-2">
-                            <Icon className="w-4 h-4 text-gray-600" />
-                            <span className="text-sm text-gray-700">
+                          <div key={type} className="p-2.5 bg-gray-50 rounded-xl flex items-center gap-2">
+                            <Icon className="w-4 h-4 text-indigo-500" />
+                            <span className="text-xs text-gray-700">
                               {sessionLabels[language][type]}
                             </span>
                           </div>
@@ -361,9 +384,10 @@ export default function TherapistProfile({ therapist, onBack, onBook, language }
                   </div>
                 )}
 
+                {/* Desktop button */}
                 <Button
                   onClick={onBook}
-                  className="w-full bg-gradient-to-r from-blue-500 to-indigo-500 hover:opacity-90 text-white py-6 text-lg shadow-lg"
+                  className="hidden md:flex w-full bg-gradient-to-r from-blue-500 to-indigo-500 hover:opacity-90 text-white py-5 text-base shadow-lg"
                 >
                   <Calendar className="w-5 h-5 mr-2" />
                   {t.bookAppointment}
@@ -372,6 +396,17 @@ export default function TherapistProfile({ therapist, onBack, onBook, language }
             </Card>
           </div>
         </div>
+      </div>
+
+      {/* Fixed bottom button - Mobile only */}
+      <div className="fixed bottom-20 left-0 right-0 p-4 bg-white/95 backdrop-blur-lg border-t border-gray-100 md:hidden safe-bottom z-30">
+        <Button
+          onClick={onBook}
+          className="w-full bg-gradient-to-r from-blue-500 to-indigo-500 text-white py-4 text-base font-semibold shadow-lg active:scale-[0.98] transition-transform"
+        >
+          <Calendar className="w-5 h-5 mr-2" />
+          {t.bookAppointment}
+        </Button>
       </div>
     </div>
   );
