@@ -181,15 +181,20 @@ export default function AppointmentCard({
             </div>
           )}
 
-          {canJoinCall && isCallTime && (
+          {canJoinCall && (
             <div className="mb-3 md:mb-4">
               <VideoCallButton
                 appointmentId={appointment.id}
                 roomId={`appointment-${appointment.id}`}
                 userName={user?.full_name}
                 userEmail={user?.email}
+                isHost={userType === "specialist"}
                 language={language}
-                className="w-full bg-gradient-to-r from-green-500 to-emerald-500 hover:opacity-90 text-white h-12 md:h-auto text-sm md:text-base"
+                className={`w-full text-white h-12 md:h-auto text-sm md:text-base ${
+                  isCallTime 
+                    ? 'bg-gradient-to-r from-green-500 to-emerald-500 hover:opacity-90 animate-pulse' 
+                    : 'bg-gradient-to-r from-blue-500 to-cyan-500 hover:opacity-90'
+                }`}
               />
             </div>
           )}
