@@ -56,10 +56,13 @@ const translations = {
       chat: "Chat",
       in_person: "Présentiel"
     },
-    saved: "Créneau enregistré avec succès !",
+    saved: "Créneau(x) enregistré(s) avec succès !",
     error: "Erreur lors de l'enregistrement",
     selectAtLeastOne: "Sélectionnez au moins un type de consultation",
-    errorDetails: "Détails de l'erreur"
+    errorDetails: "Détails de l'erreur",
+    separateByType: "Créneaux séparés par type",
+    separateByTypeDesc: "Créer un créneau distinct pour chaque type de consultation",
+    slotsToCreate: "créneaux seront créés"
   },
   en: {
     title: "Availability Management",
@@ -92,10 +95,13 @@ const translations = {
       chat: "Chat",
       in_person: "In-person"
     },
-    saved: "Slot saved successfully!",
+    saved: "Slot(s) saved successfully!",
     error: "Error saving",
     selectAtLeastOne: "Select at least one session type",
-    errorDetails: "Error details"
+    errorDetails: "Error details",
+    separateByType: "Separate slots by type",
+    separateByTypeDesc: "Create a distinct slot for each session type",
+    slotsToCreate: "slots will be created"
   }
 };
 
@@ -122,6 +128,7 @@ export default function AvailabilityManager({ specialistEmail, language = "fr" }
     buffer_time_minutes: 0,
     is_active: true
   });
+  const [separateByType, setSeparateByType] = useState(false);
   const queryClient = useQueryClient();
   const t = translations[language];
 
@@ -140,12 +147,13 @@ export default function AvailabilityManager({ specialistEmail, language = "fr" }
   });
 
   const createSlotMutation = useMutation({
-    mutationFn: async (slotData) => {
+    mutationFn: async ({ slotData, createSeparate }) => {
       console.log("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
       console.log("💾 DÉBUT ENREGISTREMENT CRÉNEAU");
       console.log("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
       console.log("📧 Email spécialiste:", specialistEmail);
       console.log("📋 Données du créneau:", JSON.stringify(slotData, null, 2));
+      console.log("🔀 Créneaux séparés par type:", createSeparate);
       
       if (!specialistEmail) {
         const error = new Error("Email du spécialiste manquant");
@@ -160,6 +168,24 @@ export default function AvailabilityManager({ specialistEmail, language = "fr" }
           const result = await base44.entities.SpecialistAvailability.update(editingSlot.id, slotData);
           console.log("✅ Mise à jour réussie:", result);
           return result;
+        }
+        
+        // Si on veut créer des créneaux séparés par type
+        if (createSeparate && slotData.session_types_allowed.length > 1) {
+          console.log("🔀 MODE: Création de créneaux séparés par type");
+          const results = [];
+          for (const sessionType of slotData.session_types_allowed) {
+            const dataToCreate = {
+              ...slotData,
+              session_types_allowed: [sessionType],
+              specialist_email: specialistEmail
+            };
+            console.log(`➕ Création créneau pour ${sessionType}:`, JSON.stringify(dataToCreate, null, 2));
+            const result = await base44.entities.SpecialistAvailability.create(dataToCreate);
+            results.push(result);
+            console.log(`✅ Créneau ${sessionType} créé`);
+          }
+          return results;
         }
         
         const dataToCreate = {
@@ -244,6 +270,7 @@ export default function AvailabilityManager({ specialistEmail, language = "fr" }
       buffer_time_minutes: 0,
       is_active: true
     });
+    setSeparateByType(false);
     setErrorMessage("");
   };
 
@@ -265,6 +292,7 @@ export default function AvailabilityManager({ specialistEmail, language = "fr" }
     e.preventDefault();
     console.log("📝 Soumission du formulaire");
     console.log("📧 Email spécialiste disponible:", specialistEmail);
+    console.log("🔀 Créneaux séparés:", separateByType);
     
     if (!specialistEmail) {
       console.error("❌ Email du spécialiste manquant!");
@@ -278,7 +306,7 @@ export default function AvailabilityManager({ specialistEmail, language = "fr" }
       return;
     }
     
-    createSlotMutation.mutate(formData);
+    createSlotMutation.mutate({ slotData: formData, createSeparate: separateByType });
   };
 
   const toggleSessionType = (type) => {
@@ -510,6 +538,34 @@ export default function AvailabilityManager({ specialistEmail, language = "fr" }
                         );
                       })}
                     </div>
+
+                    {/* Option pour séparer par type - visible si plus d'un type sélectionné */}
+                    {formData.session_types_allowed.length > 1 && !editingSlot && (
+                      <motion.div 
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: "auto" }}
+                        className="mt-4 p-4 bg-blue-50 rounded-xl border border-blue-200"
+                      >
+                        <div className="flex items-start gap-3">
+                          <Switch
+                            id="separate-by-type"
+                            checked={separateByType}
+                            onCheckedChange={setSeparateByType}
+                          />
+                          <div className="flex-1">
+                            <Label htmlFor="separate-by-type" className="font-medium text-blue-900 cursor-pointer">
+                              {t.separateByType}
+                            </Label>
+                            <p className="text-xs text-blue-700 mt-1">{t.separateByTypeDesc}</p>
+                            {separateByType && (
+                              <Badge className="mt-2 bg-blue-500 text-white">
+                                {formData.session_types_allowed.length} {t.slotsToCreate}
+                              </Badge>
+                            )}
+                          </div>
+                        </div>
+                      </motion.div>
+                    )}
                   </div>
 
                   <div className="flex gap-3 pt-4">
