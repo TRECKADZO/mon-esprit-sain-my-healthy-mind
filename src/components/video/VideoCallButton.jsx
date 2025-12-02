@@ -5,9 +5,11 @@ import {
   Video, 
   Shield,
   Users,
-  Clock
+  Clock,
+  Loader2
 } from "lucide-react";
-import VideoConsultation from "./VideoConsultation";
+import { base44 } from "@/api/base44Client";
+import AgoraVideoCall from "./AgoraVideoCall";
 
 const translations = {
   fr: {
@@ -62,13 +64,40 @@ export default function VideoCallButton({
 }) {
   const [showPreCall, setShowPreCall] = useState(false);
   const [showCall, setShowCall] = useState(false);
+  const [agoraConfig, setAgoraConfig] = useState(null);
+  const [isLoading, setIsLoading] = useState(false);
   
   const t = translations[language];
 
-  const handleStartCall = () => {
-    setShowPreCall(false);
-    setShowCall(true);
-    onCallStart?.();
+  const handleStartCall = async () => {
+    setIsLoading(true);
+    try {
+      // Generate channel name from appointment or room ID
+      const channelName = roomId || `consultation-${appointmentId || Date.now()}`;
+      
+      // Get Agora token from backend
+      const response = await base44.functions.invoke('agoraToken', {
+        channelName,
+        role: isHost ? 'publisher' : 'subscriber'
+      });
+      
+      setAgoraConfig({
+        appId: response.data.appId,
+        channelName: response.data.channelName,
+        token: response.data.token,
+        uid: response.data.uid,
+        userName: response.data.userName || userName
+      });
+      
+      setShowPreCall(false);
+      setShowCall(true);
+      onCallStart?.();
+    } catch (error) {
+      console.error("Error getting Agora config:", error);
+      alert(language === 'fr' ? "Erreur de connexion. Veuillez réessayer." : "Connection error. Please try again.");
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const handleEndCall = () => {
@@ -148,11 +177,15 @@ export default function VideoCallButton({
           </div>
 
           <div className="flex gap-3">
-            <Button variant="outline" onClick={() => setShowPreCall(false)} className="flex-1">
+            <Button variant="outline" onClick={() => setShowPreCall(false)} className="flex-1" disabled={isLoading}>
               {t.cancel}
             </Button>
-            <Button onClick={handleStartCall} className="flex-1 bg-gradient-to-r from-blue-500 to-purple-500 text-white">
-              <Video className="w-4 h-4 mr-2" />
+            <Button onClick={handleStartCall} disabled={isLoading} className="flex-1 bg-gradient-to-r from-blue-500 to-purple-500 text-white">
+              {isLoading ? (
+                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+              ) : (
+                <Video className="w-4 h-4 mr-2" />
+              )}
               {t.startNow}
             </Button>
           </div>
@@ -160,12 +193,13 @@ export default function VideoCallButton({
       </Dialog>
 
       {/* Video Call */}
-      {showCall && (
-        <VideoConsultation
-          appointmentId={appointmentId}
-          roomId={roomId}
-          userName={userName}
-          userEmail={userEmail}
+      {showCall && agoraConfig && (
+        <AgoraVideoCall
+          appId={agoraConfig.appId}
+          channelName={agoraConfig.channelName}
+          token={agoraConfig.token}
+          uid={agoraConfig.uid}
+          userName={agoraConfig.userName}
           language={language}
           onClose={handleEndCall}
         />
