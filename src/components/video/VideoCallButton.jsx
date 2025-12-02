@@ -8,7 +8,6 @@ import {
   Clock,
   Loader2
 } from "lucide-react";
-import { base44 } from "@/api/base44Client";
 import AgoraVideoCall from "./AgoraVideoCall";
 
 const translations = {
@@ -75,25 +74,16 @@ export default function VideoCallButton({
       // Generate channel name from appointment or room ID
       const channelName = roomId || `consultation-${appointmentId || Date.now()}`;
       
-      // Get Agora token from backend
-      const response = await base44.functions.invoke('agoraToken', {
-        channelName,
-        role: isHost ? 'publisher' : 'subscriber'
-      });
-      
       setAgoraConfig({
-        appId: response.data.appId,
-        channelName: response.data.channelName,
-        token: response.data.token,
-        uid: response.data.uid,
-        userName: response.data.userName || userName
+        channelName,
+        userName: userName || 'Participant'
       });
       
       setShowPreCall(false);
       setShowCall(true);
       onCallStart?.();
     } catch (error) {
-      console.error("Error getting Agora config:", error);
+      console.error("Error starting call:", error);
       alert(language === 'fr' ? "Erreur de connexion. Veuillez réessayer." : "Connection error. Please try again.");
     } finally {
       setIsLoading(false);
@@ -195,10 +185,7 @@ export default function VideoCallButton({
       {/* Video Call */}
       {showCall && agoraConfig && (
         <AgoraVideoCall
-          appId={agoraConfig.appId}
           channelName={agoraConfig.channelName}
-          token={agoraConfig.token}
-          uid={agoraConfig.uid}
           userName={agoraConfig.userName}
           language={language}
           onClose={handleEndCall}

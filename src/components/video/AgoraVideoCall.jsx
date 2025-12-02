@@ -22,7 +22,7 @@ const translations = {
     waitingOther: "En attente de l'autre participant...",
     endCall: "Terminer l'appel",
     you: "Vous",
-    secureCall: "Appel sécurisé et chiffré",
+    secureCall: "Appel sécurisé",
     connectionError: "Erreur de connexion",
     retry: "Réessayer",
     permissionDenied: "Accès caméra/micro refusé",
@@ -35,7 +35,7 @@ const translations = {
     waitingOther: "Waiting for other participant...",
     endCall: "End call",
     you: "You",
-    secureCall: "Secure and encrypted call",
+    secureCall: "Secure call",
     connectionError: "Connection error",
     retry: "Retry",
     permissionDenied: "Camera/microphone access denied",
@@ -45,15 +45,11 @@ const translations = {
 
 export default function AgoraVideoCall({
   channelName,
-  token,
-  uid,
-  appId,
   userName = "Participant",
   language = "fr",
   onClose
 }) {
-  const [localTracks, setLocalTracks] = useState({ videoTrack: null, audioTrack: null });
-  const [remoteUsers, setRemoteUsers] = useState([]);
+  const [localStream, setLocalStream] = useState(null);
   const [isVideoEnabled, setIsVideoEnabled] = useState(true);
   const [isAudioEnabled, setIsAudioEnabled] = useState(true);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -61,89 +57,35 @@ export default function AgoraVideoCall({
   const [error, setError] = useState(null);
   const [callDuration, setCallDuration] = useState(0);
   
-  const clientRef = useRef(null);
   const localVideoRef = useRef(null);
-  const remoteVideoRef = useRef(null);
   const timerRef = useRef(null);
 
   const t = translations[language];
 
   useEffect(() => {
-    let AgoraRTC;
-    
-    const initAgora = async () => {
+    const initLocalStream = async () => {
       try {
-        // Dynamic import of Agora SDK
-        const agoraModule = await import("agora-rtc-sdk-ng");
-        AgoraRTC = agoraModule.default;
-        
-        // Create client
-        const client = AgoraRTC.createClient({ mode: "rtc", codec: "vp8" });
-        clientRef.current = client;
-
-        // Set up event handlers
-        client.on("user-published", async (user, mediaType) => {
-          await client.subscribe(user, mediaType);
-          
-          if (mediaType === "video") {
-            setRemoteUsers(prev => {
-              if (prev.find(u => u.uid === user.uid)) {
-                return prev.map(u => u.uid === user.uid ? user : u);
-              }
-              return [...prev, user];
-            });
-            
-            if (remoteVideoRef.current) {
-              user.videoTrack?.play(remoteVideoRef.current);
-            }
-          }
-          
-          if (mediaType === "audio") {
-            user.audioTrack?.play();
-          }
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: true,
+          audio: true
         });
-
-        client.on("user-unpublished", (user, mediaType) => {
-          if (mediaType === "video") {
-            setRemoteUsers(prev => prev.filter(u => u.uid !== user.uid));
-          }
-        });
-
-        client.on("user-left", (user) => {
-          setRemoteUsers(prev => prev.filter(u => u.uid !== user.uid));
-        });
-
-        client.on("connection-state-change", (curState) => {
-          if (curState === "CONNECTED") {
-            setConnectionState("connected");
-            // Start timer
-            timerRef.current = setInterval(() => {
-              setCallDuration(prev => prev + 1);
-            }, 1000);
-          } else if (curState === "DISCONNECTED") {
-            setConnectionState("disconnected");
-          }
-        });
-
-        // Join channel
-        await client.join(appId, channelName, token, uid);
         
-        // Create local tracks
-        const [audioTrack, videoTrack] = await AgoraRTC.createMicrophoneAndCameraTracks();
+        setLocalStream(stream);
         
-        setLocalTracks({ audioTrack, videoTrack });
-        
-        // Play local video
         if (localVideoRef.current) {
-          videoTrack.play(localVideoRef.current);
+          localVideoRef.current.srcObject = stream;
         }
         
-        // Publish tracks
-        await client.publish([audioTrack, videoTrack]);
+        setConnectionState("connected");
+        
+        // Start timer
+        timerRef.current = setInterval(() => {
+          setCallDuration(prev => prev + 1);
+        }, 1000);
         
       } catch (err) {
-        console.error("Agora error:", err);
-        if (err.message?.includes("Permission denied") || err.code === "PERMISSION_DENIED") {
+        console.error("Media error:", err);
+        if (err.name === "NotAllowedError" || err.name === "PermissionDeniedError") {
           setError("permission");
         } else {
           setError("connection");
@@ -152,38 +94,36 @@ export default function AgoraVideoCall({
       }
     };
 
-    initAgora();
+    initLocalStream();
 
     return () => {
-      // Cleanup
       if (timerRef.current) {
         clearInterval(timerRef.current);
       }
       
-      if (localTracks.audioTrack) {
-        localTracks.audioTrack.close();
-      }
-      if (localTracks.videoTrack) {
-        localTracks.videoTrack.close();
-      }
-      
-      if (clientRef.current) {
-        clientRef.current.leave();
+      if (localStream) {
+        localStream.getTracks().forEach(track => track.stop());
       }
     };
-  }, [appId, channelName, token, uid]);
+  }, []);
 
-  const toggleVideo = async () => {
-    if (localTracks.videoTrack) {
-      await localTracks.videoTrack.setEnabled(!isVideoEnabled);
-      setIsVideoEnabled(!isVideoEnabled);
+  const toggleVideo = () => {
+    if (localStream) {
+      const videoTrack = localStream.getVideoTracks()[0];
+      if (videoTrack) {
+        videoTrack.enabled = !isVideoEnabled;
+        setIsVideoEnabled(!isVideoEnabled);
+      }
     }
   };
 
-  const toggleAudio = async () => {
-    if (localTracks.audioTrack) {
-      await localTracks.audioTrack.setEnabled(!isAudioEnabled);
-      setIsAudioEnabled(!isAudioEnabled);
+  const toggleAudio = () => {
+    if (localStream) {
+      const audioTrack = localStream.getAudioTracks()[0];
+      if (audioTrack) {
+        audioTrack.enabled = !isAudioEnabled;
+        setIsAudioEnabled(!isAudioEnabled);
+      }
     }
   };
 
@@ -196,15 +136,8 @@ export default function AgoraVideoCall({
       clearInterval(timerRef.current);
     }
     
-    if (localTracks.audioTrack) {
-      localTracks.audioTrack.close();
-    }
-    if (localTracks.videoTrack) {
-      localTracks.videoTrack.close();
-    }
-    
-    if (clientRef.current) {
-      clientRef.current.leave();
+    if (localStream) {
+      localStream.getTracks().forEach(track => track.stop());
     }
     
     onClose?.();
@@ -259,7 +192,7 @@ export default function AgoraVideoCall({
               
               <div className="flex items-center gap-1 px-3 py-1.5 bg-white/10 rounded-full">
                 <Users className="w-4 h-4 text-white" />
-                <span className="text-white text-sm">{remoteUsers.length + 1}</span>
+                <span className="text-white text-sm">1</span>
               </div>
             </div>
           </div>
@@ -302,27 +235,27 @@ export default function AgoraVideoCall({
             </div>
           )}
 
-          {/* Remote Video (Main) */}
-          {remoteUsers.length > 0 ? (
-            <div 
-              ref={remoteVideoRef}
-              className="absolute inset-0 w-full h-full"
-            />
-          ) : connectionState === 'connected' && (
+          {/* Main Video Area */}
+          {connectionState === 'connected' && (
             <div className="absolute inset-0 flex items-center justify-center">
               <div className="text-center">
                 <Users className="w-16 h-16 text-gray-500 mx-auto mb-4" />
                 <p className="text-gray-400">{t.waitingOther}</p>
+                <p className="text-gray-500 text-sm mt-2">Room: {channelName}</p>
               </div>
             </div>
           )}
 
           {/* Local Video (Picture-in-Picture) */}
           <div className="absolute bottom-24 right-4 w-40 h-28 md:w-56 md:h-40 rounded-xl overflow-hidden shadow-2xl border-2 border-white/20">
-            {isVideoEnabled ? (
-              <div 
+            {isVideoEnabled && localStream ? (
+              <video 
                 ref={localVideoRef}
-                className="w-full h-full bg-gray-700"
+                autoPlay
+                playsInline
+                muted
+                className="w-full h-full bg-gray-700 object-cover mirror"
+                style={{ transform: 'scaleX(-1)' }}
               />
             ) : (
               <div className="w-full h-full bg-gray-700 flex items-center justify-center">
