@@ -29,6 +29,10 @@ import { fr, enUS } from "date-fns/locale";
 import ResearchMetrics from "../components/admin/ResearchMetrics";
 import InsuranceMetrics from "../components/admin/InsuranceMetrics";
 import EpidemiologyMetrics from "../components/admin/EpidemiologyMetrics";
+import EngagementMetrics from "../components/admin/EngagementMetrics";
+import TreatmentOutcomesMetrics from "../components/admin/TreatmentOutcomesMetrics";
+import CostSavingsMetrics from "../components/admin/CostSavingsMetrics";
+import PredictiveAnalytics from "../components/admin/PredictiveAnalytics";
 
 const translations = {
   fr: {
@@ -44,6 +48,10 @@ const translations = {
     research: "Recherche",
     insurance: "Assurances",
     epidemiology: "Épidémiologie",
+    engagement: "Engagement",
+    outcomes: "Outcomes",
+    savings: "Économies",
+    predictions: "Prédictif",
     
     // Research metrics
     researchData: "Données de recherche",
@@ -163,6 +171,10 @@ const translations = {
     research: "Research",
     insurance: "Insurance",
     epidemiology: "Epidemiology",
+    engagement: "Engagement",
+    outcomes: "Outcomes",
+    savings: "Savings",
+    predictions: "Predictive",
     
     // Research metrics
     researchData: "Research Data",
@@ -374,6 +386,20 @@ export default function AdminAnalytics() {
   const { data: allTherapists } = useQuery({
     queryKey: ['adminTherapists'],
     queryFn: () => base44.entities.Therapist.list(),
+    enabled: isAdmin,
+    initialData: [],
+  });
+
+  const { data: allGoals } = useQuery({
+    queryKey: ['adminGoals'],
+    queryFn: () => base44.entities.MentalHealthGoal.list('-created_date', 500),
+    enabled: isAdmin,
+    initialData: [],
+  });
+
+  const { data: allForumPosts } = useQuery({
+    queryKey: ['adminForumPosts'],
+    queryFn: () => base44.entities.ForumPost.list('-created_date', 500),
     enabled: isAdmin,
     initialData: [],
   });
@@ -1068,6 +1094,10 @@ export default function AdminAnalytics() {
             <TabsTrigger value="research" className="rounded-lg text-purple-600">{t.research}</TabsTrigger>
             <TabsTrigger value="insurance" className="rounded-lg text-green-600">{t.insurance}</TabsTrigger>
             <TabsTrigger value="epidemiology" className="rounded-lg text-blue-600">{t.epidemiology}</TabsTrigger>
+            <TabsTrigger value="engagement" className="rounded-lg text-indigo-600">{t.engagement}</TabsTrigger>
+            <TabsTrigger value="outcomes" className="rounded-lg text-emerald-600">{t.outcomes}</TabsTrigger>
+            <TabsTrigger value="savings" className="rounded-lg text-green-600">{t.savings}</TabsTrigger>
+            <TabsTrigger value="predictions" className="rounded-lg text-purple-600">{t.predictions}</TabsTrigger>
             <TabsTrigger value="geography" className="rounded-lg">{t.geography}</TabsTrigger>
           </TabsList>
 
@@ -1273,6 +1303,50 @@ export default function AdminAnalytics() {
           {/* Epidemiology Tab */}
           <TabsContent value="epidemiology" className="space-y-6">
             <EpidemiologyMetrics
+              users={allUsers}
+              moodEntries={allMoodEntries}
+              assessments={allAssessments}
+              appointments={allAppointments}
+              language={language}
+            />
+          </TabsContent>
+
+          {/* Engagement Tab */}
+          <TabsContent value="engagement" className="space-y-6">
+            <EngagementMetrics
+              users={allUsers}
+              moodEntries={allMoodEntries}
+              assessments={allAssessments}
+              appointments={allAppointments}
+              goals={allGoals}
+              forumPosts={allForumPosts}
+              messages={allMessages}
+              language={language}
+            />
+          </TabsContent>
+
+          {/* Treatment Outcomes Tab */}
+          <TabsContent value="outcomes" className="space-y-6">
+            <TreatmentOutcomesMetrics
+              assessments={allAssessments}
+              appointments={allAppointments}
+              language={language}
+            />
+          </TabsContent>
+
+          {/* Cost Savings Tab */}
+          <TabsContent value="savings" className="space-y-6">
+            <CostSavingsMetrics
+              users={allUsers}
+              assessments={allAssessments}
+              appointments={allAppointments}
+              language={language}
+            />
+          </TabsContent>
+
+          {/* Predictive Analytics Tab */}
+          <TabsContent value="predictions" className="space-y-6">
+            <PredictiveAnalytics
               users={allUsers}
               moodEntries={allMoodEntries}
               assessments={allAssessments}
