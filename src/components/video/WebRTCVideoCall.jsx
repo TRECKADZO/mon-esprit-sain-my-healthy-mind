@@ -215,6 +215,8 @@ export default function WebRTCVideoCall({
 
   const joinRoom = async () => {
     try {
+      const currentUser = await base44.auth.me();
+      
       const response = await base44.functions.invoke('signaling', {
         action: 'join',
         roomId,
@@ -225,7 +227,7 @@ export default function WebRTCVideoCall({
       const { participants, pendingOffer } = response.data;
       
       // Check if there's another participant
-      const others = participants.filter(p => p.email !== (await base44.auth.me()).email);
+      const others = participants.filter(p => p.email !== currentUser.email);
       
       if (others.length > 0) {
         setRemoteParticipant(others[0]);
