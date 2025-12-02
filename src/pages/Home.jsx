@@ -26,7 +26,14 @@ import {
   LogOut,
   User,
   FileText,
-  ClipboardCheck
+  ClipboardCheck,
+  Bot,
+  BarChart3,
+  Sparkles,
+  Lock,
+  Wifi,
+  Smartphone,
+  LineChart
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -90,6 +97,22 @@ const translations = {
     feature8: {
       title: "20+ tests validés",
       description: "PHQ-9, GAD-7, DASS, COPSOQ, JCQ et bien d'autres tests scientifiques"
+    },
+    feature9: {
+      title: "Assistant IA thérapeutique",
+      description: "Un compagnon IA disponible 24/7 pour vous soutenir et vous guider"
+    },
+    feature10: {
+      title: "Analytics avancées",
+      description: "Insights prédictifs et suivi de progression avec intelligence artificielle"
+    },
+    feature11: {
+      title: "Mode hors-ligne",
+      description: "Accédez à vos données même sans connexion internet"
+    },
+    feature12: {
+      title: "Données sécurisées",
+      description: "Chiffrement de bout en bout et conformité aux normes internationales"
     },
     stats: {
       specialists: "Spécialistes",
@@ -181,6 +204,22 @@ const translations = {
     feature8: {
       title: "20+ validated tests",
       description: "PHQ-9, GAD-7, DASS, COPSOQ, JCQ and many more scientific tests"
+    },
+    feature9: {
+      title: "AI Therapeutic Assistant",
+      description: "An AI companion available 24/7 to support and guide you"
+    },
+    feature10: {
+      title: "Advanced Analytics",
+      description: "Predictive insights and progress tracking with artificial intelligence"
+    },
+    feature11: {
+      title: "Offline Mode",
+      description: "Access your data even without internet connection"
+    },
+    feature12: {
+      title: "Secure Data",
+      description: "End-to-end encryption and compliance with international standards"
     },
     stats: {
       specialists: "Specialists",
@@ -289,14 +328,18 @@ export default function Home() {
   };
 
   const features = [
+    { icon: Bot, title: t.feature9.title, description: t.feature9.description, color: "purple", highlight: true, badge: "IA" },
+    { icon: LineChart, title: t.feature10.title, description: t.feature10.description, color: "indigo", highlight: true, badge: "NEW" },
     { icon: Video, title: t.feature1.title, description: t.feature1.description, color: "blue" },
+    { icon: ClipboardCheck, title: t.feature8.title, description: t.feature8.description, color: "violet" },
     { icon: Heart, title: t.feature2.title, description: t.feature2.description, color: "pink" },
-    { icon: ClipboardCheck, title: t.feature8.title, description: t.feature8.description, color: "purple", highlight: true },
-    { icon: FileText, title: t.feature7.title, description: t.feature7.description, color: "indigo", highlight: true },
-    { icon: Brain, title: t.feature4.title, description: t.feature4.description, color: "cyan" },
+    { icon: FileText, title: t.feature7.title, description: t.feature7.description, color: "cyan" },
     { icon: MessageCircle, title: t.feature5.title, description: t.feature5.description, color: "green" },
     { icon: Target, title: t.feature6.title, description: t.feature6.description, color: "orange" },
-    { icon: Shield, title: t.feature3.title, description: t.feature3.description, color: "teal" }
+    { icon: Wifi, title: t.feature11.title, description: t.feature11.description, color: "teal" },
+    { icon: Lock, title: t.feature12.title, description: t.feature12.description, color: "gray" },
+    { icon: Brain, title: t.feature4.title, description: t.feature4.description, color: "amber" },
+    { icon: Shield, title: t.feature3.title, description: t.feature3.description, color: "emerald" }
   ];
 
   return (
@@ -549,15 +592,43 @@ export default function Home() {
         </div>
       </section>
 
+      {/* Why Choose Us Banner */}
+      <section className="py-8 bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600">
+        <div className="max-w-7xl mx-auto px-4">
+          <div className="flex flex-wrap justify-center items-center gap-8 text-white text-center">
+            <div className="flex items-center gap-2">
+              <Bot className="w-5 h-5" />
+              <span className="font-medium">{language === 'fr' ? 'IA 24/7' : 'AI 24/7'}</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <Lock className="w-5 h-5" />
+              <span className="font-medium">{language === 'fr' ? 'Données chiffrées' : 'Encrypted Data'}</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <Smartphone className="w-5 h-5" />
+              <span className="font-medium">{language === 'fr' ? 'App PWA' : 'PWA App'}</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <BarChart3 className="w-5 h-5" />
+              <span className="font-medium">{language === 'fr' ? 'Analytics prédictives' : 'Predictive Analytics'}</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <Globe className="w-5 h-5" />
+              <span className="font-medium">{language === 'fr' ? '14 pays africains' : '14 African countries'}</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Stats Section */}
       <section className="py-16 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
             {[
-              { label: t.stats.specialists, value: "50+", icon: Users },
-              { label: t.stats.consultations, value: "2000+", icon: Calendar },
-              { label: t.stats.users, value: "1500+", icon: Heart },
-              { label: t.stats.satisfaction, value: "98%", icon: Star }
+              { label: t.stats.specialists, value: "50+", icon: Users, color: "from-blue-500 to-cyan-500" },
+              { label: t.stats.consultations, value: "2000+", icon: Calendar, color: "from-purple-500 to-pink-500" },
+              { label: t.stats.users, value: "5000+", icon: Heart, color: "from-green-500 to-emerald-500" },
+              { label: t.stats.satisfaction, value: "98%", icon: Star, color: "from-amber-500 to-orange-500" }
             ].map((stat, index) => (
               <motion.div
                 key={index}
@@ -566,8 +637,8 @@ export default function Home() {
                 transition={{ delay: index * 0.1 }}
                 className="text-center"
               >
-                <div className="inline-flex items-center justify-center w-12 h-12 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-xl mb-4">
-                  {React.createElement(stat.icon, { className: "w-6 h-6 text-white" })}
+                <div className={`inline-flex items-center justify-center w-14 h-14 bg-gradient-to-br ${stat.color} rounded-2xl mb-4 shadow-lg`}>
+                  {React.createElement(stat.icon, { className: "w-7 h-7 text-white" })}
                 </div>
                 <p className="text-4xl font-bold text-gray-900 mb-2">{stat.value}</p>
                 <p className="text-gray-600">{stat.label}</p>
@@ -583,7 +654,7 @@ export default function Home() {
           <h2 className="text-4xl font-bold text-center text-gray-900 mb-16">
             {t.featuresTitle}
           </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             {features.map((feature, index) => (
               <motion.div
                 key={index}
@@ -592,19 +663,19 @@ export default function Home() {
                 transition={{ delay: index * 0.1 }}
               >
                 <Card className={`border-none shadow-lg hover:shadow-2xl transition-all h-full ${feature.highlight ? 'ring-2 ring-purple-400 ring-offset-2' : ''}`}>
-                  <CardContent className="p-8 relative">
-                    {feature.highlight && (
-                      <span className="absolute top-3 right-3 bg-gradient-to-r from-purple-500 to-pink-500 text-white text-xs font-bold px-2 py-1 rounded-full">
-                        NEW
+                  <CardContent className="p-6 relative">
+                    {feature.badge && (
+                      <span className={`absolute top-3 right-3 ${feature.badge === 'IA' ? 'bg-gradient-to-r from-violet-500 to-purple-600' : 'bg-gradient-to-r from-pink-500 to-rose-500'} text-white text-xs font-bold px-2 py-1 rounded-full`}>
+                        {feature.badge}
                       </span>
                     )}
-                    <div className={`w-14 h-14 bg-gradient-to-br from-${feature.color}-400 to-${feature.color}-500 rounded-2xl flex items-center justify-center mb-6 shadow-lg`}>
-                      {React.createElement(feature.icon, { className: "w-7 h-7 text-white" })}
+                    <div className={`w-12 h-12 bg-gradient-to-br from-${feature.color}-400 to-${feature.color}-500 rounded-xl flex items-center justify-center mb-4 shadow-lg`}>
+                      {React.createElement(feature.icon, { className: "w-6 h-6 text-white" })}
                     </div>
-                    <h3 className="text-xl font-bold text-gray-900 mb-3">
+                    <h3 className="text-lg font-bold text-gray-900 mb-2">
                       {feature.title}
                     </h3>
-                    <p className="text-gray-600">
+                    <p className="text-sm text-gray-600">
                       {feature.description}
                     </p>
                   </CardContent>
