@@ -74,7 +74,7 @@ export default function Profile() {
   const [loading, setLoading] = useState(true);
   const [saveStatus, setSaveStatus] = useState(null);
   const [formData, setFormData] = useState({
-    full_name: "",
+    display_name: "",
     language: "fr",
     mood_reminders: true,
     wellness_tips: true,
@@ -94,7 +94,7 @@ export default function Profile() {
         const userSettings = settings[0] || {};
         
         setFormData({
-          full_name: currentUser.full_name || "",
+          display_name: userSettings.display_name || currentUser.full_name || "",
           language: userSettings.language || "fr",
           mood_reminders: userSettings.mood_reminders !== false,
           wellness_tips: userSettings.wellness_tips !== false,
@@ -113,20 +113,10 @@ export default function Profile() {
 
   const saveMutation = useMutation({
     mutationFn: async () => {
-      // Update user's full_name using auth.updateMe
-      const trimmedName = formData.full_name.trim();
-      if (trimmedName && trimmedName !== user?.full_name) {
-        try {
-          await base44.auth.updateMe({ full_name: trimmedName });
-        } catch (nameError) {
-          console.error("Failed to update name:", nameError);
-          // Continue with settings update even if name fails
-        }
-      }
-
-      // Update or create settings
+      // Update or create settings with display_name
       const settings = await base44.entities.UserSettings.list();
       const settingsData = {
+        display_name: formData.display_name.trim(),
         language: formData.language,
         mood_reminders: formData.mood_reminders,
         wellness_tips: formData.wellness_tips,
@@ -139,13 +129,9 @@ export default function Profile() {
         await base44.entities.UserSettings.create(settingsData);
       }
       
-      // Refresh user data to confirm changes
-      const updatedUser = await base44.auth.me();
-      return updatedUser;
+      return settingsData;
     },
-    onSuccess: (updatedUser) => {
-      setUser(updatedUser);
-      setFormData(prev => ({ ...prev, full_name: updatedUser.full_name || prev.full_name }));
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['userSettings'] });
       setSaveStatus('success');
       
@@ -242,11 +228,11 @@ export default function Profile() {
             </CardHeader>
             <CardContent className="space-y-4">
               <div>
-                <Label htmlFor="full_name">{t.fullName}</Label>
+                <Label htmlFor="display_name">{t.fullName}</Label>
                 <Input
-                  id="full_name"
-                  value={formData.full_name}
-                  onChange={(e) => handleChange('full_name', e.target.value)}
+                  id="display_name"
+                  value={formData.display_name}
+                  onChange={(e) => handleChange('display_name', e.target.value)}
                   placeholder="Jean Dupont"
                   className="mt-1"
                 />
