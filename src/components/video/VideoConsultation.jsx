@@ -16,7 +16,6 @@ import {
   MessageCircle
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import JitsiVideoCall from "./JitsiVideoCall";
 
 const translations = {
   fr: {
@@ -61,34 +60,14 @@ const translations = {
   }
 };
 
-// Use Jitsi for real video calls
 export default function VideoConsultation({ 
   appointmentId,
   roomId, 
   userName, 
   userEmail,
-  isHost = false,
   language = "fr",
-  onClose,
-  useJitsi = true // Enable Jitsi by default
+  onClose 
 }) {
-  // If useJitsi is true, use the real Jitsi integration
-  if (useJitsi) {
-    return (
-      <JitsiVideoCall
-        appointmentId={appointmentId}
-        roomId={roomId}
-        userName={userName}
-        userEmail={userEmail}
-        isHost={isHost}
-        language={language}
-        onClose={onClose}
-        onCallEnd={onClose}
-      />
-    );
-  }
-
-  // Fallback to simulated call (for testing purposes)
   const [isVideoOn, setIsVideoOn] = useState(true);
   const [isAudioOn, setIsAudioOn] = useState(true);
   const [isFullscreen, setIsFullscreen] = useState(false);
