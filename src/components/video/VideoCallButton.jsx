@@ -8,7 +8,7 @@ import {
   Clock,
   Loader2
 } from "lucide-react";
-import AgoraVideoCall from "./AgoraVideoCall";
+import WebRTCVideoCall from "./WebRTCVideoCall";
 
 const translations = {
   fr: {
@@ -184,9 +184,10 @@ export default function VideoCallButton({
 
       {/* Video Call */}
       {showCall && agoraConfig && (
-        <AgoraVideoCall
-          channelName={agoraConfig.channelName}
+        <WebRTCVideoCall
+          roomId={agoraConfig.channelName}
           userName={agoraConfig.userName}
+          userRole={isHost ? 'therapist' : 'patient'}
           language={language}
           onClose={handleEndCall}
         />
