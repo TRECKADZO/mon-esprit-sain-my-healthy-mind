@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { createPageUrl } from "@/utils";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { 
   BookOpen, 
   Video, 
@@ -18,20 +19,35 @@ import {
   Smile,
   Activity,
   Moon,
-  ArrowRight
+  ArrowRight,
+  Plus,
+  Sparkles,
+  GraduationCap,
+  Award,
+  Users,
+  TrendingUp
 } from "lucide-react";
 import { PageTransition, ScaleIn, ListItemTransition, PressableCard } from "../components/ui/page-transition";
 import { SkeletonCard } from "../components/ui/skeleton";
 import { PullToRefresh } from "../components/ui/pull-to-refresh";
+import ResourceRecommendations from "../components/resources/ResourceRecommendations";
+import ResourceContributor from "../components/resources/ResourceContributor";
 
 const translations = {
   fr: {
     title: "Ressources",
-    subtitle: "Contenus pour votre bien-être",
+    subtitle: "Contenus validés pour votre bien-être",
     search: "Rechercher...",
     all: "Toutes",
     noResources: "Aucune ressource",
     viewResource: "Voir détails",
+    contribute: "Contribuer",
+    recommendations: "Pour vous",
+    library: "Bibliothèque",
+    featured: "À la une",
+    scientificBacked: "Validé scientifiquement",
+    endorsedBy: "Approuvé par",
+    contributors: "Contributeurs",
     categories: {
       stress_management: "Stress",
       anxiety_relief: "Anxiété",
@@ -40,29 +56,47 @@ const translations = {
       breathing_exercises: "Respiration",
       sleep_improvement: "Sommeil",
       self_care: "Soin de soi",
-      crisis_support: "Urgence"
+      crisis_support: "Urgence",
+      trauma_healing: "Trauma",
+      emotional_regulation: "Émotions",
+      cognitive_therapy: "TCC",
+      relationships: "Relations"
     },
     types: {
       article: "Article",
       video: "Vidéo",
       audio: "Audio",
       exercise: "Exercice",
-      meditation: "Méditation"
+      meditation: "Méditation",
+      guide: "Guide",
+      infographic: "Infographie"
     },
     difficulties: {
       beginner: "Débutant",
       intermediate: "Intermédiaire",
       advanced: "Avancé"
     },
-    minutes: "min"
+    minutes: "min",
+    tabs: {
+      recommended: "Pour vous",
+      all: "Tout",
+      featured: "À la une"
+    }
   },
   en: {
     title: "Resources",
-    subtitle: "Content for your wellbeing",
+    subtitle: "Validated content for your wellbeing",
     search: "Search...",
     all: "All",
     noResources: "No resources",
     viewResource: "View details",
+    contribute: "Contribute",
+    recommendations: "For you",
+    library: "Library",
+    featured: "Featured",
+    scientificBacked: "Scientifically validated",
+    endorsedBy: "Endorsed by",
+    contributors: "Contributors",
     categories: {
       stress_management: "Stress",
       anxiety_relief: "Anxiety",
@@ -71,21 +105,32 @@ const translations = {
       breathing_exercises: "Breathing",
       sleep_improvement: "Sleep",
       self_care: "Self-care",
-      crisis_support: "Emergency"
+      crisis_support: "Emergency",
+      trauma_healing: "Trauma",
+      emotional_regulation: "Emotions",
+      cognitive_therapy: "CBT",
+      relationships: "Relationships"
     },
     types: {
       article: "Article",
       video: "Video",
       audio: "Audio",
       exercise: "Exercise",
-      meditation: "Meditation"
+      meditation: "Meditation",
+      guide: "Guide",
+      infographic: "Infographic"
     },
     difficulties: {
       beginner: "Beginner",
       intermediate: "Intermediate",
       advanced: "Advanced"
     },
-    minutes: "min"
+    minutes: "min",
+    tabs: {
+      recommended: "For you",
+      all: "All",
+      featured: "Featured"
+    }
   }
 };
 
@@ -97,7 +142,11 @@ const categoryIcons = {
   breathing_exercises: Activity,
   sleep_improvement: Moon,
   self_care: Heart,
-  crisis_support: Shield
+  crisis_support: Shield,
+  trauma_healing: Shield,
+  emotional_regulation: Heart,
+  cognitive_therapy: Brain,
+  relationships: Users
 };
 
 const categoryColors = {
@@ -108,7 +157,11 @@ const categoryColors = {
   breathing_exercises: "from-cyan-500 to-teal-500",
   sleep_improvement: "from-indigo-500 to-purple-500",
   self_care: "from-pink-500 to-rose-500",
-  crisis_support: "from-red-500 to-orange-500"
+  crisis_support: "from-red-500 to-orange-500",
+  trauma_healing: "from-violet-500 to-purple-500",
+  emotional_regulation: "from-rose-500 to-pink-500",
+  cognitive_therapy: "from-sky-500 to-blue-500",
+  relationships: "from-amber-500 to-orange-500"
 };
 
 const typeIcons = {
@@ -116,13 +169,18 @@ const typeIcons = {
   video: Video,
   audio: Headphones,
   exercise: Activity,
-  meditation: Heart
+  meditation: Heart,
+  guide: BookOpen,
+  infographic: TrendingUp
 };
 
 export default function Resources() {
   const [language, setLanguage] = useState("fr");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
+  const [activeTab, setActiveTab] = useState("recommended");
+  const [showContributor, setShowContributor] = useState(false);
+  const [user, setUser] = useState(null);
 
   const { data: settings } = useQuery({
     queryKey: ['userSettings'],
@@ -137,14 +195,29 @@ export default function Resources() {
   });
 
   useEffect(() => {
+    const loadUser = async () => {
+      try {
+        const currentUser = await base44.auth.me();
+        setUser(currentUser);
+      } catch (e) {}
+    };
+    loadUser();
+  }, []);
+
+  useEffect(() => {
     if (settings && settings[0]?.language) {
       setLanguage(settings[0].language);
     }
   }, [settings]);
 
+  const isSpecialist = user?.profile_type === 'specialist';
+
   const t = translations[language];
 
-  const filteredResources = resources.filter(resource => {
+  const approvedResources = resources.filter(r => r.status !== 'rejected' && r.status !== 'pending');
+  const featuredResources = approvedResources.filter(r => r.is_featured);
+  
+  const filteredResources = approvedResources.filter(resource => {
     const matchesSearch = searchQuery === "" || 
       resource.title_fr?.toLowerCase().includes(searchQuery.toLowerCase()) ||
       resource.title_en?.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -153,6 +226,10 @@ export default function Resources() {
       resource.tags?.some(tag => tag.toLowerCase().includes(searchQuery.toLowerCase()));
     
     const matchesCategory = selectedCategory === "all" || resource.category === selectedCategory;
+    
+    if (activeTab === "featured") {
+      return matchesSearch && matchesCategory && resource.is_featured;
+    }
     
     return matchesSearch && matchesCategory;
   });
@@ -163,6 +240,7 @@ export default function Resources() {
     const Icon = typeIcons[resource.type] || BookOpen;
     const CategoryIcon = categoryIcons[resource.category] || BookOpen;
     const categoryColor = categoryColors[resource.category] || categoryColors.self_care;
+    const hasScientificBacking = resource.scientific_references?.length > 0 || resource.endorsed_by?.length > 0;
 
     return (
       <PressableCard
@@ -178,7 +256,7 @@ export default function Resources() {
               <div className="flex flex-col gap-1 items-end flex-shrink-0">
                 <Badge variant="outline" className="flex items-center gap-1 text-xs">
                   <Icon className="w-2.5 h-2.5" />
-                  {t.types[resource.type]}
+                  {t.types[resource.type] || resource.type}
                 </Badge>
                 {resource.duration_minutes && (
                   <Badge variant="secondary" className="text-xs">
@@ -189,14 +267,23 @@ export default function Resources() {
             </div>
             <CardTitle className="text-base font-bold text-gray-900 mb-2 line-clamp-2">
               {title}
+              {resource.is_featured && (
+                <Sparkles className="w-4 h-4 inline ml-1 text-amber-500" />
+              )}
             </CardTitle>
             <div className="flex gap-1.5 flex-wrap">
               <Badge className="text-xs bg-blue-100 text-blue-800">
-                {t.categories[resource.category]}
+                {t.categories[resource.category] || resource.category}
               </Badge>
               {resource.difficulty && (
                 <Badge className="text-xs" variant="outline">
                   {t.difficulties[resource.difficulty]}
+                </Badge>
+              )}
+              {hasScientificBacking && (
+                <Badge className="text-xs bg-green-100 text-green-700 flex items-center gap-0.5">
+                  <GraduationCap className="w-2.5 h-2.5" />
+                  {t.scientificBacked}
                 </Badge>
               )}
             </div>
@@ -205,6 +292,21 @@ export default function Resources() {
             <p className="text-xs text-gray-600 mb-3 flex-1 line-clamp-3">
               {description}
             </p>
+            
+            {resource.endorsed_by?.length > 0 && (
+              <div className="flex items-center gap-1 mb-2 text-[10px] text-gray-500">
+                <Award className="w-3 h-3" />
+                {resource.endorsed_by.slice(0, 2).join(", ")}
+              </div>
+            )}
+            
+            {resource.expert_author?.name && (
+              <div className="flex items-center gap-1 mb-2 text-[10px] text-gray-500">
+                <Users className="w-3 h-3" />
+                {resource.expert_author.name}
+              </div>
+            )}
+            
             {resource.tags && resource.tags.length > 0 && (
               <div className="flex flex-wrap gap-1 mb-3">
                 {resource.tags.slice(0, 3).map((tag, index) => (
@@ -232,16 +334,56 @@ export default function Resources() {
         <PullToRefresh onRefresh={refetchResources}>
           <div className="max-w-7xl mx-auto">
             <ScaleIn>
-              <div className="mb-6">
-                <h1 className="text-2xl md:text-5xl font-bold text-gray-900 mb-2 flex items-center gap-2">
-                  <BookOpen className="w-6 h-6 md:w-10 md:h-10 text-blue-500" />
-                  <span className="truncate">{t.title}</span>
-                </h1>
-                <p className="text-sm md:text-lg text-gray-600 line-clamp-2">{t.subtitle}</p>
+              <div className="mb-6 flex items-start justify-between">
+                <div>
+                  <h1 className="text-2xl md:text-5xl font-bold text-gray-900 mb-2 flex items-center gap-2">
+                    <BookOpen className="w-6 h-6 md:w-10 md:h-10 text-blue-500" />
+                    <span className="truncate">{t.title}</span>
+                  </h1>
+                  <p className="text-sm md:text-lg text-gray-600 line-clamp-2">{t.subtitle}</p>
+                </div>
+                {isSpecialist && (
+                  <Button
+                    onClick={() => setShowContributor(true)}
+                    className="bg-gradient-to-r from-blue-500 to-purple-500 text-white flex-shrink-0"
+                    size="sm"
+                  >
+                    <Plus className="w-4 h-4 mr-1" />
+                    {t.contribute}
+                  </Button>
+                )}
               </div>
             </ScaleIn>
 
+            {/* Tabs */}
             <ScaleIn delay={0.1}>
+              <div className="flex gap-2 mb-4">
+                {['recommended', 'all', 'featured'].map(tab => (
+                  <Button
+                    key={tab}
+                    variant={activeTab === tab ? "default" : "ghost"}
+                    size="sm"
+                    onClick={() => setActiveTab(tab)}
+                    className={`h-9 text-xs ${activeTab === tab ? 'bg-gradient-to-r from-blue-500 to-purple-500 text-white' : ''}`}
+                  >
+                    {tab === 'recommended' && <Sparkles className="w-3 h-3 mr-1" />}
+                    {tab === 'featured' && <Award className="w-3 h-3 mr-1" />}
+                    {t.tabs[tab]}
+                  </Button>
+                ))}
+              </div>
+            </ScaleIn>
+
+            {/* Recommendations Tab */}
+            {activeTab === 'recommended' && (
+              <ScaleIn delay={0.15}>
+                <div className="mb-6">
+                  <ResourceRecommendations language={language} />
+                </div>
+              </ScaleIn>
+            )}
+
+            <ScaleIn delay={0.2}>
               <div className="mb-4">
                 <div className="relative">
                   <Search className="absolute left-2.5 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
@@ -256,7 +398,7 @@ export default function Resources() {
               </div>
             </ScaleIn>
 
-            <ScaleIn delay={0.2}>
+            <ScaleIn delay={0.25}>
               <div className="w-full overflow-x-auto pb-2 -mx-3 px-3 mb-4 no-scrollbar">
                 <div className="inline-flex gap-1.5 min-w-full">
                   <Button
@@ -311,6 +453,21 @@ export default function Resources() {
             )}
           </div>
         </PullToRefresh>
+
+        {/* Contributor Dialog */}
+        <Dialog open={showContributor} onOpenChange={setShowContributor}>
+          <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+            <ResourceContributor
+              language={language}
+              user={user}
+              onClose={() => setShowContributor(false)}
+              onSuccess={() => {
+                setShowContributor(false);
+                refetchResources();
+              }}
+            />
+          </DialogContent>
+        </Dialog>
       </div>
     </PageTransition>
   );
