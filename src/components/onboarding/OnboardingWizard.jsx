@@ -576,7 +576,7 @@ export default function OnboardingWizard({ open, language = "fr", user }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-white flex flex-col safe-top safe-bottom">
+    <div className="fixed inset-0 z-50 bg-white flex flex-col" style={{ paddingTop: 'env(safe-area-inset-top)', paddingBottom: 'env(safe-area-inset-bottom)' }}>
       {/* Progress bar - Fixed at top */}
       <div className="h-1 bg-gray-100 flex-shrink-0">
         <motion.div
@@ -588,7 +588,7 @@ export default function OnboardingWizard({ open, language = "fr", user }) {
       </div>
 
       {/* Step indicators - Compact for mobile */}
-      <div className="flex justify-center gap-1.5 py-3 border-b flex-shrink-0 px-4 overflow-x-auto no-scrollbar">
+      <div className="flex justify-center gap-1.5 py-3 border-b flex-shrink-0 px-4 overflow-x-auto" style={{ WebkitOverflowScrolling: 'touch', scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
         {steps.map((step, index) => (
           <div
             key={step}
@@ -613,7 +613,14 @@ export default function OnboardingWizard({ open, language = "fr", user }) {
       </div>
 
       {/* Content - Scrollable area */}
-      <div className="flex-1 overflow-y-auto px-4 py-4">
+      <div 
+        className="flex-1 overflow-y-auto px-4 py-4"
+        style={{ 
+          WebkitOverflowScrolling: 'touch',
+          overscrollBehavior: 'contain',
+          touchAction: 'pan-y'
+        }}
+      >
         <AnimatePresence mode="wait">
           <motion.div
             key={currentStepName}
@@ -628,7 +635,7 @@ export default function OnboardingWizard({ open, language = "fr", user }) {
       </div>
 
       {/* Navigation - Fixed at bottom */}
-      <div className="flex-shrink-0 border-t bg-white px-4 py-3 flex items-center justify-between gap-3" style={{ paddingBottom: 'max(12px, env(safe-area-inset-bottom))' }}>
+      <div className="flex-shrink-0 border-t bg-white px-4 py-3 flex items-center justify-between gap-3">
         <Button
           variant="outline"
           onClick={handlePrev}
