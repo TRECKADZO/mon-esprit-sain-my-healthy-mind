@@ -17,8 +17,22 @@ import {
   Bell,
   Shield,
   Loader2,
-  ArrowLeft
+  ArrowLeft,
+  Trash2,
+  AlertTriangle,
+  Download
 } from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { motion, AnimatePresence } from "framer-motion";
 import { Switch } from "@/components/ui/switch";
 import { createPageUrl } from "@/utils";
@@ -43,7 +57,21 @@ const translations = {
     error: "Erreur lors de l'enregistrement",
     back: "Retour",
     french: "Français",
-    english: "Anglais"
+    english: "Anglais",
+    dataManagement: "Gestion des données",
+    deleteAccount: "Supprimer mon compte",
+    deleteAccountDesc: "Supprimez définitivement votre compte et toutes vos données",
+    deleteWarning: "Cette action est irréversible. Toutes vos données seront supprimées.",
+    deleteConfirmTitle: "Êtes-vous sûr ?",
+    deleteConfirmDesc: "Cette action supprimera définitivement votre compte et toutes vos données associées (journal d'humeur, évaluations, messages, etc.). Cette action est irréversible.",
+    deleteViaEmail: "Supprimer via email",
+    deleteViaEmailDesc: "Pour supprimer votre compte, envoyez un email à :",
+    deleteEmailSubject: "Objet : Demande de suppression de compte",
+    deleteEmailBody: "Incluez votre adresse email de connexion dans le message.",
+    exportData: "Exporter mes données",
+    exportDataDesc: "Téléchargez une copie de toutes vos données",
+    cancel: "Annuler",
+    confirm: "Confirmer"
   },
   en: {
     pageTitle: "My Profile",
@@ -64,7 +92,21 @@ const translations = {
     error: "Error saving changes",
     back: "Back",
     french: "French",
-    english: "English"
+    english: "English",
+    dataManagement: "Data Management",
+    deleteAccount: "Delete my account",
+    deleteAccountDesc: "Permanently delete your account and all your data",
+    deleteWarning: "This action is irreversible. All your data will be deleted.",
+    deleteConfirmTitle: "Are you sure?",
+    deleteConfirmDesc: "This action will permanently delete your account and all associated data (mood journal, assessments, messages, etc.). This action is irreversible.",
+    deleteViaEmail: "Delete via email",
+    deleteViaEmailDesc: "To delete your account, send an email to:",
+    deleteEmailSubject: "Subject: Account deletion request",
+    deleteEmailBody: "Include your login email address in the message.",
+    exportData: "Export my data",
+    exportDataDesc: "Download a copy of all your data",
+    cancel: "Cancel",
+    confirm: "Confirm"
   }
 };
 
@@ -347,6 +389,57 @@ export default function Profile() {
             )}
           </Button>
         </form>
+
+        {/* Data Management Section */}
+        <Card className="border-none shadow-xl mt-6 border-red-100">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-red-600">
+              <Shield className="w-5 h-5" />
+              {t.dataManagement}
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {/* Export Data */}
+            <div className="p-4 bg-blue-50 rounded-xl">
+              <div className="flex items-start gap-3">
+                <Download className="w-5 h-5 text-blue-600 mt-0.5" />
+                <div className="flex-1">
+                  <p className="font-medium text-gray-900">{t.exportData}</p>
+                  <p className="text-sm text-gray-600 mt-1">{t.exportDataDesc}</p>
+                  <p className="text-sm text-blue-600 mt-2">
+                    {t.deleteViaEmailDesc} <a href="mailto:infos@e-medicare.co?subject=Export%20de%20mes%20donn%C3%A9es" className="font-semibold underline">infos@e-medicare.co</a>
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Delete Account */}
+            <div className="p-4 bg-red-50 rounded-xl border border-red-100">
+              <div className="flex items-start gap-3">
+                <AlertTriangle className="w-5 h-5 text-red-600 mt-0.5" />
+                <div className="flex-1">
+                  <p className="font-medium text-red-900">{t.deleteAccount}</p>
+                  <p className="text-sm text-red-700 mt-1">{t.deleteAccountDesc}</p>
+                  <p className="text-xs text-red-500 mt-1">{t.deleteWarning}</p>
+                  
+                  <div className="mt-4 p-3 bg-white rounded-lg border border-red-200">
+                    <p className="text-sm font-medium text-gray-900">{t.deleteViaEmail}</p>
+                    <p className="text-sm text-gray-600 mt-1">{t.deleteViaEmailDesc}</p>
+                    <a 
+                      href={`mailto:infos@e-medicare.co?subject=${encodeURIComponent(language === 'fr' ? 'Demande de suppression de compte' : 'Account deletion request')}&body=${encodeURIComponent(language === 'fr' ? `Bonjour,\n\nJe souhaite supprimer mon compte Mon Esprit Sain.\n\nMon adresse email de connexion : ${user?.email || ''}\n\nCordialement` : `Hello,\n\nI would like to delete my Mon Esprit Sain account.\n\nMy login email address: ${user?.email || ''}\n\nBest regards`)}`}
+                      className="inline-flex items-center gap-2 mt-3 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors text-sm font-medium"
+                    >
+                      <Mail className="w-4 h-4" />
+                      infos@e-medicare.co
+                    </a>
+                    <p className="text-xs text-gray-500 mt-2">{t.deleteEmailSubject}</p>
+                    <p className="text-xs text-gray-500">{t.deleteEmailBody}</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
       </div>
     </div>
   );
