@@ -190,7 +190,7 @@ Vous pouvez retirer votre consentement à tout moment, sans affecter la licéit�
 
 **Comment exercer vos droits**
 • Dans l'application : Paramètres > Profil > Gérer mes données
-• Par email : privacy@monespritsain.ci
+• Par email : infos@e-medicare.co
 • Nous répondrons dans un délai de 30 jours
 
 **Droit de déposer une plainte**
@@ -262,7 +262,7 @@ Les utilisateurs âgés de 16 à 18 ans doivent avoir le consentement parental p
 • Révoquer le consentement
 
 **Signalement**
-Si vous êtes parent et savez que votre enfant nous a fourni des données personnelles sans votre consentement, veuillez nous contacter à privacy@monespritsain.ci. Nous prendrons des mesures pour supprimer ces informations.
+Si vous êtes parent et savez que votre enfant nous a fourni des données personnelles sans votre consentement, veuillez nous contacter à infos@e-medicare.co. Nous prendrons des mesures pour supprimer ces informations.
 
 **Contenu approprié**
 Nous modérons activement notre communauté pour garantir un environnement sûr et approprié pour tous les utilisateurs.`
@@ -366,7 +366,7 @@ Votre utilisation continue du Service après la publication des modifications co
 • Email de confirmation envoyé
 
 **Demande par email**
-Vous pouvez également demander la suppression par email à : privacy@monespritsain.ci`
+Vous pouvez également demander la suppression par email à : infos@e-medicare.co`
     },
     
     contact: {
@@ -375,7 +375,7 @@ Vous pouvez également demander la suppression par email à : privacy@monesprits
       content: `Si vous avez des questions sur cette politique de confidentialité, vous pouvez nous contacter :
 
 **Responsable de la protection des données**
-Email : privacy@monespritsain.ci
+Email : infos@e-medicare.co
 
 **Adresse postale**
 Mon Esprit Sain
@@ -383,7 +383,7 @@ Abidjan, Cocody
 Côte d'Ivoire
 
 **Support utilisateur**
-Email : support@monespritsain.ci
+Email : infos@e-medicare.co
 
 **Délai de réponse**
 Nous nous engageons à répondre à toutes les demandes relatives à la vie privée dans un délai de 30 jours.
@@ -558,7 +558,7 @@ You can withdraw your consent at any time, without affecting the lawfulness of p
 
 **How to Exercise Your Rights**
 • In the app: Settings > Profile > Manage my data
-• By email: privacy@monespritsain.ci
+• By email: infos@e-medicare.co
 • We will respond within 30 days
 
 **Right to Lodge a Complaint**
@@ -630,7 +630,7 @@ Users aged 16 to 18 must have parental consent to use the service. Parents or le
 • Revoke consent
 
 **Reporting**
-If you are a parent and know that your child has provided us with personal data without your consent, please contact us at privacy@monespritsain.ci. We will take steps to remove that information.
+If you are a parent and know that your child has provided us with personal data without your consent, please contact us at infos@e-medicare.co. We will take steps to remove that information.
 
 **Appropriate Content**
 We actively moderate our community to ensure a safe and appropriate environment for all users.`
@@ -734,7 +734,7 @@ Your continued use of the Service after the posting of changes constitutes your 
 • Confirmation email sent
 
 **Email Request**
-You can also request deletion by email at: privacy@monespritsain.ci`
+You can also request deletion by email at: infos@e-medicare.co`
     },
     
     contact: {
@@ -743,7 +743,7 @@ You can also request deletion by email at: privacy@monespritsain.ci`
       content: `If you have any questions about this privacy policy, you can contact us:
 
 **Data Protection Officer**
-Email: privacy@monespritsain.ci
+Email: infos@e-medicare.co
 
 **Postal Address**
 Mon Esprit Sain
@@ -751,7 +751,7 @@ Abidjan, Cocody
 Côte d'Ivoire
 
 **User Support**
-Email: support@monespritsain.ci
+Email: infos@e-medicare.co
 
 **Response Time**
 We commit to responding to all privacy-related requests within 30 days.
