@@ -576,119 +576,110 @@ export default function OnboardingWizard({ open, language = "fr", user }) {
   };
 
   return (
-    <div 
-      className="fixed inset-0 z-50 bg-white overflow-hidden"
-      style={{ 
-        height: '100vh',
-        height: '100dvh',
-        display: 'flex',
-        flexDirection: 'column'
-      }}
-    >
-      {/* Progress bar - Fixed at top */}
-      <div className="h-1 bg-gray-100" style={{ flexShrink: 0 }}>
-        <motion.div
-          className="h-full bg-gradient-to-r from-blue-500 to-purple-500"
-          initial={{ width: 0 }}
-          animate={{ width: `${progress}%` }}
-          transition={{ duration: 0.3 }}
-        />
-      </div>
-
-      {/* Step indicators - Compact for mobile */}
-      <div 
-        className="flex justify-center gap-1.5 py-3 border-b px-4"
-        style={{ flexShrink: 0, overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}
-      >
-        {steps.map((step, index) => (
-          <div
-            key={step}
-            className={`flex items-center ${index < steps.length - 1 ? 'gap-1.5' : ''}`}
-          >
-            <div
-              className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold transition-all flex-shrink-0 ${
-                index < currentStep
-                  ? 'bg-green-500 text-white'
-                  : index === currentStep
-                  ? 'bg-blue-500 text-white shadow-lg'
-                  : 'bg-gray-200 text-gray-400'
-              }`}
-            >
-              {index < currentStep ? <CheckCircle className="w-3.5 h-3.5" /> : index + 1}
-            </div>
-            {index < steps.length - 1 && (
-              <div className={`w-4 md:w-6 h-0.5 flex-shrink-0 ${index < currentStep ? 'bg-green-500' : 'bg-gray-200'}`} />
-            )}
+    <>
+      <style>{`
+        .onboarding-container {
+          position: fixed;
+          top: 0;
+          left: 0;
+          right: 0;
+          bottom: 0;
+          z-index: 9999;
+          background: white;
+          display: flex;
+          flex-direction: column;
+          overflow: hidden;
+        }
+        .onboarding-scroll {
+          flex: 1;
+          overflow-y: scroll !important;
+          -webkit-overflow-scrolling: touch;
+          overscroll-behavior: contain;
+        }
+        .onboarding-header, .onboarding-footer {
+          flex-shrink: 0;
+        }
+      `}</style>
+      <div className="onboarding-container">
+        {/* Progress bar */}
+        <div className="onboarding-header">
+          <div className="h-1 bg-gray-100">
+            <div 
+              className="h-full bg-gradient-to-r from-blue-500 to-purple-500 transition-all duration-300"
+              style={{ width: `${progress}%` }}
+            />
           </div>
-        ))}
-      </div>
 
-      {/* Content - Scrollable area */}
-      <div 
-        className="px-4 py-4"
-        style={{ 
-          flex: '1 1 auto',
-          overflowY: 'auto',
-          overflowX: 'hidden',
-          WebkitOverflowScrolling: 'touch',
-          overscrollBehavior: 'contain',
-          minHeight: 0
-        }}
-      >
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={currentStepName}
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -20 }}
-            transition={{ duration: 0.2 }}
-          >
-            {renderStepContent()}
-          </motion.div>
-        </AnimatePresence>
-      </div>
+          {/* Step indicators */}
+          <div className="flex justify-center gap-1.5 py-3 border-b px-4 overflow-x-auto">
+            {steps.map((step, index) => (
+              <div
+                key={step}
+                className={`flex items-center ${index < steps.length - 1 ? 'gap-1.5' : ''}`}
+              >
+                <div
+                  className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0 ${
+                    index < currentStep
+                      ? 'bg-green-500 text-white'
+                      : index === currentStep
+                      ? 'bg-blue-500 text-white shadow-lg'
+                      : 'bg-gray-200 text-gray-400'
+                  }`}
+                >
+                  {index < currentStep ? <CheckCircle className="w-3.5 h-3.5" /> : index + 1}
+                </div>
+                {index < steps.length - 1 && (
+                  <div className={`w-4 md:w-6 h-0.5 flex-shrink-0 ${index < currentStep ? 'bg-green-500' : 'bg-gray-200'}`} />
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
 
-      {/* Navigation - Fixed at bottom */}
-      <div 
-        className="border-t bg-white px-4 py-3 flex items-center justify-between gap-3"
-        style={{ flexShrink: 0, paddingBottom: 'max(12px, env(safe-area-inset-bottom))' }}
-      >
-        <Button
-          variant="outline"
-          onClick={handlePrev}
-          disabled={currentStep === 0}
-          size="lg"
-          className="flex-1 h-12"
-        >
-          <ArrowLeft className="w-4 h-4 mr-1" />
-          {t.navigation.prev}
-        </Button>
+        {/* Scrollable Content */}
+        <div className="onboarding-scroll px-4 py-4">
+          {renderStepContent()}
+        </div>
 
-        <span className="text-sm text-gray-500 font-medium flex-shrink-0 px-2">
-          {currentStep + 1}/{totalSteps}
-        </span>
-
-        {currentStepName === 'ready' ? (
+        {/* Navigation */}
+        <div className="onboarding-footer border-t bg-white px-4 py-3 pb-6 flex items-center justify-between gap-3">
           <Button
-            onClick={handleFinish}
-            disabled={isProcessing}
+            variant="outline"
+            onClick={handlePrev}
+            disabled={currentStep === 0}
             size="lg"
-            className="flex-1 h-12 bg-gradient-to-r from-green-500 to-emerald-500 hover:opacity-90 text-white"
+            className="flex-1 h-12"
           >
-            {isProcessing ? '...' : (language === 'fr' ? 'Terminer' : 'Finish')}
+            <ArrowLeft className="w-4 h-4 mr-1" />
+            {t.navigation.prev}
           </Button>
-        ) : (
-          <Button
-            onClick={handleNext}
-            disabled={!canProceed()}
-            size="lg"
-            className="flex-1 h-12 bg-gradient-to-r from-blue-500 to-purple-500 hover:opacity-90 text-white"
-          >
-            {t.navigation.next}
-            <ArrowRight className="w-4 h-4 ml-1" />
-          </Button>
-        )}
+
+          <span className="text-sm text-gray-500 font-medium flex-shrink-0 px-2">
+            {currentStep + 1}/{totalSteps}
+          </span>
+
+          {currentStepName === 'ready' ? (
+            <Button
+              onClick={handleFinish}
+              disabled={isProcessing}
+              size="lg"
+              className="flex-1 h-12 bg-gradient-to-r from-green-500 to-emerald-500 hover:opacity-90 text-white"
+            >
+              {isProcessing ? '...' : (language === 'fr' ? 'Terminer' : 'Finish')}
+            </Button>
+          ) : (
+            <Button
+              onClick={handleNext}
+              disabled={!canProceed()}
+              size="lg"
+              className="flex-1 h-12 bg-gradient-to-r from-blue-500 to-purple-500 hover:opacity-90 text-white"
+            >
+              {t.navigation.next}
+              <ArrowRight className="w-4 h-4 ml-1" />
+            </Button>
+          )}
+        </div>
       </div>
-    </div>
+    </>
   );
 }
