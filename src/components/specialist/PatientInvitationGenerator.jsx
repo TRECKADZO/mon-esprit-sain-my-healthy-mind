@@ -70,22 +70,31 @@ export default function PatientInvitationGenerator({ language, user, therapistPr
 
   const createInvitationMutation = useMutation({
     mutationFn: async (data) => {
-      const invitationCode = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
-      const expiresAt = new Date();
-      expiresAt.setDate(expiresAt.getDate() + 7); // 7 days validity
+      try {
+        const invitationCode = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
+        const expiresAt = new Date();
+        expiresAt.setDate(expiresAt.getDate() + 7);
 
-      const invitation = await base44.entities.PatientInvitation.create({
-        therapist_email: user.email,
-        therapist_name: user.full_name,
-        patient_email: data.patientEmail,
-        patient_name: data.patientName || null,
-        status: 'pending',
-        invitation_code: invitationCode,
-        expires_at: expiresAt.toISOString(),
-        message: data.message || null
-      });
+        // Get settings for display name
+        const settings = await base44.entities.UserSettings.list();
+        const displayName = settings[0]?.display_name || user?.full_name || user?.email || 'Thérapeute';
 
-      return invitation;
+        const invitation = await base44.entities.PatientInvitation.create({
+          therapist_email: user.email,
+          therapist_name: displayName,
+          patient_email: data.patientEmail,
+          patient_name: data.patientName || '',
+          status: 'pending',
+          invitation_code: invitationCode,
+          expires_at: expiresAt.toISOString(),
+          message: data.message || ''
+        });
+
+        return invitation;
+      } catch (error) {
+        console.error("Detailed error:", error);
+        throw error;
+      }
     },
     onSuccess: (invitation) => {
       queryClient.invalidateQueries({ queryKey: ['patientInvitations'] });
@@ -93,7 +102,10 @@ export default function PatientInvitationGenerator({ language, user, therapistPr
     },
     onError: (error) => {
       console.error("Error creating invitation:", error);
-      alert(language === 'fr' ? 'Erreur lors de la création de l\'invitation. Veuillez réessayer.' : 'Error creating invitation. Please try again.');
+      const errorMessage = language === 'fr' 
+        ? `Erreur: ${error.message || 'Impossible de créer l\'invitation'}` 
+        : `Error: ${error.message || 'Failed to create invitation'}`;
+      alert(errorMessage);
     }
   });
 
