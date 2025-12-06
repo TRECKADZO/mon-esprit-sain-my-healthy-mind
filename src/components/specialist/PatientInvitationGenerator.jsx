@@ -91,6 +91,10 @@ export default function PatientInvitationGenerator({ language, user, therapistPr
       queryClient.invalidateQueries({ queryKey: ['patientInvitations'] });
       setGeneratedInvitation(invitation);
     },
+    onError: (error) => {
+      console.error("Error creating invitation:", error);
+      alert(language === 'fr' ? 'Erreur lors de la création de l\'invitation. Veuillez réessayer.' : 'Error creating invitation. Please try again.');
+    }
   });
 
   const sendEmailMutation = useMutation({
