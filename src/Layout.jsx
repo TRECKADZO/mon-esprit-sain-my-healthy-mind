@@ -460,33 +460,46 @@ function LayoutContent({ children, currentPageName }) {
           min-width: 64px;
           padding: 8px;
           border-radius: 12px;
-          transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+          transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
           text-decoration: none;
           position: relative;
           -webkit-tap-highlight-color: transparent;
           cursor: pointer;
+          transform: translateZ(0);
+          backface-visibility: hidden;
+          will-change: transform;
         }
 
         .mobile-nav-item:active {
-          transform: scale(0.95);
+          transform: scale(0.92) translateZ(0);
+          opacity: 0.7;
         }
 
         .mobile-nav-item-active {
           background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-          box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
-          transform: translateY(-2px);
+          box-shadow: 0 4px 16px rgba(102, 126, 234, 0.4);
+          transform: translateY(-3px) scale(1.05) translateZ(0);
+        }
+
+        .mobile-nav-item-active:active {
+          transform: translateY(-2px) scale(0.98) translateZ(0);
         }
 
         .mobile-nav-icon {
           width: 20px;
           height: 20px;
           margin-bottom: 2px;
-          transition: transform 0.2s;
+          transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
         .mobile-nav-item-active .mobile-nav-icon {
           color: white;
-          transform: scale(1.1);
+          transform: scale(1.15);
+          filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1));
+        }
+
+        .mobile-nav-item:active .mobile-nav-icon {
+          transform: scale(0.85);
         }
 
         .mobile-nav-label {
@@ -670,7 +683,7 @@ function LayoutContent({ children, currentPageName }) {
                         e.stopPropagation();
                         toggleLanguage();
                       }}
-                      className="flex items-center gap-1 h-8 px-3 bg-blue-50 hover:bg-blue-100 active:bg-blue-200 text-blue-700 rounded-full text-xs font-semibold transition-colors"
+                      className="flex items-center gap-1 h-8 px-3 bg-blue-50 text-blue-700 rounded-full text-xs font-semibold btn-native shadow-sm"
                       style={{ WebkitTapHighlightColor: 'transparent', touchAction: 'manipulation' }}
                     >
                       <Globe className="w-4 h-4" />

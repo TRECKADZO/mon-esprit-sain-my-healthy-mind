@@ -155,13 +155,48 @@ html {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Press effect for cards */
+/* Native Card Interactions */
 .card-pressable {
-  transition: transform 0.15s ease;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  transform: translateZ(0);
+  backface-visibility: hidden;
+  will-change: transform;
 }
 
 .card-pressable:active {
-  transform: scale(0.98);
+  transform: scale(0.97) translateZ(0);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+/* Native Button Styles */
+.btn-ios {
+  border-radius: 10px;
+  font-weight: 600;
+  letter-spacing: -0.3px;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.btn-ios:active {
+  transform: scale(0.96);
+  opacity: 0.8;
+}
+
+/* Material Design Elevation */
+.elevation-1 {
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+.elevation-2 {
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.12), 0 2px 4px rgba(0, 0, 0, 0.08);
+}
+
+.elevation-3 {
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.12), 0 3px 6px rgba(0, 0, 0, 0.08);
+}
+
+/* Smooth Transitions */
+.smooth-transition {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 /* Blur header */
@@ -242,12 +277,13 @@ html {
   }
 }
 
-/* Mobile optimizations */
+/* Native Mobile Experience */
 @media (max-width: 768px) {
   /* Prevent text selection on mobile */
   * {
     -webkit-user-select: none;
     user-select: none;
+    -webkit-tap-highlight-color: transparent;
   }
 
   input, textarea {
@@ -259,6 +295,8 @@ html {
   body {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    font-feature-settings: "kern" 1;
+    text-rendering: optimizeLegibility;
   }
 
   /* Prevent zoom on input focus */
@@ -275,6 +313,128 @@ html {
   * {
     -webkit-overflow-scrolling: touch;
   }
+}
+
+/* Native iOS/Android Button Feedback */
+.btn-native,
+button:not(:disabled),
+[role="button"]:not([disabled]) {
+  position: relative;
+  overflow: hidden;
+  transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.btn-native:active,
+button:not(:disabled):active,
+[role="button"]:not([disabled]):active {
+  transform: scale(0.97);
+}
+
+/* Ripple Effect */
+.ripple {
+  position: relative;
+  overflow: hidden;
+}
+
+.ripple::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.5);
+  transform: translate(-50%, -50%);
+  transition: width 0.6s, height 0.6s;
+}
+
+.ripple:active::after {
+  width: 300px;
+  height: 300px;
+}
+
+/* Native Card Press */
+.card-native {
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  backface-visibility: hidden;
+  transform: translateZ(0);
+}
+
+.card-native:active {
+  transform: scale(0.98) translateZ(0);
+  opacity: 0.9;
+}
+
+/* iOS-style List Item */
+.list-item-native {
+  position: relative;
+  transition: background-color 0.15s ease;
+}
+
+.list-item-native:active {
+  background-color: rgba(0, 0, 0, 0.05);
+}
+
+/* Smooth Page Transitions */
+.page-enter {
+  animation: pageEnter 0.3s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.page-exit {
+  animation: pageExit 0.3s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+@keyframes pageEnter {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes pageExit {
+  from {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+}
+
+/* Native Scrollbar (iOS style) */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 0, 0, 0.3);
+}
+
+/* Haptic Feedback Simulation */
+@keyframes haptic {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-2px); }
+  75% { transform: translateX(2px); }
+}
+
+.haptic {
+  animation: haptic 0.1s ease;
 }
 
 /* Empty state */

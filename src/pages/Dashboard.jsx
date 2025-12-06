@@ -164,24 +164,28 @@ export default function Dashboard() {
               ) : (
                 <>
                   <ScaleIn delay={0.1}>
-                    <Card className="border-none shadow-md bg-gradient-to-br from-purple-50 to-pink-50 overflow-hidden card-pressable">
+                    <Card className="border-none shadow-lg bg-gradient-to-br from-purple-50 to-pink-50 overflow-hidden card-native elevation-2">
                       <CardContent className="p-2.5">
                         <div className="text-center">
-                          <Heart className="w-5 h-5 text-purple-500 mx-auto mb-1" />
+                          <div className="w-10 h-10 mx-auto mb-1 bg-gradient-to-br from-purple-500 to-pink-500 rounded-xl flex items-center justify-center shadow-md">
+                            <Heart className="w-5 h-5 text-white" />
+                          </div>
                           <p className="text-xl font-bold text-gray-900">{moodEntries.length}</p>
-                          <p className="text-[9px] text-gray-600 truncate">{t.moodTracked}</p>
+                          <p className="text-[9px] text-gray-600 truncate font-medium">{t.moodTracked}</p>
                         </div>
                       </CardContent>
                     </Card>
                   </ScaleIn>
 
                   <ScaleIn delay={0.2}>
-                    <Card className="border-none shadow-md bg-gradient-to-br from-blue-50 to-cyan-50 overflow-hidden card-pressable">
+                    <Card className="border-none shadow-lg bg-gradient-to-br from-blue-50 to-cyan-50 overflow-hidden card-native elevation-2">
                       <CardContent className="p-2.5">
                         <div className="text-center">
-                          <TrendingUp className="w-5 h-5 text-blue-500 mx-auto mb-1" />
+                          <div className="w-10 h-10 mx-auto mb-1 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-xl flex items-center justify-center shadow-md">
+                            <TrendingUp className="w-5 h-5 text-white" />
+                          </div>
                           <p className="text-xl font-bold text-gray-900">{wellnessScore}%</p>
-                          <p className="text-[9px] text-gray-600 truncate">{t.wellnessScore}</p>
+                          <p className="text-[9px] text-gray-600 truncate font-medium">{t.wellnessScore}</p>
                         </div>
                       </CardContent>
                     </Card>
@@ -189,12 +193,14 @@ export default function Dashboard() {
 
                   <ScaleIn delay={0.3}>
                     <Card 
-                      className="border-none shadow-md bg-gradient-to-br from-green-50 to-emerald-50 cursor-pointer hover:shadow-lg transition-all active:scale-95 overflow-hidden card-pressable"
+                      className="border-none shadow-lg bg-gradient-to-br from-green-50 to-emerald-50 cursor-pointer overflow-hidden card-native elevation-2 ripple"
                       onClick={() => window.location.href = '/Assessments'}
                     >
                       <CardContent className="p-2.5">
                         <div className="text-center">
-                          <Sparkles className="w-5 h-5 text-green-500 mx-auto mb-1" />
+                          <div className="w-10 h-10 mx-auto mb-1 bg-gradient-to-br from-green-500 to-emerald-500 rounded-xl flex items-center justify-center shadow-md">
+                            <Sparkles className="w-5 h-5 text-white animate-pulse" />
+                          </div>
                           <p className="text-xs font-bold text-gray-900 line-clamp-2 leading-tight">
                             {t.takeAssessment}
                           </p>
