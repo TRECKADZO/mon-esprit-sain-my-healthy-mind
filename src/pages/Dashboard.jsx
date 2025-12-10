@@ -100,18 +100,6 @@ export default function Dashboard() {
       try {
         const currentUser = await base44.auth.me();
         setUser(currentUser);
-        
-        // Check if there's a pending invitation after login/signup
-        const pendingInvitation = localStorage.getItem('pendingInvitation');
-        if (pendingInvitation) {
-          const { orgId, code, deptName } = JSON.parse(pendingInvitation);
-          localStorage.removeItem('pendingInvitation');
-          
-          // Redirect to JoinOrganization
-          const params = new URLSearchParams({ org: orgId, code });
-          if (deptName) params.append('dept', deptName);
-          window.location.href = `#/JoinOrganization?${params.toString()}`;
-        }
       } catch (error) {
         console.error("Error loading user:", error);
       }
