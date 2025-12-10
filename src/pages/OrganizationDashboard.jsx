@@ -79,9 +79,13 @@ export default function OrganizationDashboard() {
     initialData: [],
   });
 
-  const { data: organizations, isLoading: loadingOrg } = useQuery({
+  const { data: organizations, isLoading: loadingOrg, refetch: refetchOrgs } = useQuery({
     queryKey: ['organizations'],
-    queryFn: () => base44.entities.Organization.list(),
+    queryFn: async () => {
+      const orgs = await base44.entities.Organization.list();
+      console.log('Organizations fetched:', orgs);
+      return orgs;
+    },
     initialData: [],
   });
 
@@ -102,12 +106,14 @@ export default function OrganizationDashboard() {
       try {
         const currentUser = await base44.auth.me();
         setUser(currentUser);
+        // Refetch organizations after user is loaded
+        refetchOrgs();
       } catch (error) {
         console.error("Error loading user:", error);
       }
     };
     loadUser();
-  }, []);
+  }, [refetchOrgs]);
 
   useEffect(() => {
     if (settings?.[0]?.language) {
@@ -115,8 +121,10 @@ export default function OrganizationDashboard() {
     }
   }, [settings]);
 
-  const organization = organizations[0];
-  const isAdmin = user?.email === organization?.admin_email;
+  // Filter organizations where current user is admin
+  const userOrgs = user ? organizations.filter(org => org.admin_email === user.email) : [];
+  const organization = userOrgs[0];
+  const isAdmin = !!organization;
 
   // Calculate metrics
   const activeMembers = members.filter(m => m.status === 'active');
