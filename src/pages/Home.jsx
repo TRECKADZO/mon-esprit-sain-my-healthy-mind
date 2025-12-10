@@ -696,6 +696,37 @@ export default function Home() {
         </div>
       </section>
 
+      {/* Therapist Marketplace CTA */}
+      <section className="py-16 bg-white">
+        <div className="max-w-4xl mx-auto px-4 text-center">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+          >
+            <div className="flex items-center justify-center gap-3 mb-6">
+              <Users className="w-12 h-12 text-blue-600" />
+              <Video className="w-12 h-12 text-purple-600" />
+            </div>
+            <h2 className="text-3xl font-bold text-gray-900 mb-4">
+              {language === 'fr' ? 'Trouvez votre thérapeute idéal' : 'Find Your Perfect Therapist'}
+            </h2>
+            <p className="text-lg text-gray-600 mb-8">
+              {language === 'fr' 
+                ? 'Plus de 50 professionnels qualifiés prêts à vous accompagner. Recherchez par spécialité, localisation, et disponibilité.'
+                : 'Over 50 qualified professionals ready to support you. Search by specialty, location, and availability.'}
+            </p>
+            <Link to={createPageUrl("TherapistMarketplace")}>
+              <Button size="lg" className="bg-gradient-to-r from-blue-500 to-purple-500 text-white text-lg px-8 py-6">
+                <Users className="w-5 h-5 mr-2" />
+                {language === 'fr' ? 'Explorer les thérapeutes' : 'Explore Therapists'}
+                <ArrowRight className="w-5 h-5 ml-2" />
+              </Button>
+            </Link>
+          </motion.div>
+        </div>
+      </section>
+
       {/* Features Section */}
       <section className="py-20 bg-gradient-to-br from-gray-50 to-blue-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
