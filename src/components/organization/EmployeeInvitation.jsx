@@ -6,6 +6,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { UserPlus, Copy, Check } from "lucide-react";
+import OnboardingInitializer from "./OnboardingInitializer";
 
 const translations = {
   fr: {
@@ -44,6 +45,7 @@ export default function EmployeeInvitation({ organization, language = "fr" }) {
   const [showDialog, setShowDialog] = useState(false);
   const queryClient = useQueryClient();
   const t = translations[language];
+  const { createOnboarding } = OnboardingInitializer();
 
   const inviteMutation = useMutation({
     mutationFn: async (data) => {
@@ -65,6 +67,13 @@ export default function EmployeeInvitation({ organization, language = "fr" }) {
         body: language === 'fr'
           ? `Bonjour,\n\nVous avez été invité(e) à rejoindre ${organization.company_name} sur la plateforme Mon Esprit Sain.\n\nCode d'invitation: ${organization.invitation_code}\n\nConnectez-vous sur ${window.location.origin} et utilisez ce code pour rejoindre votre organisation.\n\nCordialement,\nL'équipe Mon Esprit Sain`
           : `Hello,\n\nYou have been invited to join ${organization.company_name} on Mon Esprit Sain platform.\n\nInvitation code: ${organization.invitation_code}\n\nSign in at ${window.location.origin} and use this code to join your organization.\n\nBest regards,\nMon Esprit Sain Team`
+      });
+
+      // Create onboarding flow for new employee
+      await createOnboarding.mutateAsync({
+        organization,
+        member,
+        role: null
       });
 
       return member;

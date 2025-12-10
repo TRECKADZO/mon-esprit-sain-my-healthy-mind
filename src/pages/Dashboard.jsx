@@ -15,6 +15,7 @@ import GamificationWidget from "../components/gamification/GamificationWidget";
 import BadgeShowcase from "../components/gamification/BadgeShowcase";
 import CurrentPlan from "../components/treatment/CurrentPlan";
 import OnboardingWizard from "../components/onboarding/OnboardingWizard";
+import EmployeeOnboardingFlow from "../components/organization/EmployeeOnboardingFlow";
 import { PageTransition, FadeIn, ScaleIn } from "../components/ui/page-transition";
 import { Skeleton, SkeletonCard } from "../components/ui/skeleton";
 import { PullToRefresh } from "../components/ui/pull-to-refresh";
@@ -78,6 +79,22 @@ export default function Dashboard() {
     initialData: [],
   });
 
+  const { data: organizations } = useQuery({
+    queryKey: ['organizations'],
+    queryFn: () => base44.entities.Organization.list(),
+    initialData: [],
+  });
+
+  const { data: employeeOnboarding } = useQuery({
+    queryKey: ['employeeOnboarding', user?.email],
+    queryFn: async () => {
+      if (!user?.email) return null;
+      const onboardings = await base44.entities.EmployeeOnboarding.list();
+      return onboardings.find(o => o.user_email === user.email && o.status !== 'completed');
+    },
+    enabled: !!user?.email,
+  });
+
   useEffect(() => {
     const loadUser = async () => {
       try {
@@ -135,6 +152,11 @@ export default function Dashboard() {
   const activePlan = treatmentPlans.find(plan => plan.status === 'active');
   const isPatient = user?.profile_type === 'patient';
   const currentProgress = userProgress[0];
+  
+  // Find user's organization if they're a member
+  const userOrganization = organizations.find(org => 
+    org.invitation_code && user?.organization_code === org.invitation_code
+  );
 
   const isLoading = loadingSettings || loadingMood || loadingAssessments;
 
@@ -221,6 +243,16 @@ export default function Dashboard() {
                 </>
               ) : (
                 <>
+                  {employeeOnboarding && userOrganization && (
+                    <ScaleIn delay={0.3}>
+                      <EmployeeOnboardingFlow
+                        organization={userOrganization}
+                        user={user}
+                        language={language}
+                      />
+                    </ScaleIn>
+                  )}
+
                   {isPatient && activePlan && (
                     <ScaleIn delay={0.4}>
                       <CurrentPlan 
