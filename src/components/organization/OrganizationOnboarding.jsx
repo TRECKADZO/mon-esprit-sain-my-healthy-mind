@@ -73,7 +73,7 @@ export default function OrganizationOnboarding({ open, onClose, language = "fr" 
       const trialEnds = new Date();
       trialEnds.setDate(trialEnds.getDate() + 30);
 
-      return await base44.entities.Organization.create({
+      const org = await base44.entities.Organization.create({
         ...data,
         admin_email: user.email,
         invitation_code: invitationCode,
@@ -82,6 +82,14 @@ export default function OrganizationOnboarding({ open, onClose, language = "fr" 
         max_seats: 50,
         price_per_seat: 5
       });
+
+      // Update user profile type
+      await base44.auth.updateMe({
+        profile_type: 'organization',
+        onboarding_completed: true
+      });
+
+      return org;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['organizations'] });
