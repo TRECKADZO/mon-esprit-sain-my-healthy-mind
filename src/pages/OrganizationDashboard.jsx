@@ -205,8 +205,8 @@ export default function OrganizationDashboard() {
     };
   });
 
-  // Wait for both user and organizations to load
-  if (loadingOrg || !user || (user.profile_type === 'organization' && organizations.length === 0)) {
+  // Wait for user to load
+  if (!user) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-blue-50 to-purple-50 flex items-center justify-center">
         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
@@ -214,8 +214,17 @@ export default function OrganizationDashboard() {
     );
   }
 
-  // Only show "no organization" if user is not organization type OR has explicitly no orgs
-  if (!organization && (!user.profile_type || user.profile_type !== 'organization')) {
+  // Show spinner only during initial load
+  if (loadingOrg) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-purple-50 flex items-center justify-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+      </div>
+    );
+  }
+
+  // After loading, if no organization found, show setup screen
+  if (!organization) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-blue-50 to-purple-50 p-4 pb-24">
         <div className="max-w-4xl mx-auto">
@@ -237,16 +246,6 @@ export default function OrganizationDashboard() {
           onClose={() => { setShowOnboarding(false); refetchOrgs(); }}
           language={language}
         />
-      </div>
-    );
-  }
-
-  // If we still don't have an organization but user has organization profile, force refetch
-  if (!organization && user.profile_type === 'organization') {
-    refetchOrgs();
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-purple-50 flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
       </div>
     );
   }
