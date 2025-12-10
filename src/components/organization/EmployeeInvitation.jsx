@@ -1,10 +1,11 @@
 import React, { useState } from "react";
 import { base44 } from "@/api/base44Client";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { UserPlus, Copy, Check } from "lucide-react";
 import OnboardingInitializer from "./OnboardingInitializer";
 
@@ -46,6 +47,13 @@ export default function EmployeeInvitation({ organization, language = "fr" }) {
   const queryClient = useQueryClient();
   const t = translations[language];
   const { createOnboarding } = OnboardingInitializer();
+
+  const { data: departments } = useQuery({
+    queryKey: ['departments', organization?.id],
+    queryFn: () => base44.entities.Department.filter({ organization_id: organization?.id }),
+    enabled: !!organization?.id,
+    initialData: [],
+  });
 
   const inviteMutation = useMutation({
     mutationFn: async (data) => {
@@ -135,10 +143,21 @@ export default function EmployeeInvitation({ organization, language = "fr" }) {
 
             <div>
               <Label>{t.department}</Label>
-              <Input
+              <Select
                 value={formData.department}
-                onChange={(e) => setFormData({ ...formData, department: e.target.value })}
-              />
+                onValueChange={(value) => setFormData({ ...formData, department: value })}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder={language === 'fr' ? 'Sélectionner un département' : 'Select a department'} />
+                </SelectTrigger>
+                <SelectContent>
+                  {departments.map(dept => (
+                    <SelectItem key={dept.id} value={dept.name}>
+                      {dept.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
 
             <div>
