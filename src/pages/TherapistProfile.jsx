@@ -41,12 +41,11 @@ const translations = {
     approaches: "Approches",
     education: "Formation",
     certifications: "Certifications",
-    sessionTypes: "Types de consultations",
     pricing: "Tarifs",
     insurance: "Assurances acceptées",
     verified: "Vérifié",
     available: "Disponible",
-    sessionTypes: {
+    sessionType: {
       video: "Vidéo",
       phone: "Téléphone",
       chat: "Chat",
@@ -67,12 +66,11 @@ const translations = {
     approaches: "Approaches",
     education: "Education",
     certifications: "Certifications",
-    sessionTypes: "Session Types",
     pricing: "Pricing",
     insurance: "Accepted Insurance",
     verified: "Verified",
     available: "Available",
-    sessionTypes: {
+    sessionType: {
       video: "Video",
       phone: "Phone",
       chat: "Chat",
@@ -290,7 +288,7 @@ export default function TherapistProfile() {
                       <div key={type} className="flex items-center justify-between p-4 bg-gray-50 rounded-xl">
                         <div className="flex items-center gap-3">
                           <Icon className="w-5 h-5 text-blue-600" />
-                          <span className="font-medium">{t.sessionTypes[type]}</span>
+                          <span className="font-medium">{t.sessionType[type]}</span>
                         </div>
                         <span className="text-lg font-bold text-green-600">{price}€</span>
                       </div>
