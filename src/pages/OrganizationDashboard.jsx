@@ -9,13 +9,11 @@ import {
   Users,
   TrendingUp,
   Activity,
-  AlertCircle,
   Download,
-  Settings,
-  UserPlus,
   BarChart3,
   Shield,
-  Building2
+  Building2,
+  AlertCircle
 } from "lucide-react";
 import { BarChart, Bar, LineChart, Line, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts";
 import OrganizationOnboarding from "@/components/organization/OrganizationOnboarding";
@@ -26,8 +24,6 @@ import DepartmentAnalytics from "@/components/organization/DepartmentAnalytics";
 import EmployeeDepartmentManager from "@/components/organization/EmployeeDepartmentManager";
 import RoleManager from "@/components/organization/RoleManager";
 import HRISIntegrationManager from "@/components/organization/HRISIntegrationManager";
-import { usePermissions } from "@/components/organization/PermissionGate";
-import { Link } from "react-router-dom";
 
 const translations = {
   fr: {
@@ -47,11 +43,10 @@ const translations = {
     downloadReport: "Télécharger le rapport",
     wellnessTrend: "Évolution du bien-être",
     riskDistribution: "Distribution des risques",
-    departmentAnalysis: "Analyse par département",
-    monthlyActivity: "Activité mensuelle",
     privacyNote: "📊 Toutes les données sont agrégées et anonymisées conformément au RGPD",
     noOrganization: "Aucune organisation trouvée",
-    setupOrganization: "Configurer votre organisation"
+    setupOrganization: "Configurer votre organisation",
+    loading: "Chargement..."
   },
   en: {
     title: "Organization Dashboard",
@@ -70,11 +65,10 @@ const translations = {
     downloadReport: "Download report",
     wellnessTrend: "Wellness trend",
     riskDistribution: "Risk distribution",
-    departmentAnalysis: "Department analysis",
-    monthlyActivity: "Monthly activity",
     privacyNote: "📊 All data is aggregated and anonymized in compliance with GDPR",
     noOrganization: "No organization found",
-    setupOrganization: "Setup your organization"
+    setupOrganization: "Setup your organization",
+    loading: "Loading..."
   }
 };
 
@@ -86,37 +80,7 @@ export default function OrganizationDashboard() {
   const [showOnboarding, setShowOnboarding] = useState(false);
   const t = translations[language];
 
-  const { data: settings } = useQuery({
-    queryKey: ['userSettings'],
-    queryFn: () => base44.entities.UserSettings.list(),
-    initialData: [],
-  });
-
-  const { data: organizations, isLoading: loadingOrg, refetch: refetchOrgs } = useQuery({
-    queryKey: ['organizations', user?.email],
-    queryFn: async () => {
-      console.log('Fetching organizations for user:', user?.email);
-      const orgs = await base44.entities.Organization.list();
-      console.log('Organizations fetched:', orgs);
-      console.log('User profile_type:', user?.profile_type);
-      return orgs;
-    },
-    enabled: !!user?.email,
-    initialData: [],
-  });
-
-  const { data: members, isLoading: loadingMembers } = useQuery({
-    queryKey: ['organizationMembers'],
-    queryFn: () => base44.entities.OrganizationMember.list(),
-    initialData: [],
-  });
-
-  const { data: assessments } = useQuery({
-    queryKey: ['allAssessments'],
-    queryFn: () => base44.entities.WellnessAssessment.list('-date', 1000),
-    initialData: [],
-  });
-
+  // Load user
   useEffect(() => {
     const loadUser = async () => {
       try {
@@ -129,50 +93,109 @@ export default function OrganizationDashboard() {
     loadUser();
   }, []);
 
+  // Load language settings
+  const { data: settings } = useQuery({
+    queryKey: ['userSettings'],
+    queryFn: () => base44.entities.UserSettings.list(),
+    initialData: [],
+  });
+
   useEffect(() => {
     if (settings?.[0]?.language) {
       setLanguage(settings[0].language);
     }
   }, [settings]);
 
-  // Filter organizations where current user is admin OR check by profile_type
-  const userOrgs = user && organizations.length > 0 
-    ? organizations.filter(org => 
-        org.admin_email === user.email || 
-        (user.profile_type === 'organization' && org.admin_email === user.email)
-      ) 
-    : [];
-  
-  // Also check if user has organization profile type but no filtered orgs
-  const organization = userOrgs.length > 0 
-    ? userOrgs[0] 
-    : (user?.profile_type === 'organization' && organizations.length > 0 
-        ? organizations[0] 
-        : null);
-        
-  const isAdmin = !!organization;
+  // Load organization
+  const { data: organizations, isLoading: loadingOrg, refetch: refetchOrgs } = useQuery({
+    queryKey: ['organizations'],
+    queryFn: async () => {
+      const orgs = await base44.entities.Organization.list();
+      return orgs;
+    },
+    enabled: !!user,
+    initialData: [],
+  });
 
-  // Get user permissions
-  const { hasPermission, hasAnyPermission } = usePermissions(organization?.id, user?.email);
+  // Load members
+  const { data: members } = useQuery({
+    queryKey: ['organizationMembers'],
+    queryFn: () => base44.entities.OrganizationMember.list(),
+    enabled: !!organizations?.[0],
+    initialData: [],
+  });
 
-  // Filter members for this organization only
-  const orgMembers = organization ? members.filter(m => m.organization_id === organization.id) : [];
-  
+  // Load assessments
+  const { data: assessments } = useQuery({
+    queryKey: ['allAssessments'],
+    queryFn: () => base44.entities.WellnessAssessment.list('-date', 1000),
+    enabled: !!organizations?.[0],
+    initialData: [],
+  });
+
+  // Get the organization
+  const organization = organizations?.[0] || null;
+
+  // Loading state
+  if (!user || loadingOrg) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-purple-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+          <p className="text-gray-600">{t.loading}</p>
+        </div>
+      </div>
+    );
+  }
+
+  // No organization found
+  if (!organization) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-purple-50 p-4 pb-24">
+        <div className="max-w-4xl mx-auto mt-12">
+          <Card className="text-center py-16">
+            <CardContent>
+              <Building2 className="w-20 h-20 text-gray-400 mx-auto mb-6" />
+              <h2 className="text-3xl font-bold text-gray-900 mb-3">{t.noOrganization}</h2>
+              <p className="text-gray-600 mb-6">Créez votre organisation pour commencer</p>
+              <Button
+                onClick={() => setShowOnboarding(true)}
+                className="bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-600 hover:to-purple-600"
+                size="lg"
+              >
+                {t.setupOrganization}
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
+        <OrganizationOnboarding 
+          open={showOnboarding} 
+          onClose={() => { 
+            setShowOnboarding(false); 
+            refetchOrgs(); 
+          }}
+          language={language}
+        />
+      </div>
+    );
+  }
+
   // Calculate metrics
+  const orgMembers = members.filter(m => m.organization_id === organization.id);
   const activeMembers = orgMembers.filter(m => m.status === 'active');
   const totalEmployees = activeMembers.length;
-  const activeUsers = orgMembers.filter(m => m.last_assessment_date && 
+  
+  const activeUsers = orgMembers.filter(m => 
+    m.last_assessment_date && 
     new Date(m.last_assessment_date) > new Date(Date.now() - 30 * 24 * 60 * 60 * 1000)
   ).length;
+  
   const participationRate = totalEmployees > 0 ? Math.round((activeUsers / totalEmployees) * 100) : 0;
 
-  // Get organization member emails
+  // Filter assessments for organization members
   const memberEmails = orgMembers.map(m => m.user_email);
-  
-  // Filter assessments for organization members only
   const orgAssessments = assessments.filter(a => memberEmails.includes(a.created_by));
   
-  // Calculate average wellness (inverted from severity)
   const averageWellness = orgAssessments.length > 0
     ? Math.round((orgAssessments.reduce((sum, a) => sum + (100 - a.total_score), 0) / orgAssessments.length))
     : 0;
@@ -207,51 +230,6 @@ export default function OrganizationDashboard() {
     };
   });
 
-  // Wait for user to load
-  if (!user) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-purple-50 flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
-      </div>
-    );
-  }
-
-  // Show spinner only during initial load
-  if (loadingOrg) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-purple-50 flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
-      </div>
-    );
-  }
-
-  // After loading, if no organization found, show setup screen
-  if (!organization) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-purple-50 p-4 pb-24">
-        <div className="max-w-4xl mx-auto">
-          <Card className="text-center py-12">
-            <CardContent>
-              <Building2 className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-              <h2 className="text-2xl font-bold text-gray-900 mb-2">{t.noOrganization}</h2>
-              <Button
-                onClick={() => setShowOnboarding(true)}
-                className="mt-4 bg-gradient-to-r from-blue-500 to-purple-500"
-              >
-                {t.setupOrganization}
-              </Button>
-            </CardContent>
-          </Card>
-        </div>
-        <OrganizationOnboarding 
-          open={showOnboarding} 
-          onClose={() => { setShowOnboarding(false); refetchOrgs(); }}
-          language={language}
-        />
-      </div>
-    );
-  }
-
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-purple-50 p-4 pb-24">
       <div className="max-w-7xl mx-auto">
@@ -263,7 +241,7 @@ export default function OrganizationDashboard() {
               <p className="text-gray-600">{t.title}</p>
             </div>
             <Badge className="bg-green-500">
-              {organization.status === 'trial' ? 'TRIAL' : organization.status.toUpperCase()}
+              {organization.status === 'trial' ? 'TRIAL' : organization.status?.toUpperCase()}
             </Badge>
           </div>
           <p className="text-xs text-gray-500 flex items-center gap-2">
@@ -332,42 +310,24 @@ export default function OrganizationDashboard() {
         </div>
 
         {/* Action Buttons */}
-        {(isAdmin || hasPermission('invite_employees')) && (
-          <div className="flex gap-3 mb-6 flex-wrap">
-            {(isAdmin || hasPermission('invite_employees')) && (
-              <EmployeeInvitation organization={organization} language={language} />
-            )}
-            {(isAdmin || hasPermission('export_reports')) && (
-              <Button variant="outline">
-                <Download className="w-4 h-4 mr-2" />
-                {t.downloadReport}
-              </Button>
-            )}
-          </div>
-        )}
+        <div className="flex gap-3 mb-6 flex-wrap">
+          <EmployeeInvitation organization={organization} language={language} />
+          <Button variant="outline">
+            <Download className="w-4 h-4 mr-2" />
+            {t.downloadReport}
+          </Button>
+        </div>
 
         {/* Tabs */}
         <Tabs defaultValue="overview" className="space-y-4">
           <TabsList className="grid w-full grid-cols-7 md:grid-cols-7 overflow-x-auto">
             <TabsTrigger value="overview">{t.overview}</TabsTrigger>
-            {(isAdmin || hasPermission('view_employees')) && (
-              <TabsTrigger value="employees">{t.employees}</TabsTrigger>
-            )}
-            {(isAdmin || hasPermission('view_departments')) && (
-              <TabsTrigger value="departments">{t.departments}</TabsTrigger>
-            )}
-            {(isAdmin || hasPermission('view_analytics')) && (
-              <TabsTrigger value="analytics">{t.analytics}</TabsTrigger>
-            )}
-            {isAdmin && (
-              <TabsTrigger value="roles">{t.roles}</TabsTrigger>
-            )}
-            {isAdmin && (
-              <TabsTrigger value="integrations">{t.integrations}</TabsTrigger>
-            )}
-            {(isAdmin || hasPermission('manage_settings')) && (
-              <TabsTrigger value="settings">{t.settings}</TabsTrigger>
-            )}
+            <TabsTrigger value="employees">{t.employees}</TabsTrigger>
+            <TabsTrigger value="departments">{t.departments}</TabsTrigger>
+            <TabsTrigger value="analytics">{t.analytics}</TabsTrigger>
+            <TabsTrigger value="roles">{t.roles}</TabsTrigger>
+            <TabsTrigger value="integrations">{t.integrations}</TabsTrigger>
+            <TabsTrigger value="settings">{t.settings}</TabsTrigger>
           </TabsList>
 
           <TabsContent value="overview" className="space-y-4">
