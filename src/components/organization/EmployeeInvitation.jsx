@@ -57,37 +57,42 @@ export default function EmployeeInvitation({ organization, language = "fr" }) {
 
   const inviteMutation = useMutation({
     mutationFn: async (data) => {
-      const member = await base44.entities.OrganizationMember.create({
+      // Generate unique invitation code
+      const invitationCode = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
+      
+      // Set expiration date (30 days)
+      const expiresAt = new Date();
+      expiresAt.setDate(expiresAt.getDate() + 30);
+
+      // Create invitation
+      const invitation = await base44.entities.EmployeeInvitation.create({
         organization_id: organization.id,
-        user_email: data.email,
+        organization_name: organization.company_name,
+        employee_email: data.email,
         department: data.department,
         job_title: data.jobTitle,
-        joined_date: new Date().toISOString(),
-        status: 'active'
+        invitation_code: invitationCode,
+        status: 'pending',
+        expires_at: expiresAt.toISOString()
       });
 
-      // Send invitation email
+      // Send invitation email with link
+      const invitationLink = `${window.location.origin}/#/AcceptEmployeeInvitation?code=${invitationCode}`;
+      
       await base44.integrations.Core.SendEmail({
         to: data.email,
-        subject: language === 'fr'
-          ? `Invitation à rejoindre ${organization.company_name} sur Mon Esprit Sain`
-          : `Invitation to join ${organization.company_name} on Mon Esprit Sain`,
+        subject: language === 'fr' 
+          ? `Invitation à rejoindre ${organization.company_name} - Mon Esprit Sain`
+          : `Invitation to join ${organization.company_name} - Mon Esprit Sain`,
         body: language === 'fr'
-          ? `Bonjour,\n\nVous avez été invité(e) à rejoindre ${organization.company_name} sur la plateforme Mon Esprit Sain.\n\nCode d'invitation: ${organization.invitation_code}\n\nConnectez-vous sur ${window.location.origin} et utilisez ce code pour rejoindre votre organisation.\n\nCordialement,\nL'équipe Mon Esprit Sain`
-          : `Hello,\n\nYou have been invited to join ${organization.company_name} on Mon Esprit Sain platform.\n\nInvitation code: ${organization.invitation_code}\n\nSign in at ${window.location.origin} and use this code to join your organization.\n\nBest regards,\nMon Esprit Sain Team`
+          ? `Bonjour,\n\nVous êtes invité(e) à rejoindre ${organization.company_name} sur Mon Esprit Sain${data.jobTitle ? ` en tant que ${data.jobTitle}` : ''}.\n\n${data.department ? `Département: ${data.department}\n\n` : ''}Pour accepter cette invitation, cliquez sur le lien ci-dessous:\n${invitationLink}\n\nCette invitation expire le ${expiresAt.toLocaleDateString('fr-FR')}.\n\nCordialement,\nL'équipe Mon Esprit Sain`
+          : `Hello,\n\nYou are invited to join ${organization.company_name} on Mon Esprit Sain${data.jobTitle ? ` as ${data.jobTitle}` : ''}.\n\n${data.department ? `Department: ${data.department}\n\n` : ''}To accept this invitation, click the link below:\n${invitationLink}\n\nThis invitation expires on ${expiresAt.toLocaleDateString('en-US')}.\n\nBest regards,\nThe Mon Esprit Sain Team`
       });
 
-      // Create onboarding flow for new employee
-      await createOnboarding.mutateAsync({
-        organization,
-        member,
-        role: null
-      });
-
-      return member;
+      return invitation;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['organizationMembers'] });
+      queryClient.invalidateQueries({ queryKey: ['employeeInvitations'] });
       setShowDialog(false);
       setFormData({ email: "", department: "", jobTitle: "" });
     }
