@@ -109,6 +109,19 @@ export default function Dashboard() {
 
   useEffect(() => {
     const checkOnboarding = async () => {
+      // Check if there's a pending invitation - skip normal onboarding
+      const pendingInvitation = localStorage.getItem('pendingInvitation');
+      if (pendingInvitation && user) {
+        const { orgId, code, deptName } = JSON.parse(pendingInvitation);
+        localStorage.removeItem('pendingInvitation');
+        
+        // Redirect to JoinOrganization
+        const params = new URLSearchParams({ org: orgId, code });
+        if (deptName) params.append('dept', deptName);
+        window.location.href = `#/JoinOrganization?${params.toString()}`;
+        return;
+      }
+      
       if (user && (!user.profile_type || !user.onboarding_completed)) {
         setShowOnboarding(true);
       }

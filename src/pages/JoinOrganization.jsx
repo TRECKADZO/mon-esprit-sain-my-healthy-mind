@@ -64,15 +64,20 @@ export default function JoinOrganization() {
         setUserName(currentUser.full_name || '');
       } catch (error) {
         console.error("Error loading user:", error);
-        // User not authenticated, redirect to login with current URL
+        // User not authenticated, save invitation and redirect to login
         if (orgId && code) {
+          localStorage.setItem('pendingInvitation', JSON.stringify({
+            orgId,
+            code,
+            deptName
+          }));
           const currentUrl = window.location.href;
           base44.auth.redirectToLogin(currentUrl);
         }
       }
     };
     loadUser();
-  }, [orgId, code]);
+  }, [orgId, code, deptName]);
 
   const { data: settings } = useQuery({
     queryKey: ['userSettings'],
