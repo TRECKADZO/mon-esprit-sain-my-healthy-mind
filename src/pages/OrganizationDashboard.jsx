@@ -24,6 +24,8 @@ import OrganizationSettings from "@/components/organization/OrganizationSettings
 import DepartmentManager from "@/components/organization/DepartmentManager";
 import DepartmentAnalytics from "@/components/organization/DepartmentAnalytics";
 import EmployeeDepartmentManager from "@/components/organization/EmployeeDepartmentManager";
+import RoleManager from "@/components/organization/RoleManager";
+import { usePermissions } from "@/components/organization/PermissionGate";
 
 const translations = {
   fr: {
@@ -32,6 +34,7 @@ const translations = {
     employees: "Employés",
     departments: "Départements",
     analytics: "Analyses",
+    roles: "Rôles & Permissions",
     settings: "Paramètres",
     totalEmployees: "Employés inscrits",
     activeUsers: "Utilisateurs actifs",
@@ -53,6 +56,7 @@ const translations = {
     employees: "Employees",
     departments: "Departments",
     analytics: "Analytics",
+    roles: "Roles & Permissions",
     settings: "Settings",
     totalEmployees: "Registered employees",
     activeUsers: "Active users",
@@ -130,6 +134,9 @@ export default function OrganizationDashboard() {
   const userOrgs = user ? organizations.filter(org => org.admin_email === user.email) : [];
   const organization = userOrgs[0];
   const isAdmin = !!organization;
+
+  // Get user permissions
+  const { hasPermission, hasAnyPermission } = usePermissions(organization?.id, user?.email);
 
   // Filter members for this organization only
   const orgMembers = organization ? members.filter(m => m.organization_id === organization.id) : [];
@@ -297,24 +304,39 @@ export default function OrganizationDashboard() {
         </div>
 
         {/* Action Buttons */}
-        {isAdmin && (
+        {(isAdmin || hasPermission('invite_employees')) && (
           <div className="flex gap-3 mb-6 flex-wrap">
-            <EmployeeInvitation organization={organization} language={language} />
-            <Button variant="outline">
-              <Download className="w-4 h-4 mr-2" />
-              {t.downloadReport}
-            </Button>
+            {(isAdmin || hasPermission('invite_employees')) && (
+              <EmployeeInvitation organization={organization} language={language} />
+            )}
+            {(isAdmin || hasPermission('export_reports')) && (
+              <Button variant="outline">
+                <Download className="w-4 h-4 mr-2" />
+                {t.downloadReport}
+              </Button>
+            )}
           </div>
         )}
 
         {/* Tabs */}
         <Tabs defaultValue="overview" className="space-y-4">
-          <TabsList className="grid w-full grid-cols-5 md:grid-cols-5 overflow-x-auto">
+          <TabsList className="grid w-full grid-cols-6 md:grid-cols-6 overflow-x-auto">
             <TabsTrigger value="overview">{t.overview}</TabsTrigger>
-            <TabsTrigger value="employees">{t.employees}</TabsTrigger>
-            <TabsTrigger value="departments">{t.departments}</TabsTrigger>
-            <TabsTrigger value="analytics">{t.analytics}</TabsTrigger>
-            <TabsTrigger value="settings">{t.settings}</TabsTrigger>
+            {(isAdmin || hasPermission('view_employees')) && (
+              <TabsTrigger value="employees">{t.employees}</TabsTrigger>
+            )}
+            {(isAdmin || hasPermission('view_departments')) && (
+              <TabsTrigger value="departments">{t.departments}</TabsTrigger>
+            )}
+            {(isAdmin || hasPermission('view_analytics')) && (
+              <TabsTrigger value="analytics">{t.analytics}</TabsTrigger>
+            )}
+            {isAdmin && (
+              <TabsTrigger value="roles">{t.roles}</TabsTrigger>
+            )}
+            {(isAdmin || hasPermission('manage_settings')) && (
+              <TabsTrigger value="settings">{t.settings}</TabsTrigger>
+            )}
           </TabsList>
 
           <TabsContent value="overview" className="space-y-4">
@@ -375,6 +397,10 @@ export default function OrganizationDashboard() {
 
           <TabsContent value="analytics">
             <DepartmentAnalytics organization={organization} language={language} />
+          </TabsContent>
+
+          <TabsContent value="roles">
+            <RoleManager organization={organization} language={language} />
           </TabsContent>
 
           <TabsContent value="settings">
