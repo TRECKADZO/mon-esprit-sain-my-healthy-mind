@@ -40,6 +40,7 @@ import EmployeeSignup from './pages/EmployeeSignup';
 import TherapistMarketplace from './pages/TherapistMarketplace';
 import TherapistProfile from './pages/TherapistProfile';
 import OrganizationSignup from './pages/OrganizationSignup';
+import EmployeeOnboarding from './pages/EmployeeOnboarding';
 import __Layout from './Layout.jsx';
 
 
@@ -86,6 +87,7 @@ export const PAGES = {
     "TherapistMarketplace": TherapistMarketplace,
     "TherapistProfile": TherapistProfile,
     "OrganizationSignup": OrganizationSignup,
+    "EmployeeOnboarding": EmployeeOnboarding,
 }
 
 export const pagesConfig = {

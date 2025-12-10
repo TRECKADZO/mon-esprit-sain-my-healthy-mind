@@ -97,10 +97,10 @@ export default function EmployeeSignup() {
 
       return org;
     },
-    onSuccess: () => {
+    onSuccess: async () => {
       setSuccess(true);
       setTimeout(() => {
-        window.location.href = '/Dashboard';
+        window.location.href = '/EmployeeOnboarding';
       }, 2000);
     },
     onError: (error) => {

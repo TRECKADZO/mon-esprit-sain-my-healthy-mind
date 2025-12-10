@@ -27,6 +27,7 @@ import EmployeeDepartmentManager from "@/components/organization/EmployeeDepartm
 import RoleManager from "@/components/organization/RoleManager";
 import HRISIntegrationManager from "@/components/organization/HRISIntegrationManager";
 import { usePermissions } from "@/components/organization/PermissionGate";
+import { Link } from "react-router-dom";
 
 const translations = {
   fr: {

@@ -16,6 +16,7 @@ const translations = {
     search: "Rechercher...",
     department: "Département",
     allDepartments: "Tous les départements",
+    viewOnboarding: "Voir intégration",
     noDepartment: "Sans département",
     assign: "Assigner",
     assignDepartment: "Assigner un département",
@@ -28,6 +29,7 @@ const translations = {
     search: "Search...",
     department: "Department",
     allDepartments: "All departments",
+    viewOnboarding: "View Onboarding",
     noDepartment: "No department",
     assign: "Assign",
     assignDepartment: "Assign Department",
@@ -61,6 +63,16 @@ export default function EmployeeDepartmentManager({ organization, language = "fr
 
   // Filter members for this organization
   const members = organization ? allMembers.filter(m => m.organization_id === organization.id) : [];
+
+  const { data: onboardings } = useQuery({
+    queryKey: ['employeeOnboardings', organization?.id],
+    queryFn: async () => {
+      const all = await base44.entities.EmployeeOnboarding.list();
+      return all.filter(o => o.organization_id === organization?.id);
+    },
+    enabled: !!organization?.id,
+    initialData: [],
+  });
 
   const updateMemberMutation = useMutation({
     mutationFn: ({ id, data }) => base44.entities.OrganizationMember.update(id, data),
@@ -163,16 +175,23 @@ export default function EmployeeDepartmentManager({ organization, language = "fr
                     <span className="text-sm text-gray-600">
                       {member.assessments_completed || 0} {t.tests}
                     </span>
+                    {onboardings.find(o => o.user_email === member.user_email) && (
+                      <Badge variant="outline" className="text-xs">
+                        Onboarding: {onboardings.find(o => o.user_email === member.user_email)?.completion_percentage || 0}%
+                      </Badge>
+                    )}
                   </div>
                 </div>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => openAssignDialog(member)}
-                >
-                  <Edit2 className="w-4 h-4 mr-2" />
-                  {t.assign}
-                </Button>
+                <div className="flex gap-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => openAssignDialog(member)}
+                  >
+                    <Edit2 className="w-4 h-4 mr-2" />
+                    {t.assign}
+                  </Button>
+                </div>
               </div>
             ))}
           </div>
