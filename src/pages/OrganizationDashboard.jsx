@@ -95,8 +95,10 @@ export default function OrganizationDashboard() {
   const { data: organizations, isLoading: loadingOrg, refetch: refetchOrgs } = useQuery({
     queryKey: ['organizations', user?.email],
     queryFn: async () => {
+      console.log('Fetching organizations for user:', user?.email);
       const orgs = await base44.entities.Organization.list();
       console.log('Organizations fetched:', orgs);
+      console.log('User profile_type:', user?.profile_type);
       return orgs;
     },
     enabled: !!user?.email,
