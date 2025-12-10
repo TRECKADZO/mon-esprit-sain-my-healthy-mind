@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Users, Search, Edit2 } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import MemberRoleAssignment from "./MemberRoleAssignment";
 
 const translations = {
   fr: {
@@ -141,7 +142,7 @@ export default function EmployeeDepartmentManager({ organization, language = "fr
                   <p className="font-medium text-gray-900">
                     {member.user_name || member.user_email}
                   </p>
-                  <div className="flex items-center gap-2 mt-1">
+                  <div className="flex items-center gap-2 mt-1 flex-wrap">
                     {member.department ? (
                       <Badge 
                         variant="secondary"
@@ -155,6 +156,7 @@ export default function EmployeeDepartmentManager({ organization, language = "fr
                     ) : (
                       <Badge variant="outline">{t.noDepartment}</Badge>
                     )}
+                    <MemberRoleAssignment member={member} organization={organization} language={language} />
                     <Badge variant={member.status === 'active' ? 'default' : 'secondary'}>
                       {member.status}
                     </Badge>
