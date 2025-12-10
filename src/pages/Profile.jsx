@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
+import FHIRExport from "@/components/interop/FHIRExport";
 import { 
   User, 
   Save, 
@@ -406,9 +407,15 @@ export default function Profile() {
                 <div className="flex-1">
                   <p className="font-medium text-gray-900">{t.exportData}</p>
                   <p className="text-sm text-gray-600 mt-1">{t.exportDataDesc}</p>
-                  <p className="text-sm text-blue-600 mt-2">
-                    {t.deleteViaEmailDesc} <a href="mailto:infos@e-medicare.co?subject=Export%20de%20mes%20donn%C3%A9es" className="font-semibold underline">infos@e-medicare.co</a>
-                  </p>
+                  <div className="flex gap-2 mt-3 flex-wrap">
+                    <FHIRExport language={language} />
+                    <Button variant="outline" size="sm" asChild>
+                      <a href="mailto:infos@e-medicare.co?subject=Export%20de%20mes%20donn%C3%A9es">
+                        <Mail className="w-4 h-4 mr-2" />
+                        {language === 'fr' ? 'Demander par email' : 'Request by email'}
+                      </a>
+                    </Button>
+                  </div>
                 </div>
               </div>
             </div>

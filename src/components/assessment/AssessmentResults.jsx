@@ -6,6 +6,7 @@ import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import { CheckCircle, AlertTriangle, AlertCircle, BookOpen, Phone } from "lucide-react";
 import { motion } from "framer-motion";
+import ICD10Coding from "@/components/interop/ICD10Coding";
 
 const translations = {
   fr: {
@@ -137,9 +138,16 @@ export default function AssessmentResults({ result, language }) {
             </div>
             <div className="text-right">
               <p className="text-sm text-gray-600 mb-2">{t.severity}</p>
-              <Badge className={`${interpretation.color} text-lg px-4 py-2`}>
-                {interpretation.title}
-              </Badge>
+              <div className="flex flex-col items-end gap-2">
+                <Badge className={`${interpretation.color} text-lg px-4 py-2`}>
+                  {interpretation.title}
+                </Badge>
+                <ICD10Coding 
+                  assessmentType={result.assessment_type}
+                  severity={result.severity_level}
+                  language={language}
+                />
+              </div>
             </div>
           </div>
 
