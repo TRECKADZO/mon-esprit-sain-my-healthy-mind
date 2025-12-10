@@ -93,12 +93,13 @@ export default function OrganizationDashboard() {
   });
 
   const { data: organizations, isLoading: loadingOrg, refetch: refetchOrgs } = useQuery({
-    queryKey: ['organizations'],
+    queryKey: ['organizations', user?.email],
     queryFn: async () => {
       const orgs = await base44.entities.Organization.list();
       console.log('Organizations fetched:', orgs);
       return orgs;
     },
+    enabled: !!user?.email,
     initialData: [],
   });
 
@@ -119,14 +120,12 @@ export default function OrganizationDashboard() {
       try {
         const currentUser = await base44.auth.me();
         setUser(currentUser);
-        // Refetch organizations after user is loaded
-        refetchOrgs();
       } catch (error) {
         console.error("Error loading user:", error);
       }
     };
     loadUser();
-  }, [refetchOrgs]);
+  }, []);
 
   useEffect(() => {
     if (settings?.[0]?.language) {
@@ -135,9 +134,20 @@ export default function OrganizationDashboard() {
   }, [settings]);
 
   // Filter organizations where current user is admin
-  const userOrgs = user ? organizations.filter(org => org.admin_email === user.email) : [];
+  const userOrgs = user && organizations.length > 0 
+    ? organizations.filter(org => org.admin_email === user.email) 
+    : [];
   const organization = userOrgs[0];
   const isAdmin = !!organization;
+
+  // Debug logging
+  useEffect(() => {
+    if (user && organizations.length > 0) {
+      console.log('User email:', user.email);
+      console.log('Organizations:', organizations);
+      console.log('Filtered organizations:', userOrgs);
+    }
+  }, [user, organizations]);
 
   // Get user permissions
   const { hasPermission, hasAnyPermission } = usePermissions(organization?.id, user?.email);
@@ -194,7 +204,7 @@ export default function OrganizationDashboard() {
     };
   });
 
-  if (loadingOrg) {
+  if (loadingOrg || !user) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-blue-50 to-purple-50 flex items-center justify-center">
         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
