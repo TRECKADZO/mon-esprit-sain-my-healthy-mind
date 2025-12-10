@@ -21,7 +21,8 @@ import {
   Bell,
   Zap,
   BookOpen,
-  Calendar
+  Calendar,
+  Briefcase
 } from "lucide-react";
 
 const translations = {
@@ -53,6 +54,11 @@ const translations = {
         title: "Professionnel",
         description: "Je suis un professionnel de la santé mentale",
         features: ["Gestion patients", "Consultations", "Calendrier", "Rapports"]
+      },
+      organization: {
+        title: "Entreprise",
+        description: "Je souhaite offrir ce service à mes employés",
+        features: ["Bien-être employés", "Analyses agrégées", "Dashboard RH", "RGPD"]
       }
     },
     country: {
@@ -132,6 +138,11 @@ const translations = {
         title: "Professional",
         description: "I'm a mental health professional",
         features: ["Patient management", "Consultations", "Calendar", "Reports"]
+      },
+      organization: {
+        title: "Organization",
+        description: "I want to offer this service to my employees",
+        features: ["Employee wellness", "Aggregated analytics", "HR Dashboard", "GDPR"]
       }
     },
     country: {
@@ -283,6 +294,12 @@ export default function OnboardingWizard({ open, language = "fr", user }) {
   });
 
   const handleNext = () => {
+    // If organization is selected, redirect to organization signup
+    if (currentStepName === 'profile' && profileType === 'organization') {
+      window.location.href = '/OrganizationSignup';
+      return;
+    }
+    
     if (currentStep < totalSteps - 1) {
       setCurrentStep(currentStep + 1);
     }
@@ -344,7 +361,8 @@ export default function OnboardingWizard({ open, language = "fr", user }) {
             <div className="space-y-3">
               {[
                 { type: 'patient', icon: Users, gradient: 'from-blue-500 to-cyan-500', data: t.profile.patient },
-                { type: 'specialist', icon: Stethoscope, gradient: 'from-purple-500 to-pink-500', data: t.profile.specialist }
+                { type: 'specialist', icon: Stethoscope, gradient: 'from-purple-500 to-pink-500', data: t.profile.specialist },
+                { type: 'organization', icon: Briefcase, gradient: 'from-green-500 to-emerald-500', data: t.profile.organization }
               ].map((profile) => (
                 <motion.div
                   key={profile.type}
