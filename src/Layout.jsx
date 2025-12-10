@@ -123,6 +123,12 @@ function LayoutContent({ children, currentPageName }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const t = translations[language];
 
+  const { data: organizations } = useQuery({
+    queryKey: ['organizations'],
+    queryFn: () => base44.entities.Organization.list(),
+    initialData: [],
+  });
+
   useEffect(() => {
     const loadUser = async () => {
       try {
@@ -196,6 +202,8 @@ function LayoutContent({ children, currentPageName }) {
   const isSpecialist = user?.profile_type === 'specialist';
   const isAdmin = user?.role === 'admin';
 
+  const isOrgAdmin = organizations && organizations.length > 0 && organizations[0].admin_email === user?.email;
+
   const navigationItems = [
     {
       title: t.home,
@@ -225,6 +233,14 @@ function LayoutContent({ children, currentPageName }) {
       icon: User,
       show: isPatient,
       showInMobile: true
+    },
+    {
+      title: language === 'fr' ? 'Mon Entreprise' : 'My Organization',
+      url: createPageUrl("OrganizationDashboard"),
+      icon: Briefcase,
+      show: isOrgAdmin,
+      showInMobile: true,
+      badge: "B2B"
     },
     {
       title: t.specialistDash,

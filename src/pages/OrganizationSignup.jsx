@@ -1,0 +1,358 @@
+import React, { useState, useEffect } from "react";
+import { base44 } from "@/api/base44Client";
+import { useMutation } from "@tanstack/react-query";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Building2, CheckCircle, Loader2, Users, Shield, BarChart3 } from "lucide-react";
+import { motion } from "framer-motion";
+
+const translations = {
+  fr: {
+    title: "Créez votre compte entreprise",
+    subtitle: "Offrez un programme de bien-être mental à vos employés",
+    benefits: {
+      title: "Pourquoi Mon Esprit Sain pour votre entreprise ?",
+      items: [
+        "Réduisez l'absentéisme et le turnover",
+        "Améliorez la productivité et l'engagement",
+        "Données agrégées 100% anonymes (RGPD)",
+        "Support dédié et tableaux de bord analytics"
+      ]
+    },
+    form: {
+      companyName: "Nom de l'entreprise",
+      companyEmail: "Email entreprise",
+      adminName: "Votre nom",
+      adminEmail: "Votre email",
+      industry: "Secteur d'activité",
+      country: "Pays",
+      employeeCount: "Nombre d'employés",
+      phone: "Téléphone (optionnel)"
+    },
+    industries: {
+      technology: "Technologie",
+      healthcare: "Santé",
+      finance: "Finance",
+      education: "Éducation",
+      manufacturing: "Industrie",
+      retail: "Commerce",
+      services: "Services",
+      other: "Autre"
+    },
+    trial: "30 jours d'essai gratuit",
+    create: "Créer mon compte",
+    creating: "Création en cours...",
+    success: "Compte créé avec succès !",
+    redirect: "Redirection...",
+    alreadyHaveAccount: "Vous avez déjà un compte ?",
+    login: "Se connecter"
+  },
+  en: {
+    title: "Create Your Organization Account",
+    subtitle: "Provide mental wellness program for your employees",
+    benefits: {
+      title: "Why Mon Esprit Sain for your company?",
+      items: [
+        "Reduce absenteeism and turnover",
+        "Improve productivity and engagement",
+        "100% anonymous aggregated data (GDPR)",
+        "Dedicated support and analytics dashboards"
+      ]
+    },
+    form: {
+      companyName: "Company name",
+      companyEmail: "Company email",
+      adminName: "Your name",
+      adminEmail: "Your email",
+      industry: "Industry",
+      country: "Country",
+      employeeCount: "Number of employees",
+      phone: "Phone (optional)"
+    },
+    industries: {
+      technology: "Technology",
+      healthcare: "Healthcare",
+      finance: "Finance",
+      education: "Education",
+      manufacturing: "Manufacturing",
+      retail: "Retail",
+      services: "Services",
+      other: "Other"
+    },
+    trial: "30 days free trial",
+    create: "Create Account",
+    creating: "Creating...",
+    success: "Account created successfully!",
+    redirect: "Redirecting...",
+    alreadyHaveAccount: "Already have an account?",
+    login: "Sign in"
+  }
+};
+
+const countries = [
+  { code: "CI", name: "Côte d'Ivoire" },
+  { code: "SN", name: "Sénégal" },
+  { code: "CM", name: "Cameroun" },
+  { code: "BJ", name: "Bénin" },
+  { code: "FR", name: "France" },
+  { code: "CA", name: "Canada" }
+];
+
+export default function OrganizationSignup() {
+  const [language, setLanguage] = useState("fr");
+  const [success, setSuccess] = useState(false);
+  const [formData, setFormData] = useState({
+    company_name: "",
+    company_email: "",
+    admin_name: "",
+    admin_email: "",
+    industry: "technology",
+    country: "CI",
+    employee_count: 50
+  });
+
+  const t = translations[language];
+
+  useEffect(() => {
+    const loadLanguage = async () => {
+      try {
+        const settings = await base44.entities.UserSettings.list();
+        if (settings?.[0]?.language) {
+          setLanguage(settings[0].language);
+        }
+      } catch (error) {
+        console.error("Error loading language:", error);
+      }
+    };
+    loadLanguage();
+  }, []);
+
+  const createMutation = useMutation({
+    mutationFn: async (data) => {
+      // Check if user is logged in, if not, redirect to signup
+      try {
+        await base44.auth.me();
+      } catch (error) {
+        // Save data in localStorage and redirect to signup
+        localStorage.setItem('pendingOrgSignup', JSON.stringify(data));
+        window.location.href = '/?signup=true&type=organization';
+        return;
+      }
+
+      // Create organization
+      const invitationCode = Math.random().toString(36).substring(2, 10).toUpperCase();
+      const trialEnds = new Date();
+      trialEnds.setDate(trialEnds.getDate() + 30);
+
+      return await base44.entities.Organization.create({
+        ...data,
+        invitation_code: invitationCode,
+        status: 'trial',
+        trial_ends_at: trialEnds.toISOString(),
+        max_seats: 50,
+        price_per_seat: 5
+      });
+    },
+    onSuccess: () => {
+      setSuccess(true);
+      setTimeout(() => {
+        window.location.href = '/OrganizationDashboard';
+      }, 2000);
+    }
+  });
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    createMutation.mutate(formData);
+  };
+
+  if (success) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 flex items-center justify-center p-4">
+        <motion.div
+          initial={{ scale: 0.8, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+        >
+          <Card className="max-w-md w-full text-center">
+            <CardContent className="pt-12 pb-12">
+              <CheckCircle className="w-20 h-20 text-green-600 mx-auto mb-4" />
+              <h2 className="text-3xl font-bold text-gray-900 mb-2">{t.success}</h2>
+              <p className="text-gray-600">{t.redirect}</p>
+            </CardContent>
+          </Card>
+        </motion.div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 p-4 pb-24">
+      <div className="max-w-6xl mx-auto">
+        <div className="text-center mb-8">
+          <div className="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-blue-500 to-purple-500 rounded-2xl mb-4">
+            <Building2 className="w-10 h-10 text-white" />
+          </div>
+          <h1 className="text-4xl font-bold text-gray-900 mb-2">{t.title}</h1>
+          <p className="text-xl text-gray-600 mb-4">{t.subtitle}</p>
+          <div className="inline-flex items-center gap-2 px-4 py-2 bg-green-100 text-green-800 rounded-full">
+            <CheckCircle className="w-5 h-5" />
+            <span className="font-bold">{t.trial}</span>
+          </div>
+        </div>
+
+        <div className="grid md:grid-cols-3 gap-6 mb-8">
+          {/* Benefits */}
+          <Card className="md:col-span-1 border-none shadow-xl">
+            <CardHeader>
+              <CardTitle className="text-lg">{t.benefits.title}</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <ul className="space-y-3">
+                {t.benefits.items.map((item, index) => (
+                  <li key={index} className="flex items-start gap-2">
+                    <CheckCircle className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" />
+                    <span className="text-sm text-gray-700">{item}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <div className="grid grid-cols-3 gap-3 mt-6 pt-6 border-t">
+                <div className="text-center">
+                  <Users className="w-6 h-6 text-blue-600 mx-auto mb-1" />
+                  <p className="text-xs text-gray-600">50+ employés</p>
+                </div>
+                <div className="text-center">
+                  <Shield className="w-6 h-6 text-purple-600 mx-auto mb-1" />
+                  <p className="text-xs text-gray-600">100% RGPD</p>
+                </div>
+                <div className="text-center">
+                  <BarChart3 className="w-6 h-6 text-green-600 mx-auto mb-1" />
+                  <p className="text-xs text-gray-600">Analytics</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Form */}
+          <Card className="md:col-span-2 border-none shadow-xl">
+            <CardContent className="p-6">
+              <form onSubmit={handleSubmit} className="space-y-4">
+                <div className="grid md:grid-cols-2 gap-4">
+                  <div>
+                    <Label>{t.form.companyName} *</Label>
+                    <Input
+                      value={formData.company_name}
+                      onChange={(e) => setFormData({ ...formData, company_name: e.target.value })}
+                      required
+                    />
+                  </div>
+
+                  <div>
+                    <Label>{t.form.companyEmail} *</Label>
+                    <Input
+                      type="email"
+                      value={formData.company_email}
+                      onChange={(e) => setFormData({ ...formData, company_email: e.target.value })}
+                      required
+                    />
+                  </div>
+
+                  <div>
+                    <Label>{t.form.adminName} *</Label>
+                    <Input
+                      value={formData.admin_name}
+                      onChange={(e) => setFormData({ ...formData, admin_name: e.target.value })}
+                      required
+                    />
+                  </div>
+
+                  <div>
+                    <Label>{t.form.adminEmail} *</Label>
+                    <Input
+                      type="email"
+                      value={formData.admin_email}
+                      onChange={(e) => setFormData({ ...formData, admin_email: e.target.value })}
+                      required
+                    />
+                  </div>
+
+                  <div>
+                    <Label>{t.form.industry} *</Label>
+                    <Select
+                      value={formData.industry}
+                      onValueChange={(value) => setFormData({ ...formData, industry: value })}
+                    >
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {Object.entries(t.industries).map(([key, value]) => (
+                          <SelectItem key={key} value={key}>{value}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div>
+                    <Label>{t.form.country} *</Label>
+                    <Select
+                      value={formData.country}
+                      onValueChange={(value) => setFormData({ ...formData, country: value })}
+                    >
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {countries.map(country => (
+                          <SelectItem key={country.code} value={country.code}>
+                            {country.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div>
+                    <Label>{t.form.employeeCount} *</Label>
+                    <Input
+                      type="number"
+                      value={formData.employee_count}
+                      onChange={(e) => setFormData({ ...formData, employee_count: parseInt(e.target.value) })}
+                      required
+                      min="1"
+                    />
+                  </div>
+                </div>
+
+                <Button
+                  type="submit"
+                  disabled={createMutation.isPending}
+                  className="w-full h-12 bg-gradient-to-r from-blue-500 to-purple-500 text-lg"
+                >
+                  {createMutation.isPending ? (
+                    <>
+                      <Loader2 className="w-5 h-5 mr-2 animate-spin" />
+                      {t.creating}
+                    </>
+                  ) : (
+                    t.create
+                  )}
+                </Button>
+              </form>
+
+              <div className="text-center mt-4">
+                <p className="text-sm text-gray-600">
+                  {t.alreadyHaveAccount}{" "}
+                  <a href="/" className="text-blue-600 hover:underline">{t.login}</a>
+                </p>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    </div>
+  );
+}
