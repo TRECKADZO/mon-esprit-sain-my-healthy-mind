@@ -107,27 +107,30 @@ export default function OrganizationSignup() {
   const [formData, setFormData] = useState({
     company_name: "",
     company_email: "",
-    admin_name: "",
-    admin_email: "",
     industry: "technology",
     country: "CI",
     employee_count: 50
   });
+  const [userEmail, setUserEmail] = useState("");
 
   const t = translations[language];
 
   useEffect(() => {
-    const loadLanguage = async () => {
+    const loadUserAndLanguage = async () => {
       try {
+        const currentUser = await base44.auth.me();
+        setUserEmail(currentUser.email);
+        setFormData(prev => ({ ...prev, company_email: currentUser.email }));
+        
         const settings = await base44.entities.UserSettings.list();
         if (settings?.[0]?.language) {
           setLanguage(settings[0].language);
         }
       } catch (error) {
-        console.error("Error loading language:", error);
+        console.error("Error loading user:", error);
       }
     };
-    loadLanguage();
+    loadUserAndLanguage();
   }, []);
 
   const createMutation = useMutation({
@@ -148,12 +151,9 @@ export default function OrganizationSignup() {
       const trialEnds = new Date();
       trialEnds.setDate(trialEnds.getDate() + 30);
 
-      // Use current user's email as admin_email
       const orgData = {
         company_name: data.company_name,
         company_email: data.company_email,
-        admin_name: data.admin_name,
-        admin_email: currentUser.email,
         industry: data.industry,
         country: data.country,
         employee_count: data.employee_count,
@@ -166,10 +166,8 @@ export default function OrganizationSignup() {
 
       const org = await base44.entities.Organization.create(orgData);
 
-      // Update user profile type and name
       await base44.auth.updateMe({
         profile_type: 'organization',
-        full_name: data.admin_name,
         onboarding_completed: true
       });
 
@@ -276,25 +274,8 @@ export default function OrganizationSignup() {
                       value={formData.company_email}
                       onChange={(e) => setFormData({ ...formData, company_email: e.target.value })}
                       required
-                    />
-                  </div>
-
-                  <div>
-                    <Label>{t.form.adminName} *</Label>
-                    <Input
-                      value={formData.admin_name}
-                      onChange={(e) => setFormData({ ...formData, admin_name: e.target.value })}
-                      required
-                    />
-                  </div>
-
-                  <div>
-                    <Label>{t.form.adminEmail} *</Label>
-                    <Input
-                      type="email"
-                      value={formData.admin_email}
-                      onChange={(e) => setFormData({ ...formData, admin_email: e.target.value })}
-                      required
+                      disabled
+                      className="bg-gray-100"
                     />
                   </div>
 
