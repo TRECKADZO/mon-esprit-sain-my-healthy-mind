@@ -11,42 +11,27 @@ import OnboardingInitializer from "./OnboardingInitializer";
 
 const translations = {
   fr: {
-    title: "Inviter des employés",
-    email: "Email de l'employé",
-    department: "Département",
-    jobTitle: "Poste",
-    invite: "Envoyer l'invitation",
-    inviteCode: "Code d'invitation",
-    shareCode: "Partagez ce code avec vos employés",
-    copyCode: "Copier le code",
+    title: "Liens d'invitation",
+    byDepartment: "Par département",
+    general: "Lien général",
+    copyLink: "Copier le lien",
     copied: "Copié !",
-    linkToShare: "Lien d'inscription"
+    shareInstructions: "Copiez et partagez ces liens avec vos employés"
   },
   en: {
-    title: "Invite employees",
-    email: "Employee email",
-    department: "Department",
-    jobTitle: "Job title",
-    invite: "Send invitation",
-    inviteCode: "Invitation code",
-    shareCode: "Share this code with your employees",
-    copyCode: "Copy code",
+    title: "Invitation links",
+    byDepartment: "By department",
+    general: "General link",
+    copyLink: "Copy link",
     copied: "Copied!",
-    linkToShare: "Registration link"
+    shareInstructions: "Copy and share these links with your employees"
   }
 };
 
 export default function EmployeeInvitation({ organization, language = "fr" }) {
-  const [formData, setFormData] = useState({
-    email: "",
-    department: "",
-    jobTitle: ""
-  });
-  const [copied, setCopied] = useState(false);
+  const [copiedId, setCopiedId] = useState(null);
   const [showDialog, setShowDialog] = useState(false);
-  const queryClient = useQueryClient();
   const t = translations[language];
-  const { createOnboarding } = OnboardingInitializer();
 
   const { data: departments } = useQuery({
     queryKey: ['departments', organization?.id],
@@ -55,53 +40,22 @@ export default function EmployeeInvitation({ organization, language = "fr" }) {
     initialData: [],
   });
 
-  const inviteMutation = useMutation({
-    mutationFn: async (data) => {
-      // Generate unique invitation code
-      const invitationCode = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
-      
-      // Set expiration date (30 days)
-      const expiresAt = new Date();
-      expiresAt.setDate(expiresAt.getDate() + 30);
+  const handleCopy = (link, id) => {
+    navigator.clipboard.writeText(link);
+    setCopiedId(id);
+    setTimeout(() => setCopiedId(null), 2000);
+  };
 
-      // Create invitation
-      const invitation = await base44.entities.EmployeeInvitation.create({
-        organization_id: organization.id,
-        organization_name: organization.company_name,
-        employee_email: data.email,
-        department: data.department,
-        job_title: data.jobTitle,
-        invitation_code: invitationCode,
-        status: 'pending',
-        expires_at: expiresAt.toISOString()
-      });
-
-      // Send invitation email with link
-      const invitationLink = `${window.location.origin}/#/AcceptEmployeeInvitation?code=${invitationCode}`;
-      
-      await base44.integrations.Core.SendEmail({
-        to: data.email,
-        subject: language === 'fr' 
-          ? `Invitation à rejoindre ${organization.company_name} - Mon Esprit Sain`
-          : `Invitation to join ${organization.company_name} - Mon Esprit Sain`,
-        body: language === 'fr'
-          ? `Bonjour,\n\nVous êtes invité(e) à rejoindre ${organization.company_name} sur Mon Esprit Sain${data.jobTitle ? ` en tant que ${data.jobTitle}` : ''}.\n\n${data.department ? `Département: ${data.department}\n\n` : ''}Pour accepter cette invitation, cliquez sur le lien ci-dessous:\n${invitationLink}\n\nCette invitation expire le ${expiresAt.toLocaleDateString('fr-FR')}.\n\nCordialement,\nL'équipe Mon Esprit Sain`
-          : `Hello,\n\nYou are invited to join ${organization.company_name} on Mon Esprit Sain${data.jobTitle ? ` as ${data.jobTitle}` : ''}.\n\n${data.department ? `Department: ${data.department}\n\n` : ''}To accept this invitation, click the link below:\n${invitationLink}\n\nThis invitation expires on ${expiresAt.toLocaleDateString('en-US')}.\n\nBest regards,\nThe Mon Esprit Sain Team`
-      });
-
-      return invitation;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['employeeInvitations'] });
-      setShowDialog(false);
-      setFormData({ email: "", department: "", jobTitle: "" });
+  const getInvitationLink = (departmentName = null) => {
+    const baseUrl = `${window.location.origin}/#/JoinOrganization`;
+    const params = new URLSearchParams({
+      org: organization.id,
+      code: organization.invitation_code
+    });
+    if (departmentName) {
+      params.append('dept', departmentName);
     }
-  });
-
-  const handleCopy = () => {
-    navigator.clipboard.writeText(organization.invitation_code);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    return `${baseUrl}?${params.toString()}`;
   };
 
   return (
@@ -112,75 +66,59 @@ export default function EmployeeInvitation({ organization, language = "fr" }) {
           {t.title}
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-w-md">
+      <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{t.title}</DialogTitle>
+          <p className="text-sm text-gray-600 mt-2">{t.shareInstructions}</p>
         </DialogHeader>
 
         <div className="space-y-4">
+          {/* General link */}
           <div className="p-4 bg-blue-50 rounded-xl">
-            <p className="text-sm font-medium text-gray-900 mb-2">{t.inviteCode}</p>
+            <p className="text-sm font-semibold text-gray-900 mb-3">{t.general}</p>
             <div className="flex items-center gap-2">
-              <code className="flex-1 px-3 py-2 bg-white rounded-lg font-mono text-lg">
-                {organization.invitation_code}
-              </code>
+              <input 
+                readOnly
+                value={getInvitationLink()}
+                className="flex-1 px-3 py-2 bg-white rounded-lg text-sm border"
+              />
               <Button
                 size="sm"
                 variant="outline"
-                onClick={handleCopy}
+                onClick={() => handleCopy(getInvitationLink(), 'general')}
               >
-                {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+                {copiedId === 'general' ? <Check className="w-4 h-4 text-green-600" /> : <Copy className="w-4 h-4" />}
               </Button>
             </div>
-            <p className="text-xs text-gray-600 mt-2">{t.shareCode}</p>
           </div>
 
-          <form onSubmit={(e) => { e.preventDefault(); inviteMutation.mutate(formData); }} className="space-y-3">
+          {/* Links by department */}
+          {departments.length > 0 && (
             <div>
-              <Label>{t.email}</Label>
-              <Input
-                type="email"
-                value={formData.email}
-                onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                required
-              />
+              <p className="text-sm font-semibold text-gray-900 mb-3">{t.byDepartment}</p>
+              <div className="space-y-3">
+                {departments.map(dept => (
+                  <div key={dept.id} className="p-3 bg-gray-50 rounded-lg">
+                    <p className="text-sm font-medium text-gray-700 mb-2">{dept.name}</p>
+                    <div className="flex items-center gap-2">
+                      <input 
+                        readOnly
+                        value={getInvitationLink(dept.name)}
+                        className="flex-1 px-2 py-1.5 bg-white rounded text-xs border"
+                      />
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => handleCopy(getInvitationLink(dept.name), dept.id)}
+                      >
+                        {copiedId === dept.id ? <Check className="w-4 h-4 text-green-600" /> : <Copy className="w-4 h-4" />}
+                      </Button>
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
-
-            <div>
-              <Label>{t.department}</Label>
-              <Select
-                value={formData.department}
-                onValueChange={(value) => setFormData({ ...formData, department: value })}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder={language === 'fr' ? 'Sélectionner un département' : 'Select a department'} />
-                </SelectTrigger>
-                <SelectContent>
-                  {departments.map(dept => (
-                    <SelectItem key={dept.id} value={dept.name}>
-                      {dept.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div>
-              <Label>{t.jobTitle}</Label>
-              <Input
-                value={formData.jobTitle}
-                onChange={(e) => setFormData({ ...formData, jobTitle: e.target.value })}
-              />
-            </div>
-
-            <Button
-              type="submit"
-              disabled={inviteMutation.isPending}
-              className="w-full"
-            >
-              {t.invite}
-            </Button>
-          </form>
+          )}
         </div>
       </DialogContent>
     </Dialog>
