@@ -21,12 +21,16 @@ import { BarChart, Bar, LineChart, Line, PieChart, Pie, Cell, XAxis, YAxis, Cart
 import OrganizationOnboarding from "@/components/organization/OrganizationOnboarding";
 import EmployeeInvitation from "@/components/organization/EmployeeInvitation";
 import OrganizationSettings from "@/components/organization/OrganizationSettings";
+import DepartmentManager from "@/components/organization/DepartmentManager";
+import DepartmentAnalytics from "@/components/organization/DepartmentAnalytics";
+import EmployeeDepartmentManager from "@/components/organization/EmployeeDepartmentManager";
 
 const translations = {
   fr: {
     title: "Dashboard Entreprise",
     overview: "Vue d'ensemble",
     employees: "Employés",
+    departments: "Départements",
     analytics: "Analyses",
     settings: "Paramètres",
     totalEmployees: "Employés inscrits",
@@ -47,6 +51,7 @@ const translations = {
     title: "Organization Dashboard",
     overview: "Overview",
     employees: "Employees",
+    departments: "Departments",
     analytics: "Analytics",
     settings: "Settings",
     totalEmployees: "Registered employees",
@@ -301,9 +306,10 @@ export default function OrganizationDashboard() {
 
         {/* Tabs */}
         <Tabs defaultValue="overview" className="space-y-4">
-          <TabsList className="grid w-full grid-cols-4 md:grid-cols-4">
+          <TabsList className="grid w-full grid-cols-5 md:grid-cols-5 overflow-x-auto">
             <TabsTrigger value="overview">{t.overview}</TabsTrigger>
             <TabsTrigger value="employees">{t.employees}</TabsTrigger>
+            <TabsTrigger value="departments">{t.departments}</TabsTrigger>
             <TabsTrigger value="analytics">{t.analytics}</TabsTrigger>
             <TabsTrigger value="settings">{t.settings}</TabsTrigger>
           </TabsList>
@@ -357,42 +363,15 @@ export default function OrganizationDashboard() {
           </TabsContent>
 
           <TabsContent value="employees">
-            <Card className="border-none shadow-lg">
-              <CardHeader>
-                <CardTitle>{t.employees}</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-3">
-                  {members.map((member) => (
-                    <div key={member.id} className="flex items-center justify-between p-4 bg-gray-50 rounded-xl">
-                      <div>
-                        <p className="font-medium text-gray-900">{member.user_name || member.user_email}</p>
-                        <p className="text-sm text-gray-600">{member.department || '-'}</p>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <Badge variant={member.status === 'active' ? 'default' : 'secondary'}>
-                          {member.status}
-                        </Badge>
-                        <span className="text-sm text-gray-600">
-                          {member.assessments_completed || 0} tests
-                        </span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
+            <EmployeeDepartmentManager organization={organization} language={language} />
+          </TabsContent>
+
+          <TabsContent value="departments" className="space-y-4">
+            <DepartmentManager organization={organization} language={language} />
           </TabsContent>
 
           <TabsContent value="analytics">
-            <Card className="border-none shadow-lg">
-              <CardHeader>
-                <CardTitle>{t.analytics}</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-gray-600">Analytics détaillés à venir...</p>
-              </CardContent>
-            </Card>
+            <DepartmentAnalytics organization={organization} language={language} />
           </TabsContent>
 
           <TabsContent value="settings">
