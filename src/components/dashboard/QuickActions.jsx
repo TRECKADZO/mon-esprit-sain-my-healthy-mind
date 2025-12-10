@@ -3,7 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
-import { Heart, ClipboardCheck, BookOpen, Phone } from "lucide-react";
+import { Heart, ClipboardCheck, BookOpen, Phone, Users } from "lucide-react";
 
 const translations = {
   fr: {
@@ -11,14 +11,16 @@ const translations = {
     trackMood: "Noter mon humeur",
     takeTest: "Faire un test",
     findResources: "Ressources",
-    emergency: "Aide urgente"
+    emergency: "Aide urgente",
+    findTherapist: "Trouver un thérapeute"
   },
   en: {
     title: "Quick Actions",
     trackMood: "Track mood",
     takeTest: "Take test",
     findResources: "Resources",
-    emergency: "Emergency help"
+    emergency: "Emergency help",
+    findTherapist: "Find Therapist"
   }
 };
 
@@ -37,6 +39,13 @@ export default function QuickActions({ language }) {
       icon: ClipboardCheck,
       url: createPageUrl("Assessments"),
       gradient: "from-blue-500 to-cyan-500"
+    },
+    {
+      label: t.findTherapist,
+      icon: Users,
+      url: createPageUrl("TherapistMarketplace"),
+      gradient: "from-indigo-500 to-purple-500",
+      highlight: true
     },
     {
       label: t.findResources,
@@ -61,7 +70,7 @@ export default function QuickActions({ language }) {
         {actions.map((action) => (
           <Link key={action.label} to={action.url}>
             <Button 
-              className={`w-full bg-gradient-to-r ${action.gradient} hover:opacity-90 transition-opacity shadow-lg text-white border-none`}
+              className={`w-full bg-gradient-to-r ${action.gradient} hover:opacity-90 transition-opacity shadow-lg text-white border-none ${action.highlight ? 'ring-2 ring-purple-400 ring-offset-2' : ''}`}
               size="lg"
             >
               <action.icon className="w-5 h-5 mr-2" />
