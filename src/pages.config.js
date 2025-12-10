@@ -37,6 +37,8 @@ import AssessmentsLite from './pages/AssessmentsLite';
 import LiteSettings from './pages/LiteSettings';
 import OrganizationDashboard from './pages/OrganizationDashboard';
 import EmployeeSignup from './pages/EmployeeSignup';
+import TherapistMarketplace from './pages/TherapistMarketplace';
+import TherapistProfile from './pages/TherapistProfile';
 import __Layout from './Layout.jsx';
 
 
@@ -80,6 +82,8 @@ export const PAGES = {
     "LiteSettings": LiteSettings,
     "OrganizationDashboard": OrganizationDashboard,
     "EmployeeSignup": EmployeeSignup,
+    "TherapistMarketplace": TherapistMarketplace,
+    "TherapistProfile": TherapistProfile,
 }
 
 export const pagesConfig = {
