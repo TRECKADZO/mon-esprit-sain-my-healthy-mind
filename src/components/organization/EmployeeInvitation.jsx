@@ -41,12 +41,13 @@ export default function EmployeeInvitation({ organization, language = "fr" }) {
     jobTitle: ""
   });
   const [copied, setCopied] = useState(false);
+  const [showDialog, setShowDialog] = useState(false);
   const queryClient = useQueryClient();
   const t = translations[language];
 
   const inviteMutation = useMutation({
     mutationFn: async (data) => {
-      await base44.entities.OrganizationMember.create({
+      const member = await base44.entities.OrganizationMember.create({
         organization_id: organization.id,
         user_email: data.email,
         department: data.department,
@@ -58,12 +59,19 @@ export default function EmployeeInvitation({ organization, language = "fr" }) {
       // Send invitation email
       await base44.integrations.Core.SendEmail({
         to: data.email,
-        subject: `Invitation à rejoindre ${organization.company_name} sur Mon Esprit Sain`,
-        body: `Bonjour,\n\n${organization.company_name} vous invite à rejoindre leur programme de bien-être mental sur Mon Esprit Sain.\n\nInscrivez-vous avec le code: ${organization.invitation_code}\n\nLien d'inscription: ${window.location.origin}/employee-signup?code=${organization.invitation_code}\n\nCordialement`
+        subject: language === 'fr'
+          ? `Invitation à rejoindre ${organization.company_name} sur Mon Esprit Sain`
+          : `Invitation to join ${organization.company_name} on Mon Esprit Sain`,
+        body: language === 'fr'
+          ? `Bonjour,\n\nVous avez été invité(e) à rejoindre ${organization.company_name} sur la plateforme Mon Esprit Sain.\n\nCode d'invitation: ${organization.invitation_code}\n\nConnectez-vous sur ${window.location.origin} et utilisez ce code pour rejoindre votre organisation.\n\nCordialement,\nL'équipe Mon Esprit Sain`
+          : `Hello,\n\nYou have been invited to join ${organization.company_name} on Mon Esprit Sain platform.\n\nInvitation code: ${organization.invitation_code}\n\nSign in at ${window.location.origin} and use this code to join your organization.\n\nBest regards,\nMon Esprit Sain Team`
       });
+
+      return member;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['organizationMembers'] });
+      setShowDialog(false);
       setFormData({ email: "", department: "", jobTitle: "" });
     }
   });
@@ -75,7 +83,7 @@ export default function EmployeeInvitation({ organization, language = "fr" }) {
   };
 
   return (
-    <Dialog>
+    <Dialog open={showDialog} onOpenChange={setShowDialog}>
       <DialogTrigger asChild>
         <Button className="bg-gradient-to-r from-blue-500 to-purple-500">
           <UserPlus className="w-4 h-4 mr-2" />
