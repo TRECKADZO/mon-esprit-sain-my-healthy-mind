@@ -133,8 +133,9 @@ export default function OrganizationSignup() {
   const createMutation = useMutation({
     mutationFn: async (data) => {
       // Check if user is logged in, if not, redirect to signup
+      let currentUser;
       try {
-        await base44.auth.me();
+        currentUser = await base44.auth.me();
       } catch (error) {
         // Save data in localStorage and redirect to signup
         localStorage.setItem('pendingOrgSignup', JSON.stringify(data));
@@ -147,14 +148,26 @@ export default function OrganizationSignup() {
       const trialEnds = new Date();
       trialEnds.setDate(trialEnds.getDate() + 30);
 
-      return await base44.entities.Organization.create({
+      // Use user's email as admin_email if not provided
+      const orgData = {
         ...data,
+        admin_email: data.admin_email || currentUser.email,
         invitation_code: invitationCode,
         status: 'trial',
         trial_ends_at: trialEnds.toISOString(),
         max_seats: 50,
         price_per_seat: 5
+      };
+
+      const org = await base44.entities.Organization.create(orgData);
+
+      // Update user profile type
+      await base44.auth.updateMe({
+        profile_type: 'organization',
+        onboarding_completed: true
       });
+
+      return org;
     },
     onSuccess: () => {
       setSuccess(true);

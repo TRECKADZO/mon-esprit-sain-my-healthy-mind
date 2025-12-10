@@ -203,7 +203,7 @@ function LayoutContent({ children, currentPageName }) {
   const isSpecialist = user?.profile_type === 'specialist';
   const isAdmin = user?.role === 'admin';
 
-  const isOrgAdmin = organizations && organizations.length > 0 && organizations[0].admin_email === user?.email;
+  const isOrgAdmin = user?.profile_type === 'organization' || (organizations && organizations.length > 0 && organizations[0].admin_email === user?.email);
 
   const navigationItems = [
     {
