@@ -1,0 +1,147 @@
+import React, { useState } from "react";
+import { base44 } from "@/api/base44Client";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { UserPlus, Copy, Check } from "lucide-react";
+
+const translations = {
+  fr: {
+    title: "Inviter des employés",
+    email: "Email de l'employé",
+    department: "Département",
+    jobTitle: "Poste",
+    invite: "Envoyer l'invitation",
+    inviteCode: "Code d'invitation",
+    shareCode: "Partagez ce code avec vos employés",
+    copyCode: "Copier le code",
+    copied: "Copié !",
+    linkToShare: "Lien d'inscription"
+  },
+  en: {
+    title: "Invite employees",
+    email: "Employee email",
+    department: "Department",
+    jobTitle: "Job title",
+    invite: "Send invitation",
+    inviteCode: "Invitation code",
+    shareCode: "Share this code with your employees",
+    copyCode: "Copy code",
+    copied: "Copied!",
+    linkToShare: "Registration link"
+  }
+};
+
+export default function EmployeeInvitation({ organization, language = "fr" }) {
+  const [formData, setFormData] = useState({
+    email: "",
+    department: "",
+    jobTitle: ""
+  });
+  const [copied, setCopied] = useState(false);
+  const queryClient = useQueryClient();
+  const t = translations[language];
+
+  const inviteMutation = useMutation({
+    mutationFn: async (data) => {
+      await base44.entities.OrganizationMember.create({
+        organization_id: organization.id,
+        user_email: data.email,
+        department: data.department,
+        job_title: data.jobTitle,
+        joined_date: new Date().toISOString(),
+        status: 'active'
+      });
+
+      // Send invitation email
+      await base44.integrations.Core.SendEmail({
+        to: data.email,
+        subject: `Invitation à rejoindre ${organization.company_name} sur Mon Esprit Sain`,
+        body: `Bonjour,\n\n${organization.company_name} vous invite à rejoindre leur programme de bien-être mental sur Mon Esprit Sain.\n\nInscrivez-vous avec le code: ${organization.invitation_code}\n\nLien d'inscription: ${window.location.origin}/employee-signup?code=${organization.invitation_code}\n\nCordialement`
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['organizationMembers'] });
+      setFormData({ email: "", department: "", jobTitle: "" });
+    }
+  });
+
+  const handleCopy = () => {
+    navigator.clipboard.writeText(organization.invitation_code);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button className="bg-gradient-to-r from-blue-500 to-purple-500">
+          <UserPlus className="w-4 h-4 mr-2" />
+          {t.title}
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle>{t.title}</DialogTitle>
+        </DialogHeader>
+
+        <div className="space-y-4">
+          <div className="p-4 bg-blue-50 rounded-xl">
+            <p className="text-sm font-medium text-gray-900 mb-2">{t.inviteCode}</p>
+            <div className="flex items-center gap-2">
+              <code className="flex-1 px-3 py-2 bg-white rounded-lg font-mono text-lg">
+                {organization.invitation_code}
+              </code>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={handleCopy}
+              >
+                {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+              </Button>
+            </div>
+            <p className="text-xs text-gray-600 mt-2">{t.shareCode}</p>
+          </div>
+
+          <form onSubmit={(e) => { e.preventDefault(); inviteMutation.mutate(formData); }} className="space-y-3">
+            <div>
+              <Label>{t.email}</Label>
+              <Input
+                type="email"
+                value={formData.email}
+                onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                required
+              />
+            </div>
+
+            <div>
+              <Label>{t.department}</Label>
+              <Input
+                value={formData.department}
+                onChange={(e) => setFormData({ ...formData, department: e.target.value })}
+              />
+            </div>
+
+            <div>
+              <Label>{t.jobTitle}</Label>
+              <Input
+                value={formData.jobTitle}
+                onChange={(e) => setFormData({ ...formData, jobTitle: e.target.value })}
+              />
+            </div>
+
+            <Button
+              type="submit"
+              disabled={inviteMutation.isPending}
+              className="w-full"
+            >
+              {t.invite}
+            </Button>
+          </form>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}

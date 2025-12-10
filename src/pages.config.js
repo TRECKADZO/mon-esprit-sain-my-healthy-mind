@@ -35,6 +35,8 @@ import Profile from './pages/Profile';
 import DashboardLite from './pages/DashboardLite';
 import AssessmentsLite from './pages/AssessmentsLite';
 import LiteSettings from './pages/LiteSettings';
+import OrganizationDashboard from './pages/OrganizationDashboard';
+import EmployeeSignup from './pages/EmployeeSignup';
 import __Layout from './Layout.jsx';
 
 
@@ -76,6 +78,8 @@ export const PAGES = {
     "DashboardLite": DashboardLite,
     "AssessmentsLite": AssessmentsLite,
     "LiteSettings": LiteSettings,
+    "OrganizationDashboard": OrganizationDashboard,
+    "EmployeeSignup": EmployeeSignup,
 }
 
 export const pagesConfig = {
