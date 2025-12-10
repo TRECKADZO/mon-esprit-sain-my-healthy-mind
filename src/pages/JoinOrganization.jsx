@@ -57,6 +57,17 @@ export default function JoinOrganization() {
   const deptName = urlParams.get('dept');
 
   useEffect(() => {
+    // Store invitation params in localStorage before potential redirect
+    if (orgId && code) {
+      localStorage.setItem('pendingInvitation', JSON.stringify({
+        orgId,
+        code,
+        deptName
+      }));
+    }
+  }, [orgId, code, deptName]);
+
+  useEffect(() => {
     const loadUser = async () => {
       try {
         const currentUser = await base44.auth.me();
@@ -156,9 +167,11 @@ export default function JoinOrganization() {
   });
 
   if (!user) {
-    // Redirect to login with the current URL as nextUrl
-    const currentUrl = window.location.href;
-    base44.auth.redirectToLogin(currentUrl);
+    // Redirect to login, after login user will come back to Dashboard
+    // and we'll redirect them here from Dashboard with localStorage
+    useEffect(() => {
+      base44.auth.redirectToLogin(createPageUrl('Dashboard'));
+    }, []);
     
     return (
       <div className="min-h-screen bg-gradient-to-br from-blue-50 to-purple-50 flex items-center justify-center p-4">
