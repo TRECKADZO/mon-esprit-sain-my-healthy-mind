@@ -131,16 +131,19 @@ export default function OrganizationDashboard() {
   const organization = userOrgs[0];
   const isAdmin = !!organization;
 
+  // Filter members for this organization only
+  const orgMembers = organization ? members.filter(m => m.organization_id === organization.id) : [];
+  
   // Calculate metrics
-  const activeMembers = members.filter(m => m.status === 'active');
+  const activeMembers = orgMembers.filter(m => m.status === 'active');
   const totalEmployees = activeMembers.length;
-  const activeUsers = members.filter(m => m.last_assessment_date && 
+  const activeUsers = orgMembers.filter(m => m.last_assessment_date && 
     new Date(m.last_assessment_date) > new Date(Date.now() - 30 * 24 * 60 * 60 * 1000)
   ).length;
   const participationRate = totalEmployees > 0 ? Math.round((activeUsers / totalEmployees) * 100) : 0;
 
   // Get organization member emails
-  const memberEmails = members.map(m => m.user_email);
+  const memberEmails = orgMembers.map(m => m.user_email);
   
   // Filter assessments for organization members only
   const orgAssessments = assessments.filter(a => memberEmails.includes(a.created_by));

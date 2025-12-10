@@ -148,10 +148,15 @@ export default function OrganizationSignup() {
       const trialEnds = new Date();
       trialEnds.setDate(trialEnds.getDate() + 30);
 
-      // Use user's email as admin_email if not provided
+      // Use current user's email as admin_email
       const orgData = {
-        ...data,
-        admin_email: data.admin_email || currentUser.email,
+        company_name: data.company_name,
+        company_email: data.company_email,
+        admin_name: data.admin_name,
+        admin_email: currentUser.email,
+        industry: data.industry,
+        country: data.country,
+        employee_count: data.employee_count,
         invitation_code: invitationCode,
         status: 'trial',
         trial_ends_at: trialEnds.toISOString(),
@@ -161,9 +166,10 @@ export default function OrganizationSignup() {
 
       const org = await base44.entities.Organization.create(orgData);
 
-      // Update user profile type
+      // Update user profile type and name
       await base44.auth.updateMe({
         profile_type: 'organization',
+        full_name: data.admin_name,
         onboarding_completed: true
       });
 
@@ -173,7 +179,7 @@ export default function OrganizationSignup() {
       setSuccess(true);
       setTimeout(() => {
         window.location.href = '/OrganizationDashboard';
-      }, 2000);
+      }, 1500);
     }
   });
 

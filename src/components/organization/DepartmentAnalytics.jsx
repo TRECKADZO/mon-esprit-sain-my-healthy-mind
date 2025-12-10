@@ -38,11 +38,14 @@ export default function DepartmentAnalytics({ organization, language = "fr" }) {
     initialData: [],
   });
 
-  const { data: members } = useQuery({
+  const { data: allMembers } = useQuery({
     queryKey: ['organizationMembers'],
     queryFn: () => base44.entities.OrganizationMember.list(),
     initialData: [],
   });
+
+  // Filter members for this organization
+  const members = organization ? allMembers.filter(m => m.organization_id === organization.id) : [];
 
   const { data: assessments } = useQuery({
     queryKey: ['allAssessments'],
