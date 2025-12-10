@@ -97,6 +97,7 @@ export default function JoinOrganization() {
     mutationFn: async () => {
       if (!organization || !user) return;
 
+      // Create organization member
       await base44.entities.OrganizationMember.create({
         organization_id: organization.id,
         user_email: user.email,
@@ -107,15 +108,49 @@ export default function JoinOrganization() {
         status: 'active'
       });
 
+      // Create onboarding
+      await base44.entities.EmployeeOnboarding.create({
+        organization_id: organization.id,
+        user_email: user.email,
+        user_name: userName,
+        department: deptName || '',
+        start_date: new Date().toISOString().split('T')[0],
+        checklist_items: [
+          {
+            id: '1',
+            title: language === 'fr' ? 'Complétez votre profil' : 'Complete your profile',
+            description: language === 'fr' ? 'Ajoutez vos informations personnelles' : 'Add your personal information',
+            completed: false
+          },
+          {
+            id: '2',
+            title: language === 'fr' ? 'Première évaluation de bien-être' : 'First wellness assessment',
+            description: language === 'fr' ? 'Complétez votre première évaluation' : 'Complete your first assessment',
+            completed: false
+          },
+          {
+            id: '3',
+            title: language === 'fr' ? 'Découvrez les ressources' : 'Explore resources',
+            description: language === 'fr' ? 'Consultez les ressources disponibles' : 'Browse available resources',
+            completed: false
+          }
+        ],
+        training_modules: [],
+        completion_percentage: 0,
+        status: 'pending'
+      });
+
+      // Update user profile
       await base44.auth.updateMe({
         profile_type: 'patient',
-        full_name: userName
+        full_name: userName,
+        onboarding_completed: false
       });
     },
     onSuccess: () => {
       setJoined(true);
       setTimeout(() => {
-        window.location.href = createPageUrl('Dashboard');
+        window.location.href = createPageUrl('EmployeeOnboarding');
       }, 2000);
     }
   });
@@ -127,7 +162,7 @@ export default function JoinOrganization() {
           <CardContent className="pt-6 text-center">
             <p className="text-gray-900 mb-4">{t.loginFirst}</p>
             <Button
-              onClick={() => base44.auth.redirectToLogin()}
+              onClick={() => base44.auth.redirectToLogin(window.location.href)}
               className="bg-gradient-to-r from-blue-500 to-purple-500"
             >
               {t.login}
