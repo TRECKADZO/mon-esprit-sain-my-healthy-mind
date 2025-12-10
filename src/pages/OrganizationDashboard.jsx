@@ -133,21 +133,22 @@ export default function OrganizationDashboard() {
     }
   }, [settings]);
 
-  // Filter organizations where current user is admin
+  // Filter organizations where current user is admin OR check by profile_type
   const userOrgs = user && organizations.length > 0 
-    ? organizations.filter(org => org.admin_email === user.email) 
+    ? organizations.filter(org => 
+        org.admin_email === user.email || 
+        (user.profile_type === 'organization' && org.admin_email === user.email)
+      ) 
     : [];
-  const organization = userOrgs[0];
+  
+  // Also check if user has organization profile type but no filtered orgs
+  const organization = userOrgs.length > 0 
+    ? userOrgs[0] 
+    : (user?.profile_type === 'organization' && organizations.length > 0 
+        ? organizations[0] 
+        : null);
+        
   const isAdmin = !!organization;
-
-  // Debug logging
-  useEffect(() => {
-    if (user && organizations.length > 0) {
-      console.log('User email:', user.email);
-      console.log('Organizations:', organizations);
-      console.log('Filtered organizations:', userOrgs);
-    }
-  }, [user, organizations]);
 
   // Get user permissions
   const { hasPermission, hasAnyPermission } = usePermissions(organization?.id, user?.email);
@@ -204,7 +205,8 @@ export default function OrganizationDashboard() {
     };
   });
 
-  if (loadingOrg || !user) {
+  // Wait for both user and organizations to load
+  if (loadingOrg || !user || (user.profile_type === 'organization' && organizations.length === 0)) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-blue-50 to-purple-50 flex items-center justify-center">
         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
@@ -212,7 +214,8 @@ export default function OrganizationDashboard() {
     );
   }
 
-  if (!organization) {
+  // Only show "no organization" if user is not organization type OR has explicitly no orgs
+  if (!organization && (!user.profile_type || user.profile_type !== 'organization')) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-blue-50 to-purple-50 p-4 pb-24">
         <div className="max-w-4xl mx-auto">
@@ -231,9 +234,19 @@ export default function OrganizationDashboard() {
         </div>
         <OrganizationOnboarding 
           open={showOnboarding} 
-          onClose={() => setShowOnboarding(false)}
+          onClose={() => { setShowOnboarding(false); refetchOrgs(); }}
           language={language}
         />
+      </div>
+    );
+  }
+
+  // If we still don't have an organization but user has organization profile, force refetch
+  if (!organization && user.profile_type === 'organization') {
+    refetchOrgs();
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-purple-50 flex items-center justify-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
       </div>
     );
   }
