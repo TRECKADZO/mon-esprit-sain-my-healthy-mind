@@ -156,17 +156,16 @@ export default function JoinOrganization() {
   });
 
   if (!user) {
+    // Redirect to login with the current URL as nextUrl
+    const currentUrl = window.location.href;
+    base44.auth.redirectToLogin(currentUrl);
+    
     return (
       <div className="min-h-screen bg-gradient-to-br from-blue-50 to-purple-50 flex items-center justify-center p-4">
         <Card className="max-w-md w-full">
           <CardContent className="pt-6 text-center">
-            <p className="text-gray-900 mb-4">{t.loginFirst}</p>
-            <Button
-              onClick={() => base44.auth.redirectToLogin(window.location.href)}
-              className="bg-gradient-to-r from-blue-500 to-purple-500"
-            >
-              {t.login}
-            </Button>
+            <Loader2 className="w-12 h-12 animate-spin text-blue-600 mx-auto mb-4" />
+            <p className="text-gray-600">{t.loginFirst}</p>
           </CardContent>
         </Card>
       </div>
