@@ -33,7 +33,9 @@ import {
   Lock,
   Wifi,
   Smartphone,
-  LineChart
+  LineChart,
+  Building2,
+  Briefcase
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -616,6 +618,52 @@ export default function Home() {
               <Globe className="w-5 h-5" />
               <span className="font-medium">{language === 'fr' ? '14 pays africains' : '14 African countries'}</span>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* B2B Section */}
+      <section className="py-20 bg-gradient-to-br from-blue-600 to-purple-600 text-white">
+        <div className="container mx-auto px-4">
+          <div className="max-w-4xl mx-auto text-center">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+            >
+              <Building2 className="w-16 h-16 mx-auto mb-6" />
+              <h2 className="text-4xl font-bold mb-4">
+                {language === 'fr' ? 'Solutions pour entreprises' : 'Enterprise Solutions'}
+              </h2>
+              <p className="text-xl mb-8 text-blue-100">
+                {language === 'fr' 
+                  ? 'Offrez un programme de bien-être mental à vos employés avec des tableaux de bord analytics et données agrégées.'
+                  : 'Provide mental wellness programs to your employees with analytics dashboards and aggregated data.'}
+              </p>
+              <div className="grid md:grid-cols-3 gap-6 mb-8">
+                <div className="p-6 bg-white/10 backdrop-blur rounded-xl">
+                  <Users className="w-8 h-8 mx-auto mb-3" />
+                  <h3 className="font-bold mb-2">{language === 'fr' ? 'Gestion centralisée' : 'Centralized Management'}</h3>
+                  <p className="text-sm text-blue-100">{language === 'fr' ? 'Invitez et gérez vos employés' : 'Invite and manage employees'}</p>
+                </div>
+                <div className="p-6 bg-white/10 backdrop-blur rounded-xl">
+                  <BarChart3 className="w-8 h-8 mx-auto mb-3" />
+                  <h3 className="font-bold mb-2">{language === 'fr' ? 'Analytics avancés' : 'Advanced Analytics'}</h3>
+                  <p className="text-sm text-blue-100">{language === 'fr' ? 'Données agrégées et anonymes' : 'Aggregated anonymous data'}</p>
+                </div>
+                <div className="p-6 bg-white/10 backdrop-blur rounded-xl">
+                  <Shield className="w-8 h-8 mx-auto mb-3" />
+                  <h3 className="font-bold mb-2">{language === 'fr' ? '100% RGPD' : '100% GDPR'}</h3>
+                  <p className="text-sm text-blue-100">{language === 'fr' ? 'Conformité garantie' : 'Guaranteed compliance'}</p>
+                </div>
+              </div>
+              <Link to={createPageUrl("OrganizationSignup")}>
+                <Button size="lg" className="bg-white text-blue-600 hover:bg-gray-100 text-lg px-8 py-6">
+                  <Building2 className="w-5 h-5 mr-2" />
+                  {language === 'fr' ? 'Créer un compte entreprise' : 'Create Organization Account'}
+                </Button>
+              </Link>
+            </motion.div>
           </div>
         </div>
       </section>
