@@ -679,7 +679,8 @@ function LayoutContent({ children, currentPageName }) {
 
         <main className="flex-1 flex flex-col overflow-hidden w-full max-w-full">
           {/* Mobile Header - Ultra compact */}
-          <header className="bg-white border-b border-gray-200 px-3 py-2 md:hidden glass-effect sticky top-0 z-20">
+          {currentPageName !== "OrganizationSignup" && (
+            <header className="bg-white border-b border-gray-200 px-3 py-2 md:hidden glass-effect sticky top-0 z-20">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5 flex-1 min-w-0">
                 <div className="w-7 h-7 gradient-bg rounded-lg flex items-center justify-center flex-shrink-0">
@@ -707,15 +708,17 @@ function LayoutContent({ children, currentPageName }) {
                       <span>{language === "fr" ? "EN" : "FR"}</span>
                     </button>
                   </div>
-            </div>
-          </header>
+                  </div>
+                  </header>
+                  )}
 
           <div className="flex-1 overflow-auto bg-gray-50 main-content-with-bottom-nav w-full max-w-full">
             {children}
           </div>
 
           {/* Mobile Bottom Navigation - Compact */}
-          <nav className="mobile-bottom-nav md:hidden">
+          {currentPageName !== "OrganizationSignup" && (
+            <nav className="mobile-bottom-nav md:hidden">
             <div className="mobile-nav-scroll relative no-scrollbar">
               {mobileNavigationItems.map((item) => {
                 const isActive = location.pathname === item.url;
@@ -748,7 +751,8 @@ function LayoutContent({ children, currentPageName }) {
                 );
               })}
             </div>
-          </nav>
+            </nav>
+            )}
         </main>
       </div>
 
