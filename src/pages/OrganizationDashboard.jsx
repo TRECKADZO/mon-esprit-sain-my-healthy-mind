@@ -231,22 +231,22 @@ export default function OrganizationDashboard() {
   });
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-purple-50 p-4 pb-24">
-      <div className="max-w-7xl mx-auto">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-purple-50 p-3 md:p-4 pb-24">
+      <div className="max-w-7xl mx-auto overflow-hidden">
         {/* Header */}
         <div className="mb-6">
-          <div className="flex items-center justify-between mb-2">
-            <div>
-              <h1 className="text-3xl font-bold text-gray-900">{organization.company_name}</h1>
-              <p className="text-gray-600">{t.title}</p>
+          <div className="flex items-center justify-between mb-2 gap-3">
+            <div className="flex-1 min-w-0">
+              <h1 className="text-2xl md:text-3xl font-bold text-gray-900 truncate">{organization.company_name}</h1>
+              <p className="text-sm md:text-base text-gray-600">{t.title}</p>
             </div>
-            <Badge className="bg-green-500">
+            <Badge className="bg-green-500 flex-shrink-0">
               {organization.status === 'trial' ? 'TRIAL' : organization.status?.toUpperCase()}
             </Badge>
           </div>
-          <p className="text-xs text-gray-500 flex items-center gap-2">
-            <Shield className="w-4 h-4" />
-            {t.privacyNote}
+          <p className="text-xs text-gray-500 flex items-start gap-2">
+            <Shield className="w-4 h-4 flex-shrink-0 mt-0.5" />
+            <span className="break-words">{t.privacyNote}</span>
           </p>
         </div>
 
@@ -320,15 +320,17 @@ export default function OrganizationDashboard() {
 
         {/* Tabs */}
         <Tabs defaultValue="overview" className="space-y-4">
-          <TabsList className="grid w-full grid-cols-7 md:grid-cols-7 overflow-x-auto">
-            <TabsTrigger value="overview">{t.overview}</TabsTrigger>
-            <TabsTrigger value="employees">{t.employees}</TabsTrigger>
-            <TabsTrigger value="departments">{t.departments}</TabsTrigger>
-            <TabsTrigger value="analytics">{t.analytics}</TabsTrigger>
-            <TabsTrigger value="roles">{t.roles}</TabsTrigger>
-            <TabsTrigger value="integrations">{t.integrations}</TabsTrigger>
-            <TabsTrigger value="settings">{t.settings}</TabsTrigger>
-          </TabsList>
+          <div className="overflow-x-auto -mx-4 px-4">
+            <TabsList className="inline-flex w-auto min-w-full">
+              <TabsTrigger value="overview" className="flex-shrink-0 text-xs md:text-sm">{t.overview}</TabsTrigger>
+              <TabsTrigger value="employees" className="flex-shrink-0 text-xs md:text-sm">{t.employees}</TabsTrigger>
+              <TabsTrigger value="departments" className="flex-shrink-0 text-xs md:text-sm">{t.departments}</TabsTrigger>
+              <TabsTrigger value="analytics" className="flex-shrink-0 text-xs md:text-sm">{t.analytics}</TabsTrigger>
+              <TabsTrigger value="roles" className="flex-shrink-0 text-xs md:text-sm">{t.roles}</TabsTrigger>
+              <TabsTrigger value="integrations" className="flex-shrink-0 text-xs md:text-sm">{t.integrations}</TabsTrigger>
+              <TabsTrigger value="settings" className="flex-shrink-0 text-xs md:text-sm">{t.settings}</TabsTrigger>
+            </TabsList>
+          </div>
 
           <TabsContent value="overview" className="space-y-4">
             <div className="grid md:grid-cols-2 gap-4">
