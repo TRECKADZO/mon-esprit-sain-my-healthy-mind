@@ -25,6 +25,7 @@ import DepartmentManager from "@/components/organization/DepartmentManager";
 import DepartmentAnalytics from "@/components/organization/DepartmentAnalytics";
 import EmployeeDepartmentManager from "@/components/organization/EmployeeDepartmentManager";
 import RoleManager from "@/components/organization/RoleManager";
+import HRISIntegrationManager from "@/components/organization/HRISIntegrationManager";
 import { usePermissions } from "@/components/organization/PermissionGate";
 
 const translations = {
@@ -35,6 +36,7 @@ const translations = {
     departments: "Départements",
     analytics: "Analyses",
     roles: "Rôles & Permissions",
+    integrations: "Intégrations HRIS",
     settings: "Paramètres",
     totalEmployees: "Employés inscrits",
     activeUsers: "Utilisateurs actifs",
@@ -57,6 +59,7 @@ const translations = {
     departments: "Departments",
     analytics: "Analytics",
     roles: "Roles & Permissions",
+    integrations: "HRIS Integrations",
     settings: "Settings",
     totalEmployees: "Registered employees",
     activeUsers: "Active users",
@@ -320,7 +323,7 @@ export default function OrganizationDashboard() {
 
         {/* Tabs */}
         <Tabs defaultValue="overview" className="space-y-4">
-          <TabsList className="grid w-full grid-cols-6 md:grid-cols-6 overflow-x-auto">
+          <TabsList className="grid w-full grid-cols-7 md:grid-cols-7 overflow-x-auto">
             <TabsTrigger value="overview">{t.overview}</TabsTrigger>
             {(isAdmin || hasPermission('view_employees')) && (
               <TabsTrigger value="employees">{t.employees}</TabsTrigger>
@@ -333,6 +336,9 @@ export default function OrganizationDashboard() {
             )}
             {isAdmin && (
               <TabsTrigger value="roles">{t.roles}</TabsTrigger>
+            )}
+            {isAdmin && (
+              <TabsTrigger value="integrations">{t.integrations}</TabsTrigger>
             )}
             {(isAdmin || hasPermission('manage_settings')) && (
               <TabsTrigger value="settings">{t.settings}</TabsTrigger>
@@ -401,6 +407,10 @@ export default function OrganizationDashboard() {
 
           <TabsContent value="roles">
             <RoleManager organization={organization} language={language} />
+          </TabsContent>
+
+          <TabsContent value="integrations">
+            <HRISIntegrationManager organization={organization} language={language} />
           </TabsContent>
 
           <TabsContent value="settings">
