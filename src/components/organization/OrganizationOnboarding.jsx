@@ -13,7 +13,6 @@ const translations = {
     title: "Créer votre compte entreprise",
     companyName: "Nom de l'entreprise",
     companyEmail: "Email entreprise",
-    adminName: "Nom administrateur",
     industry: "Secteur",
     country: "Pays",
     employeeCount: "Nombre d'employés",
@@ -34,7 +33,6 @@ const translations = {
     title: "Create your organization account",
     companyName: "Company name",
     companyEmail: "Company email",
-    adminName: "Administrator name",
     industry: "Industry",
     country: "Country",
     employeeCount: "Number of employees",
@@ -57,7 +55,6 @@ export default function OrganizationOnboarding({ open, onClose, language = "fr" 
   const [formData, setFormData] = useState({
     company_name: "",
     company_email: "",
-    admin_name: "",
     industry: "technology",
     country: "CI",
     employee_count: 50
@@ -74,8 +71,11 @@ export default function OrganizationOnboarding({ open, onClose, language = "fr" 
       trialEnds.setDate(trialEnds.getDate() + 30);
 
       const org = await base44.entities.Organization.create({
-        ...data,
-        admin_email: user.email,
+        company_name: data.company_name,
+        company_email: data.company_email,
+        industry: data.industry,
+        country: data.country,
+        employee_count: data.employee_count,
         invitation_code: invitationCode,
         status: 'trial',
         trial_ends_at: trialEnds.toISOString(),
@@ -133,14 +133,7 @@ export default function OrganizationOnboarding({ open, onClose, language = "fr" 
             />
           </div>
 
-          <div>
-            <Label>{t.adminName}</Label>
-            <Input
-              value={formData.admin_name}
-              onChange={(e) => setFormData({ ...formData, admin_name: e.target.value })}
-              required
-            />
-          </div>
+
 
           <div>
             <Label>{t.industry}</Label>
