@@ -230,10 +230,17 @@ export default function OnboardingWizard({ open, language = "fr", user }) {
   
   const t = translations[language];
 
-  // Détecter le token d'invitation dans l'URL
+  // Détecter le token d'invitation dans l'URL ou localStorage
   useEffect(() => {
+    // Vérifier l'URL d'abord
     const params = new URLSearchParams(window.location.hash.split('?')[1]);
-    const token = params.get('token');
+    const urlToken = params.get('token');
+    
+    // Vérifier localStorage ensuite
+    const storedToken = localStorage.getItem('patient_invitation_token');
+    
+    const token = urlToken || storedToken;
+    
     if (token) {
       setInvitationToken(token);
       console.log('Invitation token detected:', token);
@@ -338,6 +345,9 @@ export default function OnboardingWizard({ open, language = "fr", user }) {
         } catch (error) {
           console.error('Error creating patient-therapist link:', error);
           // Continue même si ça échoue
+        } finally {
+          // Nettoyer le token du localStorage
+          localStorage.removeItem('patient_invitation_token');
         }
       }
     },
