@@ -233,7 +233,7 @@ export default function B2BOnboardingWizard({ organization, open, onComplete, la
   const [formData, setFormData] = useState({
     companyName: organization?.company_name || "",
     industry: organization?.industry || "",
-    size: organization?.employee_count || "",
+    size: organization?.employee_count ? String(organization.employee_count) : "",
     location: organization?.headquarters_location || "",
     welcomeMessage: ""
   });
@@ -287,7 +287,7 @@ export default function B2BOnboardingWizard({ organization, open, onComplete, la
 
   const canProceed = () => {
     if (currentStep === 1) {
-      return !!(formData.industry && formData.industry.trim() && formData.size && formData.size.trim());
+      return !!(formData.industry && formData.size);
     }
     return true;
   };
