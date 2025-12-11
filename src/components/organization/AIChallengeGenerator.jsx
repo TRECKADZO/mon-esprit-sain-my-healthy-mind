@@ -103,58 +103,88 @@ export default function AIChallengeGenerator({ organization, onSelectChallenge, 
       const sizeText = organization.employee_count_range || `${organization.employee_count} employés`;
 
       const prompt = language === 'fr' 
-        ? `Tu es un expert en bien-être au travail et en programmes de santé corporate.
+        ? `Tu es un expert en bien-être au travail, gamification et programmes de santé corporate AVANCÉS.
 
-Génère 4 défis de bien-être innovants et adaptés pour une entreprise avec le profil suivant:
+Génère 4 défis de bien-être INNOVANTS et PERSONNALISÉS pour:
 - Secteur: ${industryText}
 - Taille: ${sizeText}
-- Nom: ${organization.company_name}
+- Entreprise: ${organization.company_name}
 
-Les défis doivent être:
-1. Adaptés aux contraintes et à la culture du secteur ${industryText}
-2. Scalables pour une entreprise de ${sizeText}
-3. Mesurables et engageants
-4. Variés (physique, mental, nutrition, social, mindfulness, sommeil)
+CRITÈRES IMPORTANTS:
+✅ Varier les types: au moins 1 défi par équipe, 1 récurrent pour créer des habitudes
+✅ Différents niveaux de difficulté (facile/moyen/difficile)
+✅ Jalons intermédiaires pour maintenir l'engagement
+✅ Récompenses granulaires (points de base + bonus)
+✅ Adaptation au secteur (ex: tech = pauses écran, finance = gestion stress)
 
 Pour CHAQUE défi, fournis:
-- title_fr: Nom accrocheur du défi (max 60 caractères)
-- title_en: Traduction anglaise du nom
-- description_fr: Description motivante et claire (100-150 caractères)
+- title_fr: Nom créatif et engageant (max 60 caractères)
+- title_en: Traduction anglaise
+- description_fr: Description détaillée avec bénéfices (150-200 caractères)
 - description_en: Traduction anglaise
-- category: Une parmi [physical, mental, nutrition, sleep, social, mindfulness]
+- category: [physical, mental, nutrition, sleep, social, mindfulness]
+- difficulty: [easy, medium, hard]
 - type: weekly ou monthly
-- points_reward: Entre 30 et 100 points
-- target_value: Objectif chiffré réaliste
-- target_unit: Unité de mesure (pas, minutes, jours, verres, etc.)
-- duration: Durée en jours (7, 14, 21 ou 30)
+- points_reward: 30-150 selon difficulté
+- bonus_points: 10-50 pour performances exceptionnelles
+- target_value: Objectif chiffré challengeant mais réaliste
+- target_unit: Unité appropriée
+- duration: 7, 14, 21 ou 30 jours
+- is_recurring: true/false (pour créer des habitudes)
+- recurrence_frequency: "weekly" ou "monthly" si recurring
+- is_team_challenge: true/false (collaboration d'équipe)
+- team_size: 3-6 si team challenge
+- milestones: array de 2-3 jalons [{value: number, label: string, reward_points: number}]
 
-Assure-toi que les défis soient diversifiés et adaptés au contexte de l'entreprise.`
-        : `You are an expert in corporate wellness and health programs.
+EXEMPLE de jalons:
+[
+  {value: 3000, label: "Bon départ", reward_points: 10},
+  {value: 7000, label: "En bonne voie", reward_points: 15},
+  {value: 10000, label: "Objectif atteint!", reward_points: 25}
+]
 
-Generate 4 innovative and suitable wellness challenges for a company with the following profile:
+Retourne des défis VARIÉS et ENGAGEANTS adaptés à ${organization.company_name}.`
+        : `You are an expert in corporate wellness, gamification and ADVANCED health programs.
+
+Generate 4 INNOVATIVE and PERSONALIZED wellness challenges for:
 - Industry: ${industryText}
 - Size: ${sizeText}
-- Name: ${organization.company_name}
+- Company: ${organization.company_name}
 
-Challenges should be:
-1. Adapted to constraints and culture of ${industryText} industry
-2. Scalable for a company of ${sizeText}
-3. Measurable and engaging
-4. Varied (physical, mental, nutrition, social, mindfulness, sleep)
+IMPORTANT CRITERIA:
+✅ Vary types: at least 1 team challenge, 1 recurring to build habits
+✅ Different difficulty levels (easy/medium/hard)
+✅ Intermediate milestones to maintain engagement
+✅ Granular rewards (base points + bonus)
+✅ Industry adaptation (e.g., tech = screen breaks, finance = stress management)
 
 For EACH challenge, provide:
-- title_fr: Catchy challenge name in French (max 60 chars)
+- title_fr: Creative engaging name in French (max 60 chars)
 - title_en: English translation
-- description_fr: Motivating clear description in French (100-150 chars)
+- description_fr: Detailed description with benefits in French (150-200 chars)
 - description_en: English translation
-- category: One of [physical, mental, nutrition, sleep, social, mindfulness]
+- category: [physical, mental, nutrition, sleep, social, mindfulness]
+- difficulty: [easy, medium, hard]
 - type: weekly or monthly
-- points_reward: Between 30 and 100 points
-- target_value: Realistic numeric target
-- target_unit: Unit of measure (steps, minutes, days, glasses, etc.)
-- duration: Duration in days (7, 14, 21 or 30)
+- points_reward: 30-150 based on difficulty
+- bonus_points: 10-50 for exceptional performance
+- target_value: Challenging but realistic target
+- target_unit: Appropriate unit
+- duration: 7, 14, 21 or 30 days
+- is_recurring: true/false (to build habits)
+- recurrence_frequency: "weekly" or "monthly" if recurring
+- is_team_challenge: true/false (team collaboration)
+- team_size: 3-6 if team challenge
+- milestones: array of 2-3 milestones [{value: number, label: string, reward_points: number}]
 
-Ensure challenges are diverse and adapted to the company context.`;
+MILESTONE EXAMPLE:
+[
+  {value: 3000, label: "Good start", reward_points: 10},
+  {value: 7000, label: "On track", reward_points: 15},
+  {value: 10000, label: "Goal reached!", reward_points: 25}
+]
+
+Return VARIED and ENGAGING challenges adapted for ${organization.company_name}.`;
 
       const response = await base44.integrations.Core.InvokeLLM({
         prompt,
@@ -171,11 +201,28 @@ Ensure challenges are diverse and adapted to the company context.`;
                   description_fr: { type: "string" },
                   description_en: { type: "string" },
                   category: { type: "string" },
+                  difficulty: { type: "string" },
                   type: { type: "string" },
                   points_reward: { type: "number" },
+                  bonus_points: { type: "number" },
                   target_value: { type: "number" },
                   target_unit: { type: "string" },
-                  duration: { type: "number" }
+                  duration: { type: "number" },
+                  is_recurring: { type: "boolean" },
+                  recurrence_frequency: { type: "string" },
+                  is_team_challenge: { type: "boolean" },
+                  team_size: { type: "number" },
+                  milestones: {
+                    type: "array",
+                    items: {
+                      type: "object",
+                      properties: {
+                        value: { type: "number" },
+                        label: { type: "string" },
+                        reward_points: { type: "number" }
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -248,9 +295,26 @@ Ensure challenges are diverse and adapted to the company context.`;
                         <CardTitle className="text-base">
                           {language === 'fr' ? challenge.title_fr : challenge.title_en}
                         </CardTitle>
-                        <Badge variant="outline" className="mt-1 text-xs">
-                          {catT[challenge.category]}
-                        </Badge>
+                        <div className="flex flex-wrap gap-1 mt-1">
+                          <Badge variant="outline" className="text-xs">
+                            {catT[challenge.category]}
+                          </Badge>
+                          {challenge.difficulty && (
+                            <Badge variant="outline" className="text-xs">
+                              {challenge.difficulty === 'easy' ? '⭐' : challenge.difficulty === 'medium' ? '⭐⭐' : '⭐⭐⭐'}
+                            </Badge>
+                          )}
+                          {challenge.is_recurring && (
+                            <Badge className="bg-purple-100 text-purple-800 text-xs">
+                              🔄 {language === 'fr' ? 'Récurrent' : 'Recurring'}
+                            </Badge>
+                          )}
+                          {challenge.is_team_challenge && (
+                            <Badge className="bg-blue-100 text-blue-800 text-xs">
+                              👥 {language === 'fr' ? 'Équipe' : 'Team'}
+                            </Badge>
+                          )}
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -259,6 +323,20 @@ Ensure challenges are diverse and adapted to the company context.`;
                   <p className="text-sm text-gray-600">
                     {language === 'fr' ? challenge.description_fr : challenge.description_en}
                   </p>
+
+                  {challenge.milestones && challenge.milestones.length > 0 && (
+                    <div className="text-xs text-gray-600 bg-gray-50 rounded-lg p-3 space-y-1">
+                      <p className="font-semibold mb-2">🎯 {language === 'fr' ? 'Jalons:' : 'Milestones:'}</p>
+                      {challenge.milestones.map((m, i) => (
+                        <div key={i} className="flex justify-between items-center">
+                          <span>{m.label}</span>
+                          <Badge variant="secondary" className="text-xs">
+                            +{m.reward_points} pts
+                          </Badge>
+                        </div>
+                      ))}
+                    </div>
+                  )}
 
                   <div className="grid grid-cols-3 gap-2 py-3 border-t border-b">
                     <div className="text-center">
@@ -269,6 +347,9 @@ Ensure challenges are diverse and adapted to the company context.`;
                     <div className="text-center">
                       <TrendingUp className="w-4 h-4 text-gray-400 mx-auto mb-1" />
                       <p className="text-sm font-bold text-gray-900">{challenge.points_reward}</p>
+                      {challenge.bonus_points > 0 && (
+                        <p className="text-xs text-green-600">+{challenge.bonus_points} bonus</p>
+                      )}
                       <p className="text-xs text-gray-500">{t.points}</p>
                     </div>
                     <div className="text-center">
