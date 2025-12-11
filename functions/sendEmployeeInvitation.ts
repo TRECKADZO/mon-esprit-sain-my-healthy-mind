@@ -1,6 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.4';
 import { Resend } from 'npm:resend@4.0.2';
 
+// Force redeploy - fixed domain name
 Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
