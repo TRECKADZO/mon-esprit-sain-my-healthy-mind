@@ -298,9 +298,19 @@ export default function B2BOnboardingWizard({ organization, open, onComplete, la
         if (!canProceed()) {
           return;
         }
+        // Convert size to number if it's a string range like "51-200"
+        let employeeCount = formData.size;
+        if (typeof formData.size === 'string' && formData.size.includes('-')) {
+          // Take the middle value of the range
+          const parts = formData.size.split('-');
+          employeeCount = Math.round((parseInt(parts[0]) + parseInt(parts[1])) / 2);
+        } else if (formData.size === '501+') {
+          employeeCount = 501;
+        }
+        
         await updateOrgMutation.mutateAsync({
           industry: formData.industry,
-          employee_count: formData.size,
+          employee_count: employeeCount,
           headquarters_location: formData.location,
           onboarding_welcome_message: formData.welcomeMessage,
           onboarding_completed: false
@@ -395,7 +405,7 @@ export default function B2BOnboardingWizard({ organization, open, onComplete, la
 
   return (
     <Dialog open={open} onOpenChange={() => {}}>
-      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto p-4 md:p-6">
+      <DialogContent className="max-w-4xl w-[calc(100%-1rem)] max-h-[90vh] overflow-y-auto overflow-x-hidden p-4 md:p-6">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 md:gap-3 text-lg md:text-2xl">
             <div className="w-10 h-10 md:w-12 md:h-12 bg-gradient-to-br from-indigo-500 to-purple-500 rounded-lg md:rounded-xl flex items-center justify-center flex-shrink-0">
