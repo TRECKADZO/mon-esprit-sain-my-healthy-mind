@@ -13,11 +13,23 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const { patientEmail, patientName, therapistName, message } = await req.json();
+    let payload;
+    try {
+      payload = await req.json();
+    } catch (parseError) {
+      return Response.json({ 
+        error: 'Invalid JSON',
+        details: parseError.message 
+      }, { status: 400 });
+    }
+
+    const { patientEmail, patientName, therapistName, message } = payload;
+
+    console.log('Received payload:', { patientEmail, patientName, therapistName, message });
 
     if (!patientEmail || !therapistName) {
       return Response.json({ 
-        error: 'Missing required fields' 
+        error: 'Missing required fields: patientEmail and therapistName' 
       }, { status: 400 });
     }
 
@@ -28,8 +40,7 @@ Deno.serve(async (req) => {
     const expiresAt = new Date();
     expiresAt.setDate(expiresAt.getDate() + 7);
 
-    // Create invitation in database
-    const invitation = await base44.asServiceRole.entities.PatientInvitation.create({
+    const invitationData = {
       therapist_email: user.email,
       therapist_name: therapistName,
       patient_email: patientEmail,
@@ -38,10 +49,20 @@ Deno.serve(async (req) => {
       invitation_code: token,
       expires_at: expiresAt.toISOString(),
       message: message || null
-    });
+    };
+
+    console.log('Creating invitation with data:', invitationData);
+
+    // Create invitation in database
+    const invitation = await base44.asServiceRole.entities.PatientInvitation.create(invitationData);
+
+    console.log('Invitation created:', invitation);
 
     // Create magic link with token
-    const invitationLink = `https://monespritsain.com/#/AcceptInvitation?token=${token}`;
+    const origin = req.headers.get('origin') || req.headers.get('referer')?.split('#')[0] || 'https://monespritsain.com';
+    const invitationLink = `${origin}/#/AcceptInvitation?token=${token}`;
+    
+    console.log('Invitation link:', invitationLink);
 
     // Email content
     const emailHtml = `
