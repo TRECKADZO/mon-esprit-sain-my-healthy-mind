@@ -46,6 +46,7 @@ import JoinOrganization from './pages/JoinOrganization';
 import Invite from './pages/Invite';
 import EmployeeDashboard from './pages/EmployeeDashboard';
 import InviteSignup from './pages/InviteSignup';
+import PatientSignup from './pages/PatientSignup';
 import __Layout from './Layout.jsx';
 
 
@@ -98,6 +99,7 @@ export const PAGES = {
     "Invite": Invite,
     "EmployeeDashboard": EmployeeDashboard,
     "InviteSignup": InviteSignup,
+    "PatientSignup": PatientSignup,
 }
 
 export const pagesConfig = {

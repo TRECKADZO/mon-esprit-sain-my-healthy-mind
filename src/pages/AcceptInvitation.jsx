@@ -142,6 +142,12 @@ export default function AcceptInvitation() {
   });
 
   if (!user) {
+    // Rediriger vers PatientSignup avec le token
+    if (invitationCode) {
+      window.location.href = `/#/PatientSignup?token=${invitationCode}`;
+      return null;
+    }
+    
     return (
       <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 flex items-center justify-center p-4">
         <Card className="max-w-md w-full border-none shadow-2xl">
@@ -149,13 +155,7 @@ export default function AcceptInvitation() {
             <AlertCircle className="w-16 h-16 text-blue-500 mx-auto mb-4" />
             <h2 className="text-2xl font-bold text-gray-900 mb-4">{t.loginRequired}</h2>
             <Button
-              onClick={() => {
-                // Sauvegarder le token dans localStorage avant redirection
-                if (invitationCode) {
-                  localStorage.setItem('patient_invitation_token', invitationCode);
-                }
-                base44.auth.redirectToLogin();
-              }}
+              onClick={() => base44.auth.redirectToLogin()}
               className="bg-gradient-to-r from-blue-500 to-cyan-500 hover:opacity-90 text-white"
             >
               Se connecter
