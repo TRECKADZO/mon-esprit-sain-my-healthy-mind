@@ -316,8 +316,6 @@ export default function EmployeeDashboard() {
     setShowChallengeDetail(true);
   };
 
-  const myRank = leaderboard.findIndex(l => l.isYou) + 1;
-
   const programs = [
     {
       id: 1,
