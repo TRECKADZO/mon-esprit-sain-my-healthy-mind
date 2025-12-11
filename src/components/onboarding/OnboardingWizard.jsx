@@ -226,8 +226,19 @@ export default function OnboardingWizard({ open, language = "fr", user }) {
     appointmentReminders: true
   });
   const [isProcessing, setIsProcessing] = useState(false);
+  const [invitationToken, setInvitationToken] = useState(null);
   
   const t = translations[language];
+
+  // Détecter le token d'invitation dans l'URL
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.hash.split('?')[1]);
+    const token = params.get('token');
+    if (token) {
+      setInvitationToken(token);
+      console.log('Invitation token detected:', token);
+    }
+  }, []);
   
   // Define steps based on profile type
   const getSteps = () => {
@@ -286,6 +297,48 @@ export default function OnboardingWizard({ open, language = "fr", user }) {
           current_streak: 0,
           longest_streak: 0
         });
+      }
+
+      // Si token d'invitation présent, créer automatiquement le lien patient-thérapeute
+      if (invitationToken && profileType === 'patient') {
+        try {
+          console.log('Creating patient-therapist link with token:', invitationToken);
+          
+          // Récupérer l'invitation
+          const invitations = await base44.entities.PatientInvitation.filter({
+            invitation_token: invitationToken
+          });
+
+          if (invitations.length > 0) {
+            const invitation = invitations[0];
+
+            // Vérifier si le lien n'existe pas déjà
+            const existingLinks = await base44.entities.PatientTherapistLink.filter({
+              patient_email: user.email,
+              therapist_email: invitation.therapist_email
+            });
+
+            if (existingLinks.length === 0) {
+              // Créer le lien
+              await base44.entities.PatientTherapistLink.create({
+                patient_email: user.email,
+                patient_name: user.full_name || user.email,
+                therapist_email: invitation.therapist_email,
+                therapist_name: invitation.therapist_name,
+                linked_date: new Date().toISOString(),
+                status: 'active',
+                can_view_assessments: true,
+                can_view_sessions: true,
+                notes: `Lié automatiquement via invitation le ${new Date().toLocaleDateString('fr-FR')}`
+              });
+
+              console.log('Patient-therapist link created successfully');
+            }
+          }
+        } catch (error) {
+          console.error('Error creating patient-therapist link:', error);
+          // Continue même si ça échoue
+        }
       }
     },
     onSuccess: () => {
