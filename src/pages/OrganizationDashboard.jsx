@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { BarChart, Bar, LineChart, Line, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts";
 import OrganizationOnboarding from "@/components/organization/OrganizationOnboarding";
+import B2BOnboardingWizard from "@/components/organization/B2BOnboardingWizard";
 import EmployeeInvitation from "@/components/organization/EmployeeInvitation";
 import OrganizationSettings from "@/components/organization/OrganizationSettings";
 import DepartmentManager from "@/components/organization/DepartmentManager";
@@ -78,6 +79,7 @@ export default function OrganizationDashboard() {
   const [language, setLanguage] = useState("fr");
   const [user, setUser] = useState(null);
   const [showOnboarding, setShowOnboarding] = useState(false);
+  const [showB2BOnboarding, setShowB2BOnboarding] = useState(false);
   const t = translations[language];
 
   // Load user
@@ -135,6 +137,13 @@ export default function OrganizationDashboard() {
 
   // Get the organization
   const organization = organizations?.[0] || null;
+
+  // Check if organization needs guided onboarding
+  useEffect(() => {
+    if (organization && !organization.onboarding_completed) {
+      setShowB2BOnboarding(true);
+    }
+  }, [organization]);
 
   // Loading state
   if (!user || loadingOrg) {
@@ -316,7 +325,28 @@ export default function OrganizationDashboard() {
             <Download className="w-4 h-4 mr-2" />
             {t.downloadReport}
           </Button>
+          {organization.onboarding_completed && (
+            <Button 
+              variant="outline" 
+              onClick={() => setShowB2BOnboarding(true)}
+              className="border-purple-200 text-purple-700 hover:bg-purple-50"
+            >
+              <Building2 className="w-4 h-4 mr-2" />
+              {language === 'fr' ? 'Guide de démarrage' : 'Getting Started Guide'}
+            </Button>
+          )}
         </div>
+
+        {/* B2B Onboarding Wizard */}
+        <B2BOnboardingWizard
+          organization={organization}
+          open={showB2BOnboarding}
+          onComplete={() => {
+            setShowB2BOnboarding(false);
+            refetchOrgs();
+          }}
+          language={language}
+        />
 
         {/* Tabs */}
         <Tabs defaultValue="overview" className="space-y-4">
