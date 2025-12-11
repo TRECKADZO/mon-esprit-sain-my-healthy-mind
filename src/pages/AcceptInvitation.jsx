@@ -118,7 +118,8 @@ export default function AcceptInvitation() {
         linked_date: new Date().toISOString(),
         status: 'active',
         can_view_assessments: true,
-        can_view_sessions: true
+        can_view_sessions: true,
+        notes: `Lié via invitation le ${new Date().toLocaleDateString('fr-FR')}`
       });
 
       // Update invitation status
