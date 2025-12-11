@@ -320,8 +320,13 @@ export default function B2BOnboardingWizard({ organization, open, onComplete, la
       }
       
       if (currentStep === 2) {
-        if (inviteEmails.length > 0) {
-          await sendInvitesMutation.mutateAsync(inviteEmails);
+        try {
+          if (inviteEmails.length > 0) {
+            await sendInvitesMutation.mutateAsync(inviteEmails);
+          }
+        } catch (error) {
+          console.error("Error sending invitations:", error);
+          // Continue to next step even if invitations fail
         }
         setCurrentStep(3);
         return;
