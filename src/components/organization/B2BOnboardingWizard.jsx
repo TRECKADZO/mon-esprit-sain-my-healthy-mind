@@ -389,50 +389,50 @@ export default function B2BOnboardingWizard({ organization, open, onComplete, la
 
   return (
     <Dialog open={open} onOpenChange={() => {}}>
-      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto p-4 md:p-6">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-3 text-2xl">
-            <div className="w-12 h-12 bg-gradient-to-br from-indigo-500 to-purple-500 rounded-xl flex items-center justify-center">
-              <Sparkles className="w-6 h-6 text-white" />
+          <DialogTitle className="flex items-center gap-2 md:gap-3 text-lg md:text-2xl">
+            <div className="w-10 h-10 md:w-12 md:h-12 bg-gradient-to-br from-indigo-500 to-purple-500 rounded-lg md:rounded-xl flex items-center justify-center flex-shrink-0">
+              <Sparkles className="w-5 h-5 md:w-6 md:h-6 text-white" />
             </div>
-            <div>
-              <p>{t.title}</p>
-              <p className="text-sm text-gray-500 font-normal mt-1">{t.subtitle}</p>
+            <div className="flex-1 min-w-0">
+              <p className="truncate">{t.title}</p>
+              <p className="text-xs md:text-sm text-gray-500 font-normal mt-0.5 md:mt-1 truncate">{t.subtitle}</p>
             </div>
           </DialogTitle>
         </DialogHeader>
 
         {/* Progress */}
-        <div className="mb-6">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-sm font-medium text-gray-700">
+        <div className="mb-4 md:mb-6">
+          <div className="flex items-center justify-between mb-1.5 md:mb-2">
+            <span className="text-xs md:text-sm font-medium text-gray-700">
               {t.step} {currentStep} {t.of} {totalSteps}
             </span>
-            <span className="text-sm text-gray-500">{Math.round(progress)}%</span>
+            <span className="text-xs md:text-sm text-gray-500">{Math.round(progress)}%</span>
           </div>
-          <Progress value={progress} className="h-2" />
+          <Progress value={progress} className="h-1.5 md:h-2" />
         </div>
 
         {/* Step 1: Company Profile */}
         {currentStep === 1 && (
-          <div className="space-y-6">
-            <div className="flex items-center gap-3 mb-4">
-              <Building2 className="w-6 h-6 text-indigo-600" />
-              <div>
-                <h3 className="text-xl font-bold">{t.step1Title}</h3>
-                <p className="text-sm text-gray-600">{t.step1Desc}</p>
+          <div className="space-y-4 md:space-y-6">
+            <div className="flex items-center gap-2 md:gap-3 mb-3 md:mb-4">
+              <Building2 className="w-5 h-5 md:w-6 md:h-6 text-indigo-600 flex-shrink-0" />
+              <div className="min-w-0 flex-1">
+                <h3 className="text-lg md:text-xl font-bold">{t.step1Title}</h3>
+                <p className="text-xs md:text-sm text-gray-600">{t.step1Desc}</p>
               </div>
             </div>
 
             <Card className="border-2 border-indigo-100 bg-indigo-50/50">
-              <CardContent className="p-4">
-                <div className="flex items-start gap-3">
-                  <Info className="w-5 h-5 text-indigo-600 mt-0.5 flex-shrink-0" />
-                  <div>
-                    <p className="font-semibold text-sm text-indigo-900 mb-1">
+              <CardContent className="p-3 md:p-4">
+                <div className="flex items-start gap-2 md:gap-3">
+                  <Info className="w-4 h-4 md:w-5 md:h-5 text-indigo-600 mt-0.5 flex-shrink-0" />
+                  <div className="min-w-0 flex-1">
+                    <p className="font-semibold text-xs md:text-sm text-indigo-900 mb-1">
                       {language === 'fr' ? 'Métriques clés B2B' : 'Key B2B Metrics'}
                     </p>
-                    <div className="grid grid-cols-2 gap-2 text-xs text-indigo-700">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-1 md:gap-2 text-[10px] md:text-xs text-indigo-700">
                       <div>✓ {t.metricROI}</div>
                       <div>✓ {t.metricEngagement}</div>
                       <div>✓ {t.metricRetention}</div>
@@ -443,25 +443,26 @@ export default function B2BOnboardingWizard({ organization, open, onComplete, la
               </CardContent>
             </Card>
 
-            <div className="grid md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4">
               <div>
-                <Label>{t.companyName}</Label>
+                <Label className="text-xs md:text-sm">{t.companyName}</Label>
                 <Input
                   value={formData.companyName}
                   onChange={(e) => setFormData({...formData, companyName: e.target.value})}
                   placeholder={organization?.company_name}
                   disabled
+                  className="text-sm"
                 />
               </div>
 
               <div>
-                <Label className="flex items-center gap-2">
+                <Label className="flex items-center gap-1 md:gap-2 text-xs md:text-sm">
                   {t.industry}
-                  <span className="text-red-500 ml-1">*</span>
+                  <span className="text-red-500 ml-0.5">*</span>
                   <InfoTooltip content={t.tooltipIndustry} />
                 </Label>
                 <Select value={formData.industry} onValueChange={(val) => setFormData({...formData, industry: val})}>
-                  <SelectTrigger className={!formData.industry ? "border-red-300" : ""}>
+                  <SelectTrigger className={`text-sm ${!formData.industry ? "border-red-300" : ""}`}>
                     <SelectValue placeholder={`${t.industry} (${t.required})`} />
                   </SelectTrigger>
                   <SelectContent>
@@ -478,13 +479,13 @@ export default function B2BOnboardingWizard({ organization, open, onComplete, la
               </div>
 
               <div>
-                <Label className="flex items-center gap-2">
+                <Label className="flex items-center gap-1 md:gap-2 text-xs md:text-sm">
                   {t.size}
-                  <span className="text-red-500 ml-1">*</span>
+                  <span className="text-red-500 ml-0.5">*</span>
                   <InfoTooltip content={t.tooltipSize} />
                 </Label>
                 <Select value={formData.size} onValueChange={(val) => setFormData({...formData, size: val})}>
-                  <SelectTrigger className={!formData.size ? "border-red-300" : ""}>
+                  <SelectTrigger className={`text-sm ${!formData.size ? "border-red-300" : ""}`}>
                     <SelectValue placeholder={`${t.size} (${t.required})`} />
                   </SelectTrigger>
                   <SelectContent>
@@ -498,17 +499,18 @@ export default function B2BOnboardingWizard({ organization, open, onComplete, la
               </div>
 
               <div>
-                <Label>{t.location}</Label>
+                <Label className="text-xs md:text-sm">{t.location}</Label>
                 <Input
                   value={formData.location}
                   onChange={(e) => setFormData({...formData, location: e.target.value})}
                   placeholder="Paris, France"
+                  className="text-sm"
                 />
               </div>
             </div>
 
             <div>
-              <Label className="flex items-center gap-2">
+              <Label className="flex items-center gap-1 md:gap-2 text-xs md:text-sm">
                 {t.welcomeMessage}
                 <InfoTooltip content={t.tooltipWelcome} />
               </Label>
@@ -517,6 +519,7 @@ export default function B2BOnboardingWizard({ organization, open, onComplete, la
                 onChange={(e) => setFormData({...formData, welcomeMessage: e.target.value})}
                 placeholder={t.welcomeMessagePlaceholder}
                 rows={3}
+                className="text-sm"
               />
             </div>
           </div>
@@ -524,20 +527,20 @@ export default function B2BOnboardingWizard({ organization, open, onComplete, la
 
         {/* Step 2: Invite Employees */}
         {currentStep === 2 && (
-          <div className="space-y-6">
-            <div className="flex items-center gap-3 mb-4">
-              <Users className="w-6 h-6 text-blue-600" />
-              <div>
-                <h3 className="text-xl font-bold">{t.step2Title}</h3>
-                <p className="text-sm text-gray-600">{t.step2Desc}</p>
+          <div className="space-y-4 md:space-y-6">
+            <div className="flex items-center gap-2 md:gap-3 mb-3 md:mb-4">
+              <Users className="w-5 h-5 md:w-6 md:h-6 text-blue-600 flex-shrink-0" />
+              <div className="min-w-0 flex-1">
+                <h3 className="text-lg md:text-xl font-bold">{t.step2Title}</h3>
+                <p className="text-xs md:text-sm text-gray-600">{t.step2Desc}</p>
               </div>
             </div>
 
             <Card className="border-2 border-blue-100 bg-blue-50/50">
-              <CardContent className="p-4">
-                <div className="flex items-start gap-3">
-                  <Mail className="w-5 h-5 text-blue-600 mt-0.5" />
-                  <div className="text-sm text-blue-900">
+              <CardContent className="p-3 md:p-4">
+                <div className="flex items-start gap-2 md:gap-3">
+                  <Mail className="w-4 h-4 md:w-5 md:h-5 text-blue-600 mt-0.5 flex-shrink-0" />
+                  <div className="text-xs md:text-sm text-blue-900 min-w-0 flex-1">
                     <p className="font-semibold mb-1">{t.inviteTitle}</p>
                     <p className="text-blue-700">{t.inviteDesc}</p>
                   </div>
@@ -580,20 +583,20 @@ export default function B2BOnboardingWizard({ organization, open, onComplete, la
 
         {/* Step 3: Initial Challenge */}
         {currentStep === 3 && (
-          <div className="space-y-6">
-            <div className="flex items-center gap-3 mb-4">
-              <Target className="w-6 h-6 text-purple-600" />
-              <div>
-                <h3 className="text-xl font-bold">{t.step3Title}</h3>
-                <p className="text-sm text-gray-600">{t.step3Desc}</p>
+          <div className="space-y-4 md:space-y-6">
+            <div className="flex items-center gap-2 md:gap-3 mb-3 md:mb-4">
+              <Target className="w-5 h-5 md:w-6 md:h-6 text-purple-600 flex-shrink-0" />
+              <div className="min-w-0 flex-1">
+                <h3 className="text-lg md:text-xl font-bold">{t.step3Title}</h3>
+                <p className="text-xs md:text-sm text-gray-600">{t.step3Desc}</p>
               </div>
             </div>
 
             <Card className="border-2 border-purple-100 bg-purple-50/50">
-              <CardContent className="p-4">
-                <div className="flex items-start gap-3">
-                  <Shield className="w-5 h-5 text-purple-600 mt-0.5" />
-                  <div className="text-sm text-purple-900">
+              <CardContent className="p-3 md:p-4">
+                <div className="flex items-start gap-2 md:gap-3">
+                  <Shield className="w-4 h-4 md:w-5 md:h-5 text-purple-600 mt-0.5 flex-shrink-0" />
+                  <div className="text-xs md:text-sm text-purple-900 min-w-0 flex-1">
                     <p className="font-semibold mb-1">{t.challengeTitle}</p>
                     <p className="text-purple-700">{t.challengeDesc}</p>
                   </div>
@@ -602,8 +605,8 @@ export default function B2BOnboardingWizard({ organization, open, onComplete, la
             </Card>
 
             <div>
-              <Label>{t.selectTemplate}</Label>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-2">
+              <Label className="text-xs md:text-sm">{t.selectTemplate}</Label>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-3 mt-2">
                 {challengeTemplates.map((template) => {
                   const Icon = template.icon;
                   return (
@@ -616,9 +619,9 @@ export default function B2BOnboardingWizard({ organization, open, onComplete, la
                       }`}
                       onClick={() => handleTemplateSelect(template.id)}
                     >
-                      <CardContent className="p-4 text-center">
-                        <Icon className="w-8 h-8 mx-auto mb-2 text-purple-600" />
-                        <p className="text-xs font-semibold">
+                      <CardContent className="p-2 md:p-4 text-center">
+                        <Icon className="w-6 h-6 md:w-8 md:h-8 mx-auto mb-1 md:mb-2 text-purple-600" />
+                        <p className="text-[10px] md:text-xs font-semibold leading-tight">
                           {t[`template${challengeTemplates.findIndex(t => t.id === template.id) + 1}`]}
                         </p>
                       </CardContent>
@@ -628,18 +631,19 @@ export default function B2BOnboardingWizard({ organization, open, onComplete, la
               </div>
             </div>
 
-            <div className="grid md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4">
               <div>
-                <Label>{t.challengeName}</Label>
+                <Label className="text-xs md:text-sm">{t.challengeName}</Label>
                 <Input
                   value={challengeData.name}
                   onChange={(e) => setChallengeData({...challengeData, name: e.target.value})}
                   placeholder={t[`template${challengeTemplates.findIndex(t => t.id === selectedTemplate) + 1}`]}
+                  className="text-sm"
                 />
               </div>
 
               <div>
-                <Label className="flex items-center gap-2">
+                <Label className="flex items-center gap-1 md:gap-2 text-xs md:text-sm">
                   {t.challengePoints}
                   <InfoTooltip content={t.tooltipPoints} />
                 </Label>
@@ -647,11 +651,12 @@ export default function B2BOnboardingWizard({ organization, open, onComplete, la
                   type="number"
                   value={challengeData.points}
                   onChange={(e) => setChallengeData({...challengeData, points: parseInt(e.target.value)})}
+                  className="text-sm"
                 />
               </div>
 
               <div>
-                <Label className="flex items-center gap-2">
+                <Label className="flex items-center gap-1 md:gap-2 text-xs md:text-sm">
                   {t.targetValue}
                   <InfoTooltip content={t.tooltipTarget} />
                 </Label>
@@ -659,26 +664,29 @@ export default function B2BOnboardingWizard({ organization, open, onComplete, la
                   type="number"
                   value={challengeData.target}
                   onChange={(e) => setChallengeData({...challengeData, target: parseInt(e.target.value)})}
+                  className="text-sm"
                 />
               </div>
 
               <div>
-                <Label>{t.startDate}</Label>
+                <Label className="text-xs md:text-sm">{t.startDate}</Label>
                 <Input
                   type="date"
                   value={challengeData.startDate}
                   onChange={(e) => setChallengeData({...challengeData, startDate: e.target.value})}
+                  className="text-sm"
                 />
               </div>
             </div>
 
             <div>
-              <Label>{t.challengeDescription}</Label>
+              <Label className="text-xs md:text-sm">{t.challengeDescription}</Label>
               <Textarea
                 value={challengeData.description}
                 onChange={(e) => setChallengeData({...challengeData, description: e.target.value})}
                 placeholder={t.challengeDesc}
                 rows={3}
+                className="text-sm"
               />
             </div>
           </div>
@@ -719,19 +727,20 @@ export default function B2BOnboardingWizard({ organization, open, onComplete, la
         )}
 
         {/* Navigation */}
-        <div className="flex items-center justify-between pt-6 border-t">
+        <div className="flex items-center justify-between pt-4 md:pt-6 border-t gap-2">
           <Button
             variant="ghost"
             onClick={() => setCurrentStep(Math.max(1, currentStep - 1))}
             disabled={currentStep === 1}
+            className="text-xs md:text-sm px-2 md:px-4"
           >
-            <ArrowLeft className="w-4 h-4 mr-2" />
-            {t.previous}
+            <ArrowLeft className="w-3 h-3 md:w-4 md:h-4 mr-1 md:mr-2" />
+            <span className="hidden sm:inline">{t.previous}</span>
           </Button>
 
-          <div className="flex gap-2">
+          <div className="flex gap-1 md:gap-2">
             {currentStep < totalSteps && (
-              <Button variant="outline" onClick={() => setCurrentStep(currentStep + 1)}>
+              <Button variant="outline" onClick={() => setCurrentStep(currentStep + 1)} className="text-xs md:text-sm px-2 md:px-4">
                 {t.skip}
               </Button>
             )}
@@ -743,10 +752,10 @@ export default function B2BOnboardingWizard({ organization, open, onComplete, la
                 createChallengeMutation.isPending || 
                 (currentStep === 1 && !canProceed())
               }
-              className="bg-gradient-to-r from-indigo-600 to-purple-600"
+              className="bg-gradient-to-r from-indigo-600 to-purple-600 text-xs md:text-sm px-3 md:px-4"
             >
               {currentStep === totalSteps ? t.finish : t.next}
-              {currentStep < totalSteps && <ArrowRight className="w-4 h-4 ml-2" />}
+              {currentStep < totalSteps && <ArrowRight className="w-3 h-3 md:w-4 md:h-4 ml-1 md:ml-2" />}
             </Button>
           </div>
         </div>
