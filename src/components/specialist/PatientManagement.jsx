@@ -75,28 +75,7 @@ export default function PatientManagement({ language, specialistEmail }) {
     initialData: [],
   });
 
-  // Enrichir les liens avec les informations du patient (nom complet depuis User)
-  const { data: users } = useQuery({
-    queryKey: ['users'],
-    queryFn: async () => {
-      if (patientLinks.length === 0) return [];
-      const emails = patientLinks.map(link => link.patient_email);
-      const allUsers = await base44.asServiceRole.entities.User.list();
-      return allUsers.filter(u => emails.includes(u.email));
-    },
-    enabled: patientLinks.length > 0,
-    initialData: []
-  });
-
-  const enrichedLinks = patientLinks.map(link => {
-    const userInfo = users.find(u => u.email === link.patient_email);
-    return {
-      ...link,
-      patient_name: userInfo?.full_name || link.patient_email
-    };
-  });
-
-  const filteredLinks = enrichedLinks.filter(link => {
+  const filteredLinks = patientLinks.filter(link => {
     const matchesSearch = link.patient_name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
                          link.patient_email?.toLowerCase().includes(searchQuery.toLowerCase());
     const matchesTab = activeTab === "all" || link.status === activeTab;
