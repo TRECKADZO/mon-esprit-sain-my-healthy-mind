@@ -99,29 +99,52 @@ export default function InvitationLinkGenerator({ organization, language = "fr" 
 
   const generateLinkMutation = useMutation({
     mutationFn: async (data) => {
-      const token = crypto.randomUUID();
-      const expiresAt = new Date();
-      expiresAt.setDate(expiresAt.getDate() + 30);
+      try {
+        const token = self.crypto.randomUUID();
+        const expiresAt = new Date();
+        expiresAt.setDate(expiresAt.getDate() + 30);
 
-      const invitation = await base44.entities.EmployeeInvitationLink.create({
-        token,
-        organization_id: organization.id,
-        organization_name: organization.company_name,
-        role: data.role,
-        department_id: data.department_id || null,
-        invited_name: data.invited_name || null,
-        expires_at: expiresAt.toISOString(),
-        used: false
-      });
+        console.log('Creating invitation with:', {
+          token,
+          organization_id: organization.id,
+          organization_name: organization.company_name,
+          role: data.role
+        });
 
-      return { ...invitation, token };
+        const invitation = await base44.entities.EmployeeInvitationLink.create({
+          token,
+          organization_id: organization.id,
+          organization_name: organization.company_name,
+          role: data.role,
+          department_id: data.department_id || null,
+          invited_name: data.invited_name || null,
+          expires_at: expiresAt.toISOString(),
+          used: false
+        });
+
+        console.log('Invitation created:', invitation);
+        return { ...invitation, token };
+      } catch (error) {
+        console.error('Error creating invitation:', error);
+        throw error;
+      }
     },
     onSuccess: (data) => {
-      const baseUrl = window.location.origin;
-      const inviteUrl = `${baseUrl}/#/InviteSignup?token=${data.token}`;
-      setGeneratedLink(inviteUrl);
-      queryClient.invalidateQueries({ queryKey: ['invitationLinks'] });
-      toast.success(t.linkGenerated);
+      try {
+        const baseUrl = window.location.origin;
+        const inviteUrl = `${baseUrl}/#/InviteSignup?token=${data.token}`;
+        console.log('Generated link:', inviteUrl);
+        setGeneratedLink(inviteUrl);
+        queryClient.invalidateQueries({ queryKey: ['invitationLinks'] });
+        toast.success(t.linkGenerated);
+      } catch (error) {
+        console.error('Error in onSuccess:', error);
+        toast.error(language === 'fr' ? 'Erreur lors de la génération du lien' : 'Error generating link');
+      }
+    },
+    onError: (error) => {
+      console.error('Mutation error:', error);
+      toast.error(language === 'fr' ? 'Erreur lors de la création de l\'invitation' : 'Error creating invitation');
     }
   });
 
