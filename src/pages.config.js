@@ -43,6 +43,7 @@ import OrganizationSignup from './pages/OrganizationSignup';
 import EmployeeOnboarding from './pages/EmployeeOnboarding';
 import AcceptEmployeeInvitation from './pages/AcceptEmployeeInvitation';
 import JoinOrganization from './pages/JoinOrganization';
+import EmailTest from './pages/EmailTest';
 import __Layout from './Layout.jsx';
 
 
@@ -92,6 +93,7 @@ export const PAGES = {
     "EmployeeOnboarding": EmployeeOnboarding,
     "AcceptEmployeeInvitation": AcceptEmployeeInvitation,
     "JoinOrganization": JoinOrganization,
+    "EmailTest": EmailTest,
 }
 
 export const pagesConfig = {
