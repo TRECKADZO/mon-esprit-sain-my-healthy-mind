@@ -32,6 +32,8 @@ import DirectMessaging from "../components/community/DirectMessaging";
 import PrivateGroups from "../components/community/PrivateGroups";
 import PrivateGroupChat from "../components/community/PrivateGroupChat";
 import PrivacySettings from "../components/community/PrivacySettings";
+import CommunityFeed from "../components/community/CommunityFeed";
+import ModerationPanel from "../components/community/ModerationPanel";
 
 const translations = {
   fr: {
@@ -464,28 +466,39 @@ export default function CommunityHub() {
 
             {/* Main Tabs */}
             <Tabs value={activeTab} onValueChange={setActiveTab} className="mb-6">
-              <TabsList className="grid w-full grid-cols-5 bg-white shadow-lg h-auto p-1">
+              <TabsList className="grid w-full grid-cols-6 bg-white shadow-lg h-auto p-1">
+                <TabsTrigger value="feed" className="text-xs md:text-sm py-2">
+                  <MessageCircle className="w-4 h-4 md:mr-1" />
+                  <span className="hidden md:inline">{language === 'fr' ? 'Fil' : 'Feed'}</span>
+                </TabsTrigger>
                 <TabsTrigger value="groups" className="text-xs md:text-sm py-2">
                   <Users className="w-4 h-4 md:mr-1" />
                   <span className="hidden md:inline">{language === 'fr' ? 'Groupes' : 'Groups'}</span>
                 </TabsTrigger>
                 <TabsTrigger value="forums" className="text-xs md:text-sm py-2">
-                  <MessageCircle className="w-4 h-4 md:mr-1" />
+                  <Brain className="w-4 h-4 md:mr-1" />
                   <span className="hidden md:inline">{language === 'fr' ? 'Forums' : 'Forums'}</span>
-                </TabsTrigger>
-                <TabsTrigger value="messages" className="text-xs md:text-sm py-2">
-                  <Heart className="w-4 h-4 md:mr-1" />
-                  <span className="hidden md:inline">{language === 'fr' ? 'Messages' : 'Messages'}</span>
                 </TabsTrigger>
                 <TabsTrigger value="private" className="text-xs md:text-sm py-2">
                   <Lock className="w-4 h-4 md:mr-1" />
                   <span className="hidden md:inline">{language === 'fr' ? 'Privés' : 'Private'}</span>
                 </TabsTrigger>
+                {user?.role === 'admin' && (
+                  <TabsTrigger value="moderation" className="text-xs md:text-sm py-2">
+                    <Shield className="w-4 h-4 md:mr-1" />
+                    <span className="hidden md:inline">{language === 'fr' ? 'Modération' : 'Moderation'}</span>
+                  </TabsTrigger>
+                )}
                 <TabsTrigger value="settings" className="text-xs md:text-sm py-2">
                   <Settings className="w-4 h-4 md:mr-1" />
                   <span className="hidden md:inline">{language === 'fr' ? 'Paramètres' : 'Settings'}</span>
                 </TabsTrigger>
               </TabsList>
+
+              {/* Community Feed Tab */}
+              <TabsContent value="feed" className="mt-6">
+                <CommunityFeed user={user} language={language} />
+              </TabsContent>
 
               {/* Forums Tab */}
               <TabsContent value="forums" className="mt-6">
@@ -505,6 +518,13 @@ export default function CommunityHub() {
                   onSelectGroup={(group) => setSelectedPrivateGroup(group)}
                 />
               </TabsContent>
+
+              {/* Moderation Tab */}
+              {user?.role === 'admin' && (
+                <TabsContent value="moderation" className="mt-6">
+                  <ModerationPanel user={user} language={language} />
+                </TabsContent>
+              )}
 
               {/* Privacy Settings Tab */}
               <TabsContent value="settings" className="mt-6">
