@@ -5,13 +5,13 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Check, X, AlertCircle, UserPlus, Calendar, MessageCircle } from "lucide-react";
 import { motion } from "framer-motion";
+import { toast } from "react-hot-toast";
 
 const translations = {
   fr: {
     title: "Invitation Patient",
     loading: "Chargement...",
     invitedBy: "Vous êtes invité par",
-    message: "Message",
     accept: "Accepter l'invitation",
     decline: "Refuser",
     accepting: "Acceptation...",
@@ -21,16 +21,14 @@ const translations = {
     sendMessage: "Envoyer un message",
     bookAppointment: "Réserver un RDV",
     error: "Erreur",
-    invalidInvitation: "Cette invitation n'est pas valide ou a expiré",
+    invalidInvitation: "Cette invitation n'est pas valide",
     alreadyLinked: "Vous êtes déjà lié à ce thérapeute",
-    expired: "Cette invitation a expiré",
     loginRequired: "Vous devez être connecté pour accepter cette invitation"
   },
   en: {
     title: "Patient Invitation",
     loading: "Loading...",
     invitedBy: "You are invited by",
-    message: "Message",
     accept: "Accept invitation",
     decline: "Decline",
     accepting: "Accepting...",
@@ -40,9 +38,8 @@ const translations = {
     sendMessage: "Send message",
     bookAppointment: "Book appointment",
     error: "Error",
-    invalidInvitation: "This invitation is not valid or has expired",
+    invalidInvitation: "This invitation is not valid",
     alreadyLinked: "You are already linked to this therapist",
-    expired: "This invitation has expired",
     loginRequired: "You must be logged in to accept this invitation"
   }
 };
@@ -82,10 +79,18 @@ export default function AcceptInvitation() {
   const { data: invitation, isLoading } = useQuery({
     queryKey: ['invitation', invitationCode],
     queryFn: async () => {
-      const invitations = await base44.entities.PatientInvitation.filter({ invitation_code: invitationCode });
+      const invitations = await base44.entities.PatientInvitation.filter({ 
+        invitation_token: invitationCode 
+      });
+      
+      if (invitations.length === 0) {
+        throw new Error('Invitation not found');
+      }
+      
       return invitations[0];
     },
-    enabled: !!invitationCode,
+    enabled: !!invitationCode && !!user,
+    retry: false
   });
 
   useEffect(() => {
@@ -110,10 +115,10 @@ export default function AcceptInvitation() {
         throw new Error("Already linked");
       }
 
-      // Create patient-therapist link - use name from invitation if provided, else user profile, else email
+      // Create patient-therapist link with patient name from user profile
       await base44.entities.PatientTherapistLink.create({
         patient_email: user.email,
-        patient_name: invitation.patient_name || user.full_name || user.email,
+        patient_name: user.full_name || user.email,
         therapist_email: invitation.therapist_email,
         therapist_name: invitation.therapist_name,
         linked_date: new Date().toISOString(),
@@ -123,18 +128,17 @@ export default function AcceptInvitation() {
         notes: `Lié via invitation le ${new Date().toLocaleDateString('fr-FR')}`
       });
 
-      // Update invitation status
-      await base44.entities.PatientInvitation.update(invitation.id, {
-        status: 'accepted',
-        accepted_at: new Date().toISOString()
-      });
-
       return true;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['patientLinks'] });
       setAccepted(true);
+      toast.success(t.success);
     },
+    onError: (error) => {
+      console.error('Error accepting invitation:', error);
+      toast.error(t.error);
+    }
   });
 
   if (!user) {
@@ -169,18 +173,16 @@ export default function AcceptInvitation() {
     );
   }
 
-  if (!invitation || invitation.status !== 'pending' || new Date(invitation.expires_at) < new Date()) {
+  if (!invitation) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 flex items-center justify-center p-4">
         <Card className="max-w-md w-full border-none shadow-2xl">
           <CardContent className="p-12 text-center">
             <X className="w-16 h-16 text-red-500 mx-auto mb-4" />
             <h2 className="text-2xl font-bold text-gray-900 mb-4">{t.error}</h2>
-            <p className="text-gray-600 mb-6">
-              {new Date(invitation?.expires_at) < new Date() ? t.expired : t.invalidInvitation}
-            </p>
+            <p className="text-gray-600 mb-6">{t.invalidInvitation}</p>
             <Button
-              onClick={() => window.location.href = '/Dashboard'}
+              onClick={() => window.location.href = '/#/Dashboard'}
               variant="outline"
             >
               {t.goToDashboard}
@@ -204,7 +206,7 @@ export default function AcceptInvitation() {
             <h2 className="text-2xl font-bold text-gray-900 mb-4">{t.error}</h2>
             <p className="text-gray-600 mb-6">{errorMessage}</p>
             <Button
-              onClick={() => window.location.href = '/Dashboard'}
+              onClick={() => window.location.href = '/#/Dashboard'}
               className="bg-gradient-to-r from-blue-500 to-cyan-500 hover:opacity-90 text-white"
             >
               {t.goToDashboard}
@@ -239,13 +241,13 @@ export default function AcceptInvitation() {
               
               <div className="space-y-3">
                 <Button
-                  onClick={() => window.location.href = '/Dashboard'}
+                  onClick={() => window.location.href = '/#/Dashboard'}
                   className="w-full bg-gradient-to-r from-blue-500 to-cyan-500 hover:opacity-90 text-white"
                 >
                   {t.goToDashboard}
                 </Button>
                 <Button
-                  onClick={() => window.location.href = '/Messages'}
+                  onClick={() => window.location.href = '/#/Messages'}
                   variant="outline"
                   className="w-full"
                 >
@@ -253,7 +255,7 @@ export default function AcceptInvitation() {
                   {t.sendMessage}
                 </Button>
                 <Button
-                  onClick={() => window.location.href = '/Appointments'}
+                  onClick={() => window.location.href = '/#/Appointments'}
                   variant="outline"
                   className="w-full"
                 >
@@ -283,16 +285,9 @@ export default function AcceptInvitation() {
             <p className="text-2xl font-bold text-gray-900">{invitation.therapist_name}</p>
           </div>
 
-          {invitation.message && (
-            <div className="p-4 bg-gray-50 rounded-xl">
-              <p className="text-sm font-bold text-gray-700 mb-2">{t.message}</p>
-              <p className="text-gray-600">{invitation.message}</p>
-            </div>
-          )}
-
           <div className="flex gap-3">
             <Button
-              onClick={() => window.location.href = '/Dashboard'}
+              onClick={() => window.location.href = '/#/Dashboard'}
               variant="outline"
               className="flex-1"
             >

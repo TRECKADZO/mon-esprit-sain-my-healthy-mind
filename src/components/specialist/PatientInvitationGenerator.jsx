@@ -1,174 +1,97 @@
 import React, { useState } from "react";
 import { base44 } from "@/api/base44Client";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useMutation } from "@tanstack/react-query";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { UserPlus, Copy, Mail, Share2, Check, Send } from "lucide-react";
+import { UserPlus, Copy, Share2, Check, Send, Loader2 } from "lucide-react";
 import { motion } from "framer-motion";
+import { toast } from "react-hot-toast";
 
 const translations = {
   fr: {
     title: "Inviter un patient",
-    subtitle: "Créez un lien d'invitation personnalisé",
-    patientEmail: "Email du patient",
-    patientName: "Nom du patient (optionnel)",
-    personalMessage: "Message personnel (optionnel)",
-    messagePlaceholder: "Écrivez un message d'accueil pour votre patient...",
-    generateLink: "Générer le lien",
+    subtitle: "Générez votre lien unique d'invitation",
+    generateLink: "Générer mon lien",
     generating: "Génération...",
-    invitationCreated: "Invitation créée !",
+    linkGenerated: "Lien généré !",
+    linkInfo: "Partagez ce lien avec tous vos patients. Ils créeront leur compte et seront automatiquement liés à vous.",
     shareTitle: "Partager l'invitation",
     copyLink: "Copier le lien",
     copied: "Copié !",
-    sendByEmail: "Envoyer par email",
     shareWhatsApp: "Partager sur WhatsApp",
     shareTelegram: "Partager sur Telegram",
     close: "Fermer",
-    inviteAnother: "Inviter un autre patient",
-    linkValidFor: "Ce lien est valide pendant 7 jours",
-    emailSent: "Email envoyé !",
-    sending: "Envoi..."
+    error: "Erreur"
   },
   en: {
     title: "Invite a patient",
-    subtitle: "Create a personalized invitation link",
-    patientEmail: "Patient email",
-    patientName: "Patient name (optional)",
-    personalMessage: "Personal message (optional)",
-    messagePlaceholder: "Write a welcome message for your patient...",
-    generateLink: "Generate link",
+    subtitle: "Generate your unique invitation link",
+    generateLink: "Generate my link",
     generating: "Generating...",
-    invitationCreated: "Invitation created!",
+    linkGenerated: "Link generated!",
+    linkInfo: "Share this link with all your patients. They will create their account and be automatically linked to you.",
     shareTitle: "Share invitation",
     copyLink: "Copy link",
     copied: "Copied!",
-    sendByEmail: "Send by email",
     shareWhatsApp: "Share on WhatsApp",
     shareTelegram: "Share on Telegram",
     close: "Close",
-    inviteAnother: "Invite another patient",
-    linkValidFor: "This link is valid for 7 days",
-    emailSent: "Email sent!",
-    sending: "Sending..."
+    error: "Error"
   }
 };
 
-export default function PatientInvitationGenerator({ language, user, therapistProfile }) {
+export default function PatientInvitationGenerator({ language, user }) {
   const [showDialog, setShowDialog] = useState(false);
-  const [formData, setFormData] = useState({
-    patientEmail: "",
-    patientName: "",
-    message: ""
-  });
-  const [generatedInvitation, setGeneratedInvitation] = useState(null);
+  const [generatedLink, setGeneratedLink] = useState(null);
   const [copied, setCopied] = useState(false);
-  const queryClient = useQueryClient();
   const t = translations[language];
 
-  const createInvitationMutation = useMutation({
-    mutationFn: async (data) => {
-      // Get settings for display name
-      const settings = await base44.entities.UserSettings.list();
-      const displayName = settings[0]?.display_name || user?.full_name || user?.email || 'Thérapeute';
+  const generateLinkMutation = useMutation({
+    mutationFn: async () => {
+      const response = await base44.functions.invoke('getOrCreateInvitationLink', {
+        therapistName: user?.full_name || user?.email || 'Thérapeute'
+      });
 
-      const payload = {
-        patientEmail: data.patientEmail,
-        patientName: data.patientName || '',
-        therapistName: displayName,
-        message: data.message || ''
-      };
-
-      console.log('Calling sendPatientInvitation with:', payload);
-
-      // Call backend function to create invitation and send email
-      const response = await base44.functions.invoke('sendPatientInvitation', payload);
-
-      console.log('Response:', response);
-
-      if (response.status !== 200) {
-        const errorMsg = response.data?.error || response.data?.message || 'Failed to send invitation';
-        console.error('Backend error:', response.data);
-        throw new Error(errorMsg);
-      }
-
-      if (!response.data?.success) {
-        throw new Error(response.data?.error || 'Failed to send invitation');
+      if (response.status !== 200 || !response.data?.success) {
+        throw new Error(response.data?.error || 'Failed to generate link');
       }
 
       return response.data;
     },
     onSuccess: (data) => {
-      queryClient.invalidateQueries({ queryKey: ['patientInvitations'] });
-      console.log('Invitation created successfully:', data);
-      
-      // Afficher un avertissement si l'email n'a pas été envoyé
-      if (!data.emailSent && data.emailError) {
-        console.warn('Email not sent:', data.emailError);
-      }
-      
-      setGeneratedInvitation({
-        invitation_code: data.token,
-        id: data.invitationId,
-        emailSent: data.emailSent
-      });
+      setGeneratedLink(data.invitationLink);
+      toast.success(t.linkGenerated);
     },
     onError: (error) => {
-      console.error("Error creating invitation:", error);
-      const errorMessage = language === 'fr' 
-        ? `Erreur: ${error.message || 'Impossible de créer l\'invitation'}` 
-        : `Error: ${error.message || 'Failed to create invitation'}`;
-      alert(errorMessage);
-    }
-  });
-
-  const sendEmailMutation = useMutation({
-    mutationFn: async (invitation) => {
-      // Email already sent by backend function during creation
-      return { success: true };
-    },
-    onSuccess: () => {
-      // Show success feedback
+      console.error("Error generating link:", error);
+      toast.error(t.error);
     }
   });
 
   const handleGenerate = () => {
-    if (!formData.patientEmail) return;
-    createInvitationMutation.mutate(formData);
+    generateLinkMutation.mutate();
   };
 
   const handleCopyLink = () => {
-    if (!generatedInvitation) return;
-    const invitationLink = `https://monespritsain.com/#/AcceptInvitation?token=${generatedInvitation.invitation_code}`;
-    navigator.clipboard.writeText(invitationLink);
+    navigator.clipboard.writeText(generatedLink);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
-  };
-
-  const handleSendEmail = () => {
-    if (!generatedInvitation) return;
-    sendEmailMutation.mutate(generatedInvitation);
+    toast.success(t.copied);
   };
 
   const handleShareWhatsApp = () => {
-    if (!generatedInvitation) return;
-    const invitationLink = `https://monespritsain.com/#/AcceptInvitation?token=${generatedInvitation.invitation_code}`;
-    const message = `${user.full_name} vous invite à rejoindre Mon Esprit Sain. Acceptez l'invitation : ${invitationLink}`;
+    const message = `${user.full_name} vous invite à rejoindre Mon Esprit Sain : ${generatedLink}`;
     window.open(`https://wa.me/?text=${encodeURIComponent(message)}`, '_blank');
   };
 
   const handleShareTelegram = () => {
-    if (!generatedInvitation) return;
-    const invitationLink = `https://monespritsain.com/#/AcceptInvitation?token=${generatedInvitation.invitation_code}`;
-    const message = `${user.full_name} vous invite à rejoindre Mon Esprit Sain. Acceptez l'invitation : ${invitationLink}`;
-    window.open(`https://t.me/share/url?url=${encodeURIComponent(invitationLink)}&text=${encodeURIComponent(message)}`, '_blank');
+    const message = `${user.full_name} vous invite à rejoindre Mon Esprit Sain`;
+    window.open(`https://t.me/share/url?url=${encodeURIComponent(generatedLink)}&text=${encodeURIComponent(message)}`, '_blank');
   };
 
   const handleReset = () => {
-    setGeneratedInvitation(null);
-    setFormData({ patientEmail: "", patientName: "", message: "" });
+    setGeneratedLink(null);
     setCopied(false);
   };
 
@@ -195,52 +118,30 @@ export default function PatientInvitationGenerator({ language, user, therapistPr
             <p className="text-sm text-gray-600">{t.subtitle}</p>
           </DialogHeader>
 
-          {!generatedInvitation ? (
+          {!generatedLink ? (
             <div className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  {t.patientEmail} *
-                </label>
-                <Input
-                  type="email"
-                  value={formData.patientEmail}
-                  onChange={(e) => setFormData({ ...formData, patientEmail: e.target.value })}
-                  placeholder="patient@email.com"
-                  required
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  {t.patientName}
-                </label>
-                <Input
-                  type="text"
-                  value={formData.patientName}
-                  onChange={(e) => setFormData({ ...formData, patientName: e.target.value })}
-                  placeholder="Jean Dupont"
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  {t.personalMessage}
-                </label>
-                <Textarea
-                  value={formData.message}
-                  onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                  placeholder={t.messagePlaceholder}
-                  className="h-24"
-                />
-              </div>
+              <Card className="bg-blue-50 border-blue-200">
+                <CardContent className="p-4">
+                  <p className="text-sm text-blue-900">{t.linkInfo}</p>
+                </CardContent>
+              </Card>
 
               <Button
                 onClick={handleGenerate}
-                disabled={!formData.patientEmail || createInvitationMutation.isPending}
+                disabled={generateLinkMutation.isPending}
                 className="w-full bg-gradient-to-r from-blue-500 to-cyan-500 hover:opacity-90 text-white"
               >
-                <Send className="w-4 h-4 mr-2" />
-                {createInvitationMutation.isPending ? t.generating : t.generateLink}
+                {generateLinkMutation.isPending ? (
+                  <>
+                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                    {t.generating}
+                  </>
+                ) : (
+                  <>
+                    <Send className="w-4 h-4 mr-2" />
+                    {t.generateLink}
+                  </>
+                )}
               </Button>
             </div>
           ) : (
@@ -251,17 +152,16 @@ export default function PatientInvitationGenerator({ language, user, therapistPr
             >
               <div className="p-4 bg-green-50 border border-green-200 rounded-xl text-center">
                 <Check className="w-12 h-12 text-green-600 mx-auto mb-2" />
-                <p className="font-bold text-green-900">{t.invitationCreated}</p>
-                <p className="text-sm text-gray-600 mt-1">{t.linkValidFor}</p>
+                <p className="font-bold text-green-900">{t.linkGenerated}</p>
               </div>
 
               <div className="p-3 bg-gray-50 rounded-xl break-all text-sm text-gray-700">
-                {`https://monespritsain.com/#/AcceptInvitation?token=${generatedInvitation.invitation_code}`}
+                {generatedLink}
               </div>
 
               <div className="space-y-2">
                 <p className="font-bold text-gray-900 text-center mb-3">{t.shareTitle}</p>
-                
+
                 <Button
                   onClick={handleCopyLink}
                   variant="outline"
@@ -270,13 +170,6 @@ export default function PatientInvitationGenerator({ language, user, therapistPr
                   {copied ? <Check className="w-4 h-4 mr-2 text-green-600" /> : <Copy className="w-4 h-4 mr-2" />}
                   {copied ? t.copied : t.copyLink}
                 </Button>
-
-                {generatedInvitation.emailSent !== false && (
-                  <div className="p-3 bg-green-50 border border-green-200 rounded-lg text-center">
-                    <Mail className="w-5 h-5 text-green-600 mx-auto mb-1" />
-                    <p className="text-sm text-green-800 font-medium">{t.emailSent}</p>
-                  </div>
-                )}
 
                 <Button
                   onClick={handleShareWhatsApp}
@@ -297,21 +190,13 @@ export default function PatientInvitationGenerator({ language, user, therapistPr
                 </Button>
               </div>
 
-              <div className="flex gap-2 pt-2">
-                <Button
-                  onClick={() => setShowDialog(false)}
-                  variant="outline"
-                  className="flex-1"
-                >
-                  {t.close}
-                </Button>
-                <Button
-                  onClick={handleReset}
-                  className="flex-1 bg-gradient-to-r from-blue-500 to-cyan-500 hover:opacity-90 text-white"
-                >
-                  {t.inviteAnother}
-                </Button>
-              </div>
+              <Button
+                onClick={() => setShowDialog(false)}
+                variant="outline"
+                className="w-full"
+              >
+                {t.close}
+              </Button>
             </motion.div>
           )}
         </DialogContent>
