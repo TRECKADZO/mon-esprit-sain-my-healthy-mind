@@ -110,10 +110,10 @@ export default function AcceptInvitation() {
         throw new Error("Already linked");
       }
 
-      // Create patient-therapist link with patient name
+      // Create patient-therapist link - use name from invitation if provided, else user profile, else email
       await base44.entities.PatientTherapistLink.create({
         patient_email: user.email,
-        patient_name: user.full_name || user.email,
+        patient_name: invitation.patient_name || user.full_name || user.email,
         therapist_email: invitation.therapist_email,
         therapist_name: invitation.therapist_name,
         linked_date: new Date().toISOString(),
