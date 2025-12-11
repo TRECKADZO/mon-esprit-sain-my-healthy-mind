@@ -108,7 +108,8 @@ const translations = {
     manufacturing: "Industrie",
     services: "Services",
     education: "Éducation",
-    other: "Autre"
+    other: "Autre",
+    required: "Obligatoire"
   },
   en: {
     title: "Setting up your wellness space",
@@ -183,7 +184,8 @@ const translations = {
     manufacturing: "Manufacturing",
     services: "Services",
     education: "Education",
-    other: "Other"
+    other: "Other",
+    required: "Required"
   }
 };
 
@@ -283,8 +285,18 @@ export default function B2BOnboardingWizard({ organization, open, onComplete, la
   const totalSteps = 4;
   const progress = (currentStep / totalSteps) * 100;
 
+  const canProceed = () => {
+    if (currentStep === 1) {
+      return formData.industry && formData.size;
+    }
+    return true;
+  };
+
   const handleNext = async () => {
     if (currentStep === 1) {
+      if (!formData.industry || !formData.size) {
+        return;
+      }
       await updateOrgMutation.mutateAsync({
         industry: formData.industry,
         employee_count: formData.size,
@@ -433,11 +445,12 @@ export default function B2BOnboardingWizard({ organization, open, onComplete, la
               <div>
                 <Label className="flex items-center gap-2">
                   {t.industry}
+                  <span className="text-red-500 ml-1">*</span>
                   <InfoTooltip content={t.tooltipIndustry} />
                 </Label>
                 <Select value={formData.industry} onValueChange={(val) => setFormData({...formData, industry: val})}>
-                  <SelectTrigger>
-                    <SelectValue placeholder={t.industry} />
+                  <SelectTrigger className={!formData.industry ? "border-red-300" : ""}>
+                    <SelectValue placeholder={`${t.industry} (${t.required})`} />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="tech">{t.tech}</SelectItem>
@@ -455,11 +468,12 @@ export default function B2BOnboardingWizard({ organization, open, onComplete, la
               <div>
                 <Label className="flex items-center gap-2">
                   {t.size}
+                  <span className="text-red-500 ml-1">*</span>
                   <InfoTooltip content={t.tooltipSize} />
                 </Label>
                 <Select value={formData.size} onValueChange={(val) => setFormData({...formData, size: val})}>
-                  <SelectTrigger>
-                    <SelectValue placeholder={t.size} />
+                  <SelectTrigger className={!formData.size ? "border-red-300" : ""}>
+                    <SelectValue placeholder={`${t.size} (${t.required})`} />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="1-10">1-10</SelectItem>
@@ -711,7 +725,7 @@ export default function B2BOnboardingWizard({ organization, open, onComplete, la
             )}
             <Button
               onClick={handleNext}
-              disabled={updateOrgMutation.isPending || sendInvitesMutation.isPending || createChallengeMutation.isPending}
+              disabled={updateOrgMutation.isPending || sendInvitesMutation.isPending || createChallengeMutation.isPending || !canProceed()}
               className="bg-gradient-to-r from-indigo-600 to-purple-600"
             >
               {currentStep === totalSteps ? t.finish : t.next}
