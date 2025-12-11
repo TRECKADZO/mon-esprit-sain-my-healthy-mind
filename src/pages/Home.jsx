@@ -622,49 +622,140 @@ export default function Home() {
         </div>
       </section>
 
-      {/* B2B Section */}
-      <section className="py-20 bg-gradient-to-br from-blue-600 to-purple-600 text-white">
+      {/* B2B Section - Enhanced */}
+      <section className="py-20 bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-600 text-white">
         <div className="container mx-auto px-4">
-          <div className="max-w-4xl mx-auto text-center">
+          <div className="max-w-6xl mx-auto">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
+              className="text-center mb-12"
             >
-              <Building2 className="w-16 h-16 mx-auto mb-6" />
-              <h2 className="text-4xl font-bold mb-4">
-                {language === 'fr' ? 'Solutions pour entreprises' : 'Enterprise Solutions'}
-              </h2>
-              <p className="text-xl mb-8 text-blue-100">
-                {language === 'fr' 
-                  ? 'Offrez un programme de bien-être mental à vos employés avec des tableaux de bord analytics et données agrégées.'
-                  : 'Provide mental wellness programs to your employees with analytics dashboards and aggregated data.'}
-              </p>
-              <div className="grid md:grid-cols-3 gap-6 mb-8">
-                <div className="p-6 bg-white/10 backdrop-blur rounded-xl">
-                  <Users className="w-8 h-8 mx-auto mb-3" />
-                  <h3 className="font-bold mb-2">{language === 'fr' ? 'Gestion centralisée' : 'Centralized Management'}</h3>
-                  <p className="text-sm text-blue-100">{language === 'fr' ? 'Invitez et gérez vos employés' : 'Invite and manage employees'}</p>
-                </div>
-                <div className="p-6 bg-white/10 backdrop-blur rounded-xl">
-                  <BarChart3 className="w-8 h-8 mx-auto mb-3" />
-                  <h3 className="font-bold mb-2">{language === 'fr' ? 'Analytics avancés' : 'Advanced Analytics'}</h3>
-                  <p className="text-sm text-blue-100">{language === 'fr' ? 'Données agrégées et anonymes' : 'Aggregated anonymous data'}</p>
-                </div>
-                <div className="p-6 bg-white/10 backdrop-blur rounded-xl">
-                  <Shield className="w-8 h-8 mx-auto mb-3" />
-                  <h3 className="font-bold mb-2">{language === 'fr' ? '100% RGPD' : '100% GDPR'}</h3>
-                  <p className="text-sm text-blue-100">{language === 'fr' ? 'Conformité garantie' : 'Guaranteed compliance'}</p>
-                </div>
+              <div className="flex items-center justify-center gap-3 mb-6">
+                <Building2 className="w-16 h-16" />
+                <Sparkles className="w-12 h-12" />
               </div>
+              <h2 className="text-4xl md:text-5xl font-bold mb-4">
+                {language === 'fr' ? 'Programme B2B avec IA' : 'B2B Program with AI'}
+              </h2>
+              <p className="text-xl mb-8 text-white/90 max-w-3xl mx-auto">
+                {language === 'fr' 
+                  ? 'Transformez le bien-être de vos équipes avec notre plateforme intelligente. Défis automatiques, analytics en temps réel et engagement gamifié.'
+                  : 'Transform your teams\' wellness with our intelligent platform. Automated challenges, real-time analytics and gamified engagement.'}
+              </p>
+            </motion.div>
+
+            <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: 0.1 }}
+                className="p-6 bg-white/10 backdrop-blur-lg rounded-2xl border border-white/20 hover:bg-white/20 transition-all"
+              >
+                <Sparkles className="w-10 h-10 mx-auto mb-3 text-yellow-300" />
+                <h3 className="font-bold mb-2">{language === 'fr' ? 'Défis IA personnalisés' : 'AI-Personalized Challenges'}</h3>
+                <p className="text-sm text-white/80">{language === 'fr' ? 'Génération automatique selon votre secteur' : 'Auto-generation based on your industry'}</p>
+              </motion.div>
+
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: 0.2 }}
+                className="p-6 bg-white/10 backdrop-blur-lg rounded-2xl border border-white/20 hover:bg-white/20 transition-all"
+              >
+                <Award className="w-10 h-10 mx-auto mb-3 text-green-300" />
+                <h3 className="font-bold mb-2">{language === 'fr' ? 'Gamification' : 'Gamification'}</h3>
+                <p className="text-sm text-white/80">{language === 'fr' ? 'Points, badges et classements' : 'Points, badges and leaderboards'}</p>
+              </motion.div>
+
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: 0.3 }}
+                className="p-6 bg-white/10 backdrop-blur-lg rounded-2xl border border-white/20 hover:bg-white/20 transition-all"
+              >
+                <BarChart3 className="w-10 h-10 mx-auto mb-3 text-blue-300" />
+                <h3 className="font-bold mb-2">{language === 'fr' ? 'Dashboard RH' : 'HR Dashboard'}</h3>
+                <p className="text-sm text-white/80">{language === 'fr' ? 'Analytics anonymisés en temps réel' : 'Real-time anonymized analytics'}</p>
+              </motion.div>
+
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: 0.4 }}
+                className="p-6 bg-white/10 backdrop-blur-lg rounded-2xl border border-white/20 hover:bg-white/20 transition-all"
+              >
+                <Users className="w-10 h-10 mx-auto mb-3 text-pink-300" />
+                <h3 className="font-bold mb-2">{language === 'fr' ? 'Onboarding guidé' : 'Guided Onboarding'}</h3>
+                <p className="text-sm text-white/80">{language === 'fr' ? 'Déploiement en 5 minutes' : '5-minute deployment'}</p>
+              </motion.div>
+            </div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.5 }}
+              className="text-center"
+            >
               <Link to={createPageUrl("OrganizationSignup")}>
-                <Button size="lg" className="bg-white text-blue-600 hover:bg-gray-100 text-lg px-8 py-6">
+                <Button size="lg" className="bg-white text-purple-600 hover:bg-gray-100 text-lg px-8 py-6 shadow-2xl">
                   <Building2 className="w-5 h-5 mr-2" />
-                  {language === 'fr' ? 'Créer un compte entreprise' : 'Create Organization Account'}
+                  {language === 'fr' ? 'Démarrer maintenant - Essai gratuit' : 'Start Now - Free Trial'}
+                  <ArrowRight className="w-5 h-5 ml-2" />
                 </Button>
               </Link>
+              <p className="text-sm text-white/80 mt-4">
+                {language === 'fr' ? '✓ Sans carte bancaire • ✓ 14 jours d\'essai' : '✓ No credit card • ✓ 14-day trial'}
+              </p>
             </motion.div>
           </div>
+        </div>
+      </section>
+
+      {/* Specialist CTA Section */}
+      <section className="py-16 bg-gradient-to-br from-emerald-600 to-teal-600 text-white">
+        <div className="max-w-5xl mx-auto px-4">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center"
+          >
+            <Briefcase className="w-14 h-14 mx-auto mb-4" />
+            <h2 className="text-3xl md:text-4xl font-bold mb-4">
+              {language === 'fr' ? 'Vous êtes thérapeute ?' : 'Are you a therapist?'}
+            </h2>
+            <p className="text-xl mb-6 text-white/90">
+              {language === 'fr' 
+                ? 'Rejoignez notre réseau de professionnels et développez votre pratique avec nos outils modernes.'
+                : 'Join our network of professionals and grow your practice with our modern tools.'}
+            </p>
+            <div className="flex flex-wrap justify-center gap-4 mb-8">
+              <div className="flex items-center gap-2 bg-white/10 backdrop-blur px-4 py-2 rounded-full">
+                <Calendar className="w-5 h-5" />
+                <span>{language === 'fr' ? 'Agenda intelligent' : 'Smart scheduling'}</span>
+              </div>
+              <div className="flex items-center gap-2 bg-white/10 backdrop-blur px-4 py-2 rounded-full">
+                <Video className="w-5 h-5" />
+                <span>{language === 'fr' ? 'Téléconsultation' : 'Teleconsultation'}</span>
+              </div>
+              <div className="flex items-center gap-2 bg-white/10 backdrop-blur px-4 py-2 rounded-full">
+                <Bot className="w-5 h-5" />
+                <span>{language === 'fr' ? 'Assistant IA' : 'AI Assistant'}</span>
+              </div>
+            </div>
+            <Button size="lg" className="bg-white text-emerald-600 hover:bg-gray-100 text-lg px-8 py-6">
+              <Briefcase className="w-5 h-5 mr-2" />
+              {language === 'fr' ? 'Rejoindre comme professionnel' : 'Join as Professional'}
+              <ArrowRight className="w-5 h-5 ml-2" />
+            </Button>
+          </motion.div>
         </div>
       </section>
 
