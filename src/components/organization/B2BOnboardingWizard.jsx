@@ -287,14 +287,14 @@ export default function B2BOnboardingWizard({ organization, open, onComplete, la
 
   const canProceed = () => {
     if (currentStep === 1) {
-      return formData.industry && formData.size;
+      return !!(formData.industry && formData.industry.trim() && formData.size && formData.size.trim());
     }
     return true;
   };
 
   const handleNext = async () => {
     if (currentStep === 1) {
-      if (!formData.industry || !formData.size) {
+      if (!canProceed()) {
         return;
       }
       await updateOrgMutation.mutateAsync({
@@ -725,7 +725,12 @@ export default function B2BOnboardingWizard({ organization, open, onComplete, la
             )}
             <Button
               onClick={handleNext}
-              disabled={updateOrgMutation.isPending || sendInvitesMutation.isPending || createChallengeMutation.isPending || !canProceed()}
+              disabled={
+                updateOrgMutation.isPending || 
+                sendInvitesMutation.isPending || 
+                createChallengeMutation.isPending || 
+                (currentStep === 1 && !canProceed())
+              }
               className="bg-gradient-to-r from-indigo-600 to-purple-600"
             >
               {currentStep === totalSteps ? t.finish : t.next}
