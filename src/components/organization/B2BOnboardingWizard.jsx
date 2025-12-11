@@ -333,29 +333,34 @@ export default function B2BOnboardingWizard({ organization, open, onComplete, la
       }
       
       if (currentStep === 3) {
-        const template = challengeTemplates.find(t => t.id === selectedTemplate);
-        const today = new Date(challengeData.startDate);
-        const endDate = new Date(today);
-        endDate.setDate(endDate.getDate() + (template?.duration || 7));
-        
-        await createChallengeMutation.mutateAsync({
-          organization_id: organization.id,
-          title_fr: challengeData.name || t[`template${challengeTemplates.findIndex(t => t.id === selectedTemplate) + 1}`],
-          title_en: challengeData.name || t[`template${challengeTemplates.findIndex(t => t.id === selectedTemplate) + 1}`],
-          description_fr: challengeData.description || t.challengeDesc,
-          description_en: challengeData.description || t.challengeDesc,
-          type: "weekly",
-          category: template?.category || "physical",
-          icon: "Activity",
-          color: "from-blue-500 to-cyan-500",
-          points_reward: challengeData.points,
-          target_value: challengeData.target,
-          target_unit: template?.unit || "steps",
-          start_date: challengeData.startDate,
-          end_date: endDate.toISOString().split('T')[0],
-          status: "active",
-          is_featured: true
-        });
+        try {
+          const template = challengeTemplates.find(t => t.id === selectedTemplate);
+          const today = new Date(challengeData.startDate);
+          const endDate = new Date(today);
+          endDate.setDate(endDate.getDate() + (template?.duration || 7));
+          
+          await createChallengeMutation.mutateAsync({
+            organization_id: organization.id,
+            title_fr: challengeData.name || t[`template${challengeTemplates.findIndex(t => t.id === selectedTemplate) + 1}`],
+            title_en: challengeData.name || t[`template${challengeTemplates.findIndex(t => t.id === selectedTemplate) + 1}`],
+            description_fr: challengeData.description || t.challengeDesc,
+            description_en: challengeData.description || t.challengeDesc,
+            type: "weekly",
+            category: template?.category || "physical",
+            icon: "Activity",
+            color: "from-blue-500 to-cyan-500",
+            points_reward: challengeData.points,
+            target_value: challengeData.target,
+            target_unit: template?.unit || "steps",
+            start_date: challengeData.startDate,
+            end_date: endDate.toISOString().split('T')[0],
+            status: "active",
+            is_featured: true
+          });
+        } catch (error) {
+          console.error("Error creating challenge:", error);
+          // Continue to next step even if challenge creation fails
+        }
         setCurrentStep(4);
         return;
       }
@@ -626,7 +631,10 @@ export default function B2BOnboardingWizard({ organization, open, onComplete, la
             </Card>
 
             <div>
-              <Label className="text-xs md:text-sm">{t.selectTemplate}</Label>
+              <Label className="text-xs md:text-sm font-medium">
+                {t.selectTemplate}
+                <span className="text-red-500 ml-1">*</span>
+              </Label>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-3 mt-2">
                 {challengeTemplates.map((template) => {
                   const Icon = template.icon;
@@ -654,7 +662,10 @@ export default function B2BOnboardingWizard({ organization, open, onComplete, la
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4">
               <div>
-                <Label className="text-xs md:text-sm">{t.challengeName}</Label>
+                <Label className="text-xs md:text-sm font-medium">
+                  {t.challengeName}
+                  <span className="text-red-500 ml-1">*</span>
+                </Label>
                 <Input
                   value={challengeData.name}
                   onChange={(e) => setChallengeData({...challengeData, name: e.target.value})}
@@ -664,8 +675,9 @@ export default function B2BOnboardingWizard({ organization, open, onComplete, la
               </div>
 
               <div>
-                <Label className="flex items-center gap-1 md:gap-2 text-xs md:text-sm">
+                <Label className="flex items-center gap-1 md:gap-2 text-xs md:text-sm font-medium">
                   {t.challengePoints}
+                  <span className="text-red-500">*</span>
                   <InfoTooltip content={t.tooltipPoints} />
                 </Label>
                 <Input
@@ -677,8 +689,9 @@ export default function B2BOnboardingWizard({ organization, open, onComplete, la
               </div>
 
               <div>
-                <Label className="flex items-center gap-1 md:gap-2 text-xs md:text-sm">
+                <Label className="flex items-center gap-1 md:gap-2 text-xs md:text-sm font-medium">
                   {t.targetValue}
+                  <span className="text-red-500">*</span>
                   <InfoTooltip content={t.tooltipTarget} />
                 </Label>
                 <Input
@@ -690,7 +703,10 @@ export default function B2BOnboardingWizard({ organization, open, onComplete, la
               </div>
 
               <div>
-                <Label className="text-xs md:text-sm">{t.startDate}</Label>
+                <Label className="text-xs md:text-sm font-medium">
+                  {t.startDate}
+                  <span className="text-red-500 ml-1">*</span>
+                </Label>
                 <Input
                   type="date"
                   value={challengeData.startDate}
@@ -701,7 +717,7 @@ export default function B2BOnboardingWizard({ organization, open, onComplete, la
             </div>
 
             <div>
-              <Label className="text-xs md:text-sm">{t.challengeDescription}</Label>
+              <Label className="text-xs md:text-sm font-medium">{t.challengeDescription}</Label>
               <Textarea
                 value={challengeData.description}
                 onChange={(e) => setChallengeData({...challengeData, description: e.target.value})}
