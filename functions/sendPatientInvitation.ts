@@ -4,8 +4,9 @@ import { Resend } from 'npm:resend@4.0.0';
 const resend = new Resend(Deno.env.get('RESEND_API_KEY'));
 
 Deno.serve(async (req) => {
+  const base44 = createClientFromRequest(req);
+  
   try {
-    const base44 = createClientFromRequest(req);
     const user = await base44.auth.me();
 
     if (!user) {
@@ -117,7 +118,8 @@ Deno.serve(async (req) => {
     console.error('Error sending invitation:', error);
     return Response.json({ 
       error: 'Internal server error',
-      details: error.message 
+      message: error.message,
+      stack: error.stack
     }, { status: 500 });
   }
 });
