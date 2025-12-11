@@ -405,7 +405,7 @@ export default function B2BOnboardingWizard({ organization, open, onComplete, la
 
   return (
     <Dialog open={open} onOpenChange={() => {}}>
-      <DialogContent className="max-w-4xl w-[calc(100%-1rem)] max-h-[90vh] overflow-y-auto overflow-x-hidden p-4 md:p-6">
+      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto overflow-x-hidden">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 md:gap-3 text-lg md:text-2xl">
             <div className="w-10 h-10 md:w-12 md:h-12 bg-gradient-to-br from-indigo-500 to-purple-500 rounded-lg md:rounded-xl flex items-center justify-center flex-shrink-0">
