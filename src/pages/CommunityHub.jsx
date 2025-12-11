@@ -505,11 +505,6 @@ export default function CommunityHub() {
                 <ThematicForums language={language} />
               </TabsContent>
 
-              {/* Direct Messages Tab */}
-              <TabsContent value="messages" className="mt-6">
-                <DirectMessaging language={language} user={user} />
-              </TabsContent>
-
               {/* Private Groups Tab */}
               <TabsContent value="private" className="mt-6">
                 <PrivateGroups 
