@@ -67,7 +67,8 @@ export default function InvitationLinkGenerator({ organization, language = "fr" 
   const [formData, setFormData] = useState({
     role: "Employé",
     department_id: "",
-    invited_name: ""
+    invited_name: "",
+    invited_email: ""
   });
 
   const queryClient = useQueryClient();
@@ -106,37 +107,42 @@ export default function InvitationLinkGenerator({ organization, language = "fr" 
       if (!organization?.company_name) {
         throw new Error(language === 'fr' ? 'Nom de l\'organisation manquant' : 'Organization name missing');
       }
+      if (!data.invited_email) {
+        throw new Error(language === 'fr' ? 'Email requis' : 'Email required');
+      }
 
       const payload = {
         organization_id: organization.id,
         organization_name: organization.company_name,
         role: data.role,
         department_id: data.department_id || null,
-        invited_name: data.invited_name || null
+        invited_name: data.invited_name || null,
+        invited_email: data.invited_email
       };
 
-      console.log('Calling createInvitationLink with payload:', payload);
+      console.log('Sending invitation with payload:', payload);
 
-      // Appeler la fonction backend
-      const response = await base44.functions.invoke('createInvitationLink', payload);
+      // Appeler la fonction d'envoi d'email
+      const response = await base44.functions.invoke('sendEmployeeInvitation', payload);
 
       console.log('Function response:', response);
 
       // Vérifier le statut de la réponse
       if (response.status !== 200) {
-        const errorMsg = response.data?.error || response.data?.message || 'Failed to create invitation';
+        const errorMsg = response.data?.error || response.data?.message || 'Failed to send invitation';
         console.error('Backend error:', response.data);
         throw new Error(errorMsg);
       }
 
       if (!response.data?.success) {
-        throw new Error(response.data?.error || 'Failed to create invitation');
+        throw new Error(response.data?.error || 'Failed to send invitation');
       }
 
       return {
         ...response.data.invitation,
         token: response.data.token,
-        invite_url: response.data.invite_url
+        invite_url: response.data.invite_url,
+        email_sent: true
       };
     },
     onSuccess: (data) => {
@@ -145,15 +151,15 @@ export default function InvitationLinkGenerator({ organization, language = "fr" 
         console.log('Generated link:', inviteUrl);
         setGeneratedLink(inviteUrl);
         queryClient.invalidateQueries({ queryKey: ['invitationLinks'] });
-        toast.success(t.linkGenerated);
+        toast.success(language === 'fr' ? '✅ Email d\'invitation envoyé !' : '✅ Invitation email sent!');
       } catch (error) {
         console.error('Error in onSuccess:', error);
-        toast.error(language === 'fr' ? 'Erreur lors de la génération du lien' : 'Error generating link');
+        toast.error(language === 'fr' ? 'Erreur lors de l\'envoi' : 'Error sending invitation');
       }
     },
     onError: (error) => {
       console.error('Mutation error:', error);
-      const errorMessage = error?.message || (language === 'fr' ? 'Erreur lors de la création de l\'invitation' : 'Error creating invitation');
+      const errorMessage = error?.message || (language === 'fr' ? 'Erreur lors de l\'envoi de l\'invitation' : 'Error sending invitation');
       toast.error(errorMessage);
     }
   });
@@ -261,6 +267,17 @@ export default function InvitationLinkGenerator({ organization, language = "fr" 
                 />
               </div>
 
+              <div>
+                <Label>Email <span className="text-red-500">*</span></Label>
+                <Input
+                  type="email"
+                  required
+                  value={formData.invited_email}
+                  onChange={(e) => setFormData({...formData, invited_email: e.target.value})}
+                  placeholder="jean.dupont@entreprise.com"
+                />
+              </div>
+
               <Card className="border-blue-200 bg-blue-50">
                 <CardContent className="p-4 flex items-center gap-2 text-sm text-blue-900">
                   <Clock className="w-4 h-4" />
@@ -271,16 +288,21 @@ export default function InvitationLinkGenerator({ organization, language = "fr" 
               <Button 
                 onClick={handleGenerate} 
                 className="w-full" 
-                disabled={generateLinkMutation.isPending || !organization?.id}
+                disabled={generateLinkMutation.isPending || !organization?.id || !formData.invited_email}
               >
                 {generateLinkMutation.isPending 
-                  ? (language === 'fr' ? 'Génération...' : 'Generating...') 
-                  : t.generate}
+                  ? (language === 'fr' ? '📧 Envoi en cours...' : '📧 Sending...') 
+                  : (language === 'fr' ? '📧 Envoyer l\'invitation' : '📧 Send invitation')}
               </Button>
-              
+
               {!organization?.id && (
                 <p className="text-xs text-red-600 text-center">
                   {language === 'fr' ? 'Organisation non trouvée' : 'Organization not found'}
+                </p>
+              )}
+              {!formData.invited_email && organization?.id && (
+                <p className="text-xs text-gray-500 text-center">
+                  {language === 'fr' ? 'L\'email sera envoyé automatiquement' : 'Email will be sent automatically'}
                 </p>
               )}
             </div>
@@ -288,8 +310,14 @@ export default function InvitationLinkGenerator({ organization, language = "fr" 
             <div className="space-y-4">
               <Card className="border-green-200 bg-green-50">
                 <CardContent className="p-4">
-                  <p className="text-green-900 font-semibold mb-3">{t.linkGenerated}</p>
-                  <p className="text-sm text-green-800 mb-3">{t.shareLink}</p>
+                  <p className="text-green-900 font-semibold mb-3">
+                    📧 {language === 'fr' ? 'Email d\'invitation envoyé !' : 'Invitation email sent!'}
+                  </p>
+                  <p className="text-sm text-green-800 mb-3">
+                    {language === 'fr' 
+                      ? `L'invitation a été envoyée à ${formData.invited_email}` 
+                      : `Invitation sent to ${formData.invited_email}`}
+                  </p>
                   
                   <div className="flex gap-2 mb-4">
                     <Input value={generatedLink} readOnly className="font-mono text-sm" />
@@ -308,7 +336,7 @@ export default function InvitationLinkGenerator({ organization, language = "fr" 
               <Button 
                 onClick={() => {
                   setGeneratedLink(null);
-                  setFormData({ role: "Employé", department_id: "", invited_name: "" });
+                  setFormData({ role: "Employé", department_id: "", invited_name: "", invited_email: "" });
                   setOpen(false);
                 }}
                 variant="outline"
