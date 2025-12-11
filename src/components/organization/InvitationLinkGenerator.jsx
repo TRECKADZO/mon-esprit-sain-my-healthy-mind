@@ -125,8 +125,13 @@ export default function InvitationLinkGenerator({ organization, language = "fr" 
     }
   });
 
-  const handleGenerate = () => {
-    generateLinkMutation.mutate(formData);
+  const handleGenerate = async () => {
+    try {
+      await generateLinkMutation.mutateAsync(formData);
+    } catch (error) {
+      console.error("Error generating link:", error);
+      toast.error(language === 'fr' ? 'Erreur lors de la génération du lien' : 'Error generating link');
+    }
   };
 
   const handleCopyLink = () => {
