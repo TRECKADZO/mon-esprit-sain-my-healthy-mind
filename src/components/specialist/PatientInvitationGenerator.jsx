@@ -70,24 +70,35 @@ export default function PatientInvitationGenerator({ language, user, therapistPr
 
   const createInvitationMutation = useMutation({
     mutationFn: async (data) => {
-      try {
-        // Get settings for display name
-        const settings = await base44.entities.UserSettings.list();
-        const displayName = settings[0]?.display_name || user?.full_name || user?.email || 'Thérapeute';
+      // Get settings for display name
+      const settings = await base44.entities.UserSettings.list();
+      const displayName = settings[0]?.display_name || user?.full_name || user?.email || 'Thérapeute';
 
-        // Call backend function to create invitation and send email
-        const response = await base44.functions.invoke('sendPatientInvitation', {
-          patientEmail: data.patientEmail,
-          patientName: data.patientName || '',
-          therapistName: displayName,
-          message: data.message || ''
-        });
+      const payload = {
+        patientEmail: data.patientEmail,
+        patientName: data.patientName || '',
+        therapistName: displayName,
+        message: data.message || ''
+      };
 
-        return response.data;
-      } catch (error) {
-        console.error("Detailed error:", error);
-        throw error;
+      console.log('Calling sendPatientInvitation with:', payload);
+
+      // Call backend function to create invitation and send email
+      const response = await base44.functions.invoke('sendPatientInvitation', payload);
+
+      console.log('Response:', response);
+
+      if (response.status !== 200) {
+        const errorMsg = response.data?.error || response.data?.message || 'Failed to send invitation';
+        console.error('Backend error:', response.data);
+        throw new Error(errorMsg);
       }
+
+      if (!response.data?.success) {
+        throw new Error(response.data?.error || 'Failed to send invitation');
+      }
+
+      return response.data;
     },
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['patientInvitations'] });
