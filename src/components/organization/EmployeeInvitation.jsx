@@ -212,56 +212,56 @@ export default function EmployeeInvitation({ organization, language = "fr" }) {
             </Button>
           </div>
         ) : (
-          <>
+          <div className="space-y-4">
             <p className="text-sm text-gray-600 mb-4">{t.shareInstructions}</p>
-            <div className="space-y-4">
-          {/* General link */}
-          <div className="p-4 bg-blue-50 rounded-xl">
-            <p className="text-sm font-semibold text-gray-900 mb-3">{t.general}</p>
-            <div className="flex items-center gap-2">
-              <input 
-                readOnly
-                value={getInvitationLink()}
-                className="flex-1 px-3 py-2 bg-white rounded-lg text-sm border"
-              />
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => handleCopy(getInvitationLink(), 'general')}
-              >
-                {copiedId === 'general' ? <Check className="w-4 h-4 text-green-600" /> : <Copy className="w-4 h-4" />}
-              </Button>
-            </div>
-          </div>
-
-          {/* Links by department */}
-          {departments.length > 0 && (
-            <div>
-              <p className="text-sm font-semibold text-gray-900 mb-3">{t.byDepartment}</p>
-              <div className="space-y-3">
-                {departments.map(dept => (
-                  <div key={dept.id} className="p-3 bg-gray-50 rounded-lg">
-                    <p className="text-sm font-medium text-gray-700 mb-2">{dept.name}</p>
-                    <div className="flex items-center gap-2">
-                      <input 
-                        readOnly
-                        value={getInvitationLink(dept.name)}
-                        className="flex-1 px-2 py-1.5 bg-white rounded text-xs border"
-                      />
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => handleCopy(getInvitationLink(dept.name), dept.id)}
-                      >
-                        {copiedId === dept.id ? <Check className="w-4 h-4 text-green-600" /> : <Copy className="w-4 h-4" />}
-                      </Button>
-                    </div>
-                  </div>
-                ))}
+            
+            {/* General link */}
+            <div className="p-4 bg-blue-50 rounded-xl">
+              <p className="text-sm font-semibold text-gray-900 mb-3">{t.general}</p>
+              <div className="flex items-center gap-2">
+                <input 
+                  readOnly
+                  value={getInvitationLink()}
+                  className="flex-1 px-3 py-2 bg-white rounded-lg text-sm border"
+                />
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => handleCopy(getInvitationLink(), 'general')}
+                >
+                  {copiedId === 'general' ? <Check className="w-4 h-4 text-green-600" /> : <Copy className="w-4 h-4" />}
+                </Button>
               </div>
             </div>
-          )}
-          </>
+
+            {/* Links by department */}
+            {departments.length > 0 && (
+              <div>
+                <p className="text-sm font-semibold text-gray-900 mb-3">{t.byDepartment}</p>
+                <div className="space-y-3">
+                  {departments.map(dept => (
+                    <div key={dept.id} className="p-3 bg-gray-50 rounded-lg">
+                      <p className="text-sm font-medium text-gray-700 mb-2">{dept.name}</p>
+                      <div className="flex items-center gap-2">
+                        <input 
+                          readOnly
+                          value={getInvitationLink(dept.name)}
+                          className="flex-1 px-2 py-1.5 bg-white rounded text-xs border"
+                        />
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => handleCopy(getInvitationLink(dept.name), dept.id)}
+                        >
+                          {copiedId === dept.id ? <Check className="w-4 h-4 text-green-600" /> : <Copy className="w-4 h-4" />}
+                        </Button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
         )}
       </DialogContent>
     </Dialog>
