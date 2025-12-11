@@ -107,32 +107,38 @@ export default function InvitationLinkGenerator({ organization, language = "fr" 
         throw new Error(language === 'fr' ? 'Nom de l\'organisation manquant' : 'Organization name missing');
       }
 
-      const token = self.crypto.randomUUID();
-      const expiresAt = new Date();
-      expiresAt.setDate(expiresAt.getDate() + 30);
+      console.log('Calling createInvitationLink function with:', {
+        organization_id: organization.id,
+        organization_name: organization.company_name,
+        role: data.role,
+        department_id: data.department_id,
+        invited_name: data.invited_name
+      });
 
-      const invitationData = {
-        token,
+      // Appeler la fonction backend
+      const response = await base44.functions.invoke('createInvitationLink', {
         organization_id: organization.id,
         organization_name: organization.company_name,
         role: data.role,
         department_id: data.department_id || null,
-        invited_name: data.invited_name || null,
-        expires_at: expiresAt.toISOString(),
-        used: false
+        invited_name: data.invited_name || null
+      });
+
+      console.log('Function response:', response);
+
+      if (!response.data.success) {
+        throw new Error(response.data.error || 'Failed to create invitation');
+      }
+
+      return {
+        ...response.data.invitation,
+        token: response.data.token,
+        invite_url: response.data.invite_url
       };
-
-      console.log('Creating invitation link with data:', invitationData);
-
-      const invitation = await base44.entities.EmployeeInvitationLink.create(invitationData);
-
-      console.log('Invitation link created successfully:', invitation);
-      return { ...invitation, token };
     },
     onSuccess: (data) => {
       try {
-        const baseUrl = window.location.origin;
-        const inviteUrl = `${baseUrl}/#/InviteSignup?token=${data.token}`;
+        const inviteUrl = data.invite_url || `${window.location.origin}/#/InviteSignup?token=${data.token}`;
         console.log('Generated link:', inviteUrl);
         setGeneratedLink(inviteUrl);
         queryClient.invalidateQueries({ queryKey: ['invitationLinks'] });
