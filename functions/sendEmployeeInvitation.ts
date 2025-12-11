@@ -58,7 +58,7 @@ Deno.serve(async (req) => {
     const t = translations[language] || translations.fr;
 
     const { data, error } = await resend.emails.send({
-      from: 'MonEspritSain <noreply@monespritsain.com>',
+      from: 'MonEspritSain <onboarding@resend.dev>',
       to: [employeeEmail],
       subject: t.subject,
       html: `
