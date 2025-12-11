@@ -11,14 +11,29 @@ Deno.serve(async (req) => {
     }
 
     // Récupérer les données du payload
-    const payload = await req.json();
+    let payload;
+    try {
+      payload = await req.json();
+    } catch (parseError) {
+      return Response.json({ 
+        error: 'Invalid JSON payload',
+        details: parseError.message
+      }, { status: 400 });
+    }
+
     const { organization_id, organization_name, role, department_id, invited_name } = payload;
 
+    console.log('Received payload:', { organization_id, organization_name, role, department_id, invited_name });
+
     // Validation des champs requis
-    if (!organization_id || !organization_name || !role) {
-      return Response.json({ 
-        error: 'Missing required fields: organization_id, organization_name, role' 
-      }, { status: 400 });
+    if (!organization_id) {
+      return Response.json({ error: 'Missing organization_id' }, { status: 400 });
+    }
+    if (!organization_name) {
+      return Response.json({ error: 'Missing organization_name' }, { status: 400 });
+    }
+    if (!role) {
+      return Response.json({ error: 'Missing role' }, { status: 400 });
     }
 
     // Générer un token unique
@@ -28,8 +43,7 @@ Deno.serve(async (req) => {
     const expiresAt = new Date();
     expiresAt.setDate(expiresAt.getDate() + 30);
 
-    // Créer le lien d'invitation avec le service role pour éviter les problèmes RLS
-    const invitation = await base44.asServiceRole.entities.EmployeeInvitationLink.create({
+    const invitationData = {
       token,
       organization_id,
       organization_name,
@@ -38,12 +52,17 @@ Deno.serve(async (req) => {
       invited_name: invited_name || null,
       expires_at: expiresAt.toISOString(),
       used: false
-    });
+    };
 
-    console.log('Invitation link created:', invitation);
+    console.log('Creating invitation with data:', invitationData);
+
+    // Créer le lien d'invitation avec le service role
+    const invitation = await base44.asServiceRole.entities.EmployeeInvitationLink.create(invitationData);
+
+    console.log('Invitation link created successfully:', invitation);
 
     // Générer l'URL complète
-    const origin = req.headers.get('origin') || req.headers.get('referer')?.split('#')[0] || 'https://app.base44.com';
+    const origin = req.headers.get('origin') || req.headers.get('referer')?.split('#')[0] || 'https://monespritsain.com';
     const inviteUrl = `${origin}/#/InviteSignup?token=${token}`;
 
     return Response.json({
@@ -55,9 +74,11 @@ Deno.serve(async (req) => {
 
   } catch (error) {
     console.error('Error creating invitation link:', error);
+    console.error('Error stack:', error.stack);
     return Response.json({ 
       error: error.message || 'Failed to create invitation link',
-      details: error.toString()
+      details: error.toString(),
+      stack: error.stack
     }, { status: 500 });
   }
 });
