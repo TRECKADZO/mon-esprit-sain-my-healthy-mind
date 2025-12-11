@@ -205,6 +205,18 @@ function LayoutContent({ children, currentPageName }) {
 
   const isOrgAdmin = user?.profile_type === 'organization' || (organizations && organizations.length > 0 && organizations[0].admin_email === user?.email);
 
+  // Check if user is an employee
+  const { data: memberData } = useQuery({
+    queryKey: ['organizationMember', user?.email],
+    queryFn: async () => {
+      if (!user?.email) return null;
+      const members = await base44.entities.OrganizationMember.list();
+      return members.find(m => m.user_email === user.email);
+    },
+    enabled: !!user?.email,
+  });
+  const isEmployee = !!memberData && !isOrgAdmin;
+
   const navigationItems = [
     {
       title: t.home,
@@ -223,9 +235,9 @@ function LayoutContent({ children, currentPageName }) {
     },
     {
       title: t.dashboard,
-      url: createPageUrl("Dashboard"),
+      url: createPageUrl(isEmployee ? "EmployeeDashboard" : "Dashboard"),
       icon: LayoutDashboard,
-      show: isPatient || !user?.profile_type,
+      show: isPatient || isEmployee || !user?.profile_type,
       showInMobile: true
     },
     {

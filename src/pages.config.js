@@ -44,6 +44,7 @@ import EmployeeOnboarding from './pages/EmployeeOnboarding';
 import AcceptEmployeeInvitation from './pages/AcceptEmployeeInvitation';
 import JoinOrganization from './pages/JoinOrganization';
 import Invite from './pages/Invite';
+import EmployeeDashboard from './pages/EmployeeDashboard';
 import __Layout from './Layout.jsx';
 
 
@@ -94,6 +95,7 @@ export const PAGES = {
     "AcceptEmployeeInvitation": AcceptEmployeeInvitation,
     "JoinOrganization": JoinOrganization,
     "Invite": Invite,
+    "EmployeeDashboard": EmployeeDashboard,
 }
 
 export const pagesConfig = {
