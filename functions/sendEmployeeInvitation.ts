@@ -12,40 +12,41 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const { employeeEmail, organizationId, organizationName, departmentName } = await req.json();
+    const { organization_id, organization_name, role, department_id, invited_name, invited_email } = await req.json();
 
-    if (!employeeEmail || !organizationId || !organizationName) {
+    if (!organization_id || !organization_name || !invited_email || !role) {
       return Response.json({ 
-        error: 'Missing required fields' 
+        error: 'Missing required fields: organization_id, organization_name, invited_email, role' 
       }, { status: 400 });
     }
 
-    // Generate unique token (UUID)
+    // Generate unique token
     const token = crypto.randomUUID();
     
-    // Set expiration to 7 days from now
+    // Set expiration to 30 days from now
     const expiresAt = new Date();
-    expiresAt.setDate(expiresAt.getDate() + 7);
+    expiresAt.setDate(expiresAt.getDate() + 30);
 
-    // Create invitation in database
-    const invitation = await base44.asServiceRole.entities.EmployeeInvitation.create({
-      organization_id: organizationId,
-      organization_name: organizationName,
-      employee_email: employeeEmail,
-      department: departmentName || null,
-      invitation_code: token,
-      status: 'pending',
-      expires_at: expiresAt.toISOString()
+    // Create invitation in database using service role
+    const invitation = await base44.asServiceRole.entities.EmployeeInvitationLink.create({
+      token: token,
+      organization_id: organization_id,
+      organization_name: organization_name,
+      role: role,
+      department_id: department_id || null,
+      invited_name: invited_name || null,
+      expires_at: expiresAt.toISOString(),
+      used: false
     });
 
-    // Create magic link with token
-    const invitationLink = `https://monespritsain.com/#/Invite?token=${token}`;
+    // Create magic link
+    const inviteUrl = `${req.headers.get('origin') || 'https://monespritsain.com'}/#/InviteSignup?token=${token}`;
 
     // Send email via Resend
     const { data, error } = await resend.emails.send({
       from: 'Mon Esprit Sain <invitations@monespritsain.com>',
-      to: [employeeEmail],
-      subject: `Invitation à rejoindre ${organizationName} sur Mon Esprit Sain`,
+      to: [invited_email],
+      subject: `Invitation à rejoindre ${organization_name} sur Mon Esprit Sain`,
       html: `
         <!DOCTYPE html>
         <html>
@@ -59,93 +60,135 @@ Deno.serve(async (req) => {
               max-width: 600px;
               margin: 0 auto;
               padding: 20px;
+              background-color: #f5f5f5;
+            }
+            .container {
+              background: white;
+              border-radius: 12px;
+              overflow: hidden;
+              box-shadow: 0 4px 20px rgba(0,0,0,0.1);
             }
             .header {
               background: linear-gradient(135deg, #6B9BD1 0%, #7DD3C0 100%);
-              padding: 30px;
+              padding: 40px 30px;
               text-align: center;
-              border-radius: 12px 12px 0 0;
             }
             .header h1 {
               color: white;
               margin: 0;
-              font-size: 24px;
+              font-size: 28px;
+              font-weight: 700;
             }
             .content {
-              background: white;
-              padding: 30px;
-              border: 1px solid #e0e0e0;
-              border-top: none;
+              padding: 40px 30px;
+            }
+            .greeting {
+              font-size: 18px;
+              color: #1a1a1a;
+              margin-bottom: 20px;
             }
             .button {
               display: inline-block;
               background: linear-gradient(135deg, #6B9BD1 0%, #7DD3C0 100%);
-              color: white;
-              padding: 14px 32px;
+              color: white !important;
+              padding: 16px 40px;
               text-decoration: none;
               border-radius: 8px;
               font-weight: 600;
-              margin: 20px 0;
+              font-size: 16px;
+              margin: 30px 0;
+              box-shadow: 0 4px 12px rgba(107, 155, 209, 0.3);
             }
-            .footer {
-              text-align: center;
-              margin-top: 30px;
-              padding-top: 20px;
-              border-top: 1px solid #e0e0e0;
-              color: #666;
-              font-size: 14px;
+            .button:hover {
+              opacity: 0.9;
             }
             .info-box {
               background: #f8f9fa;
-              padding: 15px;
+              padding: 20px;
               border-radius: 8px;
+              margin: 25px 0;
+              border-left: 4px solid #6B9BD1;
+            }
+            .benefits {
+              margin: 25px 0;
+            }
+            .benefits li {
+              margin: 12px 0;
+              padding-left: 10px;
+            }
+            .footer {
+              text-align: center;
+              padding: 30px;
+              background: #f8f9fa;
+              color: #666;
+              font-size: 14px;
+            }
+            .note {
+              background: #fff3cd;
+              border-left: 4px solid #ffc107;
+              padding: 15px;
               margin: 20px 0;
+              border-radius: 4px;
+              font-size: 14px;
             }
           </style>
         </head>
         <body>
-          <div class="header">
-            <h1>🌟 Mon Esprit Sain</h1>
-          </div>
-          <div class="content">
-            <h2>Vous êtes invité(e) à rejoindre ${organizationName}</h2>
-            
-            <p>Bonjour,</p>
-            
-            <p><strong>${organizationName}</strong> vous invite à rejoindre son programme de bien-être mental sur Mon Esprit Sain.</p>
-            
-            ${departmentName ? `<div class="info-box">
-              <strong>Département:</strong> ${departmentName}
-            </div>` : ''}
-            
-            <p>Mon Esprit Sain est une plateforme complète qui vous permet de:</p>
-            <ul>
-              <li>📊 Suivre votre bien-être mental</li>
-              <li>🧘 Accéder à des ressources de santé mentale</li>
-              <li>💬 Consulter des professionnels</li>
-              <li>🎯 Définir et atteindre vos objectifs de bien-être</li>
-            </ul>
-            
-            <div style="text-align: center;">
-              <a href="${invitationLink}" class="button">
-                Accepter l'invitation
-              </a>
+          <div class="container">
+            <div class="header">
+              <h1>💙 Mon Esprit Sain</h1>
             </div>
             
-            <p style="color: #666; font-size: 14px; margin-top: 20px;">
-              <strong>Note:</strong> Ce lien d'invitation est valide pendant 30 jours.
-            </p>
+            <div class="content">
+              <div class="greeting">
+                Bonjour${invited_name ? ` ${invited_name}` : ''} ! 👋
+              </div>
+              
+              <p style="font-size: 16px; line-height: 1.8;">
+                <strong>${organization_name}</strong> vous invite à rejoindre son programme de bien-être mental sur <strong>Mon Esprit Sain</strong>.
+              </p>
+              
+              <div class="info-box">
+                <p style="margin: 0;"><strong>🎯 Rôle:</strong> ${role}</p>
+                ${department_id ? `<p style="margin: 10px 0 0 0;"><strong>📂 Département:</strong> ${department_id}</p>` : ''}
+              </div>
+              
+              <p style="font-size: 16px; margin: 25px 0;">
+                <strong>Mon Esprit Sain</strong> est votre plateforme complète de bien-être mental :
+              </p>
+              
+              <ul class="benefits">
+                <li>📊 <strong>Suivez votre bien-être</strong> au quotidien</li>
+                <li>🧘 <strong>Accédez à des ressources</strong> validées scientifiquement</li>
+                <li>💬 <strong>Consultez des professionnels</strong> certifiés</li>
+                <li>🎯 <strong>Atteignez vos objectifs</strong> de santé mentale</li>
+                <li>🏆 <strong>Relevez des défis</strong> avec vos collègues</li>
+              </ul>
+              
+              <div style="text-align: center;">
+                <a href="${inviteUrl}" class="button">
+                  ✨ Accepter l'invitation
+                </a>
+              </div>
+              
+              <div class="note">
+                ⏰ <strong>Important:</strong> Ce lien d'invitation est valide pendant 30 jours.
+              </div>
+              
+              <p style="color: #666; font-size: 14px; margin-top: 30px;">
+                Si vous n'avez pas encore de compte, vous pourrez en créer un facilement en cliquant sur le bouton ci-dessus.
+              </p>
+            </div>
             
-            <p style="color: #666; font-size: 14px;">
-              Si vous n'avez pas de compte, vous pourrez en créer un en cliquant sur le lien ci-dessus.
-            </p>
-          </div>
-          
-          <div class="footer">
-            <p>© 2025 Mon Esprit Sain. Tous droits réservés.</p>
-            <p style="font-size: 12px; color: #999;">
-              Cet email a été envoyé par ${organizationName} via Mon Esprit Sain
-            </p>
+            <div class="footer">
+              <p style="margin: 0 0 10px 0;"><strong>Mon Esprit Sain</strong></p>
+              <p style="margin: 0; font-size: 12px; color: #999;">
+                Cet email a été envoyé par ${organization_name}
+              </p>
+              <p style="margin: 10px 0 0 0; font-size: 12px; color: #999;">
+                © 2025 Mon Esprit Sain. Tous droits réservés.
+              </p>
+            </div>
           </div>
         </body>
         </html>
@@ -155,23 +198,29 @@ Deno.serve(async (req) => {
     if (error) {
       console.error('Resend error:', error);
       // Delete the invitation if email failed
-      await base44.asServiceRole.entities.EmployeeInvitation.delete(invitation.id);
+      await base44.asServiceRole.entities.EmployeeInvitationLink.delete(invitation.id);
       return Response.json({ 
+        success: false,
         error: 'Failed to send email',
         details: error 
       }, { status: 500 });
     }
 
+    console.log('Email sent successfully:', data);
+
     return Response.json({ 
       success: true,
-      messageId: data.id,
-      invitationId: invitation.id,
-      token: token
+      invitation: invitation,
+      token: token,
+      invite_url: inviteUrl,
+      email_id: data.id,
+      sent_to: invited_email
     });
 
   } catch (error) {
-    console.error('Error:', error);
+    console.error('Error in sendEmployeeInvitation:', error);
     return Response.json({ 
+      success: false,
       error: error.message 
     }, { status: 500 });
   }
