@@ -47,12 +47,13 @@ export default function EmployeeInvitation({ organization, language = "fr" }) {
   const [copiedId, setCopiedId] = useState(null);
   const [showDialog, setShowDialog] = useState(false);
   const [emailForm, setEmailForm] = useState({ email: '', name: '', department: '' });
+  const [error, setError] = useState(null);
   const t = translations[language];
 
   const sendEmailMutation = useMutation({
     mutationFn: async ({ email, name, departmentName }) => {
+      setError(null);
       const link = getInvitationLink(departmentName);
-      console.log('Sending email with:', { email, name, departmentName, link });
       
       const response = await base44.functions.invoke('sendEmployeeInvitation', {
         employeeEmail: email,
@@ -63,20 +64,21 @@ export default function EmployeeInvitation({ organization, language = "fr" }) {
         language
       });
       
-      console.log('Email response:', response);
       return response.data;
     },
     onSuccess: (data) => {
-      console.log('Email sent successfully:', data);
       toast.success(t.emailSent);
       setEmailForm({ email: '', name: '', department: '' });
+      setError(null);
     },
     onError: (error) => {
-      console.error('Email error details:', error);
-      console.error('Error response:', error.response?.data);
-      const errorMsg = error.response?.data?.error || error.message || t.emailError;
-      toast.error(`${t.emailError}: ${errorMsg}`);
-      alert(`Erreur détaillée: ${JSON.stringify(error.response?.data || error.message)}`);
+      const errorData = error.response?.data || error;
+      const errorMsg = errorData.error || errorData.message || error.message || 'Erreur inconnue';
+      setError({
+        message: errorMsg,
+        details: errorData.details || JSON.stringify(errorData, null, 2)
+      });
+      toast.error(t.emailError);
     }
   });
 
@@ -129,6 +131,27 @@ export default function EmployeeInvitation({ organization, language = "fr" }) {
         </DialogHeader>
 
         <div className="space-y-6">
+          {/* Error display */}
+          {error && (
+            <div className="p-4 bg-red-50 border-2 border-red-200 rounded-xl">
+              <div className="flex items-start gap-2">
+                <div className="flex-1">
+                  <p className="font-bold text-red-900 mb-2">❌ Erreur d'envoi</p>
+                  <p className="text-sm text-red-700 mb-2">{error.message}</p>
+                  <details className="text-xs">
+                    <summary className="cursor-pointer text-red-600 font-medium mb-1">Détails techniques</summary>
+                    <pre className="bg-red-100 p-2 rounded overflow-x-auto text-red-900">
+                      {error.details}
+                    </pre>
+                  </details>
+                </div>
+                <button onClick={() => setError(null)} className="text-red-600 hover:text-red-800">
+                  ✕
+                </button>
+              </div>
+            </div>
+          )}
+
           {/* Email invitation form */}
           <div className="p-4 bg-gradient-to-r from-blue-50 to-purple-50 rounded-xl border-2 border-blue-200">
             <div className="flex items-center gap-2 mb-4">
