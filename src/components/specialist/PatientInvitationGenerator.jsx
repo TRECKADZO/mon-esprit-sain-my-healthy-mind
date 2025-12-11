@@ -71,26 +71,24 @@ export default function PatientInvitationGenerator({ language, user, therapistPr
   const createInvitationMutation = useMutation({
     mutationFn: async (data) => {
       try {
-        const invitationCode = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
-        const expiresAt = new Date();
-        expiresAt.setDate(expiresAt.getDate() + 7);
-
         // Get settings for display name
         const settings = await base44.entities.UserSettings.list();
-        const displayName = settings[0]?.display_name || user?.full_name || user?.email || 'Thérapeute';
+        const therapistName = settings[0]?.display_name || user?.full_name || user?.email || 'Thérapeute';
 
-        const invitation = await base44.entities.PatientInvitation.create({
-          therapist_email: user.email,
-          therapist_name: displayName,
-          patient_email: data.patientEmail,
-          patient_name: data.patientName || '',
-          status: 'pending',
-          invitation_code: invitationCode,
-          expires_at: expiresAt.toISOString(),
-          message: data.message || ''
+        // Call backend function to create invitation and send email
+        const response = await base44.functions.invoke('sendPatientInvitation', {
+          patientEmail: data.patientEmail,
+          patientName: data.patientName,
+          therapistName: therapistName,
+          message: data.message
         });
 
-        return invitation;
+        // Fetch the created invitation to return it
+        const invitations = await base44.entities.PatientInvitation.filter({
+          invitation_code: response.data.token
+        });
+
+        return invitations[0];
       } catch (error) {
         console.error("Detailed error:", error);
         throw error;
@@ -111,30 +109,26 @@ export default function PatientInvitationGenerator({ language, user, therapistPr
 
   const sendEmailMutation = useMutation({
     mutationFn: async (invitation) => {
-      const invitationLink = `${window.location.origin}/accept-invitation?code=${invitation.invitation_code}`;
-      
-      const emailBody = `
-Bonjour ${invitation.patient_name || ''},
+      // Get therapist display name
+      const settings = await base44.entities.UserSettings.list();
+      const therapistName = settings[0]?.display_name || user?.full_name || user?.email || 'Thérapeute';
 
-${user.full_name} vous invite à rejoindre Mon Esprit Sain pour suivre vos consultations de santé mentale.
-
-${invitation.message ? `\n${invitation.message}\n` : ''}
-
-Pour accepter l'invitation, cliquez sur le lien ci-dessous :
-${invitationLink}
-
-Ce lien est valide pendant 7 jours.
-
-Cordialement,
-L'équipe Mon Esprit Sain
-      `;
-
-      await base44.integrations.Core.SendEmail({
-        to: invitation.patient_email,
-        subject: `Invitation de ${user.full_name} - Mon Esprit Sain`,
-        body: emailBody
+      const response = await base44.functions.invoke('sendPatientInvitation', {
+        patientEmail: invitation.patient_email,
+        patientName: invitation.patient_name,
+        therapistName: therapistName,
+        message: invitation.message
       });
+
+      return response.data;
     },
+    onSuccess: () => {
+      // Success handled in UI
+    },
+    onError: (error) => {
+      console.error('Error sending email:', error);
+      alert(language === 'fr' ? 'Erreur lors de l\'envoi de l\'email' : 'Error sending email');
+    }
   });
 
   const handleGenerate = () => {
@@ -144,7 +138,7 @@ L'équipe Mon Esprit Sain
 
   const handleCopyLink = () => {
     if (!generatedInvitation) return;
-    const invitationLink = `${window.location.origin}/accept-invitation?code=${generatedInvitation.invitation_code}`;
+    const invitationLink = `https://monespritsain.com/#/AcceptInvitation?token=${generatedInvitation.invitation_code}`;
     navigator.clipboard.writeText(invitationLink);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
@@ -157,14 +151,14 @@ L'équipe Mon Esprit Sain
 
   const handleShareWhatsApp = () => {
     if (!generatedInvitation) return;
-    const invitationLink = `${window.location.origin}/accept-invitation?code=${generatedInvitation.invitation_code}`;
+    const invitationLink = `https://monespritsain.com/#/AcceptInvitation?token=${generatedInvitation.invitation_code}`;
     const message = `${user.full_name} vous invite à rejoindre Mon Esprit Sain. ${generatedInvitation.message ? generatedInvitation.message + '\n\n' : ''}Acceptez l'invitation : ${invitationLink}`;
     window.open(`https://wa.me/?text=${encodeURIComponent(message)}`, '_blank');
   };
 
   const handleShareTelegram = () => {
     if (!generatedInvitation) return;
-    const invitationLink = `${window.location.origin}/accept-invitation?code=${generatedInvitation.invitation_code}`;
+    const invitationLink = `https://monespritsain.com/#/AcceptInvitation?token=${generatedInvitation.invitation_code}`;
     const message = `${user.full_name} vous invite à rejoindre Mon Esprit Sain. ${generatedInvitation.message ? generatedInvitation.message + '\n\n' : ''}Acceptez l'invitation : ${invitationLink}`;
     window.open(`https://t.me/share/url?url=${encodeURIComponent(invitationLink)}&text=${encodeURIComponent(message)}`, '_blank');
   };
@@ -259,7 +253,7 @@ L'équipe Mon Esprit Sain
               </div>
 
               <div className="p-3 bg-gray-50 rounded-xl break-all text-sm text-gray-700">
-                {`${window.location.origin}/accept-invitation?code=${generatedInvitation.invitation_code}`}
+                {`https://monespritsain.com/#/AcceptInvitation?token=${generatedInvitation.invitation_code}`}
               </div>
 
               <div className="space-y-2">
@@ -274,15 +268,11 @@ L'équipe Mon Esprit Sain
                   {copied ? t.copied : t.copyLink}
                 </Button>
 
-                <Button
-                  onClick={handleSendEmail}
-                  disabled={sendEmailMutation.isPending}
-                  variant="outline"
-                  className="w-full"
-                >
-                  <Mail className="w-4 h-4 mr-2" />
-                  {sendEmailMutation.isPending ? t.sending : sendEmailMutation.isSuccess ? t.emailSent : t.sendByEmail}
-                </Button>
+                <div className="p-2 bg-green-50 border border-green-200 rounded-lg text-center">
+                  <Check className="w-5 h-5 text-green-600 mx-auto mb-1" />
+                  <p className="text-sm font-semibold text-green-900">{t.emailSent}</p>
+                  <p className="text-xs text-gray-600">Email déjà envoyé automatiquement</p>
+                </div>
 
                 <Button
                   onClick={handleShareWhatsApp}
