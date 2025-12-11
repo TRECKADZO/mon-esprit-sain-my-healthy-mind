@@ -347,10 +347,16 @@ export default function B2BOnboardingWizard({ organization, open, onComplete, la
       
       if (currentStep === 4) {
         await updateOrgMutation.mutateAsync({ onboarding_completed: true });
-        onComplete();
+        if (onComplete) {
+          onComplete();
+        }
       }
     } catch (error) {
       console.error("Error in handleNext:", error);
+      // Even on error, complete the wizard to avoid infinite loop
+      if (currentStep === 4 && onComplete) {
+        onComplete();
+      }
     }
   };
 
