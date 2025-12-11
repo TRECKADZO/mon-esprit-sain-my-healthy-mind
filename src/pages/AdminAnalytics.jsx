@@ -81,7 +81,7 @@ const translations = {
     challengeParticipation: "Participation aux défis",
     wellnessTrendByOrg: "Tendance bien-être par organisation",
     topPerformingOrgs: "Meilleures organisations",
-    employeeRetention: "Rétention employés"
+    employeeRetention: "Rétention employés",
     
     // Research metrics
     researchData: "Données de recherche",
