@@ -111,18 +111,30 @@ export default function PatientInvitationGenerator({ language, user, therapistPr
 
   const sendEmailMutation = useMutation({
     mutationFn: async (invitation) => {
-      const response = await base44.functions.invoke('sendPatientInvitation', {
-        patientEmail: invitation.patient_email,
-        patientName: invitation.patient_name,
-        message: invitation.message,
-        invitationCode: invitation.invitation_code,
-        language
+      const invitationLink = `${window.location.origin}/accept-invitation?code=${invitation.invitation_code}`;
+      
+      const emailBody = `
+Bonjour ${invitation.patient_name || ''},
+
+${user.full_name} vous invite à rejoindre Mon Esprit Sain pour suivre vos consultations de santé mentale.
+
+${invitation.message ? `\n${invitation.message}\n` : ''}
+
+Pour accepter l'invitation, cliquez sur le lien ci-dessous :
+${invitationLink}
+
+Ce lien est valide pendant 7 jours.
+
+Cordialement,
+L'équipe Mon Esprit Sain
+      `;
+
+      await base44.integrations.Core.SendEmail({
+        to: invitation.patient_email,
+        subject: `Invitation de ${user.full_name} - Mon Esprit Sain`,
+        body: emailBody
       });
-      return response.data;
     },
-    onError: (error) => {
-      console.error('Error sending email:', error);
-    }
   });
 
   const handleGenerate = () => {
