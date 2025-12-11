@@ -26,6 +26,9 @@ import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContai
 import { PageTransition, FadeIn, ScaleIn } from "../components/ui/page-transition";
 import { createPageUrl } from "@/utils";
 import { Link } from "react-router-dom";
+import ChallengeCard from "../components/employee/ChallengeCard";
+import ChallengeDetail from "../components/employee/ChallengeDetail";
+import BadgeShowcase from "../components/employee/BadgeShowcase";
 
 const translations = {
   fr: {
@@ -123,7 +126,11 @@ const COLORS = ['#6366f1', '#8b5cf6', '#ec4899', '#f59e0b', '#10b981'];
 export default function EmployeeDashboard() {
   const [language, setLanguage] = useState("fr");
   const [user, setUser] = useState(null);
+  const [selectedChallenge, setSelectedChallenge] = useState(null);
+  const [selectedParticipation, setSelectedParticipation] = useState(null);
+  const [showChallengeDetail, setShowChallengeDetail] = useState(false);
   const t = translations[language];
+  const queryClient = useQueryClient();
 
   const { data: settings } = useQuery({
     queryKey: ['userSettings'],
@@ -176,6 +183,45 @@ export default function EmployeeDashboard() {
       return [];
     },
     enabled: !!memberData?.organization_id && allMembers.length > 0,
+    initialData: [],
+  });
+
+  const { data: companyChallenges } = useQuery({
+    queryKey: ['companyChallenges', memberData?.organization_id],
+    queryFn: () => base44.entities.CompanyChallenge.filter({ 
+      organization_id: memberData.organization_id,
+      status: 'active'
+    }),
+    enabled: !!memberData?.organization_id,
+    initialData: [],
+  });
+
+  const { data: myParticipations } = useQuery({
+    queryKey: ['challengeParticipations', user?.email],
+    queryFn: () => base44.entities.ChallengeParticipation.filter({ 
+      user_email: user.email 
+    }),
+    enabled: !!user?.email,
+    initialData: [],
+  });
+
+  const { data: myBadges } = useQuery({
+    queryKey: ['employeeBadges', user?.email],
+    queryFn: () => base44.entities.EmployeeBadge.filter({ 
+      user_email: user.email 
+    }),
+    enabled: !!user?.email,
+    initialData: [],
+  });
+
+  const { data: publicSuccesses } = useQuery({
+    queryKey: ['publicSuccesses', memberData?.organization_id],
+    queryFn: () => base44.entities.ChallengeParticipation.filter({ 
+      organization_id: memberData.organization_id,
+      shared_publicly: true,
+      is_completed: true
+    }),
+    enabled: !!memberData?.organization_id,
     initialData: [],
   });
 
@@ -234,6 +280,41 @@ export default function EmployeeDashboard() {
     }))
     .sort((a, b) => b.points - a.points)
     .slice(0, 10);
+
+  const myRank = leaderboard.findIndex(l => l.isYou) + 1;
+
+  const joinChallengeMutation = useMutation({
+    mutationFn: async (challenge) => {
+      await base44.entities.ChallengeParticipation.create({
+        challenge_id: challenge.id,
+        user_email: user.email,
+        organization_id: memberData.organization_id,
+        current_progress: 0,
+        target_value: challenge.target_value,
+        is_completed: false,
+        points_earned: 0
+      });
+
+      await base44.entities.CompanyChallenge.update(challenge.id, {
+        participants_count: (challenge.participants_count || 0) + 1
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['challengeParticipations'] });
+      queryClient.invalidateQueries({ queryKey: ['companyChallenges'] });
+      toast.success(language === 'fr' ? 'Défi rejoint !' : 'Challenge joined!');
+    }
+  });
+
+  const handleJoinChallenge = (challenge) => {
+    joinChallengeMutation.mutate(challenge);
+  };
+
+  const handleViewChallenge = (challenge, participation) => {
+    setSelectedChallenge(challenge);
+    setSelectedParticipation(participation);
+    setShowChallengeDetail(true);
+  };
 
   const myRank = leaderboard.findIndex(l => l.isYou) + 1;
 
@@ -551,49 +632,136 @@ export default function EmployeeDashboard() {
                   <h3 className="text-xl font-bold mb-2">{t.companyInitiatives}</h3>
                   <p className="text-sm opacity-90">
                     {language === 'fr' 
-                      ? 'Participez aux programmes de bien-être de votre entreprise'
-                      : 'Participate in your company wellness programs'}
+                      ? 'Relevez des défis et gagnez des badges et points !'
+                      : 'Take on challenges and earn badges and points!'}
                   </p>
                 </div>
               </ScaleIn>
 
-              <div className="grid md:grid-cols-2 gap-4">
-                {programs.map((program, index) => {
-                  const Icon = program.icon;
-                  return (
-                    <ScaleIn key={program.id} delay={index * 0.1}>
-                      <Card className="border-none shadow-lg hover:shadow-xl transition-shadow">
-                        <CardHeader>
-                          <div className="flex items-start justify-between">
-                            <div className={`w-12 h-12 bg-gradient-to-br ${program.color} rounded-xl flex items-center justify-center shadow-md`}>
-                              <Icon className="w-6 h-6 text-white" />
+              {/* My badges */}
+              {myBadges.length > 0 && (
+                <ScaleIn delay={0.1}>
+                  <BadgeShowcase badges={myBadges} language={language} />
+                </ScaleIn>
+              )}
+
+              {/* Active challenges */}
+              <div>
+                <h3 className="text-lg font-bold text-gray-900 mb-4">
+                  {language === 'fr' ? '🔥 Défis actifs' : '🔥 Active challenges'}
+                </h3>
+                <div className="grid md:grid-cols-2 gap-4">
+                  {companyChallenges.map((challenge, index) => {
+                    const participation = myParticipations.find(p => p.challenge_id === challenge.id);
+                    return (
+                      <ScaleIn key={challenge.id} delay={index * 0.1}>
+                        <ChallengeCard
+                          challenge={challenge}
+                          participation={participation}
+                          onJoin={() => handleJoinChallenge(challenge)}
+                          onView={() => handleViewChallenge(challenge, participation)}
+                          language={language}
+                        />
+                      </ScaleIn>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Recent successes */}
+              {publicSuccesses.length > 0 && (
+                <div className="mt-6">
+                  <h3 className="text-lg font-bold text-gray-900 mb-4">
+                    {language === 'fr' ? '🎉 Succès récents' : '🎉 Recent successes'}
+                  </h3>
+                  <div className="space-y-3">
+                    {publicSuccesses.slice(0, 5).map((success) => (
+                      <Card key={success.id} className="border-none shadow-md bg-gradient-to-r from-green-50 to-emerald-50">
+                        <CardContent className="p-4">
+                          <div className="flex items-start gap-3">
+                            <div className="w-10 h-10 bg-gradient-to-br from-green-500 to-emerald-500 rounded-full flex items-center justify-center flex-shrink-0">
+                              <Trophy className="w-5 h-5 text-white" />
                             </div>
-                            {program.enrolled && (
-                              <Badge className="bg-green-500">{t.enrolled}</Badge>
-                            )}
-                          </div>
-                          <CardTitle className="mt-4">{program.title}</CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                          <p className="text-sm text-gray-600 mb-4">{program.description}</p>
-                          <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-2 text-sm text-gray-500">
-                              <Users className="w-4 h-4" />
-                              <span>{program.participants} {t.participants || 'participants'}</span>
+                            <div className="flex-1">
+                              <p className="text-sm font-semibold text-gray-900">
+                                {language === 'fr' ? 'Un collègue' : 'A colleague'} {language === 'fr' ? 'a complété un défi' : 'completed a challenge'}
+                              </p>
+                              {success.shared_message && (
+                                <p className="text-sm text-gray-600 mt-1 italic">"{success.shared_message}"</p>
+                              )}
+                              <p className="text-xs text-gray-500 mt-1">
+                                {format(new Date(success.completed_date), 'dd/MM/yyyy')}
+                              </p>
                             </div>
-                            <Button size="sm" variant={program.enrolled ? "outline" : "default"}>
-                              {program.enrolled ? t.enrolled : t.enroll}
-                            </Button>
+                            <Badge className="bg-green-500">+{success.points_earned} pts</Badge>
                           </div>
                         </CardContent>
                       </Card>
-                    </ScaleIn>
-                  );
-                })}
-              </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Legacy programs */}
+              {programs.length > 0 && (
+                <div className="mt-6">
+                  <h3 className="text-lg font-bold text-gray-900 mb-4">
+                    {language === 'fr' ? 'Programmes continus' : 'Ongoing programs'}
+                  </h3>
+                  <div className="grid md:grid-cols-2 gap-4">
+                    {programs.map((program, index) => {
+                      const Icon = program.icon;
+                      return (
+                        <ScaleIn key={program.id} delay={index * 0.1}>
+                          <Card className="border-none shadow-lg hover:shadow-xl transition-shadow">
+                            <CardHeader>
+                              <div className="flex items-start justify-between">
+                                <div className={`w-12 h-12 bg-gradient-to-br ${program.color} rounded-xl flex items-center justify-center shadow-md`}>
+                                  <Icon className="w-6 h-6 text-white" />
+                                </div>
+                                {program.enrolled && (
+                                  <Badge className="bg-green-500">{t.enrolled}</Badge>
+                                )}
+                              </div>
+                              <CardTitle className="mt-4">{program.title}</CardTitle>
+                            </CardHeader>
+                            <CardContent>
+                              <p className="text-sm text-gray-600 mb-4">{program.description}</p>
+                              <div className="flex items-center justify-between">
+                                <div className="flex items-center gap-2 text-sm text-gray-500">
+                                  <Users className="w-4 h-4" />
+                                  <span>{program.participants} {t.participants || 'participants'}</span>
+                                </div>
+                                <Button size="sm" variant={program.enrolled ? "outline" : "default"}>
+                                  {program.enrolled ? t.enrolled : t.enroll}
+                                </Button>
+                              </div>
+                            </CardContent>
+                          </Card>
+                        </ScaleIn>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
             </TabsContent>
           </Tabs>
         </div>
+
+        {/* Challenge detail modal */}
+        {selectedChallenge && selectedParticipation && (
+          <ChallengeDetail
+            challenge={selectedChallenge}
+            participation={selectedParticipation}
+            open={showChallengeDetail}
+            onClose={() => {
+              setShowChallengeDetail(false);
+              setSelectedChallenge(null);
+              setSelectedParticipation(null);
+            }}
+            language={language}
+          />
+        )}
       </div>
     </PageTransition>
   );
