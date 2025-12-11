@@ -366,7 +366,12 @@ export default function B2BOnboardingWizard({ organization, open, onComplete, la
       }
       
       if (currentStep === 4) {
-        await updateOrgMutation.mutateAsync({ onboarding_completed: true });
+        try {
+          await updateOrgMutation.mutateAsync({ onboarding_completed: true });
+        } catch (error) {
+          console.error("Error updating organization:", error);
+        }
+        // Always call onComplete to avoid infinite loop
         if (onComplete) {
           onComplete();
         }
