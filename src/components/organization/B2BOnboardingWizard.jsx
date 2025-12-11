@@ -293,52 +293,64 @@ export default function B2BOnboardingWizard({ organization, open, onComplete, la
   };
 
   const handleNext = async () => {
-    if (currentStep === 1) {
-      if (!canProceed()) {
+    try {
+      if (currentStep === 1) {
+        if (!canProceed()) {
+          return;
+        }
+        await updateOrgMutation.mutateAsync({
+          industry: formData.industry,
+          employee_count: formData.size,
+          headquarters_location: formData.location,
+          onboarding_welcome_message: formData.welcomeMessage,
+          onboarding_completed: false
+        });
+        setCurrentStep(2);
         return;
       }
-      await updateOrgMutation.mutateAsync({
-        industry: formData.industry,
-        employee_count: formData.size,
-        headquarters_location: formData.location,
-        onboarding_welcome_message: formData.welcomeMessage,
-        onboarding_completed: false
-      });
-    }
-    if (currentStep === 2 && inviteEmails.length > 0) {
-      await sendInvitesMutation.mutateAsync(inviteEmails);
-    }
-    if (currentStep === 3) {
-      const template = challengeTemplates.find(t => t.id === selectedTemplate);
-      const today = new Date(challengeData.startDate);
-      const endDate = new Date(today);
-      endDate.setDate(endDate.getDate() + (template?.duration || 7));
       
-      await createChallengeMutation.mutateAsync({
-        organization_id: organization.id,
-        title_fr: challengeData.name || t[`template${challengeTemplates.findIndex(t => t.id === selectedTemplate) + 1}`],
-        title_en: challengeData.name || t[`template${challengeTemplates.findIndex(t => t.id === selectedTemplate) + 1}`],
-        description_fr: challengeData.description || t.challengeDesc,
-        description_en: challengeData.description || t.challengeDesc,
-        type: "weekly",
-        category: template?.category || "physical",
-        icon: "Activity",
-        color: "from-blue-500 to-cyan-500",
-        points_reward: challengeData.points,
-        target_value: challengeData.target,
-        target_unit: template?.unit || "steps",
-        start_date: challengeData.startDate,
-        end_date: endDate.toISOString().split('T')[0],
-        status: "active",
-        is_featured: true
-      });
-    }
-    
-    if (currentStep < totalSteps) {
-      setCurrentStep(currentStep + 1);
-    } else {
-      await updateOrgMutation.mutateAsync({ onboarding_completed: true });
-      onComplete();
+      if (currentStep === 2) {
+        if (inviteEmails.length > 0) {
+          await sendInvitesMutation.mutateAsync(inviteEmails);
+        }
+        setCurrentStep(3);
+        return;
+      }
+      
+      if (currentStep === 3) {
+        const template = challengeTemplates.find(t => t.id === selectedTemplate);
+        const today = new Date(challengeData.startDate);
+        const endDate = new Date(today);
+        endDate.setDate(endDate.getDate() + (template?.duration || 7));
+        
+        await createChallengeMutation.mutateAsync({
+          organization_id: organization.id,
+          title_fr: challengeData.name || t[`template${challengeTemplates.findIndex(t => t.id === selectedTemplate) + 1}`],
+          title_en: challengeData.name || t[`template${challengeTemplates.findIndex(t => t.id === selectedTemplate) + 1}`],
+          description_fr: challengeData.description || t.challengeDesc,
+          description_en: challengeData.description || t.challengeDesc,
+          type: "weekly",
+          category: template?.category || "physical",
+          icon: "Activity",
+          color: "from-blue-500 to-cyan-500",
+          points_reward: challengeData.points,
+          target_value: challengeData.target,
+          target_unit: template?.unit || "steps",
+          start_date: challengeData.startDate,
+          end_date: endDate.toISOString().split('T')[0],
+          status: "active",
+          is_featured: true
+        });
+        setCurrentStep(4);
+        return;
+      }
+      
+      if (currentStep === 4) {
+        await updateOrgMutation.mutateAsync({ onboarding_completed: true });
+        onComplete();
+      }
+    } catch (error) {
+      console.error("Error in handleNext:", error);
     }
   };
 
