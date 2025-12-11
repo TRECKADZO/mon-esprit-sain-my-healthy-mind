@@ -19,6 +19,7 @@ import { BarChart, Bar, LineChart, Line, PieChart, Pie, Cell, XAxis, YAxis, Cart
 import OrganizationOnboarding from "@/components/organization/OrganizationOnboarding";
 import B2BOnboardingWizard from "@/components/organization/B2BOnboardingWizard";
 import EmployeeInvitation from "@/components/organization/EmployeeInvitation";
+import InvitationLinkGenerator from "@/components/organization/InvitationLinkGenerator";
 import OrganizationSettings from "@/components/organization/OrganizationSettings";
 import DepartmentManager from "@/components/organization/DepartmentManager";
 import DepartmentAnalytics from "@/components/organization/DepartmentAnalytics";
@@ -320,7 +321,7 @@ export default function OrganizationDashboard() {
 
         {/* Action Buttons */}
         <div className="flex gap-3 mb-6 flex-wrap">
-          <EmployeeInvitation organization={organization} language={language} />
+          <InvitationLinkGenerator organization={organization} language={language} />
           <Button variant="outline">
             <Download className="w-4 h-4 mr-2" />
             {t.downloadReport}
