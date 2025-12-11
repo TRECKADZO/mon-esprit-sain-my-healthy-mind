@@ -26,6 +26,7 @@ import DepartmentAnalytics from "@/components/organization/DepartmentAnalytics";
 import EmployeeDepartmentManager from "@/components/organization/EmployeeDepartmentManager";
 import RoleManager from "@/components/organization/RoleManager";
 import HRISIntegrationManager from "@/components/organization/HRISIntegrationManager";
+import ChallengeManager from "@/components/organization/ChallengeManager";
 
 const translations = {
   fr: {
@@ -34,6 +35,7 @@ const translations = {
     employees: "Employés",
     departments: "Départements",
     analytics: "Analyses",
+    challenges: "Défis",
     roles: "Rôles & Permissions",
     integrations: "Intégrations HRIS",
     settings: "Paramètres",
@@ -56,6 +58,7 @@ const translations = {
     employees: "Employees",
     departments: "Departments",
     analytics: "Analytics",
+    challenges: "Challenges",
     roles: "Roles & Permissions",
     integrations: "HRIS Integrations",
     settings: "Settings",
@@ -357,6 +360,7 @@ export default function OrganizationDashboard() {
               <TabsTrigger value="employees" className="flex-shrink-0 text-xs md:text-sm">{t.employees}</TabsTrigger>
               <TabsTrigger value="departments" className="flex-shrink-0 text-xs md:text-sm">{t.departments}</TabsTrigger>
               <TabsTrigger value="analytics" className="flex-shrink-0 text-xs md:text-sm">{t.analytics}</TabsTrigger>
+              <TabsTrigger value="challenges" className="flex-shrink-0 text-xs md:text-sm">{t.challenges}</TabsTrigger>
               <TabsTrigger value="roles" className="flex-shrink-0 text-xs md:text-sm">{t.roles}</TabsTrigger>
               <TabsTrigger value="integrations" className="flex-shrink-0 text-xs md:text-sm">{t.integrations}</TabsTrigger>
               <TabsTrigger value="settings" className="flex-shrink-0 text-xs md:text-sm">{t.settings}</TabsTrigger>
@@ -421,6 +425,10 @@ export default function OrganizationDashboard() {
 
           <TabsContent value="analytics">
             <DepartmentAnalytics organization={organization} language={language} />
+          </TabsContent>
+
+          <TabsContent value="challenges">
+            <ChallengeManager organization={organization} language={language} />
           </TabsContent>
 
           <TabsContent value="roles">
