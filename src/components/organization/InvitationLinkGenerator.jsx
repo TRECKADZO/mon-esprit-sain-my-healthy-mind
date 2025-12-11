@@ -99,35 +99,35 @@ export default function InvitationLinkGenerator({ organization, language = "fr" 
 
   const generateLinkMutation = useMutation({
     mutationFn: async (data) => {
-      try {
-        const token = self.crypto.randomUUID();
-        const expiresAt = new Date();
-        expiresAt.setDate(expiresAt.getDate() + 30);
-
-        console.log('Creating invitation with:', {
-          token,
-          organization_id: organization.id,
-          organization_name: organization.company_name,
-          role: data.role
-        });
-
-        const invitation = await base44.entities.EmployeeInvitationLink.create({
-          token,
-          organization_id: organization.id,
-          organization_name: organization.company_name,
-          role: data.role,
-          department_id: data.department_id || null,
-          invited_name: data.invited_name || null,
-          expires_at: expiresAt.toISOString(),
-          used: false
-        });
-
-        console.log('Invitation created:', invitation);
-        return { ...invitation, token };
-      } catch (error) {
-        console.error('Error creating invitation:', error);
-        throw error;
+      // Validation
+      if (!organization?.id) {
+        throw new Error(language === 'fr' ? 'Organisation non trouvée' : 'Organization not found');
       }
+      if (!organization?.company_name) {
+        throw new Error(language === 'fr' ? 'Nom de l\'organisation manquant' : 'Organization name missing');
+      }
+
+      const token = self.crypto.randomUUID();
+      const expiresAt = new Date();
+      expiresAt.setDate(expiresAt.getDate() + 30);
+
+      const invitationData = {
+        token,
+        organization_id: organization.id,
+        organization_name: organization.company_name,
+        role: data.role,
+        department_id: data.department_id || null,
+        invited_name: data.invited_name || null,
+        expires_at: expiresAt.toISOString(),
+        used: false
+      };
+
+      console.log('Creating invitation link with data:', invitationData);
+
+      const invitation = await base44.entities.EmployeeInvitationLink.create(invitationData);
+
+      console.log('Invitation link created successfully:', invitation);
+      return { ...invitation, token };
     },
     onSuccess: (data) => {
       try {
@@ -144,16 +144,25 @@ export default function InvitationLinkGenerator({ organization, language = "fr" 
     },
     onError: (error) => {
       console.error('Mutation error:', error);
-      toast.error(language === 'fr' ? 'Erreur lors de la création de l\'invitation' : 'Error creating invitation');
+      const errorMessage = error?.message || (language === 'fr' ? 'Erreur lors de la création de l\'invitation' : 'Error creating invitation');
+      toast.error(errorMessage);
     }
   });
 
   const handleGenerate = async () => {
+    console.log('Generating link for organization:', organization);
+    console.log('Form data:', formData);
+    
+    if (!organization?.id) {
+      toast.error(language === 'fr' ? 'Organisation non trouvée' : 'Organization not found');
+      return;
+    }
+
     try {
       await generateLinkMutation.mutateAsync(formData);
     } catch (error) {
       console.error("Error generating link:", error);
-      toast.error(language === 'fr' ? 'Erreur lors de la génération du lien' : 'Error generating link');
+      // Error is already handled by onError in mutation
     }
   };
 
@@ -239,9 +248,21 @@ export default function InvitationLinkGenerator({ organization, language = "fr" 
                 </CardContent>
               </Card>
 
-              <Button onClick={handleGenerate} className="w-full" disabled={generateLinkMutation.isPending}>
-                {t.generate}
+              <Button 
+                onClick={handleGenerate} 
+                className="w-full" 
+                disabled={generateLinkMutation.isPending || !organization?.id}
+              >
+                {generateLinkMutation.isPending 
+                  ? (language === 'fr' ? 'Génération...' : 'Generating...') 
+                  : t.generate}
               </Button>
+              
+              {!organization?.id && (
+                <p className="text-xs text-red-600 text-center">
+                  {language === 'fr' ? 'Organisation non trouvée' : 'Organization not found'}
+                </p>
+              )}
             </div>
           ) : (
             <div className="space-y-4">
