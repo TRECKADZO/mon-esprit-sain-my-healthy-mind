@@ -1,8 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.4';
 import { Resend } from 'npm:resend@4.0.2';
 
-const resend = new Resend(Deno.env.get("RESEND_API_KEY"));
-
 Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
@@ -17,6 +15,8 @@ Deno.serve(async (req) => {
     if (!employeeEmail || !organizationName || !invitationLink) {
       return Response.json({ error: 'Missing required fields' }, { status: 400 });
     }
+
+    const resend = new Resend(Deno.env.get("RESEND_API_KEY"));
 
     const translations = {
       fr: {
