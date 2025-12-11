@@ -3,6 +3,10 @@ import { base44 } from "@/api/base44Client";
 import { useMutation } from "@tanstack/react-query";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { UserPlus, Copy, Share2, Check, Send, Loader2 } from "lucide-react";
 import { motion } from "framer-motion";
@@ -11,33 +15,49 @@ import { toast } from "react-hot-toast";
 const translations = {
   fr: {
     title: "Inviter un patient",
-    subtitle: "Générez votre lien unique d'invitation",
+    subtitle: "Générez votre lien ou envoyez directement par email",
     generateLink: "Générer mon lien",
+    sendEmail: "Envoyer par email",
+    sending: "Envoi...",
     generating: "Génération...",
     linkGenerated: "Lien généré !",
+    emailSent: "Email envoyé !",
     linkInfo: "Partagez ce lien avec tous vos patients. Ils créeront leur compte et seront automatiquement liés à vous.",
+    emailInfo: "Envoyez une invitation personnalisée directement par email",
     shareTitle: "Partager l'invitation",
     copyLink: "Copier le lien",
     copied: "Copié !",
     shareWhatsApp: "Partager sur WhatsApp",
     shareTelegram: "Partager sur Telegram",
     close: "Fermer",
-    error: "Erreur"
+    error: "Erreur",
+    patientEmail: "Email du patient",
+    patientName: "Nom du patient (optionnel)",
+    personalMessage: "Message personnalisé (optionnel)",
+    emailRequired: "Email requis"
   },
   en: {
     title: "Invite a patient",
-    subtitle: "Generate your unique invitation link",
+    subtitle: "Generate your link or send directly by email",
     generateLink: "Generate my link",
+    sendEmail: "Send by email",
+    sending: "Sending...",
     generating: "Generating...",
     linkGenerated: "Link generated!",
+    emailSent: "Email sent!",
     linkInfo: "Share this link with all your patients. They will create their account and be automatically linked to you.",
+    emailInfo: "Send a personalized invitation directly by email",
     shareTitle: "Share invitation",
     copyLink: "Copy link",
     copied: "Copied!",
     shareWhatsApp: "Share on WhatsApp",
     shareTelegram: "Share on Telegram",
     close: "Close",
-    error: "Error"
+    error: "Error",
+    patientEmail: "Patient email",
+    patientName: "Patient name (optional)",
+    personalMessage: "Personal message (optional)",
+    emailRequired: "Email required"
   }
 };
 
@@ -45,6 +65,10 @@ export default function PatientInvitationGenerator({ language, user }) {
   const [showDialog, setShowDialog] = useState(false);
   const [generatedLink, setGeneratedLink] = useState(null);
   const [copied, setCopied] = useState(false);
+  const [emailSent, setEmailSent] = useState(false);
+  const [patientEmail, setPatientEmail] = useState("");
+  const [patientName, setPatientName] = useState("");
+  const [personalMessage, setPersonalMessage] = useState("");
   const t = translations[language];
 
   const generateLinkMutation = useMutation({
@@ -66,6 +90,35 @@ export default function PatientInvitationGenerator({ language, user }) {
     onError: (error) => {
       console.error("Error generating link:", error);
       toast.error(t.error);
+    }
+  });
+
+  const sendEmailMutation = useMutation({
+    mutationFn: async () => {
+      if (!patientEmail) {
+        throw new Error(t.emailRequired);
+      }
+
+      const response = await base44.functions.invoke('sendPatientInvitation', {
+        patientEmail: patientEmail,
+        patientName: patientName || null,
+        therapistName: user?.full_name || user?.email || 'Thérapeute',
+        message: personalMessage || null
+      });
+
+      if (response.status !== 200 || !response.data?.success) {
+        throw new Error(response.data?.error || 'Failed to send invitation');
+      }
+
+      return response.data;
+    },
+    onSuccess: () => {
+      setEmailSent(true);
+      toast.success(t.emailSent);
+    },
+    onError: (error) => {
+      console.error("Error sending email:", error);
+      toast.error(error.message || t.error);
     }
   });
 
@@ -93,6 +146,14 @@ export default function PatientInvitationGenerator({ language, user }) {
   const handleReset = () => {
     setGeneratedLink(null);
     setCopied(false);
+    setEmailSent(false);
+    setPatientEmail("");
+    setPatientName("");
+    setPersonalMessage("");
+  };
+
+  const handleSendEmail = () => {
+    sendEmailMutation.mutate();
   };
 
   return (
@@ -118,32 +179,121 @@ export default function PatientInvitationGenerator({ language, user }) {
             <p className="text-sm text-gray-600">{t.subtitle}</p>
           </DialogHeader>
 
-          {!generatedLink ? (
-            <div className="space-y-4">
-              <Card className="bg-blue-50 border-blue-200">
-                <CardContent className="p-4">
-                  <p className="text-sm text-blue-900">{t.linkInfo}</p>
-                </CardContent>
-              </Card>
+          {!generatedLink && !emailSent ? (
+            <Tabs defaultValue="link" className="w-full">
+              <TabsList className="grid w-full grid-cols-2">
+                <TabsTrigger value="link">{t.generateLink}</TabsTrigger>
+                <TabsTrigger value="email">{t.sendEmail}</TabsTrigger>
+              </TabsList>
+
+              <TabsContent value="link" className="space-y-4">
+                <Card className="bg-blue-50 border-blue-200">
+                  <CardContent className="p-4">
+                    <p className="text-sm text-blue-900">{t.linkInfo}</p>
+                  </CardContent>
+                </Card>
+
+                <Button
+                  onClick={handleGenerate}
+                  disabled={generateLinkMutation.isPending}
+                  className="w-full bg-gradient-to-r from-blue-500 to-cyan-500 hover:opacity-90 text-white"
+                >
+                  {generateLinkMutation.isPending ? (
+                    <>
+                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                      {t.generating}
+                    </>
+                  ) : (
+                    <>
+                      <Send className="w-4 h-4 mr-2" />
+                      {t.generateLink}
+                    </>
+                  )}
+                </Button>
+              </TabsContent>
+
+              <TabsContent value="email" className="space-y-4">
+                <Card className="bg-purple-50 border-purple-200">
+                  <CardContent className="p-4">
+                    <p className="text-sm text-purple-900">{t.emailInfo}</p>
+                  </CardContent>
+                </Card>
+
+                <div className="space-y-3">
+                  <div>
+                    <Label>{t.patientEmail} *</Label>
+                    <Input
+                      type="email"
+                      required
+                      value={patientEmail}
+                      onChange={(e) => setPatientEmail(e.target.value)}
+                      placeholder="patient@example.com"
+                    />
+                  </div>
+
+                  <div>
+                    <Label>{t.patientName}</Label>
+                    <Input
+                      value={patientName}
+                      onChange={(e) => setPatientName(e.target.value)}
+                      placeholder="Jean Dupont"
+                    />
+                  </div>
+
+                  <div>
+                    <Label>{t.personalMessage}</Label>
+                    <Textarea
+                      value={personalMessage}
+                      onChange={(e) => setPersonalMessage(e.target.value)}
+                      placeholder={language === 'fr' ? "J'aimerais vous inviter à suivre votre bien-être..." : "I would like to invite you to track your wellness..."}
+                      rows={3}
+                    />
+                  </div>
+                </div>
+
+                <Button
+                  onClick={handleSendEmail}
+                  disabled={sendEmailMutation.isPending || !patientEmail}
+                  className="w-full bg-gradient-to-r from-purple-500 to-pink-500 hover:opacity-90 text-white"
+                >
+                  {sendEmailMutation.isPending ? (
+                    <>
+                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                      {t.sending}
+                    </>
+                  ) : (
+                    <>
+                      <Send className="w-4 h-4 mr-2" />
+                      {t.sendEmail}
+                    </>
+                  )}
+                </Button>
+              </TabsContent>
+            </Tabs>
+          ) : emailSent ? (
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              className="space-y-4"
+            >
+              <div className="p-4 bg-green-50 border border-green-200 rounded-xl text-center">
+                <Check className="w-12 h-12 text-green-600 mx-auto mb-2" />
+                <p className="font-bold text-green-900">{t.emailSent}</p>
+                <p className="text-sm text-green-700 mt-2">
+                  {language === 'fr' 
+                    ? `Invitation envoyée à ${patientEmail}` 
+                    : `Invitation sent to ${patientEmail}`}
+                </p>
+              </div>
 
               <Button
-                onClick={handleGenerate}
-                disabled={generateLinkMutation.isPending}
-                className="w-full bg-gradient-to-r from-blue-500 to-cyan-500 hover:opacity-90 text-white"
+                onClick={() => setShowDialog(false)}
+                variant="outline"
+                className="w-full"
               >
-                {generateLinkMutation.isPending ? (
-                  <>
-                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                    {t.generating}
-                  </>
-                ) : (
-                  <>
-                    <Send className="w-4 h-4 mr-2" />
-                    {t.generateLink}
-                  </>
-                )}
+                {t.close}
               </Button>
-            </div>
+            </motion.div>
           ) : (
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
