@@ -68,9 +68,9 @@ export default function AcceptInvitation() {
   }, []);
 
   useEffect(() => {
-    const urlParams = new URLSearchParams(window.location.search);
-    const code = urlParams.get('code');
-    setInvitationCode(code);
+    const params = new URLSearchParams(window.location.hash.split('?')[1]);
+    const token = params.get('token');
+    setInvitationCode(token);
   }, []);
 
   const { data: settings } = useQuery({
@@ -143,7 +143,7 @@ export default function AcceptInvitation() {
             <AlertCircle className="w-16 h-16 text-blue-500 mx-auto mb-4" />
             <h2 className="text-2xl font-bold text-gray-900 mb-4">{t.loginRequired}</h2>
             <Button
-              onClick={() => base44.auth.redirectToLogin(`/AcceptInvitation?code=${invitationCode}`)}
+              onClick={() => base44.auth.redirectToLogin(`#/AcceptInvitation?token=${invitationCode}`)}
               className="bg-gradient-to-r from-blue-500 to-cyan-500 hover:opacity-90 text-white"
             >
               Se connecter

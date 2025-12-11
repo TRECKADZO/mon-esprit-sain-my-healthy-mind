@@ -73,30 +73,29 @@ export default function PatientInvitationGenerator({ language, user, therapistPr
       try {
         // Get settings for display name
         const settings = await base44.entities.UserSettings.list();
-        const therapistName = settings[0]?.display_name || user?.full_name || user?.email || 'Thérapeute';
+        const displayName = settings[0]?.display_name || user?.full_name || user?.email || 'Thérapeute';
 
         // Call backend function to create invitation and send email
         const response = await base44.functions.invoke('sendPatientInvitation', {
           patientEmail: data.patientEmail,
-          patientName: data.patientName,
-          therapistName: therapistName,
-          message: data.message
+          patientName: data.patientName || '',
+          therapistName: displayName,
+          message: data.message || ''
         });
 
-        // Fetch the created invitation to return it
-        const invitations = await base44.entities.PatientInvitation.filter({
-          invitation_code: response.data.token
-        });
-
-        return invitations[0];
+        return response.data;
       } catch (error) {
         console.error("Detailed error:", error);
         throw error;
       }
     },
-    onSuccess: (invitation) => {
+    onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['patientInvitations'] });
-      setGeneratedInvitation(invitation);
+      // Data contains: invitationId, token, messageId
+      setGeneratedInvitation({
+        invitation_code: data.token,
+        id: data.invitationId
+      });
     },
     onError: (error) => {
       console.error("Error creating invitation:", error);
@@ -109,25 +108,11 @@ export default function PatientInvitationGenerator({ language, user, therapistPr
 
   const sendEmailMutation = useMutation({
     mutationFn: async (invitation) => {
-      // Get therapist display name
-      const settings = await base44.entities.UserSettings.list();
-      const therapistName = settings[0]?.display_name || user?.full_name || user?.email || 'Thérapeute';
-
-      const response = await base44.functions.invoke('sendPatientInvitation', {
-        patientEmail: invitation.patient_email,
-        patientName: invitation.patient_name,
-        therapistName: therapistName,
-        message: invitation.message
-      });
-
-      return response.data;
+      // Email already sent by backend function during creation
+      return { success: true };
     },
     onSuccess: () => {
-      // Success handled in UI
-    },
-    onError: (error) => {
-      console.error('Error sending email:', error);
-      alert(language === 'fr' ? 'Erreur lors de l\'envoi de l\'email' : 'Error sending email');
+      // Show success feedback
     }
   });
 
@@ -152,14 +137,14 @@ export default function PatientInvitationGenerator({ language, user, therapistPr
   const handleShareWhatsApp = () => {
     if (!generatedInvitation) return;
     const invitationLink = `https://monespritsain.com/#/AcceptInvitation?token=${generatedInvitation.invitation_code}`;
-    const message = `${user.full_name} vous invite à rejoindre Mon Esprit Sain. ${generatedInvitation.message ? generatedInvitation.message + '\n\n' : ''}Acceptez l'invitation : ${invitationLink}`;
+    const message = `${user.full_name} vous invite à rejoindre Mon Esprit Sain. Acceptez l'invitation : ${invitationLink}`;
     window.open(`https://wa.me/?text=${encodeURIComponent(message)}`, '_blank');
   };
 
   const handleShareTelegram = () => {
     if (!generatedInvitation) return;
     const invitationLink = `https://monespritsain.com/#/AcceptInvitation?token=${generatedInvitation.invitation_code}`;
-    const message = `${user.full_name} vous invite à rejoindre Mon Esprit Sain. ${generatedInvitation.message ? generatedInvitation.message + '\n\n' : ''}Acceptez l'invitation : ${invitationLink}`;
+    const message = `${user.full_name} vous invite à rejoindre Mon Esprit Sain. Acceptez l'invitation : ${invitationLink}`;
     window.open(`https://t.me/share/url?url=${encodeURIComponent(invitationLink)}&text=${encodeURIComponent(message)}`, '_blank');
   };
 
@@ -268,10 +253,9 @@ export default function PatientInvitationGenerator({ language, user, therapistPr
                   {copied ? t.copied : t.copyLink}
                 </Button>
 
-                <div className="p-2 bg-green-50 border border-green-200 rounded-lg text-center">
-                  <Check className="w-5 h-5 text-green-600 mx-auto mb-1" />
-                  <p className="text-sm font-semibold text-green-900">{t.emailSent}</p>
-                  <p className="text-xs text-gray-600">Email déjà envoyé automatiquement</p>
+                <div className="p-3 bg-green-50 border border-green-200 rounded-lg text-center">
+                  <Mail className="w-5 h-5 text-green-600 mx-auto mb-1" />
+                  <p className="text-sm text-green-800 font-medium">{t.emailSent}</p>
                 </div>
 
                 <Button
