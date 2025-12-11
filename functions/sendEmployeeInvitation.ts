@@ -1,7 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.4';
 import { Resend } from 'npm:resend@4.0.2';
 
-// Send employee invitation email via Resend
 Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
@@ -17,7 +16,12 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'Missing required fields' }, { status: 400 });
     }
 
-    const resend = new Resend(Deno.env.get("RESEND_API_KEY"));
+    const resendApiKey = Deno.env.get("RESEND_API_KEY");
+    if (!resendApiKey) {
+      return Response.json({ error: 'RESEND_API_KEY not configured' }, { status: 500 });
+    }
+
+    const resend = new Resend(resendApiKey);
 
     const translations = {
       fr: {
@@ -59,7 +63,7 @@ Deno.serve(async (req) => {
     const t = translations[language] || translations.fr;
 
     const { data, error } = await resend.emails.send({
-      from: 'MonEspritSain <onboarding@resend.dev>',
+      from: 'MonEspritSain <invitations@onespritsain.com>',
       to: [employeeEmail],
       subject: t.subject,
       html: `
@@ -107,7 +111,7 @@ Deno.serve(async (req) => {
 
     if (error) {
       console.error('Resend error:', error);
-      return Response.json({ error: 'Failed to send email', details: error.message }, { status: 500 });
+      return Response.json({ error: 'Failed to send email', details: error }, { status: 500 });
     }
 
     return Response.json({ 
@@ -117,7 +121,7 @@ Deno.serve(async (req) => {
     });
 
   } catch (error) {
-    console.error('Error:', error);
-    return Response.json({ error: error.message }, { status: 500 });
+    console.error('Error sending invitation:', error);
+    return Response.json({ error: error.message, stack: error.stack }, { status: 500 });
   }
 });
