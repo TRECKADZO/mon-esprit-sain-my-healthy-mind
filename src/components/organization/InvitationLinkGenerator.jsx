@@ -99,7 +99,7 @@ export default function InvitationLinkGenerator({ organization, language = "fr" 
 
   const generateLinkMutation = useMutation({
     mutationFn: async (data) => {
-      // Validation
+      // Validation stricte
       if (!organization?.id) {
         throw new Error(language === 'fr' ? 'Organisation non trouvée' : 'Organization not found');
       }
@@ -107,27 +107,30 @@ export default function InvitationLinkGenerator({ organization, language = "fr" 
         throw new Error(language === 'fr' ? 'Nom de l\'organisation manquant' : 'Organization name missing');
       }
 
-      console.log('Calling createInvitationLink function with:', {
-        organization_id: organization.id,
-        organization_name: organization.company_name,
-        role: data.role,
-        department_id: data.department_id,
-        invited_name: data.invited_name
-      });
-
-      // Appeler la fonction backend
-      const response = await base44.functions.invoke('createInvitationLink', {
+      const payload = {
         organization_id: organization.id,
         organization_name: organization.company_name,
         role: data.role,
         department_id: data.department_id || null,
         invited_name: data.invited_name || null
-      });
+      };
+
+      console.log('Calling createInvitationLink with payload:', payload);
+
+      // Appeler la fonction backend
+      const response = await base44.functions.invoke('createInvitationLink', payload);
 
       console.log('Function response:', response);
 
-      if (!response.data.success) {
-        throw new Error(response.data.error || 'Failed to create invitation');
+      // Vérifier le statut de la réponse
+      if (response.status !== 200) {
+        const errorMsg = response.data?.error || response.data?.message || 'Failed to create invitation';
+        console.error('Backend error:', response.data);
+        throw new Error(errorMsg);
+      }
+
+      if (!response.data?.success) {
+        throw new Error(response.data?.error || 'Failed to create invitation');
       }
 
       return {
@@ -159,8 +162,19 @@ export default function InvitationLinkGenerator({ organization, language = "fr" 
     console.log('Generating link for organization:', organization);
     console.log('Form data:', formData);
     
-    if (!organization?.id) {
+    // Validation stricte
+    if (!organization) {
       toast.error(language === 'fr' ? 'Organisation non trouvée' : 'Organization not found');
+      return;
+    }
+    
+    if (!organization.id) {
+      toast.error(language === 'fr' ? 'ID organisation manquant' : 'Organization ID missing');
+      return;
+    }
+    
+    if (!organization.company_name) {
+      toast.error(language === 'fr' ? 'Nom organisation manquant' : 'Organization name missing');
       return;
     }
 
