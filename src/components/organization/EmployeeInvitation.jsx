@@ -6,32 +6,71 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { UserPlus, Copy, Check } from "lucide-react";
+import { UserPlus, Copy, Check, Mail, Loader2 } from "lucide-react";
 import OnboardingInitializer from "./OnboardingInitializer";
+import { toast } from "sonner";
 
 const translations = {
   fr: {
-    title: "Liens d'invitation",
+    title: "Inviter des employés",
     byDepartment: "Par département",
     general: "Lien général",
-    copyLink: "Copier le lien",
+    copyLink: "Copier",
     copied: "Copié !",
-    shareInstructions: "Copiez et partagez ces liens avec vos employés"
+    shareInstructions: "Copiez le lien ou envoyez une invitation par email",
+    sendEmail: "Envoyer par email",
+    emailPlaceholder: "email@exemple.com",
+    namePlaceholder: "Nom de l'employé (optionnel)",
+    send: "Envoyer",
+    sending: "Envoi...",
+    emailSent: "Email envoyé avec succès !",
+    emailError: "Erreur lors de l'envoi"
   },
   en: {
-    title: "Invitation links",
+    title: "Invite employees",
     byDepartment: "By department",
     general: "General link",
-    copyLink: "Copy link",
+    copyLink: "Copy",
     copied: "Copied!",
-    shareInstructions: "Copy and share these links with your employees"
+    shareInstructions: "Copy the link or send an invitation by email",
+    sendEmail: "Send by email",
+    emailPlaceholder: "email@example.com",
+    namePlaceholder: "Employee name (optional)",
+    send: "Send",
+    sending: "Sending...",
+    emailSent: "Email sent successfully!",
+    emailError: "Error sending email"
   }
 };
 
 export default function EmployeeInvitation({ organization, language = "fr" }) {
   const [copiedId, setCopiedId] = useState(null);
   const [showDialog, setShowDialog] = useState(false);
+  const [emailForm, setEmailForm] = useState({ email: '', name: '', department: '' });
   const t = translations[language];
+
+  const sendEmailMutation = useMutation({
+    mutationFn: async ({ email, name, departmentName }) => {
+      const link = getInvitationLink(departmentName);
+      const response = await base44.functions.invoke('sendEmployeeInvitation', {
+        employeeEmail: email,
+        employeeName: name,
+        organizationName: organization.company_name,
+        invitationLink: link,
+        departmentName: departmentName,
+        language
+      });
+      return response.data;
+    },
+    onSuccess: () => {
+      toast.success(t.emailSent);
+      setEmailForm({ email: '', name: '', department: '' });
+    },
+    onError: (error) => {
+      toast.error(t.emailError);
+      console.error('Email error:', error);
+    }
+  });
 
   const { data: departments } = useQuery({
     queryKey: ['departments', organization?.id],
@@ -58,6 +97,15 @@ export default function EmployeeInvitation({ organization, language = "fr" }) {
     return `${baseUrl}?${params.toString()}`;
   };
 
+  const handleSendEmail = () => {
+    if (!emailForm.email) return;
+    sendEmailMutation.mutate({
+      email: emailForm.email,
+      name: emailForm.name,
+      departmentName: emailForm.department || null
+    });
+  };
+
   return (
     <Dialog open={showDialog} onOpenChange={setShowDialog}>
       <DialogTrigger asChild>
@@ -72,7 +120,63 @@ export default function EmployeeInvitation({ organization, language = "fr" }) {
           <p className="text-sm text-gray-600 mt-2">{t.shareInstructions}</p>
         </DialogHeader>
 
-        <div className="space-y-4">
+        <div className="space-y-6">
+          {/* Email invitation form */}
+          <div className="p-4 bg-gradient-to-r from-blue-50 to-purple-50 rounded-xl border-2 border-blue-200">
+            <div className="flex items-center gap-2 mb-4">
+              <Mail className="w-5 h-5 text-blue-600" />
+              <p className="font-semibold text-gray-900">{t.sendEmail}</p>
+            </div>
+            <div className="space-y-3">
+              <Input
+                type="email"
+                placeholder={t.emailPlaceholder}
+                value={emailForm.email}
+                onChange={(e) => setEmailForm({ ...emailForm, email: e.target.value })}
+                className="bg-white"
+              />
+              <Input
+                type="text"
+                placeholder={t.namePlaceholder}
+                value={emailForm.name}
+                onChange={(e) => setEmailForm({ ...emailForm, name: e.target.value })}
+                className="bg-white"
+              />
+              {departments.length > 0 && (
+                <Select
+                  value={emailForm.department}
+                  onValueChange={(value) => setEmailForm({ ...emailForm, department: value })}
+                >
+                  <SelectTrigger className="bg-white">
+                    <SelectValue placeholder={language === 'fr' ? 'Département (optionnel)' : 'Department (optional)'} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value={null}>{language === 'fr' ? 'Aucun département' : 'No department'}</SelectItem>
+                    {departments.map(dept => (
+                      <SelectItem key={dept.id} value={dept.name}>{dept.name}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+              <Button
+                onClick={handleSendEmail}
+                disabled={!emailForm.email || sendEmailMutation.isPending}
+                className="w-full bg-gradient-to-r from-blue-500 to-purple-500"
+              >
+                {sendEmailMutation.isPending ? (
+                  <>
+                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                    {t.sending}
+                  </>
+                ) : (
+                  <>
+                    <Mail className="w-4 h-4 mr-2" />
+                    {t.send}
+                  </>
+                )}
+              </Button>
+            </div>
+          </div>
           {/* General link */}
           <div className="p-4 bg-blue-50 rounded-xl">
             <p className="text-sm font-semibold text-gray-900 mb-3">{t.general}</p>
