@@ -13,7 +13,8 @@ import {
 import { 
   Users, Brain, Heart, TrendingUp, Activity, Globe, Calendar, 
   Shield, Database, Download, RefreshCw, AlertTriangle, CheckCircle,
-  Clock, MessageCircle, Star, Target, FileSpreadsheet, FileText, FileDown
+  Clock, MessageCircle, Star, Target, FileSpreadsheet, FileText, FileDown,
+  Trophy, Award, Building2
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -57,6 +58,30 @@ const translations = {
     benchmarks: "Benchmarks",
     community: "Communauté",
     specialists: "Spécialistes",
+    b2b: "B2B Entreprise",
+    
+    // B2B Metrics
+    organizations: "Organisations",
+    totalOrgs: "Total organisations",
+    activeOrgs: "Organisations actives",
+    totalEmployees: "Total employés",
+    avgEmployeesPerOrg: "Moy. employés/org",
+    participationRateB2B: "Taux de participation",
+    challengesCreated: "Défis créés",
+    challengeCompletionRate: "Taux de complétion",
+    badgesEarned: "Badges gagnés",
+    avgWellnessImprovement: "Amélioration moyenne",
+    employeeEngagement: "Engagement employés",
+    roiEstimate: "ROI estimé",
+    absenteeismReduction: "Réduction absentéisme",
+    productivityGain: "Gain productivité",
+    costSavingsPerEmployee: "Économies/employé",
+    orgBySize: "Organisations par taille",
+    orgByIndustry: "Répartition sectorielle",
+    challengeParticipation: "Participation aux défis",
+    wellnessTrendByOrg: "Tendance bien-être par organisation",
+    topPerformingOrgs: "Meilleures organisations",
+    employeeRetention: "Rétention employés"
     
     // Research metrics
     researchData: "Données de recherche",
@@ -181,6 +206,7 @@ const translations = {
     benchmarks: "Benchmarks",
     community: "Community",
     specialists: "Specialists",
+    b2b: "B2B Enterprise",
     
     // Research metrics
     researchData: "Research Data",
@@ -412,6 +438,41 @@ export default function AdminAnalytics() {
   const { data: allForumComments } = useQuery({
     queryKey: ['adminForumComments'],
     queryFn: () => base44.entities.ForumComment.list('-created_date', 500),
+    enabled: isAdmin,
+    initialData: [],
+  });
+
+  const { data: allOrganizations } = useQuery({
+    queryKey: ['adminOrganizations'],
+    queryFn: () => base44.entities.Organization.list(),
+    enabled: isAdmin,
+    initialData: [],
+  });
+
+  const { data: allOrgMembers } = useQuery({
+    queryKey: ['adminOrgMembers'],
+    queryFn: () => base44.entities.OrganizationMember.list(),
+    enabled: isAdmin,
+    initialData: [],
+  });
+
+  const { data: allChallenges } = useQuery({
+    queryKey: ['adminChallenges'],
+    queryFn: () => base44.entities.CompanyChallenge.list('-created_date', 500),
+    enabled: isAdmin,
+    initialData: [],
+  });
+
+  const { data: allParticipations } = useQuery({
+    queryKey: ['adminParticipations'],
+    queryFn: () => base44.entities.ChallengeParticipation.list('-created_date', 1000),
+    enabled: isAdmin,
+    initialData: [],
+  });
+
+  const { data: allBadges } = useQuery({
+    queryKey: ['adminBadges'],
+    queryFn: () => base44.entities.EmployeeBadge.list('-created_date', 1000),
     enabled: isAdmin,
     initialData: [],
   });
@@ -1113,6 +1174,7 @@ export default function AdminAnalytics() {
             <TabsTrigger value="benchmarks" className="rounded-lg text-amber-600">{t.benchmarks}</TabsTrigger>
             <TabsTrigger value="community" className="rounded-lg text-pink-600">{t.community}</TabsTrigger>
             <TabsTrigger value="specialists" className="rounded-lg text-teal-600">{t.specialists}</TabsTrigger>
+            <TabsTrigger value="b2b" className="rounded-lg text-green-600 font-bold">{t.b2b} 💼</TabsTrigger>
             <TabsTrigger value="geography" className="rounded-lg">{t.geography}</TabsTrigger>
           </TabsList>
 
@@ -1401,6 +1463,297 @@ export default function AdminAnalytics() {
               assessments={allAssessments}
               language={language}
             />
+          </TabsContent>
+
+          {/* B2B Enterprise Tab */}
+          <TabsContent value="b2b" className="space-y-6">
+            {(() => {
+              // Calculate B2B metrics
+              const activeOrgs = allOrganizations.filter(o => o.status === 'active' || o.status === 'trial');
+              const totalEmployees = allOrgMembers.filter(m => m.status === 'active').length;
+              const avgEmployeesPerOrg = activeOrgs.length > 0 ? Math.round(totalEmployees / activeOrgs.length) : 0;
+              
+              const employeesWithAssessments = new Set(
+                allAssessments.filter(a => allOrgMembers.some(m => m.user_email === a.created_by)).map(a => a.created_by)
+              ).size;
+              const participationRate = totalEmployees > 0 ? Math.round((employeesWithAssessments / totalEmployees) * 100) : 0;
+              
+              const completedChallenges = allParticipations.filter(p => p.is_completed).length;
+              const challengeCompletionRate = allParticipations.length > 0 
+                ? Math.round((completedChallenges / allParticipations.length) * 100) 
+                : 0;
+              
+              // ROI calculation (estimated)
+              const avgCostPerEmployee = 5; // EUR per month
+              const absenteeismReduction = 15; // % estimated
+              const productivityGain = 12; // % estimated
+              const avgSalary = 35000; // EUR per year
+              const roiPerEmployee = ((avgSalary * (absenteeismReduction + productivityGain) / 100) / 12) - avgCostPerEmployee;
+              const totalROI = Math.round(roiPerEmployee * totalEmployees);
+              
+              // Organization by size
+              const orgSizes = allOrganizations.reduce((acc, org) => {
+                const size = org.employee_count < 50 ? 'Small (1-49)' : 
+                             org.employee_count < 250 ? 'Medium (50-249)' : 
+                             'Large (250+)';
+                acc[size] = (acc[size] || 0) + 1;
+                return acc;
+              }, {});
+              const orgSizeData = Object.entries(orgSizes).map(([size, count]) => ({ name: size, value: count }));
+              
+              // Industry breakdown
+              const industryData = allOrganizations.reduce((acc, org) => {
+                const industry = org.industry || 'other';
+                acc[industry] = (acc[industry] || 0) + 1;
+                return acc;
+              }, {});
+              const industryChartData = Object.entries(industryData).map(([industry, count]) => ({ 
+                name: industry, 
+                value: count 
+              })).sort((a, b) => b.value - a.value);
+              
+              // Challenge participation over time
+              const challengesByMonth = allChallenges.reduce((acc, ch) => {
+                const month = ch.created_date?.slice(0, 7) || 'Unknown';
+                acc[month] = (acc[month] || 0) + 1;
+                return acc;
+              }, {});
+              const challengeTrendData = Object.entries(challengesByMonth)
+                .sort((a, b) => a[0].localeCompare(b[0]))
+                .slice(-6)
+                .map(([month, count]) => ({
+                  month: format(new Date(month + '-01'), 'MMM yy', { locale }),
+                  challenges: count,
+                  participations: allParticipations.filter(p => p.created_date?.startsWith(month)).length
+                }));
+              
+              // Wellness improvement by organization
+              const wellnessByOrg = allOrganizations.map(org => {
+                const members = allOrgMembers.filter(m => m.organization_id === org.id);
+                const memberEmails = members.map(m => m.user_email);
+                const orgAssessments = allAssessments.filter(a => memberEmails.includes(a.created_by));
+                
+                const avgScore = orgAssessments.length > 0
+                  ? Math.round(orgAssessments.reduce((sum, a) => sum + (100 - (a.total_score || 0)), 0) / orgAssessments.length)
+                  : 0;
+                
+                return {
+                  name: org.company_name,
+                  wellness: avgScore,
+                  employees: members.length,
+                  participation: members.length > 0 ? Math.round((orgAssessments.length / members.length) * 100) : 0
+                };
+              }).filter(o => o.employees > 0).sort((a, b) => b.wellness - a.wellness).slice(0, 10);
+              
+              return (
+                <>
+                  <div className="bg-gradient-to-r from-green-500 to-emerald-500 p-6 rounded-2xl shadow-lg text-white mb-6">
+                    <h3 className="text-2xl font-bold mb-2">💼 {t.b2b}</h3>
+                    <p className="text-sm opacity-90">
+                      {language === 'fr' 
+                        ? 'Métriques à forte valeur marchande pour partenaires B2B'
+                        : 'High-value metrics for B2B partners'}
+                    </p>
+                  </div>
+
+                  {/* Key B2B Metrics */}
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <StatCard 
+                      icon={Building2} 
+                      title={t.totalOrgs} 
+                      value={allOrganizations.length} 
+                      subtitle={`${activeOrgs.length} ${t.activeOrgs.toLowerCase()}`}
+                      color="green" 
+                    />
+                    <StatCard 
+                      icon={Users} 
+                      title={t.totalEmployees} 
+                      value={totalEmployees} 
+                      subtitle={`${avgEmployeesPerOrg} ${t.avgEmployeesPerOrg.toLowerCase()}`}
+                      color="blue" 
+                    />
+                    <StatCard 
+                      icon={Target} 
+                      title={t.participationRateB2B} 
+                      value={`${participationRate}%`} 
+                      color="purple" 
+                    />
+                    <StatCard 
+                      icon={Trophy} 
+                      title={t.challengeCompletionRate} 
+                      value={`${challengeCompletionRate}%`} 
+                      color="orange" 
+                    />
+                  </div>
+
+                  {/* ROI & Cost Savings */}
+                  <Card className="border-none shadow-lg bg-gradient-to-br from-green-50 to-emerald-50">
+                    <CardHeader>
+                      <CardTitle className="flex items-center gap-2">
+                        <TrendingUp className="w-6 h-6 text-green-600" />
+                        {t.roiEstimate}
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+                        <div className="text-center">
+                          <p className="text-4xl font-bold text-green-600">€{totalROI.toLocaleString()}</p>
+                          <p className="text-sm text-gray-600 mt-1">{t.roiEstimate} / mois</p>
+                        </div>
+                        <div className="text-center">
+                          <p className="text-4xl font-bold text-blue-600">{absenteeismReduction}%</p>
+                          <p className="text-sm text-gray-600 mt-1">{t.absenteeismReduction}</p>
+                        </div>
+                        <div className="text-center">
+                          <p className="text-4xl font-bold text-purple-600">{productivityGain}%</p>
+                          <p className="text-sm text-gray-600 mt-1">{t.productivityGain}</p>
+                        </div>
+                        <div className="text-center">
+                          <p className="text-4xl font-bold text-orange-600">€{Math.round(roiPerEmployee)}</p>
+                          <p className="text-sm text-gray-600 mt-1">{t.costSavingsPerEmployee}</p>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  {/* Gamification Metrics */}
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <StatCard 
+                      icon={Trophy} 
+                      title={t.challengesCreated} 
+                      value={allChallenges.length} 
+                      color="yellow" 
+                    />
+                    <StatCard 
+                      icon={Users} 
+                      title={t.challengeParticipation} 
+                      value={allParticipations.length} 
+                      color="indigo" 
+                    />
+                    <StatCard 
+                      icon={Award} 
+                      title={t.badgesEarned} 
+                      value={allBadges.length} 
+                      color="pink" 
+                    />
+                    <StatCard 
+                      icon={CheckCircle} 
+                      title={language === 'fr' ? 'Défis complétés' : 'Challenges completed'} 
+                      value={completedChallenges} 
+                      color="green" 
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    {/* Organization by size */}
+                    <Card className="border-none shadow-lg">
+                      <CardHeader>
+                        <CardTitle>{t.orgBySize}</CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        <ResponsiveContainer width="100%" height={300}>
+                          <PieChart>
+                            <Pie
+                              data={orgSizeData}
+                              cx="50%"
+                              cy="50%"
+                              innerRadius={60}
+                              outerRadius={100}
+                              paddingAngle={5}
+                              dataKey="value"
+                              label={({ name, value }) => `${name}: ${value}`}
+                            >
+                              {orgSizeData.map((entry, index) => (
+                                <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                              ))}
+                            </Pie>
+                            <Tooltip />
+                          </PieChart>
+                        </ResponsiveContainer>
+                      </CardContent>
+                    </Card>
+
+                    {/* Industry breakdown */}
+                    <Card className="border-none shadow-lg">
+                      <CardHeader>
+                        <CardTitle>{t.orgByIndustry}</CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        <ResponsiveContainer width="100%" height={300}>
+                          <BarChart data={industryChartData} layout="vertical">
+                            <CartesianGrid strokeDasharray="3 3" />
+                            <XAxis type="number" />
+                            <YAxis dataKey="name" type="category" width={100} />
+                            <Tooltip />
+                            <Bar dataKey="value" radius={[0, 4, 4, 0]}>
+                              {industryChartData.map((entry, index) => (
+                                <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                              ))}
+                            </Bar>
+                          </BarChart>
+                        </ResponsiveContainer>
+                      </CardContent>
+                    </Card>
+                  </div>
+
+                  {/* Challenge participation trends */}
+                  <Card className="border-none shadow-lg">
+                    <CardHeader>
+                      <CardTitle>{t.challengeParticipation}</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <ResponsiveContainer width="100%" height={300}>
+                        <AreaChart data={challengeTrendData}>
+                          <CartesianGrid strokeDasharray="3 3" />
+                          <XAxis dataKey="month" />
+                          <YAxis />
+                          <Tooltip />
+                          <Legend />
+                          <Area type="monotone" dataKey="challenges" stroke="#f59e0b" fill="#fbbf24" fillOpacity={0.6} name={t.challengesCreated} />
+                          <Area type="monotone" dataKey="participations" stroke="#8b5cf6" fill="#a78bfa" fillOpacity={0.6} name={t.challengeParticipation} />
+                        </AreaChart>
+                      </ResponsiveContainer>
+                    </CardContent>
+                  </Card>
+
+                  {/* Top performing organizations */}
+                  <Card className="border-none shadow-lg">
+                    <CardHeader>
+                      <CardTitle className="flex items-center gap-2">
+                        <Star className="w-6 h-6 text-yellow-500" />
+                        {t.topPerformingOrgs}
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="space-y-3">
+                        {wellnessByOrg.map((org, index) => (
+                          <div key={index} className="flex items-center justify-between p-4 bg-gradient-to-r from-gray-50 to-gray-100 rounded-xl hover:shadow-md transition-shadow">
+                            <div className="flex items-center gap-4">
+                              <div className={`w-10 h-10 rounded-full flex items-center justify-center font-bold ${
+                                index === 0 ? 'bg-yellow-400 text-yellow-900' :
+                                index === 1 ? 'bg-gray-300 text-gray-700' :
+                                index === 2 ? 'bg-orange-300 text-orange-900' :
+                                'bg-gray-200 text-gray-600'
+                              }`}>
+                                {index + 1}
+                              </div>
+                              <div>
+                                <p className="font-semibold text-gray-900">{org.name}</p>
+                                <p className="text-xs text-gray-500">{org.employees} {language === 'fr' ? 'employés' : 'employees'}</p>
+                              </div>
+                            </div>
+                            <div className="text-right">
+                              <p className="text-2xl font-bold text-green-600">{org.wellness}%</p>
+                              <p className="text-xs text-gray-500">{org.participation}% {t.participationRateB2B.toLowerCase()}</p>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </CardContent>
+                  </Card>
+                </>
+              );
+            })()}
           </TabsContent>
 
           {/* Geography Tab */}
