@@ -12,17 +12,38 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const { employeeEmail, organizationName, invitationLink, departmentName } = await req.json();
+    const { employeeEmail, organizationId, organizationName, departmentName } = await req.json();
 
-    if (!employeeEmail || !organizationName || !invitationLink) {
+    if (!employeeEmail || !organizationId || !organizationName) {
       return Response.json({ 
         error: 'Missing required fields' 
       }, { status: 400 });
     }
 
+    // Generate unique token (UUID)
+    const token = crypto.randomUUID();
+    
+    // Set expiration to 7 days from now
+    const expiresAt = new Date();
+    expiresAt.setDate(expiresAt.getDate() + 7);
+
+    // Create invitation in database
+    const invitation = await base44.asServiceRole.entities.EmployeeInvitation.create({
+      organization_id: organizationId,
+      organization_name: organizationName,
+      employee_email: employeeEmail,
+      department: departmentName || null,
+      invitation_code: token,
+      status: 'pending',
+      expires_at: expiresAt.toISOString()
+    });
+
+    // Create magic link with token
+    const invitationLink = `https://monespritsain.com/#/Invite?token=${token}`;
+
     // Send email via Resend
     const { data, error } = await resend.emails.send({
-      from: `${organizationName} <invitations@monespritsain.com>`,
+      from: 'Mon Esprit Sain <invitations@monespritsain.com>',
       to: [employeeEmail],
       subject: `Invitation à rejoindre ${organizationName} sur Mon Esprit Sain`,
       html: `
@@ -133,6 +154,8 @@ Deno.serve(async (req) => {
 
     if (error) {
       console.error('Resend error:', error);
+      // Delete the invitation if email failed
+      await base44.asServiceRole.entities.EmployeeInvitation.delete(invitation.id);
       return Response.json({ 
         error: 'Failed to send email',
         details: error 
@@ -141,7 +164,9 @@ Deno.serve(async (req) => {
 
     return Response.json({ 
       success: true,
-      messageId: data.id 
+      messageId: data.id,
+      invitationId: invitation.id,
+      token: token
     });
 
   } catch (error) {

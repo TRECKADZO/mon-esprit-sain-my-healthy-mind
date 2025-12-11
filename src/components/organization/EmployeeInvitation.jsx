@@ -68,12 +68,10 @@ export default function EmployeeInvitation({ organization, language = "fr" }) {
 
   const sendEmailMutation = useMutation({
     mutationFn: async ({ email, departmentName }) => {
-      const invitationLink = getInvitationLink(departmentName);
-
       const response = await base44.functions.invoke('sendEmployeeInvitation', {
         employeeEmail: email,
+        organizationId: organization.id,
         organizationName: organization.company_name,
-        invitationLink,
         departmentName
       });
 
