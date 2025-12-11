@@ -10,100 +10,200 @@ Deno.serve(async (req) => {
     // 1. Authentifier l'utilisateur
     const user = await base44.auth.me();
     if (!user) {
-      return Response.json({ error: 'Unauthorized' }, { status: 401 });
+      return Response.json({ success: false, error: 'Unauthorized' }, { status: 401 });
     }
 
     // 2. Parser le payload
     const { patientEmail, patientName, therapistName, message } = await req.json();
 
+    console.log('Received payload:', { patientEmail, patientName, therapistName, message });
+
     if (!patientEmail) {
-      return Response.json({ error: 'patientEmail is required' }, { status: 400 });
+      return Response.json({ success: false, error: 'patientEmail is required' }, { status: 400 });
     }
     if (!therapistName) {
-      return Response.json({ error: 'therapistName is required' }, { status: 400 });
+      return Response.json({ success: false, error: 'therapistName is required' }, { status: 400 });
     }
 
-    // 3. Générer token et expiration
-    const token = crypto.randomUUID();
-    const expiresAt = new Date();
-    expiresAt.setDate(expiresAt.getDate() + 7);
-
-    // 4. Créer l'invitation EN PREMIER (avec service role pour éviter RLS)
-    const invitation = await base44.asServiceRole.entities.PatientInvitation.create({
-      therapist_email: user.email,
-      therapist_name: therapistName,
-      patient_email: patientEmail,
-      patient_name: patientName || null,
-      status: 'pending',
-      invitation_code: token,
-      expires_at: expiresAt.toISOString(),
-      message: message || null
+    // 3. Récupérer ou créer l'invitation permanente du thérapeute
+    let invitation;
+    const existingInvitations = await base44.asServiceRole.entities.PatientInvitation.filter({
+      therapist_email: user.email
     });
 
-    // 5. Générer le lien
-    const invitationLink = `https://monespritsain.com/#/AcceptInvitation?token=${token}`;
-
-    // 6. Envoyer l'email (si ça échoue, on retourne quand même le lien)
-    let emailSent = false;
-    let emailError = null;
-
-    try {
-      await resend.emails.send({
-        from: 'Mon Esprit Sain <invitations@monespritsain.com>',
-        to: [patientEmail],
-        subject: `${therapistName} vous invite à rejoindre Mon Esprit Sain`,
-        html: `
-          <!DOCTYPE html>
-          <html>
-          <head>
-            <meta charset="utf-8">
-            <style>
-              body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
-              .container { max-width: 600px; margin: 0 auto; padding: 20px; }
-              .header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 30px; text-align: center; border-radius: 10px 10px 0 0; }
-              .content { background: #f9f9f9; padding: 30px; border-radius: 0 0 10px 10px; }
-              .button { display: inline-block; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 15px 30px; text-decoration: none; border-radius: 5px; margin: 20px 0; }
-            </style>
-          </head>
-          <body>
-            <div class="container">
-              <div class="header">
-                <h1>💙 Mon Esprit Sain</h1>
-                <p>Invitation à rejoindre votre thérapeute</p>
-              </div>
-              <div class="content">
-                <h2>Bonjour${patientName ? ' ' + patientName : ''} 👋</h2>
-                <p><strong>${therapistName}</strong> vous invite à le/la rejoindre sur Mon Esprit Sain.</p>
-                ${message ? `<p style="background: white; padding: 15px; border-left: 4px solid #667eea; margin: 20px 0;"><em>"${message}"</em></p>` : ''}
-                <p style="text-align: center;">
-                  <a href="${invitationLink}" class="button">Accepter l'invitation</a>
-                </p>
-                <p style="font-size: 12px; color: #666;">Cette invitation expire dans 7 jours.</p>
-              </div>
-            </div>
-          </body>
-          </html>
-        `
+    if (existingInvitations.length > 0) {
+      invitation = existingInvitations[0];
+    } else {
+      // Créer une nouvelle invitation permanente
+      const token = crypto.randomUUID();
+      invitation = await base44.asServiceRole.entities.PatientInvitation.create({
+        therapist_email: user.email,
+        therapist_name: therapistName,
+        invitation_token: token
       });
-      emailSent = true;
-    } catch (emailErr) {
-      console.error('Email error (non-fatal):', emailErr);
-      emailError = emailErr.message;
     }
 
-    // 7. Retourner le succès avec le lien (même si l'email a échoué)
-    return Response.json({
+    const token = invitation.invitation_token;
+
+    // 4. Générer le lien
+    const invitationLink = `https://monespritsain.com/#/AcceptInvitation?token=${token}`;
+
+    console.log('Sending email to:', patientEmail);
+    console.log('Invitation link:', invitationLink);
+
+    // 5. Envoyer l'email via Resend
+    const { data, error } = await resend.emails.send({
+      from: 'Mon Esprit Sain <invitations@monespritsain.com>',
+      to: [patientEmail],
+      subject: `${therapistName} vous invite à rejoindre Mon Esprit Sain`,
+      html: `
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <meta charset="utf-8">
+          <style>
+            body {
+              font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+              line-height: 1.6;
+              color: #333;
+              max-width: 600px;
+              margin: 0 auto;
+              padding: 20px;
+              background-color: #f5f5f5;
+            }
+            .container {
+              background: white;
+              border-radius: 12px;
+              overflow: hidden;
+              box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            }
+            .header {
+              background: linear-gradient(135deg, #6B9BD1 0%, #7DD3C0 100%);
+              padding: 40px 30px;
+              text-align: center;
+            }
+            .header h1 {
+              color: white;
+              margin: 0;
+              font-size: 28px;
+              font-weight: 700;
+            }
+            .content {
+              padding: 40px 30px;
+            }
+            .greeting {
+              font-size: 18px;
+              color: #1a1a1a;
+              margin-bottom: 20px;
+            }
+            .button {
+              display: inline-block;
+              background: linear-gradient(135deg, #6B9BD1 0%, #7DD3C0 100%);
+              color: white !important;
+              padding: 16px 40px;
+              text-decoration: none;
+              border-radius: 8px;
+              font-weight: 600;
+              font-size: 16px;
+              margin: 30px 0;
+              box-shadow: 0 4px 12px rgba(107, 155, 209, 0.3);
+            }
+            .message-box {
+              background: #f8f9fa;
+              padding: 20px;
+              border-radius: 8px;
+              margin: 25px 0;
+              border-left: 4px solid #6B9BD1;
+            }
+            .footer {
+              text-align: center;
+              padding: 30px;
+              background: #f8f9fa;
+              color: #666;
+              font-size: 14px;
+            }
+          </style>
+        </head>
+        <body>
+          <div class="container">
+            <div class="header">
+              <h1>💙 Mon Esprit Sain</h1>
+            </div>
+            
+            <div class="content">
+              <div class="greeting">
+                Bonjour${patientName ? ` ${patientName}` : ''} ! 👋
+              </div>
+              
+              <p style="font-size: 16px; line-height: 1.8;">
+                <strong>${therapistName}</strong> vous invite à le/la rejoindre sur <strong>Mon Esprit Sain</strong>, une plateforme de bien-être mental.
+              </p>
+              
+              ${message ? `<div class="message-box">
+                <p style="margin: 0; font-style: italic;">"${message}"</p>
+              </div>` : ''}
+              
+              <p style="font-size: 16px; margin: 25px 0;">
+                Mon Esprit Sain vous permet de :
+              </p>
+              
+              <ul style="line-height: 2;">
+                <li>📊 Suivre votre bien-être au quotidien</li>
+                <li>💬 Communiquer avec votre thérapeute</li>
+                <li>🎯 Définir et atteindre vos objectifs</li>
+                <li>📚 Accéder à des ressources validées</li>
+              </ul>
+              
+              <div style="text-align: center;">
+                <a href="${invitationLink}" class="button">
+                  ✨ Accepter l'invitation
+                </a>
+              </div>
+              
+              <p style="color: #666; font-size: 14px; margin-top: 30px; text-align: center;">
+                Si vous n'avez pas de compte, vous pourrez en créer un en cliquant sur le bouton ci-dessus.
+              </p>
+            </div>
+            
+            <div class="footer">
+              <p style="margin: 0 0 10px 0;"><strong>Mon Esprit Sain</strong></p>
+              <p style="margin: 0; font-size: 12px; color: #999;">
+                Cet email a été envoyé par ${therapistName}
+              </p>
+              <p style="margin: 10px 0 0 0; font-size: 12px; color: #999;">
+                © 2025 Mon Esprit Sain. Tous droits réservés.
+              </p>
+            </div>
+          </div>
+        </body>
+        </html>
+      `,
+    });
+
+    if (error) {
+      console.error('Resend error:', error);
+      return Response.json({ 
+        success: false,
+        error: 'Failed to send email',
+        details: error 
+      }, { status: 500 });
+    }
+
+    console.log('Email sent successfully:', data);
+
+    return Response.json({ 
       success: true,
-      invitationId: invitation.id,
+      invitation_id: invitation.id,
       token: token,
-      invitationLink: invitationLink,
-      emailSent: emailSent,
-      emailError: emailError
+      invitation_link: invitationLink,
+      email_id: data.id,
+      sent_to: patientEmail
     });
 
   } catch (error) {
     console.error('Critical error:', error);
-    return Response.json({
+    return Response.json({ 
+      success: false,
       error: error.message,
       details: error.toString()
     }, { status: 500 });
