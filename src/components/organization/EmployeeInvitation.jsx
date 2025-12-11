@@ -52,6 +52,8 @@ export default function EmployeeInvitation({ organization, language = "fr" }) {
   const sendEmailMutation = useMutation({
     mutationFn: async ({ email, name, departmentName }) => {
       const link = getInvitationLink(departmentName);
+      console.log('Sending email with:', { email, name, departmentName, link });
+      
       const response = await base44.functions.invoke('sendEmployeeInvitation', {
         employeeEmail: email,
         employeeName: name,
@@ -60,15 +62,21 @@ export default function EmployeeInvitation({ organization, language = "fr" }) {
         departmentName: departmentName,
         language
       });
+      
+      console.log('Email response:', response);
       return response.data;
     },
-    onSuccess: () => {
+    onSuccess: (data) => {
+      console.log('Email sent successfully:', data);
       toast.success(t.emailSent);
       setEmailForm({ email: '', name: '', department: '' });
     },
     onError: (error) => {
-      toast.error(t.emailError);
-      console.error('Email error:', error);
+      console.error('Email error details:', error);
+      console.error('Error response:', error.response?.data);
+      const errorMsg = error.response?.data?.error || error.message || t.emailError;
+      toast.error(`${t.emailError}: ${errorMsg}`);
+      alert(`Erreur détaillée: ${JSON.stringify(error.response?.data || error.message)}`);
     }
   });
 
