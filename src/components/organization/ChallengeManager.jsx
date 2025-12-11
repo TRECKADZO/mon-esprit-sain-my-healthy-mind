@@ -11,6 +11,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Plus, Trophy, Users, TrendingUp, Edit2, Trash2, Eye, EyeOff } from "lucide-react";
 import toast from "react-hot-toast";
+import AIChallengeGenerator from "./AIChallengeGenerator";
 
 const translations = {
   fr: {
@@ -223,6 +224,29 @@ export default function ChallengeManager({ organization, language = "fr" }) {
     }
   };
 
+  const handleAISuggestion = (suggestion) => {
+    const today = new Date();
+    const endDate = new Date(today);
+    endDate.setDate(endDate.getDate() + suggestion.duration);
+
+    setFormData({
+      title_fr: suggestion.title_fr,
+      title_en: suggestion.title_en,
+      description_fr: suggestion.description_fr,
+      description_en: suggestion.description_en,
+      type: suggestion.type,
+      category: suggestion.category,
+      points_reward: suggestion.points_reward,
+      target_value: suggestion.target_value,
+      target_unit: suggestion.target_unit,
+      start_date: today.toISOString().split('T')[0],
+      end_date: endDate.toISOString().split('T')[0],
+      status: "active",
+      is_featured: false
+    });
+    setShowDialog(true);
+  };
+
   const handleDelete = (challenge) => {
     if (confirm(t.confirmDelete)) {
       deleteMutation.mutate(challenge.id);
@@ -234,6 +258,13 @@ export default function ChallengeManager({ organization, language = "fr" }) {
 
   return (
     <div className="space-y-6">
+      {/* AI Generator */}
+      <AIChallengeGenerator 
+        organization={organization} 
+        onSelectChallenge={handleAISuggestion}
+        language={language}
+      />
+
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
