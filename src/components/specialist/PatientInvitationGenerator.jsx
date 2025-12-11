@@ -102,10 +102,17 @@ export default function PatientInvitationGenerator({ language, user, therapistPr
     },
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['patientInvitations'] });
-      // Data contains: invitationId, token, messageId
+      console.log('Invitation created successfully:', data);
+      
+      // Afficher un avertissement si l'email n'a pas été envoyé
+      if (!data.emailSent && data.emailError) {
+        console.warn('Email not sent:', data.emailError);
+      }
+      
       setGeneratedInvitation({
         invitation_code: data.token,
-        id: data.invitationId
+        id: data.invitationId,
+        emailSent: data.emailSent
       });
     },
     onError: (error) => {
@@ -264,10 +271,12 @@ export default function PatientInvitationGenerator({ language, user, therapistPr
                   {copied ? t.copied : t.copyLink}
                 </Button>
 
-                <div className="p-3 bg-green-50 border border-green-200 rounded-lg text-center">
-                  <Mail className="w-5 h-5 text-green-600 mx-auto mb-1" />
-                  <p className="text-sm text-green-800 font-medium">{t.emailSent}</p>
-                </div>
+                {generatedInvitation.emailSent !== false && (
+                  <div className="p-3 bg-green-50 border border-green-200 rounded-lg text-center">
+                    <Mail className="w-5 h-5 text-green-600 mx-auto mb-1" />
+                    <p className="text-sm text-green-800 font-medium">{t.emailSent}</p>
+                  </div>
+                )}
 
                 <Button
                   onClick={handleShareWhatsApp}
