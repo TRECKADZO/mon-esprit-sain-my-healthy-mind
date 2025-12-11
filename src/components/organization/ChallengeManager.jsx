@@ -125,13 +125,21 @@ export default function ChallengeManager({ organization, language = "fr" }) {
     description_en: "",
     type: "weekly",
     category: "physical",
+    difficulty: "medium",
     points_reward: 50,
+    bonus_points: 0,
     target_value: 10000,
     target_unit: "steps",
     start_date: new Date().toISOString().split('T')[0],
     end_date: "",
     status: "active",
-    is_featured: false
+    is_featured: false,
+    is_recurring: false,
+    recurrence_frequency: "weekly",
+    is_team_challenge: false,
+    team_size: 4,
+    leaderboard_enabled: true,
+    public_recognition: true
   });
 
   const queryClient = useQueryClient();
@@ -311,12 +319,23 @@ export default function ChallengeManager({ organization, language = "fr" }) {
                         <CardTitle className="text-base">
                           {language === 'fr' ? challenge.title_fr : challenge.title_en}
                         </CardTitle>
-                        <div className="flex gap-2 mt-1">
+                        <div className="flex flex-wrap gap-1 mt-1">
                           <Badge variant="outline" className="text-xs">
                             {t[challenge.category]}
                           </Badge>
                           {challenge.is_featured && (
                             <Badge className="bg-yellow-500 text-xs">★ Featured</Badge>
+                          )}
+                          {challenge.is_recurring && (
+                            <Badge className="bg-purple-100 text-purple-800 text-xs">🔄</Badge>
+                          )}
+                          {challenge.is_team_challenge && (
+                            <Badge className="bg-blue-100 text-blue-800 text-xs">👥</Badge>
+                          )}
+                          {challenge.difficulty && (
+                            <Badge variant="outline" className="text-xs">
+                              {challenge.difficulty === 'easy' ? '⭐' : challenge.difficulty === 'medium' ? '⭐⭐' : '⭐⭐⭐'}
+                            </Badge>
                           )}
                         </div>
                       </div>
@@ -531,7 +550,20 @@ export default function ChallengeManager({ organization, language = "fr" }) {
               </div>
             </div>
 
-            <div className="grid md:grid-cols-2 gap-4">
+            <div className="grid md:grid-cols-3 gap-4">
+              <div>
+                <Label>{language === 'fr' ? 'Difficulté' : 'Difficulty'}</Label>
+                <Select value={formData.difficulty} onValueChange={(val) => setFormData({...formData, difficulty: val})}>
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="easy">{language === 'fr' ? '⭐ Facile' : '⭐ Easy'}</SelectItem>
+                    <SelectItem value="medium">{language === 'fr' ? '⭐⭐ Moyen' : '⭐⭐ Medium'}</SelectItem>
+                    <SelectItem value="hard">{language === 'fr' ? '⭐⭐⭐ Difficile' : '⭐⭐⭐ Hard'}</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
               <div>
                 <Label>{t.startDate}</Label>
                 <Input
@@ -547,6 +579,87 @@ export default function ChallengeManager({ organization, language = "fr" }) {
                   value={formData.end_date}
                   onChange={(e) => setFormData({...formData, end_date: e.target.value})}
                 />
+              </div>
+            </div>
+
+            <div className="space-y-4 border-t pt-4">
+              <div className="grid md:grid-cols-2 gap-4">
+                <div>
+                  <Label className="flex items-center gap-2 mb-2">
+                    <input
+                      type="checkbox"
+                      checked={formData.is_recurring}
+                      onChange={(e) => setFormData({...formData, is_recurring: e.target.checked})}
+                      className="rounded"
+                    />
+                    🔄 {language === 'fr' ? 'Défi récurrent' : 'Recurring challenge'}
+                  </Label>
+                  {formData.is_recurring && (
+                    <Select value={formData.recurrence_frequency} onValueChange={(val) => setFormData({...formData, recurrence_frequency: val})}>
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="weekly">{language === 'fr' ? 'Hebdomadaire' : 'Weekly'}</SelectItem>
+                        <SelectItem value="monthly">{language === 'fr' ? 'Mensuel' : 'Monthly'}</SelectItem>
+                        <SelectItem value="quarterly">{language === 'fr' ? 'Trimestriel' : 'Quarterly'}</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  )}
+                </div>
+
+                <div>
+                  <Label className="flex items-center gap-2 mb-2">
+                    <input
+                      type="checkbox"
+                      checked={formData.is_team_challenge}
+                      onChange={(e) => setFormData({...formData, is_team_challenge: e.target.checked})}
+                      className="rounded"
+                    />
+                    👥 {language === 'fr' ? 'Défi par équipe' : 'Team challenge'}
+                  </Label>
+                  {formData.is_team_challenge && (
+                    <Input
+                      type="number"
+                      value={formData.team_size}
+                      onChange={(e) => setFormData({...formData, team_size: parseInt(e.target.value)})}
+                      placeholder={language === 'fr' ? 'Taille des équipes' : 'Team size'}
+                      min={2}
+                      max={10}
+                    />
+                  )}
+                </div>
+              </div>
+
+              <div>
+                <Label>{language === 'fr' ? 'Points bonus (performances exceptionnelles)' : 'Bonus points (exceptional performance)'}</Label>
+                <Input
+                  type="number"
+                  value={formData.bonus_points}
+                  onChange={(e) => setFormData({...formData, bonus_points: parseInt(e.target.value)})}
+                  min={0}
+                />
+              </div>
+
+              <div className="flex gap-4">
+                <Label className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={formData.leaderboard_enabled}
+                    onChange={(e) => setFormData({...formData, leaderboard_enabled: e.target.checked})}
+                    className="rounded"
+                  />
+                  📊 {language === 'fr' ? 'Classement activé' : 'Leaderboard enabled'}
+                </Label>
+                <Label className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={formData.public_recognition}
+                    onChange={(e) => setFormData({...formData, public_recognition: e.target.checked})}
+                    className="rounded"
+                  />
+                  🏆 {language === 'fr' ? 'Reconnaissance publique' : 'Public recognition'}
+                </Label>
               </div>
             </div>
 
