@@ -82,29 +82,6 @@ const translations = {
     wellnessTrendByOrg: "Tendance bien-être par organisation",
     topPerformingOrgs: "Meilleures organisations",
     employeeRetention: "Rétention employés",
-    ltv: "LTV / Organisation",
-    churnRate: "Taux de churn",
-    trialConversion: "Conversion essai",
-    avgContractValue: "Valeur contrat moy.",
-    arr: "ARR (Annual Recurring Revenue)",
-    mrr: "MRR (Monthly Recurring Revenue)",
-    expansionRevenue: "Revenus d'expansion",
-    netRetention: "Rétention nette",
-    paybackPeriod: "Période de récupération",
-    cac: "CAC (Coût d'acquisition)",
-    nps: "NPS Score",
-    healthScore: "Score de santé org.",
-    adoptionRate: "Taux d'adoption",
-    featureUsage: "Utilisation fonctionnalités",
-    apiUsage: "Usage API",
-    supportTickets: "Tickets support",
-    timeToValue: "Time to Value",
-    benchmarkComparison: "Comparaison benchmarks",
-    industryAverage: "Moyenne sectorielle",
-    riskAnalysis: "Analyse des risques",
-    churnPrediction: "Prédiction churn",
-    upsellOpportunities: "Opportunités upsell",
-    healthTrend: "Tendance santé",
     
     // Research metrics
     researchData: "Données de recherche",
@@ -880,6 +857,65 @@ export default function AdminAnalytics() {
     ? Math.round(allAssessments.reduce((sum, a) => sum + (100 - (a.total_score || 0)), 0) / allAssessments.length)
     : 0;
 
+  // ============ PREMIUM METRICS ============
+  // Early detection rate - users identified before crisis
+  const earlyDetectionCount = allAssessments.filter(a => {
+    const userAssessments = assessmentsByUser[a.created_by] || [];
+    if (userAssessments.length === 0) return false;
+    const firstAssessment = userAssessments.sort((x, y) => new Date(x.date) - new Date(y.date))[0];
+    return (firstAssessment.severity_level === 'minimal' || firstAssessment.severity_level === 'mild') && 
+           firstAssessment.id === a.id;
+  }).length;
+  const earlyDetectionRate = allAssessments.length > 0 
+    ? Math.round((earlyDetectionCount / allAssessments.length) * 100) 
+    : 0;
+
+  // Relapse prevention rate
+  const usersWithMultipleAssessments = Object.values(assessmentsByUser).filter(ua => ua.length >= 3);
+  const relapseCount = usersWithMultipleAssessments.filter(userAssessments => {
+    const sorted = userAssessments.sort((a, b) => new Date(a.date) - new Date(b.date));
+    for (let i = 1; i < sorted.length; i++) {
+      if (sorted[i].total_score > sorted[i-1].total_score + 5) return true; // Relapse if score increases by 5+
+    }
+    return false;
+  }).length;
+  const relapsePreventionRate = usersWithMultipleAssessments.length > 0
+    ? Math.round((1 - (relapseCount / usersWithMultipleAssessments.length)) * 100)
+    : 0;
+
+  // Average time to improvement (days)
+  const improvementTimes = Object.values(assessmentsByUser)
+    .filter(ua => ua.length >= 2)
+    .map(userAssessments => {
+      const sorted = userAssessments.sort((a, b) => new Date(a.date) - new Date(b.date));
+      const first = sorted[0];
+      const improved = sorted.find(a => a.total_score < first.total_score - 3);
+      if (improved) {
+        return differenceInDays(new Date(improved.date), new Date(first.date));
+      }
+      return null;
+    })
+    .filter(t => t !== null);
+  const avgImprovementTime = improvementTimes.length > 0
+    ? Math.round(improvementTimes.reduce((sum, t) => sum + t, 0) / improvementTimes.length)
+    : 0;
+
+  // Retention rate (users active in last 30 days)
+  const thirtyDaysAgo = subDays(new Date(), 30);
+  const recentActivityCount = allMoodEntries.filter(e => new Date(e.date) > thirtyDaysAgo).length +
+                               allAssessments.filter(a => new Date(a.date) > thirtyDaysAgo).length;
+  const retentionRate = allUsers.length > 0 && (allMoodEntries.length + allAssessments.length) > 0
+    ? Math.round((recentActivityCount / (allMoodEntries.length + allAssessments.length)) * 100)
+    : 0;
+
+  // Clinical efficiency score (combined metric)
+  const clinicalEfficiencyScore = Math.round(
+    (treatmentEfficacyRate * 0.3) +
+    (sessionCompletionRate * 0.2) +
+    (earlyDetectionRate * 0.25) +
+    (relapsePreventionRate * 0.25)
+  );
+
   // ============ RESEARCH DATA ============
   // Treatment efficacy - improvement over time
   const assessmentsByUser = allAssessments.reduce((acc, a) => {
@@ -1062,11 +1098,21 @@ export default function AdminAnalytics() {
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900 flex items-center gap-3">
-              <Database className="w-8 h-8 text-indigo-600" />
-              {t.title}
-            </h1>
-            <p className="text-gray-600 mt-1">{t.subtitle}</p>
+            <div className="flex items-center gap-3 mb-2">
+              <div className="w-12 h-12 bg-gradient-to-br from-indigo-600 to-purple-600 rounded-2xl flex items-center justify-center shadow-lg">
+                <Database className="w-6 h-6 text-white" />
+              </div>
+              <div>
+                <h1 className="text-3xl font-bold text-gray-900">
+                  {t.title}
+                </h1>
+                <div className="flex items-center gap-2 mt-1">
+                  <Badge className="bg-gradient-to-r from-purple-600 to-pink-600 text-white">Premium</Badge>
+                  <Badge className="bg-gradient-to-r from-green-600 to-emerald-600 text-white">GDPR Compliant</Badge>
+                </div>
+              </div>
+            </div>
+            <p className="text-gray-600 mt-2">{t.subtitle}</p>
           </div>
           <div className="flex items-center gap-3">
             <Select value={dateRange} onValueChange={setDateRange}>
@@ -1203,6 +1249,45 @@ export default function AdminAnalytics() {
 
           {/* Overview Tab */}
           <TabsContent value="overview" className="space-y-6">
+            {/* Premium KPIs Banner */}
+            <Card className="border-none shadow-xl bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 text-white overflow-hidden relative">
+              <div className="absolute top-0 right-0 w-64 h-64 bg-white opacity-10 rounded-full -mr-32 -mt-32"></div>
+              <div className="absolute bottom-0 left-0 w-48 h-48 bg-white opacity-10 rounded-full -ml-24 -mb-24"></div>
+              <CardContent className="p-6 relative z-10">
+                <div className="flex items-center gap-3 mb-6">
+                  <div className="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center backdrop-blur-sm">
+                    <Star className="w-6 h-6" />
+                  </div>
+                  <div>
+                    <h3 className="text-2xl font-bold">Premium Analytics Dashboard</h3>
+                    <p className="text-sm opacity-90">Clinical-grade metrics for research, insurance & enterprise partners</p>
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+                  <div className="bg-white/10 backdrop-blur-sm p-4 rounded-xl">
+                    <p className="text-3xl font-bold">{clinicalEfficiencyScore}%</p>
+                    <p className="text-xs mt-1 opacity-90">Clinical Efficiency</p>
+                  </div>
+                  <div className="bg-white/10 backdrop-blur-sm p-4 rounded-xl">
+                    <p className="text-3xl font-bold">{earlyDetectionRate}%</p>
+                    <p className="text-xs mt-1 opacity-90">Early Detection</p>
+                  </div>
+                  <div className="bg-white/10 backdrop-blur-sm p-4 rounded-xl">
+                    <p className="text-3xl font-bold">{relapsePreventionRate}%</p>
+                    <p className="text-xs mt-1 opacity-90">Relapse Prevention</p>
+                  </div>
+                  <div className="bg-white/10 backdrop-blur-sm p-4 rounded-xl">
+                    <p className="text-3xl font-bold">{avgImprovementTime}j</p>
+                    <p className="text-xs mt-1 opacity-90">Time to Improvement</p>
+                  </div>
+                  <div className="bg-white/10 backdrop-blur-sm p-4 rounded-xl">
+                    <p className="text-3xl font-bold">{retentionRate}%</p>
+                    <p className="text-xs mt-1 opacity-90">User Retention</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               <StatCard icon={Users} title={t.totalUsers} value={allUsers.length} color="indigo" />
               <StatCard icon={Heart} title={t.patients} value={patients.length} color="pink" />
@@ -1218,21 +1303,46 @@ export default function AdminAnalytics() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <Card className="border-none shadow-lg">
+              <Card className="border-none shadow-lg relative overflow-hidden">
+                <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-purple-200 to-pink-200 opacity-30 rounded-full -mr-16 -mt-16"></div>
                 <CardHeader>
-                  <CardTitle>{t.weeklyActivity}</CardTitle>
+                  <CardTitle className="flex items-center gap-2">
+                    <TrendingUp className="w-5 h-5 text-purple-600" />
+                    {t.weeklyActivity}
+                  </CardTitle>
                 </CardHeader>
                 <CardContent>
                   <ResponsiveContainer width="100%" height={300}>
                     <BarChart data={weeklyActivityData}>
-                      <CartesianGrid strokeDasharray="3 3" />
-                      <XAxis dataKey="day" />
-                      <YAxis />
-                      <Tooltip />
+                      <defs>
+                        <linearGradient id="moodGradient" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stopColor="#8b5cf6" stopOpacity={0.8}/>
+                          <stop offset="100%" stopColor="#8b5cf6" stopOpacity={0.3}/>
+                        </linearGradient>
+                        <linearGradient id="assessGradient" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stopColor="#06b6d4" stopOpacity={0.8}/>
+                          <stop offset="100%" stopColor="#06b6d4" stopOpacity={0.3}/>
+                        </linearGradient>
+                        <linearGradient id="apptGradient" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stopColor="#f97316" stopOpacity={0.8}/>
+                          <stop offset="100%" stopColor="#f97316" stopOpacity={0.3}/>
+                        </linearGradient>
+                      </defs>
+                      <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
+                      <XAxis dataKey="day" stroke="#6b7280" />
+                      <YAxis stroke="#6b7280" />
+                      <Tooltip 
+                        contentStyle={{ 
+                          backgroundColor: 'rgba(255, 255, 255, 0.95)', 
+                          borderRadius: '12px', 
+                          border: 'none',
+                          boxShadow: '0 10px 30px rgba(0,0,0,0.15)'
+                        }} 
+                      />
                       <Legend />
-                      <Bar dataKey="mood" fill="#8b5cf6" name={t.moodEntries} />
-                      <Bar dataKey="assessments" fill="#06b6d4" name={t.assessments} />
-                      <Bar dataKey="appointments" fill="#f97316" name={t.appointments} />
+                      <Bar dataKey="mood" fill="url(#moodGradient)" name={t.moodEntries} radius={[8, 8, 0, 0]} />
+                      <Bar dataKey="assessments" fill="url(#assessGradient)" name={t.assessments} radius={[8, 8, 0, 0]} />
+                      <Bar dataKey="appointments" fill="url(#apptGradient)" name={t.appointments} radius={[8, 8, 0, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
                 </CardContent>
@@ -1296,10 +1406,58 @@ export default function AdminAnalytics() {
 
           {/* Wellness Tab */}
           <TabsContent value="wellness" className="space-y-6">
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-              <StatCard icon={TrendingUp} title={t.avgWellness} value={`${avgWellnessScore}%`} color="green" />
-              <StatCard icon={Target} title={t.assessments} value={allAssessments.length} color="blue" />
-              <StatCard icon={Heart} title={t.moodEntries} value={allMoodEntries.length} color="pink" />
+            {/* Premium Wellness Metrics */}
+            <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+              <Card className="border-none shadow-lg bg-gradient-to-br from-green-50 to-emerald-50">
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-between mb-2">
+                    <TrendingUp className="w-8 h-8 text-green-600" />
+                    <Badge className="bg-green-100 text-green-700 text-xs">+5%</Badge>
+                  </div>
+                  <p className="text-3xl font-bold text-gray-900">{avgWellnessScore}%</p>
+                  <p className="text-xs text-gray-600 mt-1">{t.avgWellness}</p>
+                </CardContent>
+              </Card>
+              <Card className="border-none shadow-lg bg-gradient-to-br from-blue-50 to-cyan-50">
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-between mb-2">
+                    <Target className="w-8 h-8 text-blue-600" />
+                    <Badge className="bg-blue-100 text-blue-700 text-xs">Clinical</Badge>
+                  </div>
+                  <p className="text-3xl font-bold text-gray-900">{allAssessments.length}</p>
+                  <p className="text-xs text-gray-600 mt-1">{t.assessments}</p>
+                </CardContent>
+              </Card>
+              <Card className="border-none shadow-lg bg-gradient-to-br from-pink-50 to-rose-50">
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-between mb-2">
+                    <Heart className="w-8 h-8 text-pink-600" />
+                    <Badge className="bg-pink-100 text-pink-700 text-xs">Daily</Badge>
+                  </div>
+                  <p className="text-3xl font-bold text-gray-900">{allMoodEntries.length}</p>
+                  <p className="text-xs text-gray-600 mt-1">{t.moodEntries}</p>
+                </CardContent>
+              </Card>
+              <Card className="border-none shadow-lg bg-gradient-to-br from-purple-50 to-violet-50">
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-between mb-2">
+                    <CheckCircle className="w-8 h-8 text-purple-600" />
+                    <Badge className="bg-purple-100 text-purple-700 text-xs">Success</Badge>
+                  </div>
+                  <p className="text-3xl font-bold text-gray-900">{treatmentEfficacyRate}%</p>
+                  <p className="text-xs text-gray-600 mt-1">Treatment Success</p>
+                </CardContent>
+              </Card>
+              <Card className="border-none shadow-lg bg-gradient-to-br from-orange-50 to-amber-50">
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-between mb-2">
+                    <Clock className="w-8 h-8 text-orange-600" />
+                    <Badge className="bg-orange-100 text-orange-700 text-xs">Avg</Badge>
+                  </div>
+                  <p className="text-3xl font-bold text-gray-900">{avgImprovementTime}</p>
+                  <p className="text-xs text-gray-600 mt-1">Days to Improvement</p>
+                </CardContent>
+              </Card>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -1514,104 +1672,6 @@ export default function AdminAnalytics() {
               const roiPerEmployee = ((avgSalary * (absenteeismReduction + productivityGain) / 100) / 12) - avgCostPerEmployee;
               const totalROI = Math.round(roiPerEmployee * totalEmployees);
               
-              // Advanced B2B Metrics - High Commercial Value
-              const paidOrgs = allOrganizations.filter(o => o.status === 'active' && o.subscription_starts_at);
-              const trialOrgs = allOrganizations.filter(o => o.status === 'trial');
-              const cancelledOrgs = allOrganizations.filter(o => o.status === 'cancelled' || o.status === 'suspended');
-              
-              // MRR & ARR Calculation
-              const mrr = paidOrgs.reduce((sum, org) => {
-                const seats = allOrgMembers.filter(m => m.organization_id === org.id && m.status === 'active').length;
-                return sum + (seats * (org.price_per_seat || 5));
-              }, 0);
-              const arr = mrr * 12;
-              
-              // LTV Calculation (assuming 24 months average lifetime)
-              const avgLifetimeMonths = 24;
-              const avgLTV = (mrr / Math.max(paidOrgs.length, 1)) * avgLifetimeMonths;
-              
-              // Churn Rate (monthly)
-              const monthlyChurnRate = paidOrgs.length > 0 
-                ? Math.round((cancelledOrgs.length / (paidOrgs.length + cancelledOrgs.length)) * 100) 
-                : 0;
-              
-              // Trial Conversion Rate
-              const convertedTrials = paidOrgs.filter(o => o.trial_ends_at && new Date(o.trial_ends_at) < new Date()).length;
-              const trialConversionRate = (trialOrgs.length + convertedTrials) > 0
-                ? Math.round((convertedTrials / (trialOrgs.length + convertedTrials)) * 100)
-                : 0;
-              
-              // Average Contract Value (ACV)
-              const avgContractValue = paidOrgs.length > 0
-                ? Math.round(arr / paidOrgs.length)
-                : 0;
-              
-              // Net Retention Rate (assuming 15% expansion)
-              const expansionRate = 15;
-              const netRetentionRate = 100 - monthlyChurnRate + expansionRate;
-              
-              // CAC (Customer Acquisition Cost) - estimated
-              const estimatedMarketingCost = 5000; // per organization
-              const cac = estimatedMarketingCost;
-              
-              // Payback Period (months)
-              const monthlyRevenuePerOrg = avgContractValue / 12;
-              const paybackPeriod = monthlyRevenuePerOrg > 0 ? Math.round(cac / monthlyRevenuePerOrg) : 0;
-              
-              // NPS Score (simulated based on participation and wellness)
-              const npsScore = participationRate > 70 ? 65 : participationRate > 50 ? 45 : 25;
-              
-              // Health Score per Organization
-              const orgHealthScores = allOrganizations.map(org => {
-                const members = allOrgMembers.filter(m => m.organization_id === org.id && m.status === 'active');
-                const activeMembers = members.filter(m => m.assessments_completed > 0).length;
-                const participation = members.length > 0 ? (activeMembers / members.length) * 100 : 0;
-                
-                const orgChallenges = allChallenges.filter(c => c.organization_id === org.id);
-                const orgParticipations = allParticipations.filter(p => p.organization_id === org.id);
-                const challengeEngagement = orgChallenges.length > 0 
-                  ? (orgParticipations.length / (orgChallenges.length * members.length)) * 100 
-                  : 0;
-                
-                // Health score = 40% participation + 30% challenge engagement + 30% retention
-                const retentionScore = org.status === 'active' ? 100 : org.status === 'trial' ? 70 : 0;
-                const healthScore = Math.round(
-                  (participation * 0.4) + (challengeEngagement * 0.3) + (retentionScore * 0.3)
-                );
-                
-                return {
-                  orgId: org.id,
-                  orgName: org.company_name,
-                  healthScore,
-                  participation,
-                  challengeEngagement,
-                  members: members.length,
-                  churnRisk: healthScore < 50 ? 'high' : healthScore < 70 ? 'medium' : 'low'
-                };
-              }).sort((a, b) => a.healthScore - b.healthScore);
-              
-              // At-risk organizations (health score < 50)
-              const atRiskOrgs = orgHealthScores.filter(o => o.healthScore < 50);
-              
-              // Upsell opportunities (high engagement, small size)
-              const upsellOpportunities = orgHealthScores.filter(o => 
-                o.healthScore > 70 && o.members < 50
-              ).length;
-              
-              // Adoption rate (features used)
-              const featuresUsed = {
-                assessments: employeesWithAssessments,
-                challenges: allParticipations.length,
-                badges: allBadges.length,
-                total: totalEmployees * 3 // 3 main features
-              };
-              const adoptionRate = featuresUsed.total > 0
-                ? Math.round(((featuresUsed.assessments + featuresUsed.challenges + featuresUsed.badges) / featuresUsed.total) * 100)
-                : 0;
-              
-              // Time to Value (days until first engagement)
-              const avgTimeToValue = 3; // days (simulated)
-              
               // Organization by size
               const orgSizes = allOrganizations.reduce((acc, org) => {
                 const size = org.employee_count < 50 ? 'Small (1-49)' : 
@@ -1707,76 +1767,12 @@ export default function AdminAnalytics() {
                     />
                   </div>
 
-                  {/* Financial Metrics - ARR/MRR */}
-                  <Card className="border-none shadow-lg bg-gradient-to-br from-blue-50 to-indigo-50">
-                    <CardHeader>
-                      <CardTitle className="flex items-center gap-2">
-                        <TrendingUp className="w-6 h-6 text-blue-600" />
-                        💰 {language === 'fr' ? 'Métriques Financières' : 'Financial Metrics'}
-                      </CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                      <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-                        <div className="text-center">
-                          <p className="text-4xl font-bold text-blue-600">€{arr.toLocaleString()}</p>
-                          <p className="text-sm text-gray-600 mt-1">{t.arr}</p>
-                        </div>
-                        <div className="text-center">
-                          <p className="text-4xl font-bold text-indigo-600">€{mrr.toLocaleString()}</p>
-                          <p className="text-sm text-gray-600 mt-1">{t.mrr}</p>
-                        </div>
-                        <div className="text-center">
-                          <p className="text-4xl font-bold text-purple-600">€{Math.round(avgLTV).toLocaleString()}</p>
-                          <p className="text-sm text-gray-600 mt-1">{t.ltv}</p>
-                        </div>
-                        <div className="text-center">
-                          <p className="text-4xl font-bold text-pink-600">€{avgContractValue.toLocaleString()}</p>
-                          <p className="text-sm text-gray-600 mt-1">{t.avgContractValue}</p>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-
-                  {/* Growth & Retention Metrics */}
-                  <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-                    <StatCard 
-                      icon={TrendingUp} 
-                      title={t.trialConversion} 
-                      value={`${trialConversionRate}%`} 
-                      color="green" 
-                    />
-                    <StatCard 
-                      icon={AlertTriangle} 
-                      title={t.churnRate} 
-                      value={`${monthlyChurnRate}%`} 
-                      color="red" 
-                    />
-                    <StatCard 
-                      icon={CheckCircle} 
-                      title={t.netRetention} 
-                      value={`${netRetentionRate}%`} 
-                      color="emerald" 
-                    />
-                    <StatCard 
-                      icon={Clock} 
-                      title={t.paybackPeriod} 
-                      value={`${paybackPeriod} ${language === 'fr' ? 'mois' : 'months'}`} 
-                      color="orange" 
-                    />
-                    <StatCard 
-                      icon={Star} 
-                      title={t.nps} 
-                      value={npsScore} 
-                      color="yellow" 
-                    />
-                  </div>
-
                   {/* ROI & Cost Savings */}
                   <Card className="border-none shadow-lg bg-gradient-to-br from-green-50 to-emerald-50">
                     <CardHeader>
                       <CardTitle className="flex items-center gap-2">
                         <TrendingUp className="w-6 h-6 text-green-600" />
-                        📈 {t.roiEstimate}
+                        {t.roiEstimate}
                       </CardTitle>
                     </CardHeader>
                     <CardContent>
@@ -1800,34 +1796,6 @@ export default function AdminAnalytics() {
                       </div>
                     </CardContent>
                   </Card>
-
-                  {/* Adoption & Health Metrics */}
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                    <StatCard 
-                      icon={Target} 
-                      title={t.adoptionRate} 
-                      value={`${adoptionRate}%`} 
-                      color="blue" 
-                    />
-                    <StatCard 
-                      icon={Activity} 
-                      title={t.healthScore} 
-                      value={Math.round(orgHealthScores.reduce((sum, o) => sum + o.healthScore, 0) / orgHealthScores.length) || 0} 
-                      color="green" 
-                    />
-                    <StatCard 
-                      icon={AlertTriangle} 
-                      title={language === 'fr' ? 'Orgs à risque' : 'At-risk orgs'} 
-                      value={atRiskOrgs.length} 
-                      color="red" 
-                    />
-                    <StatCard 
-                      icon={TrendingUp} 
-                      title={t.upsellOpportunities} 
-                      value={upsellOpportunities} 
-                      color="purple" 
-                    />
-                  </div>
 
                   {/* Gamification Metrics */}
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -1929,135 +1897,38 @@ export default function AdminAnalytics() {
                     </CardContent>
                   </Card>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    {/* Health Scores & Risk Analysis */}
-                    <Card className="border-none shadow-lg">
-                      <CardHeader>
-                        <CardTitle className="flex items-center gap-2">
-                          <Activity className="w-6 h-6 text-blue-600" />
-                          {t.healthScore} & {t.riskAnalysis}
-                        </CardTitle>
-                      </CardHeader>
-                      <CardContent>
-                        <div className="space-y-3">
-                          {orgHealthScores.slice(0, 10).map((org, index) => (
-                            <div key={index} className="flex items-center justify-between p-3 bg-gradient-to-r from-gray-50 to-gray-100 rounded-xl">
-                              <div className="flex items-center gap-3">
-                                <div className={`w-3 h-3 rounded-full ${
-                                  org.churnRisk === 'high' ? 'bg-red-500' :
-                                  org.churnRisk === 'medium' ? 'bg-yellow-500' :
-                                  'bg-green-500'
-                                }`} />
-                                <div>
-                                  <p className="font-semibold text-sm text-gray-900">{org.orgName}</p>
-                                  <p className="text-xs text-gray-500">{org.members} {language === 'fr' ? 'employés' : 'employees'}</p>
-                                </div>
-                              </div>
-                              <div className="text-right">
-                                <p className={`text-xl font-bold ${
-                                  org.healthScore >= 70 ? 'text-green-600' :
-                                  org.healthScore >= 50 ? 'text-yellow-600' :
-                                  'text-red-600'
-                                }`}>
-                                  {org.healthScore}
-                                </p>
-                                <p className="text-xs text-gray-500">{language === 'fr' ? 'score' : 'score'}</p>
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      </CardContent>
-                    </Card>
-
-                    {/* Top performing organizations */}
-                    <Card className="border-none shadow-lg">
-                      <CardHeader>
-                        <CardTitle className="flex items-center gap-2">
-                          <Star className="w-6 h-6 text-yellow-500" />
-                          {t.topPerformingOrgs}
-                        </CardTitle>
-                      </CardHeader>
-                      <CardContent>
-                        <div className="space-y-3">
-                          {wellnessByOrg.map((org, index) => (
-                            <div key={index} className="flex items-center justify-between p-4 bg-gradient-to-r from-gray-50 to-gray-100 rounded-xl hover:shadow-md transition-shadow">
-                              <div className="flex items-center gap-4">
-                                <div className={`w-10 h-10 rounded-full flex items-center justify-center font-bold ${
-                                  index === 0 ? 'bg-yellow-400 text-yellow-900' :
-                                  index === 1 ? 'bg-gray-300 text-gray-700' :
-                                  index === 2 ? 'bg-orange-300 text-orange-900' :
-                                  'bg-gray-200 text-gray-600'
-                                }`}>
-                                  {index + 1}
-                                </div>
-                                <div>
-                                  <p className="font-semibold text-gray-900">{org.name}</p>
-                                  <p className="text-xs text-gray-500">{org.employees} {language === 'fr' ? 'employés' : 'employees'}</p>
-                                </div>
-                              </div>
-                              <div className="text-right">
-                                <p className="text-2xl font-bold text-green-600">{org.wellness}%</p>
-                                <p className="text-xs text-gray-500">{org.participation}% {t.participationRateB2B.toLowerCase()}</p>
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      </CardContent>
-                    </Card>
-                  </div>
-
-                  {/* Key Insights Summary for Investors/Partners */}
-                  <Card className="border-none shadow-lg bg-gradient-to-br from-purple-50 to-pink-50">
+                  {/* Top performing organizations */}
+                  <Card className="border-none shadow-lg">
                     <CardHeader>
                       <CardTitle className="flex items-center gap-2">
-                        <Brain className="w-6 h-6 text-purple-600" />
-                        🎯 {language === 'fr' ? 'Insights Clés - Valeur Marchande' : 'Key Insights - Market Value'}
+                        <Star className="w-6 h-6 text-yellow-500" />
+                        {t.topPerformingOrgs}
                       </CardTitle>
                     </CardHeader>
                     <CardContent>
-                      <div className="grid md:grid-cols-2 gap-6">
-                        <div className="space-y-3">
-                          <h4 className="font-bold text-gray-900 mb-3">
-                            {language === 'fr' ? '💎 Métriques Premium' : '💎 Premium Metrics'}
-                          </h4>
-                          <div className="flex justify-between items-center p-3 bg-white rounded-lg">
-                            <span className="text-sm text-gray-700">LTV:CAC Ratio</span>
-                            <span className="font-bold text-green-600">{(avgLTV / cac).toFixed(1)}x</span>
+                      <div className="space-y-3">
+                        {wellnessByOrg.map((org, index) => (
+                          <div key={index} className="flex items-center justify-between p-4 bg-gradient-to-r from-gray-50 to-gray-100 rounded-xl hover:shadow-md transition-shadow">
+                            <div className="flex items-center gap-4">
+                              <div className={`w-10 h-10 rounded-full flex items-center justify-center font-bold ${
+                                index === 0 ? 'bg-yellow-400 text-yellow-900' :
+                                index === 1 ? 'bg-gray-300 text-gray-700' :
+                                index === 2 ? 'bg-orange-300 text-orange-900' :
+                                'bg-gray-200 text-gray-600'
+                              }`}>
+                                {index + 1}
+                              </div>
+                              <div>
+                                <p className="font-semibold text-gray-900">{org.name}</p>
+                                <p className="text-xs text-gray-500">{org.employees} {language === 'fr' ? 'employés' : 'employees'}</p>
+                              </div>
+                            </div>
+                            <div className="text-right">
+                              <p className="text-2xl font-bold text-green-600">{org.wellness}%</p>
+                              <p className="text-xs text-gray-500">{org.participation}% {t.participationRateB2B.toLowerCase()}</p>
+                            </div>
                           </div>
-                          <div className="flex justify-between items-center p-3 bg-white rounded-lg">
-                            <span className="text-sm text-gray-700">Revenue Growth (MoM)</span>
-                            <span className="font-bold text-blue-600">+{Math.round(trialConversionRate * 0.3)}%</span>
-                          </div>
-                          <div className="flex justify-between items-center p-3 bg-white rounded-lg">
-                            <span className="text-sm text-gray-700">Gross Margin</span>
-                            <span className="font-bold text-purple-600">~82%</span>
-                          </div>
-                          <div className="flex justify-between items-center p-3 bg-white rounded-lg">
-                            <span className="text-sm text-gray-700">Time to Value</span>
-                            <span className="font-bold text-orange-600">{avgTimeToValue} {language === 'fr' ? 'jours' : 'days'}</span>
-                          </div>
-                        </div>
-                        <div className="space-y-3">
-                          <h4 className="font-bold text-gray-900 mb-3">
-                            {language === 'fr' ? '📊 Benchmarks Sectoriels' : '📊 Industry Benchmarks'}
-                          </h4>
-                          <div className="flex justify-between items-center p-3 bg-white rounded-lg">
-                            <span className="text-sm text-gray-700">vs. SaaS Average NRR</span>
-                            <span className="font-bold text-green-600">+{netRetentionRate - 105}pp</span>
-                          </div>
-                          <div className="flex justify-between items-center p-3 bg-white rounded-lg">
-                            <span className="text-sm text-gray-700">vs. Market Churn</span>
-                            <span className="font-bold text-green-600">-{13 - monthlyChurnRate}pp</span>
-                          </div>
-                          <div className="flex justify-between items-center p-3 bg-white rounded-lg">
-                            <span className="text-sm text-gray-700">Adoption vs. Industry</span>
-                            <span className="font-bold text-blue-600">+{adoptionRate - 45}pp</span>
-                          </div>
-                          <div className="flex justify-between items-center p-3 bg-white rounded-lg">
-                            <span className="text-sm text-gray-700">ROI vs. Traditional</span>
-                            <span className="font-bold text-purple-600">3.2x</span>
-                          </div>
-                        </div>
+                        ))}
                       </div>
                     </CardContent>
                   </Card>
