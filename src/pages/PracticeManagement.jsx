@@ -210,7 +210,7 @@ export default function PracticeManagement() {
   console.log("📊 Is loading therapist:", isLoadingTherapist);
 
   return (
-    <div className="bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 p-4 md:p-8 pb-32">
+    <div className="min-h-full bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 p-4 md:p-8 pb-32">
       <div className="max-w-7xl mx-auto">
         <div className="mb-8">
           <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-2 flex items-center gap-3">

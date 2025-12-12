@@ -366,9 +366,9 @@ export default function SpecialistDashboard() {
 
   return (
     <PageTransition variant="fade">
-      <div className="bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50 p-4 md:p-8 pb-32 md:pb-8">
+      <div className="min-h-full bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50 p-4 md:p-8 pb-32 md:pb-8">
         <PullToRefresh onRefresh={handleRefresh}>
-          <div className="max-w-7xl mx-auto pb-8">
+          <div className="max-w-7xl mx-auto">
             <ScaleIn>
               <div className="mb-8">
                 <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-2">
