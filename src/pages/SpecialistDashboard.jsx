@@ -370,11 +370,11 @@ export default function SpecialistDashboard() {
         <PullToRefresh onRefresh={handleRefresh}>
           <div className="max-w-7xl mx-auto">
             <ScaleIn>
-              <div className="mb-8">
-                <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-2">
+              <div className="mb-6 md:mb-8">
+                <h1 className="text-2xl md:text-4xl lg:text-5xl font-bold text-gray-900 mb-2">
                   {t.welcome} {user?.full_name ? `, Dr. ${user.full_name.split(' ')[0]}` : ''} 👨‍⚕️
                 </h1>
-                <p className="text-lg text-gray-600">{t.subtitle}</p>
+                <p className="text-sm md:text-lg text-gray-600">{t.subtitle}</p>
               </div>
             </ScaleIn>
 
@@ -388,32 +388,32 @@ export default function SpecialistDashboard() {
 
             {/* Quick Actions */}
             <ScaleIn delay={0.2}>
-              <Card className="border-none shadow-xl mb-8 overflow-hidden">
-                <CardHeader>
-                  <CardTitle className="text-xl font-bold">{t.quickActions}</CardTitle>
+              <Card className="border-none shadow-lg md:shadow-xl mb-6 md:mb-8 overflow-hidden">
+                <CardHeader className="pb-3 md:pb-6">
+                  <CardTitle className="text-base md:text-xl font-bold">{t.quickActions}</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <div className="flex flex-wrap gap-3">
+                  <div className="grid grid-cols-2 md:flex md:flex-wrap gap-2 md:gap-3">
                     <Button
                       onClick={() => window.location.href = '/Messages'}
-                      className="flex-1 bg-gradient-to-r from-purple-500 to-pink-500 hover:opacity-90 text-white min-w-[150px] active:scale-95"
+                      className="bg-gradient-to-r from-purple-500 to-pink-500 hover:opacity-90 text-white active:scale-95 py-5 md:py-2 text-sm md:text-base"
                     >
-                      <MessageCircle className="w-5 h-5 mr-2" />
-                      {t.messages}
+                      <MessageCircle className="w-4 h-4 md:w-5 md:h-5 md:mr-2" />
+                      <span className="hidden md:inline">{t.messages}</span>
                     </Button>
                     <Button
                       onClick={() => window.location.href = '/Agenda'}
-                      className="flex-1 bg-gradient-to-r from-blue-500 to-cyan-500 hover:opacity-90 text-white min-w-[150px] active:scale-95"
+                      className="bg-gradient-to-r from-blue-500 to-cyan-500 hover:opacity-90 text-white active:scale-95 py-5 md:py-2 text-sm md:text-base"
                     >
-                      <Calendar className="w-5 h-5 mr-2" />
-                      Agenda
+                      <Calendar className="w-4 h-4 md:w-5 md:h-5 md:mr-2" />
+                      <span className="hidden md:inline">Agenda</span>
                     </Button>
                     <Button
                       onClick={() => window.location.href = '/PracticeManagement'}
-                      className="flex-1 bg-gradient-to-r from-green-500 to-emerald-500 hover:opacity-90 text-white min-w-[150px] active:scale-95"
+                      className="bg-gradient-to-r from-green-500 to-emerald-500 hover:opacity-90 text-white active:scale-95 py-5 md:py-2 text-sm md:text-base col-span-2 md:col-span-1"
                     >
-                      <Settings className="w-5 h-5 mr-2" />
-                      Gestion
+                      <Settings className="w-4 h-4 md:w-5 md:h-5 md:mr-2" />
+                      <span className="hidden md:inline">Gestion</span>
                     </Button>
                     <PatientInvitationGenerator
                       language={language}

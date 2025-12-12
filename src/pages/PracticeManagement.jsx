@@ -212,16 +212,16 @@ export default function PracticeManagement() {
   return (
     <div className="min-h-full bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 p-4 md:p-8 pb-32">
       <div className="max-w-7xl mx-auto">
-        <div className="mb-8">
-          <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-2 flex items-center gap-3">
-            <Briefcase className="w-10 h-10 text-blue-500" />
+        <div className="mb-6 md:mb-8">
+          <h1 className="text-2xl md:text-4xl lg:text-5xl font-bold text-gray-900 mb-2 flex items-center gap-2 md:gap-3">
+            <Briefcase className="w-7 h-7 md:w-10 md:h-10 text-blue-500" />
             {t.title}
           </h1>
-          <p className="text-lg text-gray-600">{t.subtitle}</p>
+          <p className="text-sm md:text-lg text-gray-600">{t.subtitle}</p>
         </div>
 
         {/* Stats Overview */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-3 md:gap-6 mb-6 md:mb-8">
           {stats.map((stat, index) => (
             <motion.div
               key={stat.label}
@@ -229,17 +229,17 @@ export default function PracticeManagement() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: index * 0.1 }}
             >
-              <Card className="border-none shadow-xl hover:shadow-2xl transition-all">
-                <CardContent className="p-6">
-                  <div className="flex items-center gap-4">
-                    <div className={`w-14 h-14 bg-gradient-to-br ${stat.gradient} rounded-2xl flex items-center justify-center shadow-lg`}>
-                      <stat.icon className="w-7 h-7 text-white" />
+              <Card className="border-none shadow-lg hover:shadow-xl transition-all">
+                <CardContent className="p-3 md:p-6">
+                  <div className="flex flex-col md:flex-row items-center md:items-start gap-2 md:gap-4">
+                    <div className={`w-10 h-10 md:w-14 md:h-14 bg-gradient-to-br ${stat.gradient} rounded-xl md:rounded-2xl flex items-center justify-center shadow-lg flex-shrink-0`}>
+                      <stat.icon className="w-5 h-5 md:w-7 md:h-7 text-white" />
                     </div>
-                    <div>
-                      <p className="text-3xl font-bold text-gray-900">{stat.value}</p>
-                      <p className="text-sm text-gray-600">{stat.label}</p>
+                    <div className="text-center md:text-left">
+                      <p className="text-xl md:text-3xl font-bold text-gray-900">{stat.value}</p>
+                      <p className="text-xs md:text-sm text-gray-600">{stat.label}</p>
                       {stat.subValue && (
-                        <p className="text-xs text-gray-500 mt-1">{stat.subValue}</p>
+                        <p className="text-[10px] md:text-xs text-gray-500 mt-1 hidden md:block">{stat.subValue}</p>
                       )}
                     </div>
                   </div>
@@ -250,28 +250,28 @@ export default function PracticeManagement() {
         </div>
 
         {/* Tabs Section */}
-        <Tabs defaultValue="profile" className="space-y-6">
-          <TabsList className="grid w-full max-w-2xl grid-cols-3 bg-white shadow-lg">
+        <Tabs defaultValue="profile" className="space-y-4 md:space-y-6">
+          <TabsList className="grid w-full grid-cols-3 bg-white shadow-lg h-auto">
             <TabsTrigger 
               value="profile" 
-              className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-500 data-[state=active]:to-purple-500 data-[state=active]:text-white"
+              className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-500 data-[state=active]:to-purple-500 data-[state=active]:text-white py-3 md:py-2 text-xs md:text-sm"
             >
-              <User className="w-4 h-4 mr-2" />
-              {t.profile}
+              <User className="w-3 h-3 md:w-4 md:h-4 md:mr-2" />
+              <span className="hidden md:inline">{t.profile}</span>
             </TabsTrigger>
             <TabsTrigger 
               value="appointments" 
-              className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-green-500 data-[state=active]:to-emerald-500 data-[state=active]:text-white"
+              className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-green-500 data-[state=active]:to-emerald-500 data-[state=active]:text-white py-3 md:py-2 text-xs md:text-sm"
             >
-              <Calendar className="w-4 h-4 mr-2" />
-              {t.appointments}
+              <Calendar className="w-3 h-3 md:w-4 md:h-4 md:mr-2" />
+              <span className="hidden md:inline">{t.appointments}</span>
             </TabsTrigger>
             <TabsTrigger 
               value="revenue" 
-              className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-purple-500 data-[state=active]:to-pink-500 data-[state=active]:text-white"
+              className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-purple-500 data-[state=active]:to-pink-500 data-[state=active]:text-white py-3 md:py-2 text-xs md:text-sm"
             >
-              <DollarSign className="w-4 h-4 mr-2" />
-              {t.revenue}
+              <DollarSign className="w-3 h-3 md:w-4 md:h-4 md:mr-2" />
+              <span className="hidden md:inline">{t.revenue}</span>
             </TabsTrigger>
           </TabsList>
 

@@ -673,11 +673,11 @@ Format: paragraphe structuré et concis.`;
   }
 
   return (
-    <Card className="border-none shadow-xl">
-      <CardHeader>
-        <div className="flex items-center justify-between">
-          <CardTitle className="text-xl font-bold flex items-center gap-2">
-            <Users className="w-6 h-6 text-purple-500" />
+    <Card className="border-none shadow-lg md:shadow-xl">
+      <CardHeader className="pb-3 md:pb-6">
+        <div className="flex items-center justify-between flex-wrap gap-2">
+          <CardTitle className="text-base md:text-xl font-bold flex items-center gap-2">
+            <Users className="w-5 h-5 md:w-6 md:h-6 text-purple-500" />
             {t.title}
           </CardTitle>
           <Tabs value={activeTab} onValueChange={setActiveTab}>

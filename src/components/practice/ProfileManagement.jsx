@@ -287,16 +287,16 @@ export default function ProfileManagement({ therapist, user, language = "fr" }) 
         )}
       </AnimatePresence>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6">
         {/* Basic Information */}
-        <Card className="border-none shadow-xl">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <User className="w-5 h-5 text-blue-500" />
+        <Card className="border-none shadow-lg md:shadow-xl">
+          <CardHeader className="pb-3 md:pb-6">
+            <CardTitle className="flex items-center gap-2 text-base md:text-lg">
+              <User className="w-4 h-4 md:w-5 md:h-5 text-blue-500" />
               {t.basicInfo}
             </CardTitle>
           </CardHeader>
-          <CardContent className="space-y-4">
+          <CardContent className="space-y-3 md:space-y-4">
             <div>
               <Label>{t.fullName}</Label>
               <Input
@@ -381,14 +381,14 @@ export default function ProfileManagement({ therapist, user, language = "fr" }) 
         </Card>
 
         {/* Specialties & Session Types */}
-        <Card className="border-none shadow-xl">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Award className="w-5 h-5 text-purple-500" />
+        <Card className="border-none shadow-lg md:shadow-xl">
+          <CardHeader className="pb-3 md:pb-6">
+            <CardTitle className="flex items-center gap-2 text-base md:text-lg">
+              <Award className="w-4 h-4 md:w-5 md:h-5 text-purple-500" />
               {t.specialties} & {t.sessionTypes}
             </CardTitle>
           </CardHeader>
-          <CardContent className="space-y-4">
+          <CardContent className="space-y-3 md:space-y-4">
             <div>
               <Label>{t.specialties}</Label>
               <div className="flex gap-2 mb-2">
@@ -416,7 +416,7 @@ export default function ProfileManagement({ therapist, user, language = "fr" }) 
             </div>
 
             <div>
-              <Label>{t.sessionTypes}</Label>
+              <Label className="text-sm md:text-base">{t.sessionTypes}</Label>
               <div className="grid grid-cols-2 gap-2 mt-2">
                 {Object.keys(sessionTypeIcons).map(type => {
                   const Icon = sessionTypeIcons[type];
@@ -427,10 +427,10 @@ export default function ProfileManagement({ therapist, user, language = "fr" }) 
                       type="button"
                       onClick={() => toggleSessionType(type)}
                       variant={isSelected ? "default" : "outline"}
-                      className={`justify-start ${isSelected ? 'bg-gradient-to-r from-blue-500 to-purple-500 text-white' : ''}`}
+                      className={`justify-start text-xs md:text-sm py-5 md:py-2 ${isSelected ? 'bg-gradient-to-r from-blue-500 to-purple-500 text-white' : ''}`}
                     >
-                      <Icon className="w-4 h-4 mr-2" />
-                      {t.sessionTypeLabels[type]}
+                      <Icon className="w-3 h-3 md:w-4 md:h-4 mr-1 md:mr-2" />
+                      <span className="truncate">{t.sessionTypeLabels[type]}</span>
                     </Button>
                   );
                 })}
@@ -440,15 +440,15 @@ export default function ProfileManagement({ therapist, user, language = "fr" }) 
         </Card>
 
         {/* Pricing by Session Type */}
-        <Card className="border-none shadow-xl lg:col-span-2">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <DollarSign className="w-5 h-5 text-green-500" />
+        <Card className="border-none shadow-lg md:shadow-xl lg:col-span-2">
+          <CardHeader className="pb-3 md:pb-6">
+            <CardTitle className="flex items-center gap-2 text-base md:text-lg">
+              <DollarSign className="w-4 h-4 md:w-5 md:h-5 text-green-500" />
               {t.priceByType}
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
               {Object.keys(sessionTypeIcons).map(type => {
                 const Icon = sessionTypeIcons[type];
                 const isActive = formData.session_types?.includes(type);
@@ -456,27 +456,27 @@ export default function ProfileManagement({ therapist, user, language = "fr" }) 
                 return (
                   <div 
                     key={type}
-                    className={`p-4 rounded-xl border-2 transition-all ${
+                    className={`p-3 md:p-4 rounded-xl border-2 transition-all ${
                       isActive 
                         ? 'border-blue-500 bg-blue-50' 
                         : 'border-gray-200 bg-gray-50 opacity-50'
                     }`}
                   >
-                    <div className="flex items-center gap-2 mb-3">
-                      <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${
+                    <div className="flex items-center gap-2 mb-2 md:mb-3">
+                      <div className={`w-8 h-8 md:w-10 md:h-10 rounded-lg flex items-center justify-center ${
                         isActive 
                           ? 'bg-gradient-to-br from-blue-500 to-purple-500' 
                           : 'bg-gray-300'
                       }`}>
-                        <Icon className="w-5 h-5 text-white" />
+                        <Icon className="w-4 h-4 md:w-5 md:h-5 text-white" />
                       </div>
-                      <span className="font-semibold text-gray-900">
+                      <span className="font-semibold text-sm md:text-base text-gray-900">
                         {t.sessionTypeLabels[type]}
                       </span>
                     </div>
                     
                     <div>
-                      <Label className="text-xs text-gray-600 mb-1 block">
+                      <Label className="text-[10px] md:text-xs text-gray-600 mb-1 block">
                         Prix ({t.fcfa})
                       </Label>
                       <Input
@@ -485,12 +485,12 @@ export default function ProfileManagement({ therapist, user, language = "fr" }) 
                         onChange={(e) => handleSessionPriceChange(type, e.target.value)}
                         placeholder="25000"
                         disabled={!isActive}
-                        className={`text-lg font-bold ${!isActive ? 'cursor-not-allowed' : ''}`}
+                        className={`text-base md:text-lg font-bold ${!isActive ? 'cursor-not-allowed' : ''}`}
                       />
                     </div>
 
                     {!isActive && (
-                      <p className="text-xs text-gray-500 mt-2 italic">
+                      <p className="text-[10px] md:text-xs text-gray-500 mt-2 italic hidden md:block">
                         Activez ce type de consultation pour définir le prix
                       </p>
                     )}
@@ -509,14 +509,14 @@ export default function ProfileManagement({ therapist, user, language = "fr" }) 
         </Card>
 
         {/* Biography */}
-        <Card className="border-none shadow-xl lg:col-span-2">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Briefcase className="w-5 h-5 text-orange-500" />
+        <Card className="border-none shadow-lg md:shadow-xl lg:col-span-2">
+          <CardHeader className="pb-3 md:pb-6">
+            <CardTitle className="flex items-center gap-2 text-base md:text-lg">
+              <Briefcase className="w-4 h-4 md:w-5 md:h-5 text-orange-500" />
               Biographie
             </CardTitle>
           </CardHeader>
-          <CardContent className="space-y-4">
+          <CardContent className="space-y-3 md:space-y-4">
             <div>
               <Label>{t.bioFr}</Label>
               <Textarea
@@ -541,13 +541,13 @@ export default function ProfileManagement({ therapist, user, language = "fr" }) 
       </div>
 
       {/* Save Button */}
-      <div className="flex justify-end">
+      <div className="flex justify-end sticky bottom-20 md:bottom-0 md:static z-10">
         <Button
           type="submit"
           disabled={updateProfileMutation.isPending}
-          className="bg-gradient-to-r from-blue-500 to-purple-500 hover:opacity-90 text-white px-8 py-6 text-lg"
+          className="bg-gradient-to-r from-blue-500 to-purple-500 hover:opacity-90 text-white px-6 py-5 md:px-8 md:py-6 text-base md:text-lg shadow-2xl w-full md:w-auto"
         >
-          <Save className="w-5 h-5 mr-2" />
+          <Save className="w-4 h-4 md:w-5 md:h-5 mr-2" />
           {t.saveChanges}
         </Button>
       </div>
