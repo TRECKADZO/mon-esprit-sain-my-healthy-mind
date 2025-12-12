@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Building2, CheckCircle, Loader2, Users, Shield, BarChart3 } from "lucide-react";
 import { motion } from "framer-motion";
+import { Checkbox } from "@/components/ui/checkbox";
 
 const translations = {
   fr: {
@@ -112,6 +113,7 @@ export default function OrganizationSignup() {
     employee_count: 50
   });
   const [userEmail, setUserEmail] = useState("");
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
 
   const t = translations[language];
 
@@ -327,9 +329,51 @@ export default function OrganizationSignup() {
                   </div>
                 </div>
 
+                <div className="flex items-start gap-3 p-4 bg-gray-50 rounded-lg">
+                  <Checkbox
+                    id="terms"
+                    checked={acceptedTerms}
+                    onCheckedChange={setAcceptedTerms}
+                    className="mt-1"
+                  />
+                  <label htmlFor="terms" className="text-sm text-gray-700 leading-relaxed cursor-pointer">
+                    {language === 'fr' ? (
+                      <>
+                        J'accepte les{" "}
+                        <a href="/#/Terms" target="_blank" className="text-blue-600 hover:underline font-medium">
+                          conditions d'utilisation
+                        </a>
+                        , la{" "}
+                        <a href="/#/Privacy" target="_blank" className="text-blue-600 hover:underline font-medium">
+                          politique de confidentialité
+                        </a>
+                        {" "}et les{" "}
+                        <a href="/#/Legal" target="_blank" className="text-blue-600 hover:underline font-medium">
+                          mesures de sécurité
+                        </a>
+                      </>
+                    ) : (
+                      <>
+                        I accept the{" "}
+                        <a href="/#/Terms" target="_blank" className="text-blue-600 hover:underline font-medium">
+                          terms of service
+                        </a>
+                        , the{" "}
+                        <a href="/#/Privacy" target="_blank" className="text-blue-600 hover:underline font-medium">
+                          privacy policy
+                        </a>
+                        {" "}and the{" "}
+                        <a href="/#/Legal" target="_blank" className="text-blue-600 hover:underline font-medium">
+                          security measures
+                        </a>
+                      </>
+                    )}
+                  </label>
+                </div>
+
                 <Button
                   type="submit"
-                  disabled={createMutation.isPending}
+                  disabled={createMutation.isPending || !acceptedTerms}
                   className="w-full h-12 bg-gradient-to-r from-blue-500 to-purple-500 text-lg"
                 >
                   {createMutation.isPending ? (

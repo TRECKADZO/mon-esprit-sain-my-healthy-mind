@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Building2, CheckCircle, XCircle, Loader2, UserPlus } from "lucide-react";
+import { Checkbox } from "@/components/ui/checkbox";
 
 const translations = {
   fr: {
@@ -60,6 +61,7 @@ export default function InviteSignup() {
     confirmPassword: ""
   });
   const [success, setSuccess] = useState(false);
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
 
   const t = translations[language];
 
@@ -266,10 +268,52 @@ export default function InviteSignup() {
               />
             </div>
 
+            <div className="flex items-start gap-3 p-4 bg-gray-50 rounded-lg">
+              <Checkbox
+                id="terms"
+                checked={acceptedTerms}
+                onCheckedChange={setAcceptedTerms}
+                className="mt-1"
+              />
+              <label htmlFor="terms" className="text-sm text-gray-700 leading-relaxed cursor-pointer">
+                {language === 'fr' ? (
+                  <>
+                    J'accepte les{" "}
+                    <a href="/#/Terms" target="_blank" className="text-blue-600 hover:underline font-medium">
+                      conditions d'utilisation
+                    </a>
+                    , la{" "}
+                    <a href="/#/Privacy" target="_blank" className="text-blue-600 hover:underline font-medium">
+                      politique de confidentialité
+                    </a>
+                    {" "}et les{" "}
+                    <a href="/#/Legal" target="_blank" className="text-blue-600 hover:underline font-medium">
+                      mesures de sécurité
+                    </a>
+                  </>
+                ) : (
+                  <>
+                    I accept the{" "}
+                    <a href="/#/Terms" target="_blank" className="text-blue-600 hover:underline font-medium">
+                      terms of service
+                    </a>
+                    , the{" "}
+                    <a href="/#/Privacy" target="_blank" className="text-blue-600 hover:underline font-medium">
+                      privacy policy
+                    </a>
+                    {" "}and the{" "}
+                    <a href="/#/Legal" target="_blank" className="text-blue-600 hover:underline font-medium">
+                      security measures
+                    </a>
+                  </>
+                )}
+              </label>
+            </div>
+
             <Button 
               type="submit" 
               className="w-full bg-gradient-to-r from-blue-500 to-purple-500"
-              disabled={signupMutation.isPending}
+              disabled={signupMutation.isPending || !acceptedTerms}
             >
               {signupMutation.isPending ? (
                 <Loader2 className="w-4 h-4 animate-spin mr-2" />

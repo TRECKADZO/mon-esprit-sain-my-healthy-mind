@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { UserPlus, Check, Loader2, Heart } from "lucide-react";
 import { toast } from "react-hot-toast";
+import { Checkbox } from "@/components/ui/checkbox";
 
 const countries = [
   { code: "CI", name: "Côte d'Ivoire", flag: "🇨🇮" },
@@ -23,6 +24,7 @@ export default function PatientSignup() {
   const [invitation, setInvitation] = useState(null);
   const [country, setCountry] = useState("CI");
   const [isProcessing, setIsProcessing] = useState(false);
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
 
   useEffect(() => {
     const loadUser = async () => {
@@ -212,9 +214,32 @@ export default function PatientSignup() {
               </div>
             </div>
 
+            <div className="flex items-start gap-3 p-4 bg-gray-50 rounded-lg">
+              <Checkbox
+                id="terms"
+                checked={acceptedTerms}
+                onCheckedChange={setAcceptedTerms}
+                className="mt-1"
+              />
+              <label htmlFor="terms" className="text-sm text-gray-700 leading-relaxed cursor-pointer">
+                J'accepte les{" "}
+                <a href="/#/Terms" target="_blank" className="text-blue-600 hover:underline font-medium">
+                  conditions d'utilisation
+                </a>
+                , la{" "}
+                <a href="/#/Privacy" target="_blank" className="text-blue-600 hover:underline font-medium">
+                  politique de confidentialité
+                </a>
+                {" "}et les{" "}
+                <a href="/#/Legal" target="_blank" className="text-blue-600 hover:underline font-medium">
+                  mesures de sécurité
+                </a>
+              </label>
+            </div>
+
             <Button
               type="submit"
-              disabled={isProcessing}
+              disabled={isProcessing || !acceptedTerms}
               className="w-full bg-gradient-to-r from-blue-500 to-purple-600 hover:opacity-90 text-white h-12"
             >
               {isProcessing ? (

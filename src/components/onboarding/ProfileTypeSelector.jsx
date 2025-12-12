@@ -13,6 +13,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Users, Stethoscope, ArrowRight, CheckCircle } from "lucide-react";
 import { motion } from "framer-motion";
 import CountrySelector from "./CountrySelector";
+import { Checkbox } from "@/components/ui/checkbox";
 
 const translations = {
   fr: {
@@ -77,6 +78,7 @@ export default function ProfileTypeSelector({ open, language = "fr" }) {
   const [selectedType, setSelectedType] = useState(null);
   const [isProcessing, setIsProcessing] = useState(false);
   const [showCountrySelector, setShowCountrySelector] = useState(false);
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
   const t = translations[language];
 
   const updateProfileMutation = useMutation({
@@ -198,10 +200,52 @@ export default function ProfileTypeSelector({ open, language = "fr" }) {
           ))}
         </div>
 
+        <div className="flex items-start gap-3 p-4 bg-gray-50 rounded-lg mx-6">
+          <Checkbox
+            id="terms"
+            checked={acceptedTerms}
+            onCheckedChange={setAcceptedTerms}
+            className="mt-1"
+          />
+          <label htmlFor="terms" className="text-sm text-gray-700 leading-relaxed cursor-pointer">
+            {language === 'fr' ? (
+              <>
+                J'accepte les{" "}
+                <a href="/#/Terms" target="_blank" className="text-blue-600 hover:underline font-medium">
+                  conditions d'utilisation
+                </a>
+                , la{" "}
+                <a href="/#/Privacy" target="_blank" className="text-blue-600 hover:underline font-medium">
+                  politique de confidentialité
+                </a>
+                {" "}et les{" "}
+                <a href="/#/Legal" target="_blank" className="text-blue-600 hover:underline font-medium">
+                  mesures de sécurité
+                </a>
+              </>
+            ) : (
+              <>
+                I accept the{" "}
+                <a href="/#/Terms" target="_blank" className="text-blue-600 hover:underline font-medium">
+                  terms of service
+                </a>
+                , the{" "}
+                <a href="/#/Privacy" target="_blank" className="text-blue-600 hover:underline font-medium">
+                  privacy policy
+                </a>
+                {" "}and the{" "}
+                <a href="/#/Legal" target="_blank" className="text-blue-600 hover:underline font-medium">
+                  security measures
+                </a>
+              </>
+            )}
+          </label>
+        </div>
+
         <div className="flex justify-center pt-4">
           <Button
             onClick={handleContinue}
-            disabled={!selectedType || isProcessing}
+            disabled={!selectedType || isProcessing || !acceptedTerms}
             size="lg"
             className="bg-gradient-to-r from-blue-500 to-purple-500 hover:opacity-90 text-white px-12 py-6 text-lg"
           >
