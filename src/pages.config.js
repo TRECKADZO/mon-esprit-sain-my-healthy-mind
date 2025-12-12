@@ -47,6 +47,8 @@ import Invite from './pages/Invite';
 import EmployeeDashboard from './pages/EmployeeDashboard';
 import InviteSignup from './pages/InviteSignup';
 import PatientSignup from './pages/PatientSignup';
+import Support from './pages/Support';
+import AdminFeedback from './pages/AdminFeedback';
 import __Layout from './Layout.jsx';
 
 
@@ -100,6 +102,8 @@ export const PAGES = {
     "EmployeeDashboard": EmployeeDashboard,
     "InviteSignup": InviteSignup,
     "PatientSignup": PatientSignup,
+    "Support": Support,
+    "AdminFeedback": AdminFeedback,
 }
 
 export const pagesConfig = {
