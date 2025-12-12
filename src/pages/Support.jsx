@@ -9,11 +9,13 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { MessageCircle, Send, CheckCircle, Clock, Loader2, FileText, Bot, AlertCircle } from "lucide-react";
+import { MessageCircle, Send, CheckCircle, Clock, Loader2, FileText, Bot, AlertCircle, Mic } from "lucide-react";
 import { format } from "date-fns";
 import { fr, enUS } from "date-fns/locale";
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "react-hot-toast";
+import VoiceMessageRecorder from "../components/community/VoiceMessageRecorder";
+import VoiceMessagePlayer from "../components/community/VoiceMessagePlayer";
 
 const translations = {
   fr: {
@@ -102,6 +104,7 @@ export default function Support() {
   const [chatMessages, setChatMessages] = useState([]);
   const [chatInput, setChatInput] = useState("");
   const [isChatLoading, setIsChatLoading] = useState(false);
+  const [showVoiceRecorder, setShowVoiceRecorder] = useState(false);
   const [feedbackForm, setFeedbackForm] = useState({
     type: "question",
     priority: "medium",
@@ -177,7 +180,7 @@ export default function Support() {
     if (!chatInput.trim()) return;
 
     const userMessage = chatInput;
-    setChatMessages(prev => [...prev, { role: 'user', content: userMessage }]);
+    setChatMessages(prev => [...prev, { role: 'user', content: userMessage, type: 'text' }]);
     setChatInput("");
     setIsChatLoading(true);
 
@@ -191,14 +194,51 @@ Question de l'utilisateur: ${userMessage}`,
         add_context_from_internet: false
       });
 
-      setChatMessages(prev => [...prev, { role: 'assistant', content: response }]);
+      setChatMessages(prev => [...prev, { role: 'assistant', content: response, type: 'text' }]);
     } catch (error) {
       console.error("Chat error:", error);
       setChatMessages(prev => [...prev, { 
         role: 'assistant', 
         content: language === 'fr' 
           ? "Désolé, une erreur s'est produite. Veuillez réessayer." 
-          : "Sorry, an error occurred. Please try again."
+          : "Sorry, an error occurred. Please try again.",
+        type: 'text'
+      }]);
+    } finally {
+      setIsChatLoading(false);
+    }
+  };
+
+  const handleVoiceMessage = async (audioUrl, duration, transcription) => {
+    setChatMessages(prev => [...prev, { 
+      role: 'user', 
+      content: transcription || (language === 'fr' ? 'Message vocal' : 'Voice message'), 
+      type: 'audio',
+      audioUrl,
+      duration 
+    }]);
+    setShowVoiceRecorder(false);
+    setIsChatLoading(true);
+
+    try {
+      const response = await base44.integrations.Core.InvokeLLM({
+        prompt: `Tu es un assistant de support pour Mon Esprit Sain, une application de santé mentale.
+        
+Réponds de manière professionnelle, empathique et concise en ${language === 'fr' ? 'français' : 'anglais'}.
+
+L'utilisateur a envoyé un message vocal avec la transcription suivante: ${transcription || 'Message vocal sans transcription'}`,
+        add_context_from_internet: false
+      });
+
+      setChatMessages(prev => [...prev, { role: 'assistant', content: response, type: 'text' }]);
+    } catch (error) {
+      console.error("Chat error:", error);
+      setChatMessages(prev => [...prev, { 
+        role: 'assistant', 
+        content: language === 'fr' 
+          ? "Désolé, une erreur s'est produite. Veuillez réessayer." 
+          : "Sorry, an error occurred. Please try again.",
+        type: 'text'
       }]);
     } finally {
       setIsChatLoading(false);
@@ -272,7 +312,20 @@ Question de l'utilisateur: ${userMessage}`,
                               : 'bg-gray-100 text-gray-900'
                           }`}
                         >
-                          <p className="text-sm whitespace-pre-wrap">{msg.content}</p>
+                          {msg.type === 'audio' ? (
+                            <div>
+                              <VoiceMessagePlayer 
+                                audioUrl={msg.audioUrl} 
+                                duration={msg.duration}
+                                variant={msg.role === 'user' ? 'primary' : 'secondary'}
+                              />
+                              {msg.content && (
+                                <p className="text-xs mt-2 opacity-80">{msg.content}</p>
+                              )}
+                            </div>
+                          ) : (
+                            <p className="text-sm whitespace-pre-wrap">{msg.content}</p>
+                          )}
                         </div>
                       </motion.div>
                     ))}
@@ -286,17 +339,35 @@ Question de l'utilisateur: ${userMessage}`,
                   )}
                 </div>
                 <form onSubmit={handleChatSubmit} className="p-4 border-t">
-                  <div className="flex gap-2">
-                    <Input
-                      value={chatInput}
-                      onChange={(e) => setChatInput(e.target.value)}
-                      placeholder={t.chatPlaceholder}
-                      disabled={isChatLoading}
-                    />
-                    <Button type="submit" disabled={isChatLoading || !chatInput.trim()}>
-                      <Send className="w-4 h-4" />
-                    </Button>
-                  </div>
+                  {showVoiceRecorder ? (
+                    <div className="mb-3">
+                      <VoiceMessageRecorder
+                        onRecordingComplete={handleVoiceMessage}
+                        onCancel={() => setShowVoiceRecorder(false)}
+                        language={language}
+                      />
+                    </div>
+                  ) : (
+                    <div className="flex gap-2">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => setShowVoiceRecorder(true)}
+                        disabled={isChatLoading}
+                      >
+                        <Mic className="w-4 h-4" />
+                      </Button>
+                      <Input
+                        value={chatInput}
+                        onChange={(e) => setChatInput(e.target.value)}
+                        placeholder={t.chatPlaceholder}
+                        disabled={isChatLoading}
+                      />
+                      <Button type="submit" disabled={isChatLoading || !chatInput.trim()}>
+                        <Send className="w-4 h-4" />
+                      </Button>
+                    </div>
+                  )}
                 </form>
               </CardContent>
             </Card>
