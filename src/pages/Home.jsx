@@ -321,6 +321,10 @@ export default function Home() {
     base44.auth.redirectToLogin('/Dashboard');
   };
 
+  const handleForgotPassword = () => {
+    window.location.href = createPageUrl("ForgotPassword");
+  };
+
   const handleDashboard = () => {
     window.location.href = createPageUrl("Dashboard");
   };
@@ -391,6 +395,12 @@ export default function Home() {
                   <Button onClick={handleLogin} className="bg-gradient-to-r from-blue-500 to-cyan-500 hover:opacity-90 text-white">
                     {t.cta}
                   </Button>
+                  <button
+                    onClick={handleForgotPassword}
+                    className="text-sm text-gray-600 hover:text-gray-900 underline"
+                  >
+                    {language === 'fr' ? 'Mot de passe oublié ?' : 'Forgot password?'}
+                  </button>
                 </>
               )}
             </div>
@@ -440,6 +450,12 @@ export default function Home() {
                     <Button onClick={handleLogin} className="w-full bg-gradient-to-r from-blue-500 to-cyan-500 text-white">
                       {t.cta}
                     </Button>
+                    <button
+                      onClick={handleForgotPassword}
+                      className="text-sm text-gray-600 hover:text-gray-900 underline w-full"
+                    >
+                      {language === 'fr' ? 'Mot de passe oublié ?' : 'Forgot password?'}
+                    </button>
                   </>
                 )}
               </div>
@@ -491,14 +507,22 @@ export default function Home() {
                       {t.cta}
                       <ArrowRight className="w-5 h-5 ml-2" />
                     </Button>
-                    <Button 
-                      onClick={handleLogin}
-                      variant="outline"
-                      size="lg"
-                      className="text-lg px-8 py-6"
-                    >
-                      {t.login}
-                    </Button>
+                    <div className="flex flex-col gap-2">
+                      <Button 
+                        onClick={handleLogin}
+                        variant="outline"
+                        size="lg"
+                        className="text-lg px-8 py-6"
+                      >
+                        {t.login}
+                      </Button>
+                      <button
+                        onClick={handleForgotPassword}
+                        className="text-sm text-gray-600 hover:text-gray-900 underline"
+                      >
+                        {language === 'fr' ? 'Mot de passe oublié ?' : 'Forgot password?'}
+                      </button>
+                    </div>
                   </>
                 )}
               </div>
