@@ -21,7 +21,8 @@ import {
   ArrowLeft,
   Trash2,
   AlertTriangle,
-  Download
+  Download,
+  Key
 } from "lucide-react";
 import {
   AlertDialog,
@@ -72,7 +73,11 @@ const translations = {
     exportData: "Exporter mes données",
     exportDataDesc: "Téléchargez une copie de toutes vos données",
     cancel: "Annuler",
-    confirm: "Confirmer"
+    confirm: "Confirmer",
+    resetPassword: "Réinitialiser mon mot de passe",
+    resetPasswordDesc: "Recevoir un lien de réinitialisation par email",
+    resetPasswordSent: "Email envoyé ! Vérifiez votre boîte de réception.",
+    resetPasswordError: "Erreur lors de l'envoi. Réessayez."
   },
   en: {
     pageTitle: "My Profile",
@@ -107,7 +112,11 @@ const translations = {
     exportData: "Export my data",
     exportDataDesc: "Download a copy of all your data",
     cancel: "Cancel",
-    confirm: "Confirm"
+    confirm: "Confirm",
+    resetPassword: "Reset my password",
+    resetPasswordDesc: "Receive a reset link by email",
+    resetPasswordSent: "Email sent! Check your inbox.",
+    resetPasswordError: "Error sending email. Try again."
   }
 };
 
@@ -116,6 +125,8 @@ export default function Profile() {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saveStatus, setSaveStatus] = useState(null);
+  const [resetPasswordStatus, setResetPasswordStatus] = useState(null);
+  const [isResettingPassword, setIsResettingPassword] = useState(false);
   const [formData, setFormData] = useState({
     display_name: "",
     language: "fr",
@@ -197,6 +208,29 @@ export default function Profile() {
 
   const handleChange = (field, value) => {
     setFormData(prev => ({ ...prev, [field]: value }));
+  };
+
+  const handleResetPassword = async () => {
+    setIsResettingPassword(true);
+    setResetPasswordStatus(null);
+    
+    try {
+      const response = await base44.functions.invoke('sendPasswordReset', { 
+        email: user?.email 
+      });
+      
+      if (response.data?.success) {
+        setResetPasswordStatus('success');
+      } else {
+        setResetPasswordStatus('error');
+      }
+    } catch (error) {
+      console.error("Error sending reset email:", error);
+      setResetPasswordStatus('error');
+    } finally {
+      setIsResettingPassword(false);
+      setTimeout(() => setResetPasswordStatus(null), 5000);
+    }
   };
 
   if (loading) {
@@ -293,6 +327,46 @@ export default function Profile() {
                   <Mail className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 mt-0.5" />
                 </div>
                 <p className="text-xs text-gray-500 mt-1">{t.emailReadOnly}</p>
+              </div>
+
+              {/* Reset Password */}
+              <div className="p-4 bg-purple-50 rounded-xl border border-purple-100">
+                <div className="flex items-start gap-3">
+                  <Key className="w-5 h-5 text-purple-600 mt-0.5" />
+                  <div className="flex-1">
+                    <p className="font-medium text-gray-900">{t.resetPassword}</p>
+                    <p className="text-sm text-gray-600 mt-1">{t.resetPasswordDesc}</p>
+                    {resetPasswordStatus && (
+                      <div className={`mt-3 p-3 rounded-lg text-sm ${
+                        resetPasswordStatus === 'success' 
+                          ? 'bg-green-100 text-green-800 border border-green-200'
+                          : 'bg-red-100 text-red-800 border border-red-200'
+                      }`}>
+                        {resetPasswordStatus === 'success' ? t.resetPasswordSent : t.resetPasswordError}
+                      </div>
+                    )}
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={handleResetPassword}
+                      disabled={isResettingPassword}
+                      className="mt-3"
+                    >
+                      {isResettingPassword ? (
+                        <>
+                          <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                          {language === 'fr' ? 'Envoi...' : 'Sending...'}
+                        </>
+                      ) : (
+                        <>
+                          <Mail className="w-4 h-4 mr-2" />
+                          {language === 'fr' ? 'Envoyer le lien' : 'Send link'}
+                        </>
+                      )}
+                    </Button>
+                  </div>
+                </div>
               </div>
             </CardContent>
           </Card>

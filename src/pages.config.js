@@ -49,6 +49,7 @@ import InviteSignup from './pages/InviteSignup';
 import PatientSignup from './pages/PatientSignup';
 import Support from './pages/Support';
 import AdminFeedback from './pages/AdminFeedback';
+import ForgotPassword from './pages/ForgotPassword';
 import __Layout from './Layout.jsx';
 
 
@@ -104,6 +105,7 @@ export const PAGES = {
     "PatientSignup": PatientSignup,
     "Support": Support,
     "AdminFeedback": AdminFeedback,
+    "ForgotPassword": ForgotPassword,
 }
 
 export const pagesConfig = {
