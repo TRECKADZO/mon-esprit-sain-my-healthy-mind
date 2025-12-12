@@ -160,10 +160,10 @@ export default function PatientInvitationGenerator({ language, user }) {
     <>
       <Button
         onClick={() => setShowDialog(true)}
-        className="bg-gradient-to-r from-blue-500 to-cyan-500 hover:opacity-90 text-white"
+        className="bg-gradient-to-r from-blue-500 to-cyan-500 hover:opacity-90 text-white active:scale-95 py-5 md:py-2 text-sm md:text-base flex-1 md:flex-initial"
       >
-        <UserPlus className="w-5 h-5 mr-2" />
-        {t.title}
+        <UserPlus className="w-4 h-4 md:w-5 md:h-5 mr-2" />
+        <span className="truncate">{t.title}</span>
       </Button>
 
       <Dialog open={showDialog} onOpenChange={(open) => {
