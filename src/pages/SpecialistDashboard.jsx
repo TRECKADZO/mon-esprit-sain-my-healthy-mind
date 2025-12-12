@@ -398,22 +398,22 @@ export default function SpecialistDashboard() {
                       onClick={() => window.location.href = '/Messages'}
                       className="bg-gradient-to-r from-purple-500 to-pink-500 hover:opacity-90 text-white active:scale-95 py-5 md:py-2 text-sm md:text-base"
                     >
-                      <MessageCircle className="w-4 h-4 md:w-5 md:h-5 md:mr-2" />
-                      <span className="hidden md:inline">{t.messages}</span>
+                      <MessageCircle className="w-4 h-4 md:w-5 md:h-5 mr-2" />
+                      {t.messages}
                     </Button>
                     <Button
                       onClick={() => window.location.href = '/Agenda'}
                       className="bg-gradient-to-r from-blue-500 to-cyan-500 hover:opacity-90 text-white active:scale-95 py-5 md:py-2 text-sm md:text-base"
                     >
-                      <Calendar className="w-4 h-4 md:w-5 md:h-5 md:mr-2" />
-                      <span className="hidden md:inline">Agenda</span>
+                      <Calendar className="w-4 h-4 md:w-5 md:h-5 mr-2" />
+                      Agenda
                     </Button>
                     <Button
                       onClick={() => window.location.href = '/PracticeManagement'}
                       className="bg-gradient-to-r from-green-500 to-emerald-500 hover:opacity-90 text-white active:scale-95 py-5 md:py-2 text-sm md:text-base col-span-2 md:col-span-1"
                     >
-                      <Settings className="w-4 h-4 md:w-5 md:h-5 md:mr-2" />
-                      <span className="hidden md:inline">Gestion</span>
+                      <Settings className="w-4 h-4 md:w-5 md:h-5 mr-2" />
+                      Gestion
                     </Button>
                     <PatientInvitationGenerator
                       language={language}
