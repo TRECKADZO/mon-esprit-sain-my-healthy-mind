@@ -104,8 +104,8 @@ export default function PracticeManagement() {
       
       console.log("🔍 Fetching therapist for email:", user.email);
       
-      // Try to find by created_by
-      const therapists = await base44.entities.Therapist.filter({ created_by: user.email });
+      // Search by user_email field (main field in Therapist entity)
+      const therapists = await base44.entities.Therapist.filter({ user_email: user.email });
       console.log("📋 Therapists found:", therapists);
       
       return therapists[0] || null;
