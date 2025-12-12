@@ -12,15 +12,21 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'Email requis' }, { status: 400 });
     }
 
-    // Generate password reset link via Supabase
-    const { data, error } = await base44.asServiceRole.auth.resetPasswordForEmail(email, {
-      redirectTo: `${Deno.env.get('BASE44_APP_URL') || 'https://app.base44.com'}/reset-password`,
+    // Generate unique token
+    const token = crypto.randomUUID();
+    const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24h
+
+    // Store token
+    await base44.asServiceRole.entities.PasswordResetToken.create({
+      user_email: email,
+      token: token,
+      expires_at: expiresAt.toISOString(),
+      used: false
     });
 
-    if (error) {
-      console.error('Supabase reset error:', error);
-      return Response.json({ error: 'Erreur lors de la génération du lien' }, { status: 500 });
-    }
+    // Generate reset link
+    const appUrl = Deno.env.get('BASE44_APP_URL') || 'https://app.base44.com';
+    const resetLink = `${appUrl}/ResetPassword?token=${token}`;
 
     // Send email via Resend
     const emailResponse = await resend.emails.send({
@@ -64,7 +70,7 @@ Deno.serve(async (req) => {
                         <table width="100%" cellpadding="0" cellspacing="0">
                           <tr>
                             <td align="center" style="padding: 20px 0;">
-                              <a href="${data.properties.action_link}" style="display: inline-block; background: linear-gradient(135deg, #6B9BD1 0%, #7DD3C0 100%); color: #ffffff; text-decoration: none; padding: 16px 40px; border-radius: 12px; font-size: 18px; font-weight: 600; box-shadow: 0 4px 12px rgba(107, 155, 209, 0.3);">
+                              <a href="${resetLink}" style="display: inline-block; background: linear-gradient(135deg, #6B9BD1 0%, #7DD3C0 100%); color: #ffffff; text-decoration: none; padding: 16px 40px; border-radius: 12px; font-size: 18px; font-weight: 600; box-shadow: 0 4px 12px rgba(107, 155, 209, 0.3);">
                                 Réinitialiser mon mot de passe
                               </a>
                             </td>
@@ -75,7 +81,7 @@ Deno.serve(async (req) => {
                           Ou copiez et collez ce lien dans votre navigateur :
                         </p>
                         <p style="margin: 0 0 30px; padding: 15px; background-color: #f9fafb; border-radius: 8px; color: #4b5563; font-size: 13px; word-break: break-all; border-left: 4px solid #6B9BD1;">
-                          ${data.properties.action_link}
+                          ${resetLink}
                         </p>
                         
                         <p style="margin: 0 0 20px; color: #374151; font-size: 16px; line-height: 1.6;">

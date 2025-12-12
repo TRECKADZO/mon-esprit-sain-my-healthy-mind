@@ -50,6 +50,7 @@ import PatientSignup from './pages/PatientSignup';
 import Support from './pages/Support';
 import AdminFeedback from './pages/AdminFeedback';
 import ForgotPassword from './pages/ForgotPassword';
+import ResetPassword from './pages/ResetPassword';
 import __Layout from './Layout.jsx';
 
 
@@ -106,6 +107,7 @@ export const PAGES = {
     "Support": Support,
     "AdminFeedback": AdminFeedback,
     "ForgotPassword": ForgotPassword,
+    "ResetPassword": ResetPassword,
 }
 
 export const pagesConfig = {
