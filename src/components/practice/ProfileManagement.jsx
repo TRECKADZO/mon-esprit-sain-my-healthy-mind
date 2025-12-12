@@ -172,6 +172,7 @@ export default function ProfileManagement({ therapist, user, language = "fr" }) 
       // Convert empty strings to 0 for session prices
       const processedData = {
         ...data,
+        user_email: user?.email, // CRITICAL: Add user_email
         session_prices: {
           video: parseFloat(data.session_prices.video) || 0,
           phone: parseFloat(data.session_prices.phone) || 0,
@@ -190,6 +191,7 @@ export default function ProfileManagement({ therapist, user, language = "fr" }) 
       // Revalidate all relevant queries
       queryClient.invalidateQueries({ queryKey: ['therapist'] });
       queryClient.invalidateQueries({ queryKey: ['therapists'] });
+      queryClient.invalidateQueries({ queryKey: ['therapistProfile'] });
       
       // Force refetch of therapist data
       queryClient.refetchQueries({ 
@@ -198,7 +200,11 @@ export default function ProfileManagement({ therapist, user, language = "fr" }) 
       });
 
       setSaveStatus('success');
-      setTimeout(() => setSaveStatus(null), 3000);
+      setTimeout(() => {
+        setSaveStatus(null);
+        // Redirect to reload the page with updated profile
+        window.location.reload();
+      }, 1500);
     },
     onError: (error) => {
       console.error("Error saving profile:", error);
