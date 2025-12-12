@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -16,6 +15,7 @@ import AdvancedAnalytics from "../components/specialist/AdvancedAnalytics";
 import PatientProgressOverview from "../components/specialist/PatientProgressOverview";
 import AISessionNotesGenerator from "../components/specialist/AISessionNotesGenerator";
 import PatientTracking from "../components/specialist/PatientTracking";
+import PatientManagement from "../components/specialist/PatientManagement";
 
 // New Interactive Widgets
 import DashboardCustomizer from "../components/specialist/DashboardCustomizer";
@@ -74,12 +74,12 @@ const translations = {
 
 const defaultLayout = [
   { id: 'quickStats', visible: true, order: 0 },
-  { id: 'upcomingAppointments', visible: true, order: 1 },
-  { id: 'urgentTasks', visible: true, order: 2 },
-  { id: 'patientMoodTrend', visible: true, order: 3 },
-  { id: 'patientAlerts', visible: true, order: 4 },
-  { id: 'recentActivity', visible: true, order: 5 },
-  { id: 'patientList', visible: true, order: 6 },
+  { id: 'patientManagement', visible: true, order: 1 },
+  { id: 'upcomingAppointments', visible: true, order: 2 },
+  { id: 'urgentTasks', visible: true, order: 3 },
+  { id: 'patientMoodTrend', visible: true, order: 4 },
+  { id: 'patientAlerts', visible: true, order: 5 },
+  { id: 'recentActivity', visible: true, order: 6 },
   { id: 'analytics', visible: true, order: 7 }
 ];
 
@@ -333,55 +333,13 @@ export default function SpecialistDashboard() {
           />
         );
       
-      case 'patientList':
+      case 'patientManagement':
         return (
-          <Card key={widgetId} className="border-none shadow-xl">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Users className="w-5 h-5 text-blue-500" />
-                {t.myPatients}
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-3 max-h-96 overflow-y-auto">
-                {activePatients.slice(0, 8).map((link, idx) => (
-                  <motion.div
-                    key={link.id}
-                    initial={{ opacity: 0, x: -10 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: idx * 0.05 }}
-                    onClick={() => setSelectedPatient(link)}
-                    className="flex items-center justify-between p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-all cursor-pointer"
-                  >
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 bg-gradient-to-br from-blue-400 to-purple-500 rounded-full flex items-center justify-center">
-                        <span className="text-white font-bold">
-                          {link.patient_name?.[0]?.toUpperCase()}
-                        </span>
-                      </div>
-                      <div>
-                        <p className="font-semibold text-gray-900">{link.patient_name || link.patient_email}</p>
-                        <p className="text-sm text-gray-600">
-                          {format(new Date(link.linked_date), "d MMM yyyy", { locale })}
-                        </p>
-                      </div>
-                    </div>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setSelectedPatient(link);
-                      }}
-                    >
-                      Voir
-                      <ArrowRight className="w-4 h-4 ml-2" />
-                    </Button>
-                  </motion.div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
+          <PatientManagement
+            key={widgetId}
+            language={language}
+            specialistEmail={user?.email}
+          />
         );
       
       case 'analytics':
@@ -480,10 +438,10 @@ export default function SpecialistDashboard() {
                     {widget.id === 'analytics' && (
                       <div className="lg:col-span-3">{widgetComponent}</div>
                     )}
-                    {widget.id === 'patientList' && (
-                      <div className="lg:col-span-2">{widgetComponent}</div>
+                    {widget.id === 'patientManagement' && (
+                      <div className="lg:col-span-3">{widgetComponent}</div>
                     )}
-                    {!['quickStats', 'analytics', 'patientList'].includes(widget.id) && widgetComponent}
+                    {!['quickStats', 'analytics', 'patientManagement'].includes(widget.id) && widgetComponent}
                   </ScaleIn>
                 );
               })}
