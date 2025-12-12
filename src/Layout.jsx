@@ -689,7 +689,7 @@ function LayoutContent({ children, currentPageName }) {
           </SidebarFooter>
         </Sidebar>
 
-        <main className="flex-1 flex flex-col overflow-hidden w-full max-w-full">
+        <main className="flex-1 flex flex-col w-full max-w-full">
           {/* Mobile Header - Ultra compact */}
           {currentPageName !== "OrganizationSignup" && (
             <header className="bg-white border-b border-gray-200 px-3 py-2 md:hidden glass-effect sticky top-0 z-20">
@@ -724,7 +724,7 @@ function LayoutContent({ children, currentPageName }) {
                   </header>
                   )}
 
-          <div className="flex-1 overflow-auto bg-gray-50 main-content-with-bottom-nav w-full max-w-full">
+          <div className="flex-1 bg-gray-50 main-content-with-bottom-nav w-full max-w-full" style={{ overflowY: 'auto', WebkitOverflowScrolling: 'touch' }}>
             {children}
           </div>
 
