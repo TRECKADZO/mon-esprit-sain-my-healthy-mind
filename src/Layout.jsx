@@ -399,6 +399,13 @@ function LayoutContent({ children, currentPageName }) {
       showInMobile: true
     },
     {
+      title: language === 'fr' ? 'Support' : 'Support',
+      url: createPageUrl("Support"),
+      icon: MessageCircle,
+      show: true,
+      showInMobile: true
+    },
+    {
       title: t.adminAnalytics,
       url: createPageUrl("AdminAnalytics"),
       icon: Database,
