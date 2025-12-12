@@ -161,7 +161,7 @@ export default function PWAInstallButton({ language = "fr" }) {
           reqs.icons = manifest.icons && manifest.icons.length > 0;
         }
       } catch (e) {
-        console.error('[PWA Button] Manifest check failed:', e);
+        console.log('[PWA Button] Manifest not available (normal in development)');
       }
 
       // Check service worker
@@ -170,15 +170,14 @@ export default function PWAInstallButton({ language = "fr" }) {
           const registration = await navigator.serviceWorker.getRegistration();
           reqs.serviceWorker = !!registration;
         } catch (e) {
-          console.error('[PWA Button] SW check failed:', e);
+          console.log('[PWA Button] Service Worker not available');
         }
       }
 
       setRequirements(reqs);
       
-      // App is installable if all requirements are met (except on iOS which needs manual)
-      const allReqsMet = Object.values(reqs).every(v => v === true);
-      setIsInstallable(allReqsMet);
+      // On iOS or if deferred prompt exists, mark as installable
+      setIsInstallable(isIOS || !!deferredPrompt);
     };
 
     checkRequirements();

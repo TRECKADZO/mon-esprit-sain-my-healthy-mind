@@ -64,11 +64,14 @@ export default function PWAInstallPrompt({ language = "fr" }) {
       ? (Date.now() - dismissedDate.getTime()) / (1000 * 60 * 60 * 24) 
       : 999;
 
-    // Show prompt after 10 seconds if not installed and not recently dismissed
+    // Show prompt after 30 seconds if not installed and not recently dismissed
     if (!isInStandalone && daysSinceDismissed > 7) {
       setTimeout(() => {
-        setShowPrompt(true);
-      }, 10000);
+        // Only show if we have a deferred prompt OR on iOS
+        if (deferredPrompt || isIOSDevice) {
+          setShowPrompt(true);
+        }
+      }, 30000);
     }
 
     // Listen for beforeinstallprompt event

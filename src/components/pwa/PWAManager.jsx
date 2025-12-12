@@ -6,13 +6,24 @@ import React, { useEffect } from "react";
  */
 export default function PWAManager() {
   useEffect(() => {
-    if ('serviceWorker' in navigator && process.env.NODE_ENV === 'production') {
+    // Only try to register service worker if available (don't require production mode)
+    if ('serviceWorker' in navigator) {
       registerServiceWorker();
+    } else {
+      console.log('[PWA] Service Worker not supported in this browser');
     }
   }, []);
 
   const registerServiceWorker = async () => {
     try {
+      // Check if service worker file exists first
+      const swCheck = await fetch('/service-worker.js', { method: 'HEAD' }).catch(() => null);
+      
+      if (!swCheck || !swCheck.ok) {
+        console.log('[PWA] Service Worker file not found - PWA features disabled');
+        return;
+      }
+
       // Register service worker
       const registration = await navigator.serviceWorker.register('/service-worker.js', {
         scope: '/'
@@ -40,15 +51,13 @@ export default function PWAManager() {
             
             if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
               console.log('[PWA] New content available, please refresh');
-              
-              // Show update notification (handled by PWAUpdateNotification component)
             }
           });
         }
       });
 
     } catch (error) {
-      console.error('[PWA] Service Worker registration failed:', error);
+      console.log('[PWA] Service Worker registration failed (this is normal if not deployed):', error.message);
     }
   };
 
