@@ -426,22 +426,13 @@ export default function SpecialistDashboard() {
             </ScaleIn>
 
             {/* Customizable Widgets Grid */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div className="space-y-6">
               {visibleWidgets.map((widget, index) => {
                 const widgetComponent = renderWidget(widget.id);
                 
                 return (
                   <ScaleIn key={widget.id} delay={0.3 + (index * 0.05)}>
-                    {widget.id === 'quickStats' && (
-                      <div className="lg:col-span-3">{widgetComponent}</div>
-                    )}
-                    {widget.id === 'analytics' && (
-                      <div className="lg:col-span-3">{widgetComponent}</div>
-                    )}
-                    {widget.id === 'patientManagement' && (
-                      <div className="lg:col-span-3">{widgetComponent}</div>
-                    )}
-                    {!['quickStats', 'analytics', 'patientManagement'].includes(widget.id) && widgetComponent}
+                    {widgetComponent}
                   </ScaleIn>
                 );
               })}
