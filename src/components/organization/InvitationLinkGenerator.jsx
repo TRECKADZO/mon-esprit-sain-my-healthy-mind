@@ -8,14 +8,20 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { UserPlus, Copy, Check, Link2, QrCode, Clock, Users } from "lucide-react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { UserPlus, Copy, Check, Link2, QrCode, Clock, Users, Send, Loader2 } from "lucide-react";
 import { toast } from "react-hot-toast";
 
 const translations = {
   fr: {
-    title: "Générer un lien d'invitation",
+    title: "Inviter un employé",
     generate: "Générer le lien",
+    sendEmail: "Envoyer par email",
+    sending: "Envoi...",
     inviteEmployee: "Inviter un employé",
+    emailSent: "Email envoyé !",
+    linkInfo: "Générez un lien d'invitation réutilisable",
+    emailInfo: "Envoyez une invitation personnalisée directement par email",
     role: "Rôle",
     department: "Département (optionnel)",
     invitedName: "Nom de la personne (optionnel)",
@@ -36,9 +42,14 @@ const translations = {
     selectDepartment: "Sélectionner un département"
   },
   en: {
-    title: "Generate invitation link",
+    title: "Invite employee",
     generate: "Generate link",
+    sendEmail: "Send by email",
+    sending: "Sending...",
     inviteEmployee: "Invite employee",
+    emailSent: "Email sent!",
+    linkInfo: "Generate a reusable invitation link",
+    emailInfo: "Send a personalized invitation directly by email",
     role: "Role",
     department: "Department (optional)",
     invitedName: "Person's name (optional)",
@@ -64,11 +75,17 @@ export default function InvitationLinkGenerator({ organization, language = "fr" 
   const [open, setOpen] = useState(false);
   const [viewLinksOpen, setViewLinksOpen] = useState(false);
   const [generatedLink, setGeneratedLink] = useState(null);
+  const [emailSent, setEmailSent] = useState(false);
   const [formData, setFormData] = useState({
     role: "Employé",
     department_id: "",
     invited_name: "",
     invited_email: ""
+  });
+  const [linkFormData, setLinkFormData] = useState({
+    role: "Employé",
+    department_id: "",
+    invited_name: ""
   });
 
   const queryClient = useQueryClient();
@@ -100,7 +117,42 @@ export default function InvitationLinkGenerator({ organization, language = "fr" 
 
   const generateLinkMutation = useMutation({
     mutationFn: async (data) => {
-      // Validation stricte
+      if (!organization?.id) {
+        throw new Error(language === 'fr' ? 'Organisation non trouvée' : 'Organization not found');
+      }
+      if (!organization?.company_name) {
+        throw new Error(language === 'fr' ? 'Nom de l\'organisation manquant' : 'Organization name missing');
+      }
+
+      const payload = {
+        organization_id: organization.id,
+        organization_name: organization.company_name,
+        role: data.role,
+        department_id: data.department_id || null,
+        invited_name: data.invited_name || null
+      };
+
+      const response = await base44.functions.invoke('createInvitationLink', payload);
+
+      if (response.status !== 200 || !response.data?.success) {
+        throw new Error(response.data?.error || 'Failed to generate link');
+      }
+
+      return response.data;
+    },
+    onSuccess: (data) => {
+      setGeneratedLink(data.invite_url);
+      queryClient.invalidateQueries({ queryKey: ['invitationLinks'] });
+      toast.success(t.linkGenerated);
+    },
+    onError: (error) => {
+      console.error('Mutation error:', error);
+      toast.error(error?.message || t.error);
+    }
+  });
+
+  const sendEmailMutation = useMutation({
+    mutationFn: async (data) => {
       if (!organization?.id) {
         throw new Error(language === 'fr' ? 'Organisation non trouvée' : 'Organization not found');
       }
@@ -120,76 +172,50 @@ export default function InvitationLinkGenerator({ organization, language = "fr" 
         invited_email: data.invited_email
       };
 
-      console.log('Sending invitation with payload:', payload);
-
-      // Appeler la fonction d'envoi d'email
       const response = await base44.functions.invoke('sendEmployeeInvitation', payload);
 
-      console.log('Function response:', response);
-
-      // Vérifier le statut de la réponse
-      if (response.status !== 200) {
-        const errorMsg = response.data?.error || response.data?.message || 'Failed to send invitation';
-        console.error('Backend error:', response.data);
-        throw new Error(errorMsg);
-      }
-
-      if (!response.data?.success) {
+      if (response.status !== 200 || !response.data?.success) {
         throw new Error(response.data?.error || 'Failed to send invitation');
       }
 
-      return {
-        ...response.data.invitation,
-        token: response.data.token,
-        invite_url: response.data.invite_url,
-        email_sent: true
-      };
+      return response.data;
     },
-    onSuccess: (data) => {
-      try {
-        const inviteUrl = data.invite_url || `${window.location.origin}/#/InviteSignup?token=${data.token}`;
-        console.log('Generated link:', inviteUrl);
-        setGeneratedLink(inviteUrl);
-        queryClient.invalidateQueries({ queryKey: ['invitationLinks'] });
-        toast.success(language === 'fr' ? '✅ Email d\'invitation envoyé !' : '✅ Invitation email sent!');
-      } catch (error) {
-        console.error('Error in onSuccess:', error);
-        toast.error(language === 'fr' ? 'Erreur lors de l\'envoi' : 'Error sending invitation');
-      }
+    onSuccess: () => {
+      setEmailSent(true);
+      queryClient.invalidateQueries({ queryKey: ['invitationLinks'] });
+      toast.success(t.emailSent);
     },
     onError: (error) => {
       console.error('Mutation error:', error);
-      const errorMessage = error?.message || (language === 'fr' ? 'Erreur lors de l\'envoi de l\'invitation' : 'Error sending invitation');
-      toast.error(errorMessage);
+      toast.error(error?.message || t.error);
     }
   });
 
   const handleGenerate = async () => {
-    console.log('Generating link for organization:', organization);
-    console.log('Form data:', formData);
-    
-    // Validation stricte
-    if (!organization) {
-      toast.error(language === 'fr' ? 'Organisation non trouvée' : 'Organization not found');
+    if (!organization?.id || !organization?.company_name) {
+      toast.error(language === 'fr' ? 'Organisation invalide' : 'Invalid organization');
       return;
     }
-    
-    if (!organization.id) {
-      toast.error(language === 'fr' ? 'ID organisation manquant' : 'Organization ID missing');
-      return;
-    }
-    
-    if (!organization.company_name) {
-      toast.error(language === 'fr' ? 'Nom organisation manquant' : 'Organization name missing');
-      return;
-    }
+    await generateLinkMutation.mutateAsync(linkFormData);
+  };
 
-    try {
-      await generateLinkMutation.mutateAsync(formData);
-    } catch (error) {
-      console.error("Error generating link:", error);
-      // Error is already handled by onError in mutation
+  const handleSendEmail = async () => {
+    if (!organization?.id || !organization?.company_name) {
+      toast.error(language === 'fr' ? 'Organisation invalide' : 'Invalid organization');
+      return;
     }
+    if (!formData.invited_email) {
+      toast.error(language === 'fr' ? 'Email requis' : 'Email required');
+      return;
+    }
+    await sendEmailMutation.mutateAsync(formData);
+  };
+
+  const handleReset = () => {
+    setGeneratedLink(null);
+    setEmailSent(false);
+    setFormData({ role: "Employé", department_id: "", invited_name: "", invited_email: "" });
+    setLinkFormData({ role: "Employé", department_id: "", invited_name: "" });
   };
 
   const handleCopyLink = () => {
@@ -217,94 +243,191 @@ export default function InvitationLinkGenerator({ organization, language = "fr" 
         <DialogContent className="max-w-2xl">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <Link2 className="w-5 h-5 text-blue-600" />
+              <UserPlus className="w-5 h-5 text-blue-600" />
               {t.title}
             </DialogTitle>
           </DialogHeader>
 
-          {!generatedLink ? (
-            <div className="space-y-4">
-              <div>
-                <Label>{t.role}</Label>
-                <Select value={formData.role} onValueChange={(val) => setFormData({...formData, role: val})}>
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="Employé">Employé</SelectItem>
-                    <SelectItem value="Manager">Manager</SelectItem>
-                    <SelectItem value="RH">RH</SelectItem>
-                    <SelectItem value="Admin">Admin</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
+          {!generatedLink && !emailSent ? (
+            <Tabs defaultValue="email" className="w-full">
+              <TabsList className="grid w-full grid-cols-2">
+                <TabsTrigger value="email">{t.sendEmail}</TabsTrigger>
+                <TabsTrigger value="link">{t.generate}</TabsTrigger>
+              </TabsList>
 
-              {departments.length > 0 && (
+              <TabsContent value="email" className="space-y-4">
+                <Card className="border-purple-200 bg-purple-50">
+                  <CardContent className="p-4">
+                    <p className="text-sm text-purple-900">{t.emailInfo}</p>
+                  </CardContent>
+                </Card>
+
                 <div>
-                  <Label>{t.department}</Label>
-                  <Select value={formData.department_id} onValueChange={(val) => setFormData({...formData, department_id: val})}>
+                  <Label>Email <span className="text-red-500">*</span></Label>
+                  <Input
+                    type="email"
+                    required
+                    value={formData.invited_email}
+                    onChange={(e) => setFormData({...formData, invited_email: e.target.value})}
+                    placeholder="jean.dupont@entreprise.com"
+                  />
+                </div>
+
+                <div>
+                  <Label>{t.invitedName}</Label>
+                  <Input
+                    value={formData.invited_name}
+                    onChange={(e) => setFormData({...formData, invited_name: e.target.value})}
+                    placeholder="Jean Dupont"
+                  />
+                </div>
+
+                <div>
+                  <Label>{t.role}</Label>
+                  <Select value={formData.role} onValueChange={(val) => setFormData({...formData, role: val})}>
                     <SelectTrigger>
-                      <SelectValue placeholder={t.selectDepartment} />
+                      <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value={null}>{t.selectDepartment}</SelectItem>
-                      {departments.map(dept => (
-                        <SelectItem key={dept.id} value={dept.id}>
-                          {dept.name}
-                        </SelectItem>
-                      ))}
+                      <SelectItem value="Employé">Employé</SelectItem>
+                      <SelectItem value="Manager">Manager</SelectItem>
+                      <SelectItem value="RH">RH</SelectItem>
+                      <SelectItem value="Admin">Admin</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
-              )}
 
-              <div>
-                <Label>{t.invitedName}</Label>
-                <Input
-                  value={formData.invited_name}
-                  onChange={(e) => setFormData({...formData, invited_name: e.target.value})}
-                  placeholder="Jean Dupont"
-                />
-              </div>
+                {departments.length > 0 && (
+                  <div>
+                    <Label>{t.department}</Label>
+                    <Select value={formData.department_id} onValueChange={(val) => setFormData({...formData, department_id: val})}>
+                      <SelectTrigger>
+                        <SelectValue placeholder={t.selectDepartment} />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value={null}>{t.selectDepartment}</SelectItem>
+                        {departments.map(dept => (
+                          <SelectItem key={dept.id} value={dept.id}>
+                            {dept.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                )}
 
-              <div>
-                <Label>Email <span className="text-red-500">*</span></Label>
-                <Input
-                  type="email"
-                  required
-                  value={formData.invited_email}
-                  onChange={(e) => setFormData({...formData, invited_email: e.target.value})}
-                  placeholder="jean.dupont@entreprise.com"
-                />
-              </div>
+                <Button 
+                  onClick={handleSendEmail} 
+                  className="w-full bg-gradient-to-r from-purple-500 to-pink-500" 
+                  disabled={sendEmailMutation.isPending || !formData.invited_email}
+                >
+                  {sendEmailMutation.isPending ? (
+                    <>
+                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                      {t.sending}
+                    </>
+                  ) : (
+                    <>
+                      <Send className="w-4 h-4 mr-2" />
+                      {t.sendEmail}
+                    </>
+                  )}
+                </Button>
+              </TabsContent>
 
-              <Card className="border-blue-200 bg-blue-50">
-                <CardContent className="p-4 flex items-center gap-2 text-sm text-blue-900">
-                  <Clock className="w-4 h-4" />
-                  {t.validFor}
+              <TabsContent value="link" className="space-y-4">
+                <Card className="border-blue-200 bg-blue-50">
+                  <CardContent className="p-4">
+                    <p className="text-sm text-blue-900">{t.linkInfo}</p>
+                  </CardContent>
+                </Card>
+
+                <div>
+                  <Label>{t.role}</Label>
+                  <Select value={linkFormData.role} onValueChange={(val) => setLinkFormData({...linkFormData, role: val})}>
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="Employé">Employé</SelectItem>
+                      <SelectItem value="Manager">Manager</SelectItem>
+                      <SelectItem value="RH">RH</SelectItem>
+                      <SelectItem value="Admin">Admin</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                {departments.length > 0 && (
+                  <div>
+                    <Label>{t.department}</Label>
+                    <Select value={linkFormData.department_id} onValueChange={(val) => setLinkFormData({...linkFormData, department_id: val})}>
+                      <SelectTrigger>
+                        <SelectValue placeholder={t.selectDepartment} />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value={null}>{t.selectDepartment}</SelectItem>
+                        {departments.map(dept => (
+                          <SelectItem key={dept.id} value={dept.id}>
+                            {dept.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                )}
+
+                <div>
+                  <Label>{t.invitedName}</Label>
+                  <Input
+                    value={linkFormData.invited_name}
+                    onChange={(e) => setLinkFormData({...linkFormData, invited_name: e.target.value})}
+                    placeholder="Jean Dupont"
+                  />
+                </div>
+
+                <Card className="border-blue-200 bg-blue-50">
+                  <CardContent className="p-4 flex items-center gap-2 text-sm text-blue-900">
+                    <Clock className="w-4 h-4" />
+                    {t.validFor}
+                  </CardContent>
+                </Card>
+
+                <Button 
+                  onClick={handleGenerate} 
+                  className="w-full" 
+                  disabled={generateLinkMutation.isPending}
+                >
+                  {generateLinkMutation.isPending ? (
+                    <>
+                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                      {t.generating || t.generating}
+                    </>
+                  ) : (
+                    <>
+                      <Link2 className="w-4 h-4 mr-2" />
+                      {t.generate}
+                    </>
+                  )}
+                </Button>
+              </TabsContent>
+            </Tabs>
+          ) : emailSent ? (
+            <div className="space-y-4">
+              <Card className="border-green-200 bg-green-50">
+                <CardContent className="p-4 text-center">
+                  <Check className="w-12 h-12 text-green-600 mx-auto mb-2" />
+                  <p className="font-bold text-green-900 mb-2">{t.emailSent}</p>
+                  <p className="text-sm text-green-700">
+                    {language === 'fr' 
+                      ? `Invitation envoyée à ${formData.invited_email}` 
+                      : `Invitation sent to ${formData.invited_email}`}
+                  </p>
                 </CardContent>
               </Card>
 
-              <Button 
-                onClick={handleGenerate} 
-                className="w-full" 
-                disabled={generateLinkMutation.isPending || !organization?.id || !formData.invited_email}
-              >
-                {generateLinkMutation.isPending 
-                  ? (language === 'fr' ? '📧 Envoi en cours...' : '📧 Sending...') 
-                  : (language === 'fr' ? '📧 Envoyer l\'invitation' : '📧 Send invitation')}
+              <Button onClick={() => { setOpen(false); handleReset(); }} variant="outline" className="w-full">
+                {t.close}
               </Button>
-
-              {!organization?.id && (
-                <p className="text-xs text-red-600 text-center">
-                  {language === 'fr' ? 'Organisation non trouvée' : 'Organization not found'}
-                </p>
-              )}
-              {!formData.invited_email && organization?.id && (
-                <p className="text-xs text-gray-500 text-center">
-                  {language === 'fr' ? 'L\'email sera envoyé automatiquement' : 'Email will be sent automatically'}
-                </p>
-              )}
             </div>
           ) : (
             <div className="space-y-4">
@@ -334,15 +457,11 @@ export default function InvitationLinkGenerator({ organization, language = "fr" 
               </Card>
 
               <Button 
-                onClick={() => {
-                  setGeneratedLink(null);
-                  setFormData({ role: "Employé", department_id: "", invited_name: "", invited_email: "" });
-                  setOpen(false);
-                }}
+                onClick={() => { setOpen(false); handleReset(); }}
                 variant="outline"
                 className="w-full"
               >
-                Fermer
+                {t.close}
               </Button>
             </div>
           )}
