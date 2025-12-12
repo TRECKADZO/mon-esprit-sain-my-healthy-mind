@@ -66,6 +66,7 @@ export default function PatientManagement({ language, specialistEmail }) {
     queryFn: () => base44.entities.PatientTherapistLink.filter({ therapist_email: specialistEmail }),
     enabled: !!specialistEmail,
     initialData: [],
+    refetchInterval: 5000, // Rafraîchir toutes les 5 secondes
   });
 
   const { data: appointments } = useQuery({
