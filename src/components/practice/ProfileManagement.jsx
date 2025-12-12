@@ -541,7 +541,7 @@ export default function ProfileManagement({ therapist, user, language = "fr" }) 
       </div>
 
       {/* Save Button */}
-      <div className="flex justify-end sticky bottom-20 md:bottom-0 md:static z-10">
+      <div className="flex justify-end sticky bottom-20 md:bottom-0 md:static z-[90] bg-gradient-to-t from-white via-white to-transparent pt-6 -mx-4 px-4 md:mx-0 md:px-0 md:bg-none md:pt-0">
         <Button
           type="submit"
           disabled={updateProfileMutation.isPending}

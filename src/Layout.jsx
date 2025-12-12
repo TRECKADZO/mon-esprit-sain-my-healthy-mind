@@ -689,10 +689,10 @@ function LayoutContent({ children, currentPageName }) {
           </SidebarFooter>
         </Sidebar>
 
-        <main className="flex-1 flex flex-col w-full max-w-full min-h-0">
+        <main className="flex-1 flex flex-col w-full max-w-full min-h-0 relative">
           {/* Mobile Header - Ultra compact */}
           {currentPageName !== "OrganizationSignup" && (
-            <header className="bg-white border-b border-gray-200 px-3 py-2 md:hidden glass-effect sticky top-0 z-20 flex-shrink-0">
+            <header className="bg-white border-b border-gray-200 px-3 py-2 md:hidden glass-effect sticky top-0 z-30 flex-shrink-0">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5 flex-1 min-w-0">
                 <div className="w-7 h-7 gradient-bg rounded-lg flex items-center justify-center flex-shrink-0">
@@ -730,7 +730,7 @@ function LayoutContent({ children, currentPageName }) {
 
           {/* Mobile Bottom Navigation - Compact */}
           {currentPageName !== "OrganizationSignup" && (
-            <nav className="mobile-bottom-nav md:hidden">
+            <nav className="mobile-bottom-nav md:hidden z-40">
             <div className="mobile-nav-scroll relative no-scrollbar">
               {mobileNavigationItems.map((item) => {
                 const isActive = location.pathname === item.url;
