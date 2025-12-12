@@ -410,16 +410,18 @@ export default function SpecialistDashboard() {
                     </Button>
                     <Button
                       onClick={() => window.location.href = '/PracticeManagement'}
-                      className="bg-gradient-to-r from-green-500 to-emerald-500 hover:opacity-90 text-white active:scale-95 py-5 md:py-2 text-sm md:text-base col-span-2 md:col-span-1"
+                      className="bg-gradient-to-r from-green-500 to-emerald-500 hover:opacity-90 text-white active:scale-95 py-5 md:py-2 text-sm md:text-base"
                     >
                       <Settings className="w-4 h-4 md:w-5 md:h-5 mr-2" />
                       Gestion
                     </Button>
-                    <PatientInvitationGenerator
-                      language={language}
-                      user={user}
-                      therapistProfile={therapistProfile[0]}
-                    />
+                    <div className="col-span-2 md:col-span-1">
+                      <PatientInvitationGenerator
+                        language={language}
+                        user={user}
+                        therapistProfile={therapistProfile[0]}
+                      />
+                    </div>
                   </div>
                 </CardContent>
               </Card>
