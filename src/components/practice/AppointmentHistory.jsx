@@ -113,7 +113,7 @@ export default function AppointmentHistory({ appointments = [], language = "fr" 
   }, {});
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 relative z-0">
       {/* Search and Filter */}
       <Card className="border-none shadow-lg">
         <CardContent className="p-6">

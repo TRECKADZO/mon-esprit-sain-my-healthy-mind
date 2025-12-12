@@ -125,9 +125,16 @@ export default function RevenueTracking({ appointments = [], therapist, language
   const locale = language === "fr" ? fr : enUS;
   const pricePerSession = therapist?.price_per_session || 0;
 
-  const { data: payments } = useQuery({
+  const { data: payments = [] } = useQuery({
     queryKey: ['payments'],
-    queryFn: () => base44.entities.Payment.list('-payment_date'),
+    queryFn: async () => {
+      try {
+        return await base44.entities.Payment.list('-payment_date');
+      } catch (error) {
+        console.log('[Revenue] Payments not available yet:', error.message);
+        return [];
+      }
+    },
     initialData: [],
   });
 
@@ -289,7 +296,7 @@ export default function RevenueTracking({ appointments = [], therapist, language
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 relative z-0">
       {/* Filters */}
       <Card className="border-none shadow-lg">
         <CardContent className="p-6">

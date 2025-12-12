@@ -176,7 +176,7 @@ export default function PracticeManagement() {
 
   const totalRevenue = appointments
     .filter(apt => apt.status === 'completed')
-    .reduce((sum, apt) => sum + (therapist?.price_per_session || 0), 0);
+    .reduce((sum, apt) => sum + (apt.price_per_session || therapist?.price_per_session || 0), 0);
 
   const stats = [
     {
@@ -250,8 +250,8 @@ export default function PracticeManagement() {
         </div>
 
         {/* Tabs Section */}
-        <Tabs defaultValue="profile" className="space-y-4 md:space-y-6">
-          <TabsList className="grid w-full grid-cols-3 bg-white shadow-lg h-auto">
+        <Tabs defaultValue="profile" className="space-y-4 md:space-y-6 relative z-0">
+          <TabsList className="grid w-full grid-cols-3 bg-white shadow-lg h-auto relative z-10">
             <TabsTrigger 
               value="profile" 
               className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-500 data-[state=active]:to-purple-500 data-[state=active]:text-white py-3 md:py-2 text-xs md:text-sm"
