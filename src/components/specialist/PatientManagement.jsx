@@ -106,12 +106,22 @@ export default function PatientManagement({ language, specialistEmail }) {
   const locale = language === "fr" ? fr : enUS;
   const queryClient = useQueryClient();
 
-  const { data: patientLinks } = useQuery({
+  const { data: patientLinks, isLoading: loadingLinks, error: linksError } = useQuery({
     queryKey: ['patientLinks', specialistEmail],
-    queryFn: () => base44.entities.PatientTherapistLink.filter({ therapist_email: specialistEmail }),
+    queryFn: async () => {
+      if (!specialistEmail) return [];
+      try {
+        const links = await base44.entities.PatientTherapistLink.filter({ therapist_email: specialistEmail });
+        console.log('[PatientManagement] Loaded patient links:', links);
+        return links;
+      } catch (error) {
+        console.error('[PatientManagement] Error loading patient links:', error);
+        return [];
+      }
+    },
     enabled: !!specialistEmail,
     initialData: [],
-    refetchInterval: 5000, // Rafraîchir toutes les 5 secondes
+    refetchInterval: 5000,
   });
 
   const { data: appointments } = useQuery({
@@ -672,13 +682,36 @@ Format: paragraphe structuré et concis.`;
     );
   }
 
+  if (loadingLinks) {
+    return (
+      <Card className="border-none shadow-lg md:shadow-xl">
+        <CardContent className="p-8 text-center">
+          <p className="text-gray-500">Chargement des patients...</p>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  if (linksError) {
+    return (
+      <Card className="border-none shadow-lg md:shadow-xl">
+        <CardContent className="p-8 text-center">
+          <p className="text-red-500">Erreur lors du chargement: {linksError.message}</p>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  console.log('[PatientManagement] Rendering with', patientLinks?.length || 0, 'patient links');
+  console.log('[PatientManagement] Specialist email:', specialistEmail);
+
   return (
     <Card className="border-none shadow-lg md:shadow-xl">
       <CardHeader className="pb-3 md:pb-6">
         <div className="flex items-center justify-between flex-wrap gap-2">
           <CardTitle className="text-base md:text-xl font-bold flex items-center gap-2">
             <Users className="w-5 h-5 md:w-6 md:h-6 text-purple-500" />
-            {t.title}
+            {t.title} ({patientLinks?.length || 0})
           </CardTitle>
           <Tabs value={activeTab} onValueChange={setActiveTab}>
             <TabsList>
