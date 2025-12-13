@@ -435,11 +435,30 @@ export default function SpecialistDashboard() {
         </Card>
 
         {/* Customizable Widgets Grid */}
-        <div className="space-y-6">
-          {visibleWidgets.map((widget) => {
-            const widgetComponent = renderWidget(widget.id);
-            return <div key={widget.id}>{widgetComponent}</div>;
-          })}
+        <div className="space-y-6 pb-20">
+          {!visibleWidgets || visibleWidgets.length === 0 ? (
+            <Card className="border-none shadow-xl">
+              <CardContent className="p-8 text-center">
+                <p className="text-gray-600">Aucun widget configuré</p>
+              </CardContent>
+            </Card>
+          ) : (
+            visibleWidgets.map((widget) => {
+              try {
+                const widgetComponent = renderWidget(widget.id);
+                return <div key={widget.id} className="w-full">{widgetComponent}</div>;
+              } catch (error) {
+                console.error('Error rendering widget in map:', widget.id, error);
+                return (
+                  <Card key={widget.id} className="border-red-200 bg-red-50">
+                    <CardContent className="p-4">
+                      <p className="text-red-600 text-sm">Erreur: {widget.id}</p>
+                    </CardContent>
+                  </Card>
+                );
+              }
+            })
+          )}
         </div>
       </div>
     </div>
