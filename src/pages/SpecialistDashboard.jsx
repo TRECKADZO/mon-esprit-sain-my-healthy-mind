@@ -242,7 +242,7 @@ export default function SpecialistDashboard() {
   }
 
   // Organize widgets by layout
-  const visibleWidgets = widgetLayout
+  const visibleWidgets = (widgetLayout && widgetLayout.length > 0 ? widgetLayout : defaultLayout)
     .filter(w => w.visible)
     .sort((a, b) => a.order - b.order);
 
