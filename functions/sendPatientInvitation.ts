@@ -34,26 +34,41 @@ Deno.serve(async (req) => {
     });
 
     console.log('Existing invitations found:', existingInvitations.length);
+    if (existingInvitations.length > 0) {
+      console.log('Existing invitations details:', JSON.stringify(existingInvitations));
+    }
 
     if (existingInvitations.length > 0) {
       invitation = existingInvitations[0];
-      console.log('Using existing invitation:', invitation.id);
+      console.log('Using existing invitation:', JSON.stringify(invitation));
     } else {
       // Créer une nouvelle invitation permanente
-      const token = crypto.randomUUID();
-      console.log('Creating new invitation with token:', token);
+      const newToken = crypto.randomUUID();
+      console.log('Creating new invitation with token:', newToken);
+      console.log('Creating with data:', {
+        therapist_email: user.email,
+        therapist_name: therapistName,
+        invitation_token: newToken
+      });
       
       invitation = await base44.asServiceRole.entities.PatientInvitation.create({
         therapist_email: user.email,
         therapist_name: therapistName,
-        invitation_token: token
+        invitation_token: newToken
       });
       
-      console.log('Created invitation:', invitation);
+      console.log('Created invitation SUCCESS:', JSON.stringify(invitation));
+      
+      // Vérifier que l'invitation a bien été créée
+      const verifyInvitation = await base44.asServiceRole.entities.PatientInvitation.filter({
+        invitation_token: newToken
+      });
+      console.log('Verification - invitation found in DB:', verifyInvitation.length > 0);
     }
 
     const token = invitation.invitation_token;
     console.log('Final token to use:', token);
+    console.log('Final invitation object:', JSON.stringify(invitation));
 
     // 4. Générer le lien
     const invitationLink = `https://monespritsain.com/#/AcceptInvitation?token=${token}`;
