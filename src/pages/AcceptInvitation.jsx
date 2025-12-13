@@ -116,6 +116,13 @@ export default function AcceptInvitation() {
       }
 
       // Create patient-therapist link with patient name from user profile
+      console.log('Creating PatientTherapistLink from AcceptInvitation:', {
+        patient_email: user.email,
+        patient_name: user.full_name,
+        therapist_email: invitation.therapist_email,
+        therapist_name: invitation.therapist_name
+      });
+      
       await base44.entities.PatientTherapistLink.create({
         patient_email: user.email,
         patient_name: user.full_name || user.email,
@@ -127,6 +134,8 @@ export default function AcceptInvitation() {
         can_view_sessions: true,
         notes: `Lié via invitation le ${new Date().toLocaleDateString('fr-FR')}`
       });
+      
+      console.log('PatientTherapistLink created successfully from AcceptInvitation');
 
       return true;
     },
