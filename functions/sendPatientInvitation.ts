@@ -154,14 +154,25 @@ Deno.serve(async (req) => {
                 <li>📚 Accéder à des ressources validées</li>
               </ul>
               
-              <div style="text-align: center;">
+              <div style="text-align: center; margin: 30px 0;">
                 <a href="${invitationLink}" class="button">
                   ✨ Accepter l'invitation
                 </a>
               </div>
               
-              <p style="color: #666; font-size: 14px; margin-top: 30px; text-align: center;">
-                Si vous n'avez pas de compte, vous pourrez en créer un en cliquant sur le bouton ci-dessus.
+              <div style="text-align: center; margin: 20px 0; padding: 20px; background: #f0f8ff; border-radius: 8px;">
+                <p style="margin: 0 0 10px 0; font-size: 14px; color: #333;">
+                  <strong>Ou copiez ce lien dans votre navigateur :</strong>
+                </p>
+                <p style="margin: 0; word-break: break-all;">
+                  <a href="${invitationLink}" style="color: #6B9BD1; text-decoration: underline; font-size: 13px;">
+                    ${invitationLink}
+                  </a>
+                </p>
+              </div>
+              
+              <p style="color: #666; font-size: 14px; margin-top: 20px; text-align: center;">
+                Si vous n'avez pas de compte, vous pourrez en créer un en cliquant sur le lien ci-dessus.
               </p>
             </div>
             
