@@ -365,81 +365,70 @@ export default function SpecialistDashboard() {
   };
 
   return (
-    <PageTransition variant="fade">
-      <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50 p-4 md:p-8 pb-32 md:pb-8">
-        <PullToRefresh onRefresh={handleRefresh}>
-          <div className="max-w-7xl mx-auto">
-            <ScaleIn>
-              <div className="mb-6 md:mb-8">
-                <h1 className="text-2xl md:text-4xl lg:text-5xl font-bold text-gray-900 mb-2">
-                  {t.welcome} {user?.full_name ? `, Dr. ${user.full_name.split(' ')[0]}` : ''} 👨‍⚕️
-                </h1>
-                <p className="text-sm md:text-lg text-gray-600">{t.subtitle}</p>
+    <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50 p-4 md:p-8 pb-32 md:pb-8">
+      <div className="max-w-7xl mx-auto">
+        <div className="mb-6 md:mb-8">
+          <h1 className="text-2xl md:text-4xl lg:text-5xl font-bold text-gray-900 mb-2">
+            {t.welcome} {user?.full_name ? `, Dr. ${user.full_name.split(' ')[0]}` : ''} 👨‍⚕️
+          </h1>
+          <p className="text-sm md:text-lg text-gray-600">{t.subtitle}</p>
+        </div>
+
+        {/* Dashboard Customizer */}
+        <div className="mb-6">
+          <DashboardCustomizer
+            language={language}
+            onLayoutChange={setWidgetLayout}
+          />
+        </div>
+
+        {/* Quick Actions */}
+        <Card className="border-none shadow-lg md:shadow-xl mb-6 md:mb-8 overflow-hidden">
+          <CardHeader className="pb-3 md:pb-6">
+            <CardTitle className="text-base md:text-xl font-bold">{t.quickActions}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-2 md:flex md:flex-wrap gap-2 md:gap-3">
+              <Button
+                onClick={() => window.location.href = '/Messages'}
+                className="bg-gradient-to-r from-purple-500 to-pink-500 hover:opacity-90 text-white active:scale-95 py-5 md:py-2 text-sm md:text-base"
+              >
+                <MessageCircle className="w-4 h-4 md:w-5 md:h-5 mr-2" />
+                {t.messages}
+              </Button>
+              <Button
+                onClick={() => window.location.href = '/Agenda'}
+                className="bg-gradient-to-r from-blue-500 to-cyan-500 hover:opacity-90 text-white active:scale-95 py-5 md:py-2 text-sm md:text-base"
+              >
+                <Calendar className="w-4 h-4 md:w-5 md:h-5 mr-2" />
+                Agenda
+              </Button>
+              <Button
+                onClick={() => window.location.href = '/PracticeManagement'}
+                className="bg-gradient-to-r from-green-500 to-emerald-500 hover:opacity-90 text-white active:scale-95 py-5 md:py-2 text-sm md:text-base"
+              >
+                <Settings className="w-4 h-4 md:w-5 md:h-5 mr-2" />
+                Gestion
+              </Button>
+              <div className="col-span-2 md:col-span-1">
+                <PatientInvitationGenerator
+                  language={language}
+                  user={user}
+                  therapistProfile={therapistProfile[0]}
+                />
               </div>
-            </ScaleIn>
-
-            {/* Dashboard Customizer */}
-            <div className="mb-6">
-              <DashboardCustomizer
-                language={language}
-                onLayoutChange={setWidgetLayout}
-              />
             </div>
+          </CardContent>
+        </Card>
 
-            {/* Quick Actions */}
-            <Card className="border-none shadow-lg md:shadow-xl mb-6 md:mb-8 overflow-hidden">
-              <CardHeader className="pb-3 md:pb-6">
-                <CardTitle className="text-base md:text-xl font-bold">{t.quickActions}</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="grid grid-cols-2 md:flex md:flex-wrap gap-2 md:gap-3">
-                  <Button
-                    onClick={() => window.location.href = '/Messages'}
-                    className="bg-gradient-to-r from-purple-500 to-pink-500 hover:opacity-90 text-white active:scale-95 py-5 md:py-2 text-sm md:text-base"
-                  >
-                    <MessageCircle className="w-4 h-4 md:w-5 md:h-5 mr-2" />
-                    {t.messages}
-                  </Button>
-                  <Button
-                    onClick={() => window.location.href = '/Agenda'}
-                    className="bg-gradient-to-r from-blue-500 to-cyan-500 hover:opacity-90 text-white active:scale-95 py-5 md:py-2 text-sm md:text-base"
-                  >
-                    <Calendar className="w-4 h-4 md:w-5 md:h-5 mr-2" />
-                    Agenda
-                  </Button>
-                  <Button
-                    onClick={() => window.location.href = '/PracticeManagement'}
-                    className="bg-gradient-to-r from-green-500 to-emerald-500 hover:opacity-90 text-white active:scale-95 py-5 md:py-2 text-sm md:text-base"
-                  >
-                    <Settings className="w-4 h-4 md:w-5 md:h-5 mr-2" />
-                    Gestion
-                  </Button>
-                  <div className="col-span-2 md:col-span-1">
-                    <PatientInvitationGenerator
-                      language={language}
-                      user={user}
-                      therapistProfile={therapistProfile[0]}
-                    />
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Customizable Widgets Grid */}
-            <div className="space-y-6">
-              {visibleWidgets.map((widget, index) => {
-                const widgetComponent = renderWidget(widget.id);
-                
-                return (
-                  <div key={widget.id}>
-                    {widgetComponent}
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </PullToRefresh>
+        {/* Customizable Widgets Grid */}
+        <div className="space-y-6">
+          {visibleWidgets.map((widget) => {
+            const widgetComponent = renderWidget(widget.id);
+            return <div key={widget.id}>{widgetComponent}</div>;
+          })}
+        </div>
       </div>
-    </PageTransition>
+    </div>
   );
 }
