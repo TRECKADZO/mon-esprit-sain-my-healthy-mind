@@ -26,24 +26,34 @@ Deno.serve(async (req) => {
     }
 
     // 3. Récupérer ou créer l'invitation permanente du thérapeute
+    console.log('Step 3: Looking for existing invitations for therapist:', user.email);
+    
     let invitation;
     const existingInvitations = await base44.asServiceRole.entities.PatientInvitation.filter({
       therapist_email: user.email
     });
 
+    console.log('Existing invitations found:', existingInvitations.length);
+
     if (existingInvitations.length > 0) {
       invitation = existingInvitations[0];
+      console.log('Using existing invitation:', invitation.id);
     } else {
       // Créer une nouvelle invitation permanente
       const token = crypto.randomUUID();
+      console.log('Creating new invitation with token:', token);
+      
       invitation = await base44.asServiceRole.entities.PatientInvitation.create({
         therapist_email: user.email,
         therapist_name: therapistName,
         invitation_token: token
       });
+      
+      console.log('Created invitation:', invitation);
     }
 
     const token = invitation.invitation_token;
+    console.log('Final token to use:', token);
 
     // 4. Générer le lien
     const invitationLink = `https://monespritsain.com/#/AcceptInvitation?token=${token}`;
