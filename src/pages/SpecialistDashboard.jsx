@@ -247,120 +247,133 @@ export default function SpecialistDashboard() {
     .sort((a, b) => a.order - b.order);
 
   const renderWidget = (widgetId) => {
-    switch(widgetId) {
-      case 'quickStats':
-        return (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4" key={widgetId}>
-            <QuickStatsWidget
-              icon={Calendar}
-              label={t.appointments}
-              value={upcomingAppointments.length}
-              subValue={`${thisWeekApts} ${t.thisWeek}`}
-              trend={aptTrend}
-              gradient="from-blue-400 to-cyan-500"
-              onClick={() => window.location.href = '/Appointments'}
-            />
-            <QuickStatsWidget
-              icon={MessageSquare}
-              label={t.messages}
-              value={unreadMessages}
-              gradient="from-purple-400 to-pink-500"
-              onClick={() => window.location.href = '/Messages'}
-            />
-            <QuickStatsWidget
-              icon={Users}
-              label={t.patients}
-              value={activePatients.length}
-              gradient="from-green-400 to-emerald-500"
-            />
-            <QuickStatsWidget
-              icon={TrendingUp}
-              label={t.consultations}
-              value={completedAppointments.length}
-              subValue={t.thisMonth}
-              gradient="from-orange-400 to-red-500"
-            />
-          </div>
-        );
+    try {
+      console.log('Rendering widget:', widgetId);
       
-      case 'upcomingAppointments':
-        return (
-          <UpcomingAppointmentsWidget
-            key={widgetId}
-            appointments={upcomingAppointments}
-            language={language}
-          />
-        );
-      
-      case 'urgentTasks':
-        return (
-          <UrgentTasksWidget
-            key={widgetId}
-            appointments={appointments}
-            invitations={pendingInvitations}
-            conversations={conversations}
-            language={language}
-          />
-        );
-      
-      case 'patientMoodTrend':
-        return (
-          <PatientMoodTrendWidget
-            key={widgetId}
-            patientEmails={patientEmails}
-            language={language}
-          />
-        );
-      
-      case 'patientAlerts':
-        return (
-          <PatientAlertWidget
-            key={widgetId}
-            patientEmails={patientEmails}
-            language={language}
-            onViewPatient={setSelectedPatient}
-          />
-        );
-      
-      case 'recentActivity':
-        return (
-          <RecentActivityWidget
-            key={widgetId}
-            appointments={appointments}
-            patientLinks={activePatients}
-            conversations={conversations}
-            language={language}
-          />
-        );
-      
-      case 'patientManagement':
-        return (
-          <PatientManagement
-            key={widgetId}
-            language={language}
-            specialistEmail={user?.email}
-          />
-        );
-      
-      case 'analytics':
-        return (
-          <div key={widgetId} className="space-y-6">
-            <AdvancedAnalytics
-              appointments={appointments}
-              patients={activePatients}
+      switch(widgetId) {
+        case 'quickStats':
+          return (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4" key={widgetId}>
+              <QuickStatsWidget
+                icon={Calendar}
+                label={t.appointments}
+                value={upcomingAppointments.length}
+                subValue={`${thisWeekApts} ${t.thisWeek}`}
+                trend={aptTrend}
+                gradient="from-blue-400 to-cyan-500"
+                onClick={() => window.location.href = '/Appointments'}
+              />
+              <QuickStatsWidget
+                icon={MessageSquare}
+                label={t.messages}
+                value={unreadMessages}
+                gradient="from-purple-400 to-pink-500"
+                onClick={() => window.location.href = '/Messages'}
+              />
+              <QuickStatsWidget
+                icon={Users}
+                label={t.patients}
+                value={activePatients.length}
+                gradient="from-green-400 to-emerald-500"
+              />
+              <QuickStatsWidget
+                icon={TrendingUp}
+                label={t.consultations}
+                value={completedAppointments.length}
+                subValue={t.thisMonth}
+                gradient="from-orange-400 to-red-500"
+              />
+            </div>
+          );
+        
+        case 'upcomingAppointments':
+          return (
+            <UpcomingAppointmentsWidget
+              key={widgetId}
+              appointments={upcomingAppointments}
               language={language}
             />
-            <PerformanceAnalytics
+          );
+        
+        case 'urgentTasks':
+          return (
+            <UrgentTasksWidget
+              key={widgetId}
               appointments={appointments}
-              patients={activePatients}
-              therapistProfile={therapistProfile[0]}
+              invitations={pendingInvitations}
+              conversations={conversations}
               language={language}
             />
-          </div>
-        );
-      
-      default:
-        return null;
+          );
+        
+        case 'patientMoodTrend':
+          return (
+            <PatientMoodTrendWidget
+              key={widgetId}
+              patientEmails={patientEmails}
+              language={language}
+            />
+          );
+        
+        case 'patientAlerts':
+          return (
+            <PatientAlertWidget
+              key={widgetId}
+              patientEmails={patientEmails}
+              language={language}
+              onViewPatient={setSelectedPatient}
+            />
+          );
+        
+        case 'recentActivity':
+          return (
+            <RecentActivityWidget
+              key={widgetId}
+              appointments={appointments}
+              patientLinks={activePatients}
+              conversations={conversations}
+              language={language}
+            />
+          );
+        
+        case 'patientManagement':
+          return (
+            <PatientManagement
+              key={widgetId}
+              language={language}
+              specialistEmail={user?.email}
+            />
+          );
+        
+        case 'analytics':
+          return (
+            <div key={widgetId} className="space-y-6">
+              <AdvancedAnalytics
+                appointments={appointments}
+                patients={activePatients}
+                language={language}
+              />
+              <PerformanceAnalytics
+                appointments={appointments}
+                patients={activePatients}
+                therapistProfile={therapistProfile[0]}
+                language={language}
+              />
+            </div>
+          );
+        
+        default:
+          return null;
+      }
+    } catch (error) {
+      console.error('Error rendering widget:', widgetId, error);
+      return (
+        <Card key={widgetId} className="border-red-200 bg-red-50">
+          <CardContent className="p-4">
+            <p className="text-red-600 text-sm">Erreur de chargement du widget: {widgetId}</p>
+          </CardContent>
+        </Card>
+      );
     }
   };
 
