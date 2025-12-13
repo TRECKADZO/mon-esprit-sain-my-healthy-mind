@@ -379,53 +379,51 @@ export default function SpecialistDashboard() {
             </ScaleIn>
 
             {/* Dashboard Customizer */}
-            <ScaleIn delay={0.1}>
+            <div className="mb-6">
               <DashboardCustomizer
                 language={language}
                 onLayoutChange={setWidgetLayout}
               />
-            </ScaleIn>
+            </div>
 
             {/* Quick Actions */}
-            <ScaleIn delay={0.2}>
-              <Card className="border-none shadow-lg md:shadow-xl mb-6 md:mb-8 overflow-hidden">
-                <CardHeader className="pb-3 md:pb-6">
-                  <CardTitle className="text-base md:text-xl font-bold">{t.quickActions}</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="grid grid-cols-2 md:flex md:flex-wrap gap-2 md:gap-3">
-                    <Button
-                      onClick={() => window.location.href = '/Messages'}
-                      className="bg-gradient-to-r from-purple-500 to-pink-500 hover:opacity-90 text-white active:scale-95 py-5 md:py-2 text-sm md:text-base"
-                    >
-                      <MessageCircle className="w-4 h-4 md:w-5 md:h-5 mr-2" />
-                      {t.messages}
-                    </Button>
-                    <Button
-                      onClick={() => window.location.href = '/Agenda'}
-                      className="bg-gradient-to-r from-blue-500 to-cyan-500 hover:opacity-90 text-white active:scale-95 py-5 md:py-2 text-sm md:text-base"
-                    >
-                      <Calendar className="w-4 h-4 md:w-5 md:h-5 mr-2" />
-                      Agenda
-                    </Button>
-                    <Button
-                      onClick={() => window.location.href = '/PracticeManagement'}
-                      className="bg-gradient-to-r from-green-500 to-emerald-500 hover:opacity-90 text-white active:scale-95 py-5 md:py-2 text-sm md:text-base"
-                    >
-                      <Settings className="w-4 h-4 md:w-5 md:h-5 mr-2" />
-                      Gestion
-                    </Button>
-                    <div className="col-span-2 md:col-span-1">
-                      <PatientInvitationGenerator
-                        language={language}
-                        user={user}
-                        therapistProfile={therapistProfile[0]}
-                      />
-                    </div>
+            <Card className="border-none shadow-lg md:shadow-xl mb-6 md:mb-8 overflow-hidden">
+              <CardHeader className="pb-3 md:pb-6">
+                <CardTitle className="text-base md:text-xl font-bold">{t.quickActions}</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-2 md:flex md:flex-wrap gap-2 md:gap-3">
+                  <Button
+                    onClick={() => window.location.href = '/Messages'}
+                    className="bg-gradient-to-r from-purple-500 to-pink-500 hover:opacity-90 text-white active:scale-95 py-5 md:py-2 text-sm md:text-base"
+                  >
+                    <MessageCircle className="w-4 h-4 md:w-5 md:h-5 mr-2" />
+                    {t.messages}
+                  </Button>
+                  <Button
+                    onClick={() => window.location.href = '/Agenda'}
+                    className="bg-gradient-to-r from-blue-500 to-cyan-500 hover:opacity-90 text-white active:scale-95 py-5 md:py-2 text-sm md:text-base"
+                  >
+                    <Calendar className="w-4 h-4 md:w-5 md:h-5 mr-2" />
+                    Agenda
+                  </Button>
+                  <Button
+                    onClick={() => window.location.href = '/PracticeManagement'}
+                    className="bg-gradient-to-r from-green-500 to-emerald-500 hover:opacity-90 text-white active:scale-95 py-5 md:py-2 text-sm md:text-base"
+                  >
+                    <Settings className="w-4 h-4 md:w-5 md:h-5 mr-2" />
+                    Gestion
+                  </Button>
+                  <div className="col-span-2 md:col-span-1">
+                    <PatientInvitationGenerator
+                      language={language}
+                      user={user}
+                      therapistProfile={therapistProfile[0]}
+                    />
                   </div>
-                </CardContent>
-              </Card>
-            </ScaleIn>
+                </div>
+              </CardContent>
+            </Card>
 
             {/* Customizable Widgets Grid */}
             <div className="space-y-6">
@@ -433,9 +431,9 @@ export default function SpecialistDashboard() {
                 const widgetComponent = renderWidget(widget.id);
                 
                 return (
-                  <ScaleIn key={widget.id} delay={0.3 + (index * 0.05)}>
+                  <div key={widget.id}>
                     {widgetComponent}
-                  </ScaleIn>
+                  </div>
                 );
               })}
             </div>
