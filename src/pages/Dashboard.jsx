@@ -179,17 +179,17 @@ export default function Dashboard() {
         <OnboardingTour language={language} />
         
         <PullToRefresh onRefresh={handleRefresh}>
-          <div className="w-full max-w-7xl mx-auto px-3 py-4 pb-24">
+          <div className="w-full max-w-7xl mx-auto px-4 pt-2 pb-28">
             <FadeIn>
-              <div className="mb-4">
-                <h1 className="text-2xl font-bold text-gray-900 mb-1 truncate">
+              <div className="mb-6 mt-2">
+                <h1 className="text-3xl md:text-2xl font-bold text-gray-900 mb-1.5 truncate tracking-tight">
                   {t.welcome}{displayName ? `, ${displayName}` : ''} 👋
                 </h1>
-                <p className="text-sm text-gray-600 truncate">{t.subtitle}</p>
+                <p className="text-base md:text-sm text-gray-600 truncate font-medium">{t.subtitle}</p>
               </div>
             </FadeIn>
 
-            <div className="grid grid-cols-3 gap-2 mb-4">
+            <div className="grid grid-cols-3 gap-3 mb-6">
               {isLoading ? (
                 <>
                   <Skeleton variant="card" />
@@ -198,45 +198,45 @@ export default function Dashboard() {
                 </>
               ) : (
                 <>
+                  <ScaleIn delay={0.05}>
+                    <Card className="border-none shadow-xl bg-gradient-to-br from-purple-50 to-pink-50 overflow-hidden active:scale-95 transition-transform duration-150">
+                      <CardContent className="p-4">
+                        <div className="text-center">
+                          <div className="w-12 h-12 mx-auto mb-2 bg-gradient-to-br from-purple-500 to-pink-500 rounded-2xl flex items-center justify-center shadow-lg">
+                            <Heart className="w-6 h-6 text-white" />
+                          </div>
+                          <p className="text-2xl font-black text-gray-900 mb-0.5">{moodEntries.length}</p>
+                          <p className="text-[10px] text-gray-600 font-semibold uppercase tracking-wide">{t.moodTracked}</p>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </ScaleIn>
+
                   <ScaleIn delay={0.1}>
-                    <Card className="border-none shadow-lg bg-gradient-to-br from-purple-50 to-pink-50 overflow-hidden card-native elevation-2">
-                      <CardContent className="p-2.5">
+                    <Card className="border-none shadow-xl bg-gradient-to-br from-blue-50 to-cyan-50 overflow-hidden active:scale-95 transition-transform duration-150">
+                      <CardContent className="p-4">
                         <div className="text-center">
-                          <div className="w-10 h-10 mx-auto mb-1 bg-gradient-to-br from-purple-500 to-pink-500 rounded-xl flex items-center justify-center shadow-md">
-                            <Heart className="w-5 h-5 text-white" />
+                          <div className="w-12 h-12 mx-auto mb-2 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-2xl flex items-center justify-center shadow-lg">
+                            <TrendingUp className="w-6 h-6 text-white" />
                           </div>
-                          <p className="text-xl font-bold text-gray-900">{moodEntries.length}</p>
-                          <p className="text-[9px] text-gray-600 truncate font-medium">{t.moodTracked}</p>
+                          <p className="text-2xl font-black text-gray-900 mb-0.5">{wellnessScore}%</p>
+                          <p className="text-[10px] text-gray-600 font-semibold uppercase tracking-wide">{t.wellnessScore}</p>
                         </div>
                       </CardContent>
                     </Card>
                   </ScaleIn>
 
-                  <ScaleIn delay={0.2}>
-                    <Card className="border-none shadow-lg bg-gradient-to-br from-blue-50 to-cyan-50 overflow-hidden card-native elevation-2">
-                      <CardContent className="p-2.5">
-                        <div className="text-center">
-                          <div className="w-10 h-10 mx-auto mb-1 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-xl flex items-center justify-center shadow-md">
-                            <TrendingUp className="w-5 h-5 text-white" />
-                          </div>
-                          <p className="text-xl font-bold text-gray-900">{wellnessScore}%</p>
-                          <p className="text-[9px] text-gray-600 truncate font-medium">{t.wellnessScore}</p>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  </ScaleIn>
-
-                  <ScaleIn delay={0.3}>
+                  <ScaleIn delay={0.15}>
                     <Card 
-                      className="border-none shadow-lg bg-gradient-to-br from-green-50 to-emerald-50 cursor-pointer overflow-hidden card-native elevation-2 ripple"
+                      className="border-none shadow-xl bg-gradient-to-br from-green-50 to-emerald-50 cursor-pointer overflow-hidden active:scale-95 transition-all duration-150 ripple"
                       onClick={() => window.location.href = '/Assessments'}
                     >
-                      <CardContent className="p-2.5">
+                      <CardContent className="p-4">
                         <div className="text-center">
-                          <div className="w-10 h-10 mx-auto mb-1 bg-gradient-to-br from-green-500 to-emerald-500 rounded-xl flex items-center justify-center shadow-md">
-                            <Sparkles className="w-5 h-5 text-white animate-pulse" />
+                          <div className="w-12 h-12 mx-auto mb-2 bg-gradient-to-br from-green-500 to-emerald-500 rounded-2xl flex items-center justify-center shadow-lg">
+                            <Sparkles className="w-6 h-6 text-white animate-pulse" />
                           </div>
-                          <p className="text-xs font-bold text-gray-900 line-clamp-2 leading-tight">
+                          <p className="text-[11px] font-bold text-gray-900 line-clamp-2 leading-tight px-1">
                             {t.takeAssessment}
                           </p>
                         </div>
@@ -247,7 +247,7 @@ export default function Dashboard() {
               )}
             </div>
 
-            <div className="space-y-4">
+            <div className="space-y-5">
               {isLoading ? (
                 <>
                   <SkeletonCard />
@@ -257,7 +257,7 @@ export default function Dashboard() {
               ) : (
                 <>
                   {employeeOnboarding && userOrganization && (
-                    <ScaleIn delay={0.3}>
+                    <ScaleIn delay={0.2}>
                       <EmployeeOnboardingFlow
                         organization={userOrganization}
                         user={user}
@@ -267,7 +267,7 @@ export default function Dashboard() {
                   )}
 
                   {isPatient && activePlan && (
-                    <ScaleIn delay={0.4}>
+                    <ScaleIn delay={0.25}>
                       <CurrentPlan 
                         plan={activePlan}
                         language={language}
@@ -276,7 +276,7 @@ export default function Dashboard() {
                     </ScaleIn>
                   )}
                   
-                  <ScaleIn delay={0.5}>
+                  <ScaleIn delay={0.3}>
                     <ProgressTracking 
                       assessments={assessments} 
                       sessions={sessions}
@@ -285,7 +285,7 @@ export default function Dashboard() {
                   </ScaleIn>
                   
                   {isPatient && (
-                    <ScaleIn delay={0.6}>
+                    <ScaleIn delay={0.35}>
                       <BadgeShowcase 
                         language={language}
                         userProgress={currentProgress}
@@ -293,27 +293,27 @@ export default function Dashboard() {
                     </ScaleIn>
                   )}
                   
-                  <ScaleIn delay={0.7}>
+                  <ScaleIn delay={0.4}>
                     <WellnessChart moodEntries={moodEntries} language={language} />
                   </ScaleIn>
                   
-                  <ScaleIn delay={0.8}>
+                  <ScaleIn delay={0.45}>
                     <MoodOverview moodEntries={moodEntries} language={language} />
                   </ScaleIn>
                   
-                  <ScaleIn delay={0.9}>
+                  <ScaleIn delay={0.5}>
                     <GamificationWidget language={language} />
                   </ScaleIn>
                   
-                  <ScaleIn delay={1.0}>
+                  <ScaleIn delay={0.55}>
                     <QuickActions language={language} />
                   </ScaleIn>
                   
-                  <ScaleIn delay={1.1}>
+                  <ScaleIn delay={0.6}>
                     <WellnessTip language={language} />
                   </ScaleIn>
                   
-                  <ScaleIn delay={1.2}>
+                  <ScaleIn delay={0.65}>
                     <RecentActivity assessments={assessments} language={language} />
                   </ScaleIn>
                 </>
