@@ -73,11 +73,7 @@ export default function Dashboard() {
     initialData: [],
   });
 
-  const { data: userProgress, isLoading: loadingProgress } = useQuery({
-    queryKey: ['userProgress'],
-    queryFn: () => base44.entities.UserProgress.list(),
-    initialData: [],
-  });
+
 
   const { data: organizations } = useQuery({
     queryKey: ['organizations'],
@@ -138,9 +134,16 @@ export default function Dashboard() {
   // Get display name from settings or fallback to user.full_name
   const displayName = settings?.[0]?.display_name || user?.full_name || "";
 
+  const { data: userProgress, isLoading: loadingProgress, refetch: refetchProgress } = useQuery({
+    queryKey: ['userProgress'],
+    queryFn: () => base44.entities.UserProgress.list(),
+    initialData: [],
+  });
+
   const handleRefresh = async () => {
     await Promise.all([
       refetchMood(),
+      refetchProgress()
     ]);
   };
 
