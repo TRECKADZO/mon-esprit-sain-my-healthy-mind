@@ -225,39 +225,39 @@ export default function MoodJournal() {
   if (showForm) {
     return (
       <PageTransition variant="slideUp">
-        <div className="min-h-screen bg-gradient-to-br from-pink-50 via-purple-50 to-blue-50 p-4 md:p-8 safe-bottom">
+        <div className="min-h-screen bg-gradient-to-br from-pink-50 via-purple-50 to-blue-50 p-3 md:p-8 pb-28 safe-bottom">
           <div className="max-w-5xl mx-auto">
             <Button
               variant="ghost"
               onClick={handleCancel}
-              className="mb-6 active:scale-95"
+              className="mb-4 active:scale-95 -ml-2"
             >
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              {t.cancel}
+              <ArrowLeft className="w-5 h-5 mr-2" />
+              <span className="text-base">{t.cancel}</span>
             </Button>
 
             <ScaleIn>
               <Card className="border-none shadow-2xl overflow-hidden">
-                <CardHeader className="bg-gradient-to-r from-pink-500 to-purple-500 text-white">
-                  <CardTitle className="text-2xl">
+                <CardHeader className="bg-gradient-to-r from-pink-500 to-purple-500 text-white px-4 py-5">
+                  <CardTitle className="text-xl md:text-2xl">
                     {editingEntry ? t.editEntry : t.newEntry}
                   </CardTitle>
-                  <p className="text-white/80">
+                  <p className="text-white/90 text-sm md:text-base mt-1">
                     {format(new Date(currentEntry.date), "EEEE d MMMM yyyy", { locale })}
                   </p>
                 </CardHeader>
-                <CardContent className="p-6">
+                <CardContent className="p-4 md:p-6">
                   <Tabs defaultValue="mood" className="space-y-6">
-                    <TabsList className="grid w-full grid-cols-4 bg-gray-100 rounded-xl">
-                      <TabsTrigger value="mood" className="rounded-lg">{t.primaryMood}</TabsTrigger>
-                      <TabsTrigger value="emotions" className="rounded-lg">{t.emotions}</TabsTrigger>
-                      <TabsTrigger value="notes" className="rounded-lg">{t.notesActivities}</TabsTrigger>
-                      <TabsTrigger value="summary" className="rounded-lg">{t.dailySummary}</TabsTrigger>
+                    <TabsList className="grid w-full grid-cols-2 md:grid-cols-4 bg-gray-100 rounded-xl p-1 gap-1">
+                      <TabsTrigger value="mood" className="rounded-lg text-xs md:text-sm px-2 py-2">{t.primaryMood}</TabsTrigger>
+                      <TabsTrigger value="emotions" className="rounded-lg text-xs md:text-sm px-2 py-2">{t.emotions}</TabsTrigger>
+                      <TabsTrigger value="notes" className="rounded-lg text-xs md:text-sm px-2 py-2">{t.notesActivities}</TabsTrigger>
+                      <TabsTrigger value="summary" className="rounded-lg text-xs md:text-sm px-2 py-2">{t.dailySummary}</TabsTrigger>
                     </TabsList>
 
-                    <TabsContent value="mood" className="space-y-6">
+                    <TabsContent value="mood" className="space-y-5">
                       <div>
-                        <h3 className="text-lg font-bold text-gray-900 mb-4">{t.primaryMood}</h3>
+                        <h3 className="text-base md:text-lg font-bold text-gray-900 mb-3">{t.primaryMood}</h3>
                         <MoodSelector
                           selectedMood={currentEntry.primary_mood}
                           onSelect={(mood) => handleFieldChange('primary_mood', mood)}
@@ -272,10 +272,10 @@ export default function MoodJournal() {
                         type="intensity"
                       />
 
-                      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                         <div>
-                          <label className="text-sm font-medium text-gray-700 mb-2 block">
-                            {t.sleepHours} <span className="text-gray-400">({t.optional})</span>
+                          <label className="text-xs md:text-sm font-medium text-gray-700 mb-2 block">
+                            {t.sleepHours} <span className="text-gray-400 text-xs">({t.optional})</span>
                           </label>
                           <Input
                             type="number"
@@ -285,6 +285,7 @@ export default function MoodJournal() {
                             value={currentEntry.sleep_hours || ""}
                             onChange={(e) => handleFieldChange('sleep_hours', parseFloat(e.target.value))}
                             placeholder="7"
+                            className="text-base"
                           />
                         </div>
 
@@ -347,18 +348,18 @@ export default function MoodJournal() {
                     </TabsContent>
                   </Tabs>
 
-                  <div className="flex gap-3 pt-6 border-t mt-6">
+                  <div className="flex gap-3 pt-5 border-t mt-6">
                     <Button
                       variant="outline"
                       onClick={handleCancel}
-                      className="flex-1 active:scale-95"
+                      className="flex-1 active:scale-95 h-12 text-base"
                     >
                       {t.cancel}
                     </Button>
                     <Button
                       onClick={handleSave}
                       disabled={saveMoodMutation.isPending}
-                      className="flex-1 bg-gradient-to-r from-pink-500 to-purple-500 hover:opacity-90 text-white active:scale-95"
+                      className="flex-1 bg-gradient-to-r from-pink-500 to-purple-500 hover:opacity-90 text-white active:scale-95 h-12 text-base font-semibold shadow-lg"
                     >
                       <Sparkles className="w-5 h-5 mr-2" />
                       {saveMoodMutation.isPending ? "Enregistrement..." : t.saveEntry}
