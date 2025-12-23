@@ -142,6 +142,15 @@ Format JSON:
 
       await base44.entities.TreatmentPlan.create(planData);
       queryClient.invalidateQueries({ queryKey: ['treatmentPlans'] });
+      
+      // Award badges after plan generation
+      try {
+        await base44.functions.invoke('awardBadges', {});
+        queryClient.invalidateQueries({ queryKey: ['userProgress'] });
+      } catch (error) {
+        console.error('Error awarding badges:', error);
+      }
+      
       setIsGenerating(false);
       if (onPlanGenerated) onPlanGenerated();
     },

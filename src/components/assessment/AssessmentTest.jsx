@@ -1462,6 +1462,14 @@ export default function AssessmentTest({ testType, onComplete, language }) {
     };
 
     await base44.entities.WellnessAssessment.create(assessmentData);
+    
+    // Award badges after assessment completion
+    try {
+      await base44.functions.invoke('awardBadges', {});
+    } catch (error) {
+      console.error('Error awarding badges:', error);
+    }
+    
     onComplete(assessmentData);
     setIsSubmitting(false);
   };

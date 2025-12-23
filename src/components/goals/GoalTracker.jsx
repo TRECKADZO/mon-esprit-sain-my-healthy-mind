@@ -68,8 +68,17 @@ export default function GoalTracker({ language = "fr" }) {
 
   const createGoalMutation = useMutation({
     mutationFn: (goalData) => base44.entities.MentalHealthGoal.create(goalData),
-    onSuccess: () => {
+    onSuccess: async () => {
       queryClient.invalidateQueries({ queryKey: ['goals'] });
+      
+      // Award badges after goal creation
+      try {
+        await base44.functions.invoke('awardBadges', {});
+        queryClient.invalidateQueries({ queryKey: ['userProgress'] });
+      } catch (error) {
+        console.error('Error awarding badges:', error);
+      }
+      
       setShowForm(false);
       setEditingGoal(null);
     },
