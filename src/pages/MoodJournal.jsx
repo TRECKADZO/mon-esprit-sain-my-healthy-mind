@@ -164,8 +164,17 @@ export default function MoodJournal() {
         return await base44.entities.MoodEntry.create(entry);
       }
     },
-    onSuccess: () => {
+    onSuccess: async () => {
       queryClient.invalidateQueries({ queryKey: ['moodEntries'] });
+      
+      // Award badges after saving mood entry
+      try {
+        await base44.functions.invoke('awardBadges', {});
+        queryClient.invalidateQueries({ queryKey: ['userProgress'] });
+      } catch (error) {
+        console.error('Error awarding badges:', error);
+      }
+      
       setShowForm(false);
       setEditingEntry(null);
       resetEntry();
