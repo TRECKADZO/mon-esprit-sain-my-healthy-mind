@@ -38,7 +38,7 @@ export default function PatientSignup() {
     loadUser();
 
     const params = new URLSearchParams(window.location.hash.split('?')[1]);
-    const token = params.get('token');
+    const token = params.get('token') || params.get('code');
     if (token) {
       setInvitationToken(token);
       loadInvitation(token);
