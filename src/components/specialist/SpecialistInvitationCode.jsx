@@ -13,8 +13,7 @@ const translations = {
     code: "Code",
     copied: "Code copié !",
     copyCode: "Copier le code",
-    shareInstructions: "Vos patients peuvent utiliser ce code lors de leur inscription pour être automatiquement liés à vous",
-    signupUrl: "Ou partagez ce lien d'inscription direct"
+    shareInstructions: "Vos patients peuvent utiliser ce code lors de leur inscription pour être automatiquement liés à vous"
   },
   en: {
     title: "Your patient invitation code",
@@ -22,14 +21,12 @@ const translations = {
     code: "Code",
     copied: "Code copied!",
     copyCode: "Copy code",
-    shareInstructions: "Your patients can use this code during signup to be automatically linked to you",
-    signupUrl: "Or share this direct signup link"
+    shareInstructions: "Your patients can use this code during signup to be automatically linked to you"
   }
 };
 
 export default function SpecialistInvitationCode({ invitationToken, language = "fr" }) {
   const [codeCopied, setCodeCopied] = useState(false);
-  const [linkCopied, setLinkCopied] = useState(false);
   const t = translations[language];
 
   const handleCopyCode = () => {
@@ -39,14 +36,7 @@ export default function SpecialistInvitationCode({ invitationToken, language = "
     setTimeout(() => setCodeCopied(false), 2000);
   };
 
-  const signupUrl = `${window.location.origin}/#/PatientSignup?code=${invitationToken}`;
 
-  const handleCopyLink = () => {
-    navigator.clipboard.writeText(signupUrl);
-    setLinkCopied(true);
-    toast.success(t.copied);
-    setTimeout(() => setLinkCopied(false), 2000);
-  };
 
   return (
     <Card className="border-none shadow-lg bg-gradient-to-br from-teal-50 to-cyan-50">
@@ -91,29 +81,6 @@ export default function SpecialistInvitationCode({ invitationToken, language = "
             <Share2 className="w-4 h-4 mt-0.5 flex-shrink-0" />
             {t.shareInstructions}
           </p>
-        </div>
-
-        {/* Direct Link */}
-        <div>
-          <Label className="text-xs text-gray-600 mb-2 block">{t.signupUrl}</Label>
-          <div className="flex items-center gap-2">
-            <input
-              readOnly
-              value={signupUrl}
-              className="flex-1 px-3 py-2 bg-white rounded-lg text-xs border font-mono"
-            />
-            <Button
-              onClick={handleCopyLink}
-              variant="outline"
-              size="sm"
-            >
-              {linkCopied ? (
-                <Check className="w-4 h-4 text-green-600" />
-              ) : (
-                <Copy className="w-4 h-4" />
-              )}
-            </Button>
-          </div>
         </div>
       </CardContent>
     </Card>
