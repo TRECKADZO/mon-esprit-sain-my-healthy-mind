@@ -291,7 +291,7 @@ export default function CommunityHub() {
   const GroupCard = ({ group }) => {
     const Icon = categoryIcons[group.category] || MessageCircle;
     const colorGradient = categoryColors[group.category] || categoryColors.general;
-    const isMember = memberships.some(m => m.group_id === group.id);
+    const isMember = memberships.some(m => m.group_id === group.id && m.status !== 'banned');
     const nextMeeting = meetings.find(m => 
       m.group_id === group.id && 
       new Date(m.meeting_date) > new Date()
@@ -306,7 +306,14 @@ export default function CommunityHub() {
       // Bloquer si déjà membre ou mutation en cours
       if (isMember || joinGroupMutation.isPending) return;
 
-      await joinGroupMutation.mutateAsync(group.id);
+      try {
+        await joinGroupMutation.mutateAsync(group.id);
+      } catch (error) {
+        if (error.message === 'already_member') {
+          // Force refresh memberships to sync state
+          await refetchMemberships();
+        }
+      }
     };
 
     return (
