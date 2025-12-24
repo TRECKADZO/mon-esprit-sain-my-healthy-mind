@@ -11,6 +11,7 @@ import AvailabilityCalendar from "../components/specialist/AvailabilityCalendar"
 import PerformanceAnalytics from "../components/specialist/PerformanceAnalytics";
 import ReminderSettings from "../components/specialist/ReminderSettings";
 import PatientInvitationGenerator from "../components/specialist/PatientInvitationGenerator";
+import SpecialistInvitationCode from "../components/specialist/SpecialistInvitationCode";
 import AdvancedAnalytics from "../components/specialist/AdvancedAnalytics";
 import PatientProgressOverview from "../components/specialist/PatientProgressOverview";
 import AISessionNotesGenerator from "../components/specialist/AISessionNotesGenerator";
@@ -122,6 +123,27 @@ export default function SpecialistDashboard() {
     queryFn: () => base44.entities.PatientInvitation.filter({ therapist_email: user?.email }),
     enabled: !!user?.email,
     initialData: [],
+  });
+
+  const { data: userInvitation } = useQuery({
+    queryKey: ['userInvitation', user?.email],
+    queryFn: async () => {
+      const invites = await base44.entities.PatientInvitation.filter({ therapist_email: user.email });
+      let invitation = invites[0];
+      
+      // Create invitation if doesn't exist
+      if (!invitation && user?.email && user?.full_name) {
+        const token = Math.random().toString(36).substring(2, 10).toUpperCase();
+        invitation = await base44.entities.PatientInvitation.create({
+          therapist_email: user.email,
+          therapist_name: user.full_name,
+          invitation_token: token
+        });
+      }
+      
+      return invitation;
+    },
+    enabled: !!user?.email && !!user?.full_name,
   });
 
   const { data: conversations, refetch: refetchConversations } = useQuery({
@@ -433,6 +455,14 @@ export default function SpecialistDashboard() {
             </div>
           </CardContent>
         </Card>
+
+        {/* Invitation Code Display */}
+        {userInvitation?.invitation_token && (
+          <SpecialistInvitationCode 
+            invitationToken={userInvitation.invitation_token}
+            language={language}
+          />
+        )}
 
         {/* Customizable Widgets Grid */}
         <div className="space-y-6 pb-20">
