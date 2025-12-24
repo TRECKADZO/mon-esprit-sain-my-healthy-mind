@@ -302,15 +302,11 @@ export default function CommunityHub() {
         alert(language === 'fr' ? "Veuillez vous connecter pour rejoindre un groupe" : "Please log in to join a group");
         return;
       }
-      
+
       // Bloquer si déjà membre ou mutation en cours
       if (isMember || joinGroupMutation.isPending) return;
-      
-      try {
-        await joinGroupMutation.mutateAsync(group.id);
-      } catch (error) {
-        // Silently handle already_member error
-      }
+
+      await joinGroupMutation.mutateAsync(group.id);
     };
 
     return (
