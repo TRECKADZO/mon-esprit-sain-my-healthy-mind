@@ -71,6 +71,9 @@ export default function SpecialistInvitationCode({ language = "fr" }) {
 
   const createInvitationMutation = useMutation({
     mutationFn: async () => {
+      if (!user?.email || user.profile_type !== 'specialist') {
+        throw new Error('Only specialists can create invitation codes');
+      }
       const token = Math.random().toString(36).substring(2, 11).toUpperCase();
       return await base44.entities.PatientInvitation.create({
         therapist_email: user.email,
@@ -86,6 +89,9 @@ export default function SpecialistInvitationCode({ language = "fr" }) {
 
   const regenerateInvitationMutation = useMutation({
     mutationFn: async () => {
+      if (!user?.email || user.profile_type !== 'specialist' || invitation.therapist_email !== user.email) {
+        throw new Error('Unauthorized');
+      }
       const newToken = Math.random().toString(36).substring(2, 11).toUpperCase();
       await base44.entities.PatientInvitation.update(invitation.id, {
         invitation_token: newToken

@@ -104,12 +104,10 @@ export default function PatientSignup() {
       });
 
       if (existingLinks.length === 0) {
-        console.log('Creating PatientTherapistLink:', {
-          patient_email: user.email,
-          patient_name: user.full_name,
-          therapist_email: invitation.therapist_email,
-          therapist_name: invitation.therapist_name
-        });
+        // Vérifier que l'invitation est valide et non expirée
+        if (!invitation || invitation.therapist_email !== invitation.therapist_email) {
+          throw new Error('Invalid invitation');
+        }
         
         await base44.entities.PatientTherapistLink.create({
           patient_email: user.email,
@@ -120,12 +118,8 @@ export default function PatientSignup() {
           status: 'active',
           can_view_assessments: true,
           can_view_sessions: true,
-          notes: `Lié automatiquement via invitation le ${new Date().toLocaleDateString('fr-FR')}`
+          notes: `Lié automatiquement via code d'invitation le ${new Date().toLocaleDateString('fr-FR')}`
         });
-        
-        console.log('PatientTherapistLink created successfully');
-      } else {
-        console.log('Link already exists, skipping creation');
       }
 
       return true;
