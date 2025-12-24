@@ -20,6 +20,7 @@ import OrganizationOnboarding from "@/components/organization/OrganizationOnboar
 import B2BOnboardingWizard from "@/components/organization/B2BOnboardingWizard";
 import EmployeeInvitation from "@/components/organization/EmployeeInvitation";
 import InvitationLinkGenerator from "@/components/organization/InvitationLinkGenerator";
+import InvitationCodeDisplay from "@/components/organization/InvitationCodeDisplay";
 import OrganizationSettings from "@/components/organization/OrganizationSettings";
 import DepartmentManager from "@/components/organization/DepartmentManager";
 import DepartmentAnalytics from "@/components/organization/DepartmentAnalytics";
@@ -368,6 +369,9 @@ export default function OrganizationDashboard() {
           </div>
 
           <TabsContent value="overview" className="space-y-4">
+            {/* Invitation Code Display */}
+            <InvitationCodeDisplay organization={organization} language={language} />
+            
             <div className="grid md:grid-cols-2 gap-4">
               <Card className="border-none shadow-lg">
                 <CardHeader>
