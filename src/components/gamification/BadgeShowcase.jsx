@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Trophy, Star, Zap, Heart, Brain, Target, Calendar, Award } from "lucide-react";
 import { motion } from "framer-motion";
+import SocialShare from "../social/SocialShare";
 
 const translations = {
   fr: {
@@ -108,6 +109,17 @@ export default function BadgeShowcase({ language, userProgress }) {
                         {isEarned ? t.earned : `${progress.toFixed(0)}%`}
                       </Badge>
                       <p className="text-xs text-gray-500 mt-1">+{badge.points} {t.points}</p>
+                      {isEarned && (
+                        <div className="mt-2">
+                          <SocialShare 
+                            language={language} 
+                            variant="button"
+                            message={language === 'fr' 
+                              ? `J'ai débloqué le badge "${title}" sur Mon Esprit Sain ! 🏆` 
+                              : `I unlocked the "${title}" badge on My Healthy Mind! 🏆`}
+                          />
+                        </div>
+                      )}
                     </div>
                     {!isEarned && progress > 0 && (
                       <div className="mt-3">

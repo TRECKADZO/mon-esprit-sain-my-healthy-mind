@@ -5,6 +5,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Heart, Brain, Shield, Users, Building2, Sparkles, ArrowRight, CheckCircle } from "lucide-react";
 import { motion } from "framer-motion";
 import { createPageUrl } from "@/utils";
+import SocialShare from "../components/social/SocialShare";
 
 const translations = {
   fr: {
@@ -139,6 +140,7 @@ export default function Home() {
               <Users className="w-5 h-5 mr-2" />
               {t.forBusiness.joinOrg}
             </Button>
+            <SocialShare language={language} variant="button" />
           </div>
         </motion.div>
       </div>
