@@ -51,6 +51,7 @@ import SpecialistDashboard from './pages/SpecialistDashboard';
 import EmployeeSignup from './pages/EmployeeSignup';
 import OrganizationDashboard from './pages/OrganizationDashboard';
 import Home from './pages/Home';
+import SpecialistProfileSetup from './pages/SpecialistProfileSetup';
 import __Layout from './Layout.jsx';
 
 
@@ -108,6 +109,7 @@ export const PAGES = {
     "EmployeeSignup": EmployeeSignup,
     "OrganizationDashboard": OrganizationDashboard,
     "Home": Home,
+    "SpecialistProfileSetup": SpecialistProfileSetup,
 }
 
 export const pagesConfig = {

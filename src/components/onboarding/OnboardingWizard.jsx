@@ -359,9 +359,24 @@ export default function OnboardingWizard({ open, language = "fr", user }) {
   });
 
   const handleNext = () => {
-    // If organization is selected, redirect to organization signup
+    // Redirect organization to dedicated signup
     if (currentStepName === 'profile' && profileType === 'organization') {
-      window.location.href = '/OrganizationSignup';
+      window.location.href = '/#/OrganizationSignup';
+      return;
+    }
+    
+    // Redirect specialist to dedicated profile setup
+    if (currentStepName === 'profile' && profileType === 'specialist') {
+      // Save profile type first
+      base44.auth.updateMe({ profile_type: 'specialist' }).then(() => {
+        window.location.href = '/#/SpecialistProfileSetup';
+      });
+      return;
+    }
+    
+    // Redirect patient with invitation token to dedicated signup
+    if (currentStepName === 'profile' && profileType === 'patient' && invitationToken) {
+      window.location.href = `/#/PatientSignup?code=${invitationToken}`;
       return;
     }
     
