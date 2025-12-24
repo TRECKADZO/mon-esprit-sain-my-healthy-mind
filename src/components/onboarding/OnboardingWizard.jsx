@@ -230,23 +230,9 @@ export default function OnboardingWizard({ open, language = "fr", user }) {
   
   const t = translations[language];
 
-  // Détecter le token d'invitation dans l'URL ou localStorage
+  // Ne plus gérer le token patient ici - c'est fait dans PatientSignup
   useEffect(() => {
-    // Vérifier l'URL d'abord
-    const params = new URLSearchParams(window.location.hash.split('?')[1]);
-    const urlToken = params.get('token');
-    
-    // Vérifier localStorage ensuite
-    const storedToken = localStorage.getItem('patient_invitation_token');
-    
-    const token = urlToken || storedToken;
-    
-    if (token) {
-      setInvitationToken(token);
-      // Pré-sélectionner "patient" automatiquement
-      setProfileType('patient');
-      console.log('Invitation token detected, auto-selecting patient profile:', token);
-    }
+    // Laisser vide ou gérer d'autres logiques d'initialisation
   }, []);
   
   // Define steps based on profile type
@@ -308,50 +294,7 @@ export default function OnboardingWizard({ open, language = "fr", user }) {
         });
       }
 
-      // Si token d'invitation présent, créer automatiquement le lien patient-thérapeute
-      if (invitationToken && profileType === 'patient') {
-        try {
-          console.log('Creating patient-therapist link with token:', invitationToken);
-          
-          // Récupérer l'invitation
-          const invitations = await base44.entities.PatientInvitation.filter({
-            invitation_token: invitationToken
-          });
-
-          if (invitations.length > 0) {
-            const invitation = invitations[0];
-
-            // Vérifier si le lien n'existe pas déjà
-            const existingLinks = await base44.entities.PatientTherapistLink.filter({
-              patient_email: user.email,
-              therapist_email: invitation.therapist_email
-            });
-
-            if (existingLinks.length === 0) {
-              // Créer le lien
-              await base44.entities.PatientTherapistLink.create({
-                patient_email: user.email,
-                patient_name: user.full_name || user.email,
-                therapist_email: invitation.therapist_email,
-                therapist_name: invitation.therapist_name,
-                linked_date: new Date().toISOString(),
-                status: 'active',
-                can_view_assessments: true,
-                can_view_sessions: true,
-                notes: `Lié automatiquement via invitation le ${new Date().toLocaleDateString('fr-FR')}`
-              });
-
-              console.log('Patient-therapist link created successfully');
-            }
-          }
-        } catch (error) {
-          console.error('Error creating patient-therapist link:', error);
-          // Continue même si ça échoue
-        } finally {
-          // Nettoyer le token du localStorage
-          localStorage.removeItem('patient_invitation_token');
-        }
-      }
+      // Le lien patient-thérapeute est maintenant créé dans PatientSignup.jsx
     },
     onSuccess: () => {
       window.location.href = '/Dashboard';
@@ -420,13 +363,6 @@ export default function OnboardingWizard({ open, language = "fr", user }) {
       case 'profile':
         return (
           <div className="py-4">
-            {invitationToken && (
-              <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded-lg text-center">
-                <p className="text-sm text-blue-900 font-medium">
-                  {language === 'fr' ? '✨ Vous êtes invité par un thérapeute' : '✨ You are invited by a therapist'}
-                </p>
-              </div>
-            )}
             <h2 className="text-xl md:text-2xl font-bold text-gray-900 mb-1 text-center">{t.profile.title}</h2>
             <p className="text-sm text-gray-600 mb-4 text-center">{t.profile.subtitle}</p>
             
