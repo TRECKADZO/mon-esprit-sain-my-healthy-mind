@@ -233,23 +233,16 @@ export default function CommunityHub() {
         throw new Error("already_member");
       }
       
-      const group = groups.find(g => g.id === groupId);
-      if (!group) {
-        throw new Error("Group not found");
-      }
-      
-      // Créer l'adhésion
-      const membership = await base44.entities.GroupMembership.create({
-        group_id: groupId,
-        user_email: user.email,
-        display_name: user.full_name || `Membre${Math.floor(Math.random() * 10000)}`,
-        role: 'member',
-        joined_date: new Date().toISOString(),
-        last_activity: new Date().toISOString(),
-        status: 'active'
+      // Use backend function to handle membership creation and count update
+      const response = await base44.functions.invoke('joinGroup', {
+        group_id: groupId
       });
       
-      return membership;
+      if (response.data.error) {
+        throw new Error(response.data.error);
+      }
+      
+      return response.data.membership;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['groupMemberships'] });
