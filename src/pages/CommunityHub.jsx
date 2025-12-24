@@ -684,8 +684,10 @@ export default function CommunityHub() {
                         <p className="text-gray-400 text-sm md:text-lg mb-4">{t.noGroups}</p>
                         <Button
                           onClick={() => {
+                            setActiveTab("groups");
                             setSelectedFilter("all");
                             setSearchQuery("");
+                            window.scrollTo({ top: 0, behavior: 'smooth' });
                           }}
                           className="bg-gradient-to-r from-blue-500 to-purple-500 text-white h-10 md:h-auto text-xs md:text-base active:scale-95"
                         >
