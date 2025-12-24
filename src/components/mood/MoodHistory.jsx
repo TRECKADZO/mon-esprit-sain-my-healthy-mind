@@ -70,7 +70,8 @@ export default function MoodHistory({ entries = [], onEdit, language = "fr" }) {
         {entries.length > 0 ? (
           <div className="space-y-3 max-h-[500px] overflow-y-auto">
             {entries.slice(0, 30).map((entry, index) => {
-              const { icon: Icon, color, bg, gradient } = moodIcons[entry.mood] || moodIcons.neutral;
+              const { icon: Icon, color, bg, gradient } = moodIcons[entry.primary_mood || entry.mood] || moodIcons.neutral;
+              const intensity = entry.overall_intensity || entry.intensity || 0;
               
               return (
                 <motion.div
@@ -86,14 +87,14 @@ export default function MoodHistory({ entries = [], onEdit, language = "fr" }) {
                   
                   <div className="flex-1 min-w-0">
                     <p className="text-base font-bold text-gray-900 capitalize">
-                      {labels[entry.mood] || entry.mood}
+                      {labels[entry.primary_mood || entry.mood] || entry.primary_mood || entry.mood}
                     </p>
                     <div className="flex items-center gap-2 mt-1">
                       <p className="text-sm text-gray-500">
                         {format(new Date(entry.date), "EEEE d MMMM yyyy", { locale })}
                       </p>
                       <Badge variant="secondary" className="text-xs">
-                        {t.intensity}: {entry.intensity}/10
+                        {t.intensity}: {intensity}/10
                       </Badge>
                     </div>
                     {entry.notes && (
