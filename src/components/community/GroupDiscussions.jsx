@@ -41,19 +41,107 @@ const thematicCategories = [
   { id: "sleep", icon: Moon, color: "from-violet-500 to-blue-500" }
 ];
 
-export default function GroupDiscussions({ groupId, language = "fr" }) {
+export default function GroupDiscussions({ groupId, language = "fr", isMember, onJoinGroup }) {
   const [activeCategory, setActiveCategory] = useState("wellness");
+  const [showCreateForm, setShowCreateForm] = useState(false);
+  const [newTopic, setNewTopic] = useState({ title: "", content: "" });
+  const queryClient = useQueryClient();
   const t = translations[language];
+
+  const createTopicMutation = useMutation({
+    mutationFn: async (topicData) => {
+      return await base44.entities.GroupMessage.create({
+        group_id: groupId,
+        ...topicData,
+        status: 'published',
+        message_type: 'discussion',
+        created_at: new Date().toISOString()
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['groupMessages'] });
+      setShowCreateForm(false);
+      setNewTopic({ title: "", content: "" });
+    }
+  });
+
+  const handleCreateTopic = () => {
+    if (!isMember) {
+      alert(language === 'fr' ? "Vous devez rejoindre le groupe pour créer un sujet" : "You must join the group to create a topic");
+      return;
+    }
+    setShowCreateForm(true);
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (!newTopic.title.trim() || !newTopic.content.trim()) return;
+    
+    createTopicMutation.mutate({
+      subject: newTopic.title,
+      content: newTopic.content,
+      category: activeCategory
+    });
+  };
 
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h2 className="text-2xl font-bold text-gray-900">{t.discussions}</h2>
-        <Button className="bg-gradient-to-r from-blue-500 to-purple-500">
+        <Button 
+          onClick={handleCreateTopic}
+          className="bg-gradient-to-r from-blue-500 to-purple-500 active:scale-95"
+        >
           <Plus className="w-4 h-4 mr-2" />
           {t.createTopic}
         </Button>
       </div>
+
+      {showCreateForm && (
+        <Card className="border-2 border-blue-500">
+          <CardContent className="p-6">
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div>
+                <Input
+                  type="text"
+                  placeholder={language === 'fr' ? "Titre du sujet" : "Topic title"}
+                  value={newTopic.title}
+                  onChange={(e) => setNewTopic({...newTopic, title: e.target.value})}
+                  className="text-lg font-semibold"
+                />
+              </div>
+              <div>
+                <textarea
+                  placeholder={language === 'fr' ? "Décrivez votre sujet..." : "Describe your topic..."}
+                  value={newTopic.content}
+                  onChange={(e) => setNewTopic({...newTopic, content: e.target.value})}
+                  className="w-full min-h-[120px] p-3 border rounded-lg resize-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                />
+              </div>
+              <div className="flex gap-2 justify-end">
+                <Button 
+                  type="button" 
+                  variant="outline" 
+                  onClick={() => setShowCreateForm(false)}
+                >
+                  {language === 'fr' ? 'Annuler' : 'Cancel'}
+                </Button>
+                <Button 
+                  type="submit" 
+                  disabled={createTopicMutation.isPending || !newTopic.title.trim() || !newTopic.content.trim()}
+                  className="bg-gradient-to-r from-blue-500 to-purple-500"
+                >
+                  {createTopicMutation.isPending 
+                    ? (language === 'fr' ? 'Création...' : 'Creating...') 
+                    : (language === 'fr' ? 'Publier' : 'Post')
+                  }
+                </Button>
+              </div>
+            </form>
+          </CardContent>
+        </Card>
+      )}
+
 
       <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
         {thematicCategories.map(cat => {
