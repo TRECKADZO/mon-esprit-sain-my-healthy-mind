@@ -244,9 +244,13 @@ export default function CommunityHub() {
       
       return response.data.membership;
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['groupMemberships'] });
-      queryClient.invalidateQueries({ queryKey: ['supportGroups'] });
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['groupMemberships'] }),
+        queryClient.invalidateQueries({ queryKey: ['supportGroups'] }),
+        refetchMemberships(),
+        refetchGroups()
+      ]);
     },
     onError: (error) => {
       if (error.message !== "already_member") {
