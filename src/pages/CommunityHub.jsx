@@ -248,11 +248,6 @@ export default function CommunityHub() {
         last_activity: new Date().toISOString(),
         status: 'active'
       });
-
-      // Mettre à jour le compteur du groupe
-      await base44.entities.SupportGroup.update(groupId, {
-        member_count: (group.member_count || 0) + 1
-      });
       
       return membership;
     },
