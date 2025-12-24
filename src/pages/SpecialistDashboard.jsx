@@ -131,14 +131,21 @@ export default function SpecialistDashboard() {
       const invites = await base44.entities.PatientInvitation.filter({ therapist_email: user.email });
       let invitation = invites[0];
       
-      // Create invitation if doesn't exist
+      // Create invitation if doesn't exist (secure token)
       if (!invitation && user?.email && user?.full_name) {
-        const token = Math.random().toString(36).substring(2, 10).toUpperCase();
-        invitation = await base44.entities.PatientInvitation.create({
-          therapist_email: user.email,
-          therapist_name: user.full_name,
-          invitation_token: token
+        const tokenResponse = await base44.asServiceRole.functions.invoke('generateSecureToken', {
+          type: 'patient_invitation',
+          length: 12
         });
+        
+        if (tokenResponse.data?.success) {
+          invitation = await base44.entities.PatientInvitation.create({
+            therapist_email: user.email,
+            therapist_name: user.full_name,
+            invitation_token: tokenResponse.data.token,
+            created_at: new Date().toISOString()
+          });
+        }
       }
       
       return invitation;

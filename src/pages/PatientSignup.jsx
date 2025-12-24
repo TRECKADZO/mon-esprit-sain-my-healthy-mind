@@ -97,19 +97,27 @@ export default function PatientSignup() {
         longest_streak: 0
       });
 
-      // 4. Créer le lien patient-thérapeute (TOUJOURS)
+      // 4. Créer le lien patient-thérapeute avec validation
+      // Vérifier d'abord si le lien existe
       const existingLinks = await base44.entities.PatientTherapistLink.filter({
         patient_email: user.email,
         therapist_email: invitation.therapist_email
       });
 
       if (existingLinks.length === 0) {
-        console.log('Creating PatientTherapistLink:', {
-          patient_email: user.email,
-          patient_name: user.full_name,
-          therapist_email: invitation.therapist_email,
-          therapist_name: invitation.therapist_name
+        // Valider les emails
+        if (!user.email || !invitation.therapist_email) {
+          throw new Error("Invalid email addresses");
+        }
+        
+        // Vérifier que le thérapeute existe
+        const therapists = await base44.entities.Therapist.filter({
+          user_email: invitation.therapist_email
         });
+        
+        if (therapists.length === 0) {
+          console.warn('Therapist profile not found, but creating link anyway');
+        }
         
         await base44.entities.PatientTherapistLink.create({
           patient_email: user.email,
@@ -122,10 +130,6 @@ export default function PatientSignup() {
           can_view_sessions: true,
           notes: `Lié automatiquement via invitation le ${new Date().toLocaleDateString('fr-FR')}`
         });
-        
-        console.log('PatientTherapistLink created successfully');
-      } else {
-        console.log('Link already exists, skipping creation');
       }
 
       return true;

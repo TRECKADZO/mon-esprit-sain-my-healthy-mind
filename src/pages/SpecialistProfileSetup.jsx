@@ -101,13 +101,20 @@ export default function SpecialistProfileSetup() {
         onboarding_completed: true
       });
 
-      // 4. Create invitation token for patients
-      const token = Math.random().toString(36).substring(2, 10).toUpperCase();
-      await base44.entities.PatientInvitation.create({
-        therapist_email: user.email,
-        therapist_name: formData.full_name,
-        invitation_token: token
+      // 4. Create invitation token for patients (secure)
+      const tokenResponse = await base44.functions.invoke('generateSecureToken', {
+        type: 'patient_invitation',
+        length: 12
       });
+      
+      if (tokenResponse.data?.success) {
+        await base44.entities.PatientInvitation.create({
+          therapist_email: user.email,
+          therapist_name: formData.full_name,
+          invitation_token: tokenResponse.data.token,
+          created_at: new Date().toISOString()
+        });
+      }
 
       return true;
     },
