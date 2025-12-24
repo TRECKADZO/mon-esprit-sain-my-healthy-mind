@@ -146,6 +146,22 @@ export default function OrganizationDashboard() {
   // Get the organization
   const organization = organizations?.[0] || null;
 
+  // Initialize default roles if needed
+  useEffect(() => {
+    const initRoles = async () => {
+      if (organization?.id) {
+        try {
+          await base44.functions.invoke('initializeOrganizationRoles', {
+            organizationId: organization.id
+          });
+        } catch (error) {
+          console.error('Error initializing roles:', error);
+        }
+      }
+    };
+    initRoles();
+  }, [organization?.id]);
+
   // Check if organization needs guided onboarding
   useEffect(() => {
     if (organization && !organization.onboarding_completed) {
