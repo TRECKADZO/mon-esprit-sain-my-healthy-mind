@@ -11,9 +11,8 @@ import { toast } from "react-hot-toast";
 const translations = {
   fr: {
     title: "Code d'invitation patient",
-    description: "Partagez ce code avec vos patients pour qu'ils puissent s'inscrire et vous rejoindre automatiquement",
+    description: "Donnez ce code à vos patients pour qu'ils s'inscrivent et vous rejoignent automatiquement",
     yourCode: "Votre code personnel",
-    signupUrl: "Lien d'inscription",
     copy: "Copier",
     copied: "Copié !",
     regenerate: "Régénérer",
@@ -21,9 +20,8 @@ const translations = {
   },
   en: {
     title: "Patient invitation code",
-    description: "Share this code with your patients so they can sign up and automatically link to you",
+    description: "Give this code to your patients so they can sign up and automatically link to you",
     yourCode: "Your personal code",
-    signupUrl: "Signup URL",
     copy: "Copy",
     copied: "Copied!",
     regenerate: "Regenerate",
@@ -146,8 +144,6 @@ export default function SpecialistInvitationCode({ language = "fr" }) {
     );
   }
 
-  const signupUrl = `${window.location.origin}/#/PatientSignup?token=${invitation.invitation_token}`;
-
   return (
     <Card className="border-none shadow-xl bg-gradient-to-br from-blue-50 to-purple-50">
       <CardHeader>
@@ -167,7 +163,7 @@ export default function SpecialistInvitationCode({ language = "fr" }) {
             <Input
               value={invitation.invitation_token}
               disabled
-              className="font-mono text-xl font-bold text-center bg-white"
+              className="font-mono text-2xl font-bold text-center bg-white"
             />
             <Button
               variant="outline"
@@ -183,27 +179,6 @@ export default function SpecialistInvitationCode({ language = "fr" }) {
               className="flex-shrink-0"
             >
               <RefreshCw className={`w-4 h-4 ${regenerateInvitationMutation.isPending ? 'animate-spin' : ''}`} />
-            </Button>
-          </div>
-        </div>
-
-        {/* URL d'inscription */}
-        <div>
-          <label className="text-sm font-medium text-gray-700 block mb-2">
-            {t.signupUrl}
-          </label>
-          <div className="flex gap-2">
-            <Input
-              value={signupUrl}
-              disabled
-              className="text-sm bg-white"
-            />
-            <Button
-              variant="outline"
-              onClick={() => copyToClipboard(signupUrl)}
-              className="flex-shrink-0"
-            >
-              <LinkIcon className="w-4 h-4" />
             </Button>
           </div>
         </div>
@@ -228,8 +203,8 @@ export default function SpecialistInvitationCode({ language = "fr" }) {
           <p className="text-xs text-blue-900 leading-relaxed">
             💡 <strong>{language === 'fr' ? 'Comment ça marche ?' : 'How it works?'}</strong><br />
             {language === 'fr' 
-              ? '1. Partagez ce code ou ce lien avec vos patients\n2. Ils créent leur compte en utilisant le code\n3. Ils apparaissent automatiquement dans votre tableau de bord' 
-              : '1. Share this code or link with your patients\n2. They create their account using the code\n3. They automatically appear in your dashboard'}
+              ? '1. Donnez ce code à vos patients\n2. Lors de leur inscription, ils entrent ce code\n3. Ils apparaissent automatiquement dans votre tableau de bord' 
+              : '1. Give this code to your patients\n2. During registration, they enter this code\n3. They automatically appear in your dashboard'}
           </p>
         </div>
       </CardContent>
