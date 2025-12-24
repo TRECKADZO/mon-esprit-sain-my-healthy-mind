@@ -227,12 +227,6 @@ export default function CommunityHub() {
         throw new Error("User not authenticated");
       }
       
-      // Vérification locale d'abord
-      const alreadyMemberLocal = memberships.some(m => m.group_id === groupId);
-      if (alreadyMemberLocal) {
-        throw new Error("already_member");
-      }
-      
       // Use backend function to handle membership creation and count update
       const response = await base44.functions.invoke('joinGroup', {
         group_id: groupId
