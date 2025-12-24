@@ -73,18 +73,29 @@ export default function EmployeeSignup() {
 
   const joinMutation = useMutation({
     mutationFn: async (data) => {
-      const response = await base44.functions.invoke('joinOrganization', {
-        invitationCode: data.code,
-        department: data.department,
-        jobTitle: data.jobTitle,
-        consent: data.consent
-      });
-
-      if (!response.data.success) {
-        throw new Error(response.data.error);
+      const user = await base44.auth.me();
+      
+      // Find organization by code
+      const orgs = await base44.entities.Organization.list();
+      const org = orgs.find(o => o.invitation_code === data.code);
+      
+      if (!org) {
+        throw new Error(t.invalidCode);
       }
 
-      return response.data;
+      // Create member
+      await base44.entities.OrganizationMember.create({
+        organization_id: org.id,
+        user_email: user.email,
+        user_name: user.full_name,
+        department: data.department,
+        job_title: data.jobTitle,
+        joined_date: new Date().toISOString(),
+        status: 'active',
+        consent_data_sharing: data.consent
+      });
+
+      return org;
     },
     onSuccess: async () => {
       setSuccess(true);

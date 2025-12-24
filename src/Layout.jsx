@@ -10,8 +10,6 @@ import PWAInstallButton from "@/components/pwa/PWAInstallButton";
 import SyncManager from "@/components/offline/SyncManager";
 import OfflineIndicator from "@/components/offline/OfflineIndicator";
 import { LiteModeProvider, useLiteMode, LiteModeToggle } from "@/components/lite/LiteMode";
-import SessionTimeout from "@/components/security/SessionTimeout";
-import SecurityHeaders from "@/components/security/SecurityHeaders";
 import {
   LayoutDashboard,
   Heart,
@@ -778,17 +776,13 @@ function LayoutContent({ children, currentPageName }) {
       </div>
 
       {currentPageName !== "AIAssistant" && <ChatBotEnhanced language={language} />}
-
-      {/* Offline capabilities */}
+      
+      {/* NEW: Offline capabilities */}
       <SyncManager language={language} />
       <OfflineIndicator language={language} />
-
-      {/* Security features */}
-      <SecurityHeaders />
-      <SessionTimeout language={language} timeoutMinutes={30} />
-
+      
       <PWAManager />
-      <PWAUpdateNotification language={language} />
+            <PWAUpdateNotification language={language} />
           </SidebarProvider>
         );
       }

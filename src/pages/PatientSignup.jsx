@@ -20,12 +20,11 @@ const countries = [
 
 export default function PatientSignup() {
   const [user, setUser] = useState(null);
-  const [invitationCode, setInvitationCode] = useState("");
+  const [invitationToken, setInvitationToken] = useState(null);
   const [invitation, setInvitation] = useState(null);
   const [country, setCountry] = useState("CI");
   const [isProcessing, setIsProcessing] = useState(false);
   const [acceptedTerms, setAcceptedTerms] = useState(false);
-  const [codeError, setCodeError] = useState("");
 
   useEffect(() => {
     const loadUser = async () => {
@@ -38,44 +37,31 @@ export default function PatientSignup() {
     };
     loadUser();
 
-    // Vérifier si un code est passé en paramètre URL
     const params = new URLSearchParams(window.location.hash.split('?')[1]);
     const token = params.get('token');
     if (token) {
-      setInvitationCode(token.toUpperCase());
-      verifyCode(token.toUpperCase());
+      setInvitationToken(token);
+      loadInvitation(token);
     }
   }, []);
 
-  const verifyCode = async (code) => {
-    if (!code || code.length < 5) {
-      setCodeError("");
-      setInvitation(null);
-      return;
-    }
-
+  const loadInvitation = async (token) => {
     try {
       const invitations = await base44.entities.PatientInvitation.filter({
-        invitation_token: code.toUpperCase()
+        invitation_token: token
       });
-      
       if (invitations.length > 0) {
         setInvitation(invitations[0]);
-        setCodeError("");
-      } else {
-        setInvitation(null);
-        setCodeError("Code invalide");
       }
     } catch (error) {
-      console.error("Error verifying code:", error);
-      setCodeError("Erreur de vérification");
+      console.error("Error loading invitation:", error);
     }
   };
 
   const setupProfileMutation = useMutation({
     mutationFn: async () => {
-      if (!user || !invitation) {
-        throw new Error("Données manquantes");
+      if (!user || !invitationToken || !invitation) {
+        throw new Error("Missing required data");
       }
 
       // 1. Mettre à jour le profil utilisateur
@@ -111,13 +97,20 @@ export default function PatientSignup() {
         longest_streak: 0
       });
 
-      // 4. Créer le lien patient-thérapeute
+      // 4. Créer le lien patient-thérapeute (TOUJOURS)
       const existingLinks = await base44.entities.PatientTherapistLink.filter({
         patient_email: user.email,
         therapist_email: invitation.therapist_email
       });
 
       if (existingLinks.length === 0) {
+        console.log('Creating PatientTherapistLink:', {
+          patient_email: user.email,
+          patient_name: user.full_name,
+          therapist_email: invitation.therapist_email,
+          therapist_name: invitation.therapist_name
+        });
+        
         await base44.entities.PatientTherapistLink.create({
           patient_email: user.email,
           patient_name: user.full_name || user.email,
@@ -127,14 +120,18 @@ export default function PatientSignup() {
           status: 'active',
           can_view_assessments: true,
           can_view_sessions: true,
-          notes: `Lié automatiquement via code ${invitationCode} le ${new Date().toLocaleDateString('fr-FR')}`
+          notes: `Lié automatiquement via invitation le ${new Date().toLocaleDateString('fr-FR')}`
         });
+        
+        console.log('PatientTherapistLink created successfully');
+      } else {
+        console.log('Link already exists, skipping creation');
       }
 
       return true;
     },
     onSuccess: () => {
-      toast.success('✅ Profil créé et lié à votre thérapeute !');
+      toast.success('✅ Profil créé et lien établi avec votre thérapeute !');
       setTimeout(() => {
         window.location.href = '/#/Dashboard';
       }, 1000);
@@ -145,23 +142,8 @@ export default function PatientSignup() {
     }
   });
 
-  const handleCodeChange = (e) => {
-    const code = e.target.value.toUpperCase();
-    setInvitationCode(code);
-    if (code.length >= 5) {
-      verifyCode(code);
-    } else {
-      setInvitation(null);
-      setCodeError("");
-    }
-  };
-
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (!invitation) {
-      setCodeError("Veuillez entrer un code valide");
-      return;
-    }
     setIsProcessing(true);
     setupProfileMutation.mutate();
   };
@@ -179,6 +161,24 @@ export default function PatientSignup() {
     );
   }
 
+  if (!invitationToken || !invitation) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 flex items-center justify-center p-4">
+        <Card className="max-w-md w-full">
+          <CardContent className="p-12 text-center">
+            <p className="text-gray-600">Invitation invalide</p>
+            <Button
+              onClick={() => window.location.href = '/#/Dashboard'}
+              className="mt-4"
+            >
+              Retour
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 flex items-center justify-center p-4">
       <Card className="max-w-md w-full border-none shadow-2xl">
@@ -186,37 +186,14 @@ export default function PatientSignup() {
           <div className="w-20 h-20 bg-gradient-to-br from-blue-500 to-purple-600 rounded-3xl flex items-center justify-center mx-auto mb-4 shadow-2xl">
             <Heart className="w-10 h-10 text-white" />
           </div>
-          <CardTitle className="text-2xl">Inscription Patient 🎉</CardTitle>
+          <CardTitle className="text-2xl">Bienvenue ! 🎉</CardTitle>
           <p className="text-gray-600 mt-2">
-            Entrez le code fourni par votre thérapeute
+            Vous êtes invité par <span className="font-bold text-blue-600">{invitation.therapist_name}</span>
           </p>
         </CardHeader>
 
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <Label>Code d'invitation</Label>
-              <Input
-                value={invitationCode}
-                onChange={handleCodeChange}
-                placeholder="Ex: ABC123XYZ"
-                required
-                className={`font-mono text-lg text-center ${invitation ? 'border-green-500' : codeError ? 'border-red-500' : ''}`}
-                maxLength={15}
-              />
-              {codeError && (
-                <p className="text-xs text-red-600 mt-1">{codeError}</p>
-              )}
-              {invitation && (
-                <div className="mt-2 p-3 bg-green-50 border border-green-200 rounded-lg">
-                  <p className="text-sm text-green-800 flex items-center gap-2">
-                    <Check className="w-4 h-4" />
-                    Vous serez lié à <strong>{invitation.therapist_name}</strong>
-                  </p>
-                </div>
-              )}
-            </div>
-
             <div>
               <Label>Votre pays</Label>
               <Select value={country} onValueChange={setCountry}>
@@ -237,7 +214,7 @@ export default function PatientSignup() {
               <div className="flex items-start gap-3">
                 <Check className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
                 <div className="text-sm text-blue-900">
-                  <p className="font-semibold mb-1">Configuration automatique :</p>
+                  <p className="font-semibold mb-1">Votre profil sera configuré automatiquement :</p>
                   <ul className="space-y-1 text-xs">
                     <li>✓ Lié à votre thérapeute</li>
                     <li>✓ Journal d'humeur activé</li>
@@ -273,7 +250,7 @@ export default function PatientSignup() {
 
             <Button
               type="submit"
-              disabled={isProcessing || !acceptedTerms || !invitation}
+              disabled={isProcessing || !acceptedTerms}
               className="w-full bg-gradient-to-r from-blue-500 to-purple-600 hover:opacity-90 text-white h-12"
             >
               {isProcessing ? (

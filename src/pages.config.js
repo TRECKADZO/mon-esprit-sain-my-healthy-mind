@@ -41,7 +41,6 @@ import Profile from './pages/Profile';
 import ResetPassword from './pages/ResetPassword';
 import ResourceDetail from './pages/ResourceDetail';
 import Resources from './pages/Resources';
-import SecurityAudit from './pages/SecurityAudit';
 import SpecialistDashboard from './pages/SpecialistDashboard';
 import Support from './pages/Support';
 import SupportGroupDetail from './pages/SupportGroupDetail';
@@ -99,7 +98,6 @@ export const PAGES = {
     "ResetPassword": ResetPassword,
     "ResourceDetail": ResourceDetail,
     "Resources": Resources,
-    "SecurityAudit": SecurityAudit,
     "SpecialistDashboard": SpecialistDashboard,
     "Support": Support,
     "SupportGroupDetail": SupportGroupDetail,

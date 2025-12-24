@@ -1,12 +1,10 @@
-import React, { useState } from "react";
+import React from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { Settings, Shield, CreditCard, Copy, RefreshCw, CheckCircle } from "lucide-react";
-import { base44 } from "@/api/base44Client";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { Settings, Shield, CreditCard } from "lucide-react";
 
 const translations = {
   fr: {
@@ -14,64 +12,31 @@ const translations = {
     privacy: "Confidentialité",
     billing: "Facturation",
     companyName: "Nom de l'entreprise",
-    inviteCode: "Code d'invitation employé",
-    inviteCodeDesc: "Partagez ce code avec vos employés pour qu'ils rejoignent votre organisation",
-    copyCode: "Copier",
-    regenerate: "Régénérer",
-    copied: "Copié !",
+    inviteCode: "Code d'invitation",
     shareAggregated: "Partager les données agrégées",
     shareAggregatedDesc: "Autoriser les managers à voir les statistiques agrégées",
     plan: "Abonnement",
     seats: "Places",
     pricePerSeat: "Prix par place/mois",
-    save: "Enregistrer",
-    signupUrl: "Lien d'inscription"
+    save: "Enregistrer"
   },
   en: {
     general: "General settings",
     privacy: "Privacy",
     billing: "Billing",
     companyName: "Company name",
-    inviteCode: "Employee invitation code",
-    inviteCodeDesc: "Share this code with your employees to join your organization",
-    copyCode: "Copy",
-    regenerate: "Regenerate",
-    copied: "Copied!",
+    inviteCode: "Invitation code",
     shareAggregated: "Share aggregated data",
     shareAggregatedDesc: "Allow managers to view aggregated statistics",
     plan: "Plan",
     seats: "Seats",
     pricePerSeat: "Price per seat/month",
-    save: "Save",
-    signupUrl: "Signup URL"
+    save: "Save"
   }
 };
 
 export default function OrganizationSettings({ organization, language = "fr" }) {
   const t = translations[language];
-  const queryClient = useQueryClient();
-  const [copied, setCopied] = useState(false);
-
-  const signupUrl = `${window.location.origin}/#/EmployeeSignup?code=${organization.invitation_code}`;
-
-  const copyToClipboard = (text) => {
-    navigator.clipboard.writeText(text);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
-
-  const regenerateMutation = useMutation({
-    mutationFn: async () => {
-      const newCode = Math.random().toString(36).substring(2, 11).toUpperCase();
-      await base44.entities.Organization.update(organization.id, {
-        invitation_code: newCode
-      });
-      return newCode;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['organizations'] });
-    }
-  });
 
   return (
     <div className="space-y-4">
@@ -87,54 +52,9 @@ export default function OrganizationSettings({ organization, language = "fr" }) 
             <Label>{t.companyName}</Label>
             <Input value={organization.company_name} disabled />
           </div>
-          <div className="space-y-3">
-            <div>
-              <Label>{t.inviteCode}</Label>
-              <p className="text-sm text-gray-600 mb-2">{t.inviteCodeDesc}</p>
-            </div>
-            <div className="flex gap-2">
-              <Input 
-                value={organization.invitation_code} 
-                disabled 
-                className="font-mono text-lg font-bold"
-              />
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => copyToClipboard(organization.invitation_code)}
-                className="flex-shrink-0"
-              >
-                {copied ? <CheckCircle className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => regenerateMutation.mutate()}
-                disabled={regenerateMutation.isPending}
-                className="flex-shrink-0"
-              >
-                <RefreshCw className={`w-4 h-4 ${regenerateMutation.isPending ? 'animate-spin' : ''}`} />
-              </Button>
-            </div>
-          </div>
-
-          <div className="space-y-2">
-            <Label>{t.signupUrl}</Label>
-            <div className="flex gap-2">
-              <Input 
-                value={signupUrl} 
-                disabled 
-                className="text-sm"
-              />
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => copyToClipboard(signupUrl)}
-                className="flex-shrink-0"
-              >
-                {copied ? <CheckCircle className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-              </Button>
-            </div>
+          <div>
+            <Label>{t.inviteCode}</Label>
+            <Input value={organization.invitation_code} disabled />
           </div>
         </CardContent>
       </Card>

@@ -19,7 +19,6 @@ import EmployeeOnboardingFlow from "../components/organization/EmployeeOnboardin
 import { PageTransition, FadeIn, ScaleIn } from "../components/ui/page-transition";
 import { Skeleton, SkeletonCard } from "../components/ui/skeleton";
 import { PullToRefresh } from "../components/ui/pull-to-refresh";
-import SocialShare from "../components/social/SocialShare";
 
 const translations = {
   fr: {
@@ -322,33 +321,10 @@ export default function Dashboard() {
                   </ScaleIn>
                 </>
               )}
-            <ScaleIn delay={0.7}>
-              <Card className="border-none shadow-xl bg-gradient-to-br from-pink-50 to-purple-50 overflow-hidden">
-                <CardContent className="p-6">
-                  <div className="text-center mb-4">
-                    <div className="w-12 h-12 bg-gradient-to-br from-pink-500 to-purple-600 rounded-2xl flex items-center justify-center mx-auto mb-3">
-                      <Heart className="w-6 h-6 text-white" />
-                    </div>
-                    <h3 className="font-bold text-gray-900 mb-1">
-                      {language === 'fr' ? 'Invitez vos proches' : 'Invite your loved ones'}
-                    </h3>
-                    <p className="text-xs text-gray-600 mb-4">
-                      {language === 'fr' 
-                        ? 'Partagez Mon Esprit Sain avec votre famille et vos amis' 
-                        : 'Share My Healthy Mind with your family and friends'}
-                    </p>
-                  </div>
-                  <SocialShare language={language} variant="inline" />
-                </CardContent>
-              </Card>
-            </ScaleIn>
             </div>
-            </div>
-            </PullToRefresh>
-            </div>
-
-            {/* Floating Share Button */}
-            <SocialShare language={language} variant="fab" />
-            </PageTransition>
-            );
-            }
+          </div>
+        </PullToRefresh>
+      </div>
+    </PageTransition>
+  );
+}

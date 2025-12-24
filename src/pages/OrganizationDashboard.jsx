@@ -125,13 +125,9 @@ export default function OrganizationDashboard() {
 
   // Load members
   const { data: members } = useQuery({
-    queryKey: ['organizationMembers', organization?.id],
-    queryFn: async () => {
-      if (!organization?.id) return [];
-      const allMembers = await base44.entities.OrganizationMember.list();
-      return allMembers.filter(m => m.organization_id === organization.id);
-    },
-    enabled: !!organization,
+    queryKey: ['organizationMembers'],
+    queryFn: () => base44.entities.OrganizationMember.list(),
+    enabled: !!organizations?.[0],
     initialData: [],
   });
 
@@ -145,22 +141,6 @@ export default function OrganizationDashboard() {
 
   // Get the organization
   const organization = organizations?.[0] || null;
-
-  // Initialize default roles if needed
-  useEffect(() => {
-    const initRoles = async () => {
-      if (organization?.id) {
-        try {
-          await base44.functions.invoke('initializeOrganizationRoles', {
-            organizationId: organization.id
-          });
-        } catch (error) {
-          console.error('Error initializing roles:', error);
-        }
-      }
-    };
-    initRoles();
-  }, [organization?.id]);
 
   // Check if organization needs guided onboarding
   useEffect(() => {

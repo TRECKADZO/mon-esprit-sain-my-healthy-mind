@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button";
 import { Calendar, MessageSquare, Users, TrendingUp, AlertCircle, Settings, MessageCircle, ArrowLeft, ArrowRight } from "lucide-react";
 import UpcomingAppointments from "../components/specialist/UpcomingAppointments";
 import PatientInvitations from "../components/specialist/PatientInvitations";
-import SpecialistInvitationCode from "../components/specialist/SpecialistInvitationCode";
 import PracticeStats from "../components/specialist/PracticeStats";
 import AvailabilityCalendar from "../components/specialist/AvailabilityCalendar";
 import PerformanceAnalytics from "../components/specialist/PerformanceAnalytics";
@@ -339,13 +338,11 @@ export default function SpecialistDashboard() {
         
         case 'patientManagement':
           return (
-            <div key={widgetId} className="space-y-6">
-              <SpecialistInvitationCode language={language} />
-              <PatientManagement
-                language={language}
-                specialistEmail={user?.email}
-              />
-            </div>
+            <PatientManagement
+              key={widgetId}
+              language={language}
+              specialistEmail={user?.email}
+            />
           );
         
         case 'analytics':
