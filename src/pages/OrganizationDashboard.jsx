@@ -125,9 +125,13 @@ export default function OrganizationDashboard() {
 
   // Load members
   const { data: members } = useQuery({
-    queryKey: ['organizationMembers'],
-    queryFn: () => base44.entities.OrganizationMember.list(),
-    enabled: !!organizations?.[0],
+    queryKey: ['organizationMembers', organization?.id],
+    queryFn: async () => {
+      if (!organization?.id) return [];
+      const allMembers = await base44.entities.OrganizationMember.list();
+      return allMembers.filter(m => m.organization_id === organization.id);
+    },
+    enabled: !!organization,
     initialData: [],
   });
 
