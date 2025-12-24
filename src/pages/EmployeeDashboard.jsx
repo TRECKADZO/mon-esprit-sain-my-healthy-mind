@@ -126,6 +126,7 @@ const translations = {
 const COLORS = ['#6366f1', '#8b5cf6', '#ec4899', '#f59e0b', '#10b981'];
 
 export default function EmployeeDashboard() {
+  const [myRank, setMyRank] = useState(null);
   const [language, setLanguage] = useState("fr");
   const [user, setUser] = useState(null);
   const [selectedChallenge, setSelectedChallenge] = useState(null);
@@ -246,7 +247,17 @@ export default function EmployeeDashboard() {
   }, [settings]);
 
   const displayName = settings?.[0]?.display_name || user?.full_name || "";
-  const org = organization[0];
+  const org = organization?.[0];
+
+  // Calculate user rank in leaderboard
+  useEffect(() => {
+    if (allMembers.length > 0 && user?.email) {
+      const sortedMembers = [...allMembers]
+        .sort((a, b) => (b.assessments_completed || 0) - (a.assessments_completed || 0));
+      const rank = sortedMembers.findIndex(m => m.user_email === user.email) + 1;
+      setMyRank(rank || null);
+    }
+  }, [allMembers, user]);
 
   // Calculate personal stats
   const myWellnessScore = myAssessments.length > 0
