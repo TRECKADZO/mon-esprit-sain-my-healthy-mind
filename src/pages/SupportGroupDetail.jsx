@@ -188,6 +188,26 @@ export default function SupportGroupDetail() {
 
 
 
+  if (!groupId) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 p-8 flex items-center justify-center">
+        <Card className="border-none shadow-xl p-12">
+          <CardContent>
+            <p className="text-center text-gray-500">Groupe introuvable</p>
+            <Button
+              variant="outline"
+              onClick={() => window.location.href = createPageUrl("CommunityHub")}
+              className="mt-4 mx-auto"
+            >
+              <ArrowLeft className="w-4 h-4 mr-2" />
+              Retour
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
   if (!group) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 p-8 flex items-center justify-center">
