@@ -12,8 +12,7 @@ const translations = {
     code: "Code",
     copied: "Code copié !",
     copyCode: "Copier le code",
-    shareInstructions: "Vos employés peuvent utiliser ce code pour rejoindre votre organisation",
-    signupUrl: "Ou partagez ce lien d'inscription direct"
+    shareInstructions: "Vos employés peuvent utiliser ce code pour rejoindre votre organisation"
   },
   en: {
     title: "Invitation Code",
@@ -21,14 +20,12 @@ const translations = {
     code: "Code",
     copied: "Code copied!",
     copyCode: "Copy code",
-    shareInstructions: "Your employees can use this code to join your organization",
-    signupUrl: "Or share this direct signup link"
+    shareInstructions: "Your employees can use this code to join your organization"
   }
 };
 
 export default function InvitationCodeDisplay({ organization, language = "fr" }) {
   const [codeCopied, setCodeCopied] = useState(false);
-  const [linkCopied, setLinkCopied] = useState(false);
   const t = translations[language];
 
   const handleCopyCode = () => {
@@ -38,14 +35,7 @@ export default function InvitationCodeDisplay({ organization, language = "fr" })
     setTimeout(() => setCodeCopied(false), 2000);
   };
 
-  const signupUrl = `${window.location.origin}/#/JoinOrganization?code=${organization.invitation_code}`;
 
-  const handleCopyLink = () => {
-    navigator.clipboard.writeText(signupUrl);
-    setLinkCopied(true);
-    toast.success(t.copied);
-    setTimeout(() => setLinkCopied(false), 2000);
-  };
 
   return (
     <Card className="border-none shadow-lg bg-gradient-to-br from-blue-50 to-purple-50">
@@ -90,29 +80,6 @@ export default function InvitationCodeDisplay({ organization, language = "fr" })
             <Share2 className="w-4 h-4 mt-0.5 flex-shrink-0" />
             {t.shareInstructions}
           </p>
-        </div>
-
-        {/* Direct Link */}
-        <div>
-          <Label className="text-xs text-gray-600 mb-2 block">{t.signupUrl}</Label>
-          <div className="flex items-center gap-2">
-            <input
-              readOnly
-              value={signupUrl}
-              className="flex-1 px-3 py-2 bg-white rounded-lg text-xs border font-mono"
-            />
-            <Button
-              onClick={handleCopyLink}
-              variant="outline"
-              size="sm"
-            >
-              {linkCopied ? (
-                <Check className="w-4 h-4 text-green-600" />
-              ) : (
-                <Copy className="w-4 h-4" />
-              )}
-            </Button>
-          </div>
         </div>
       </CardContent>
     </Card>
