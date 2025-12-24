@@ -389,7 +389,7 @@ export default function CommunityHub() {
                       e.stopPropagation();
                       handleJoin();
                     }}
-                    disabled={joinGroupMutation.isPending}
+                    disabled={isMember || joinGroupMutation.isPending}
                     className="flex-1 bg-gradient-to-r from-blue-500 to-purple-500 text-white h-9 text-xs active:scale-95 disabled:opacity-50"
                   >
                     {joinGroupMutation.isPending ? (
