@@ -42,7 +42,7 @@ import { motion, AnimatePresence } from "framer-motion";
 const translations = {
   fr: {
     tagline: "Votre bien-être mental, notre priorité",
-    subtitle: "Une plateforme complète pour prendre soin de votre santé mentale en Côte d'Ivoire et en Afrique",
+    subtitle: "Une plateforme complète pour prendre soin de votre santé mentale",
     cta: "Commencer maintenant",
     login: "Se connecter",
     dashboard: "Mon Tableau de bord",
@@ -149,7 +149,7 @@ const translations = {
   },
   en: {
     tagline: "Your mental wellness, our priority",
-    subtitle: "A comprehensive platform to take care of your mental health in Côte d'Ivoire and Africa",
+    subtitle: "A comprehensive platform to take care of your mental health",
     cta: "Get Started",
     login: "Login",
     dashboard: "My Dashboard",
@@ -974,7 +974,7 @@ export default function Home() {
                 +225 XX XX XX XX XX
               </p>
               <p className="text-gray-400">
-                Abidjan, Côte d'Ivoire
+                contact@monespritsain.com
               </p>
             </div>
           </div>

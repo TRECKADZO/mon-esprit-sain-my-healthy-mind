@@ -10,6 +10,7 @@ import AssessmentsLite from './pages/AssessmentsLite';
 import Certificates from './pages/Certificates';
 import Collaboration from './pages/Collaboration';
 import Community from './pages/Community';
+import CommunityHub from './pages/CommunityHub';
 import Dashboard from './pages/Dashboard';
 import DashboardLite from './pages/DashboardLite';
 import Emergency from './pages/Emergency';
@@ -32,6 +33,7 @@ import OrganizationDashboard from './pages/OrganizationDashboard';
 import OrganizationSignup from './pages/OrganizationSignup';
 import PWASetup from './pages/PWASetup';
 import PatientPortal from './pages/PatientPortal';
+import PatientSignup from './pages/PatientSignup';
 import PracticeManagement from './pages/PracticeManagement';
 import Pricing from './pages/Pricing';
 import Privacy from './pages/Privacy';
@@ -39,6 +41,8 @@ import Profile from './pages/Profile';
 import ResetPassword from './pages/ResetPassword';
 import ResourceDetail from './pages/ResourceDetail';
 import Resources from './pages/Resources';
+import SpecialistDashboard from './pages/SpecialistDashboard';
+import SpecialistProfileSetup from './pages/SpecialistProfileSetup';
 import Support from './pages/Support';
 import SupportGroupDetail from './pages/SupportGroupDetail';
 import Terms from './pages/Terms';
@@ -48,10 +52,6 @@ import TherapistProfile from './pages/TherapistProfile';
 import Therapy from './pages/Therapy';
 import TreatmentPlans from './pages/TreatmentPlans';
 import UserManagement from './pages/UserManagement';
-import PatientSignup from './pages/PatientSignup';
-import SpecialistDashboard from './pages/SpecialistDashboard';
-import SpecialistProfileSetup from './pages/SpecialistProfileSetup';
-import CommunityHub from './pages/CommunityHub';
 import __Layout from './Layout.jsx';
 
 
@@ -68,6 +68,7 @@ export const PAGES = {
     "Certificates": Certificates,
     "Collaboration": Collaboration,
     "Community": Community,
+    "CommunityHub": CommunityHub,
     "Dashboard": Dashboard,
     "DashboardLite": DashboardLite,
     "Emergency": Emergency,
@@ -90,6 +91,7 @@ export const PAGES = {
     "OrganizationSignup": OrganizationSignup,
     "PWASetup": PWASetup,
     "PatientPortal": PatientPortal,
+    "PatientSignup": PatientSignup,
     "PracticeManagement": PracticeManagement,
     "Pricing": Pricing,
     "Privacy": Privacy,
@@ -97,6 +99,8 @@ export const PAGES = {
     "ResetPassword": ResetPassword,
     "ResourceDetail": ResourceDetail,
     "Resources": Resources,
+    "SpecialistDashboard": SpecialistDashboard,
+    "SpecialistProfileSetup": SpecialistProfileSetup,
     "Support": Support,
     "SupportGroupDetail": SupportGroupDetail,
     "Terms": Terms,
@@ -106,10 +110,6 @@ export const PAGES = {
     "Therapy": Therapy,
     "TreatmentPlans": TreatmentPlans,
     "UserManagement": UserManagement,
-    "PatientSignup": PatientSignup,
-    "SpecialistDashboard": SpecialistDashboard,
-    "SpecialistProfileSetup": SpecialistProfileSetup,
-    "CommunityHub": CommunityHub,
 }
 
 export const pagesConfig = {
