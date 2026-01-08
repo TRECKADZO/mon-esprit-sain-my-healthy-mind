@@ -447,19 +447,24 @@ export default function FHIRExport({ language = "fr" }) {
               <div className="space-y-2">
                 <Button
                   onClick={downloadPDF}
-                  className="w-full bg-gradient-to-r from-blue-500 to-cyan-500 hover:opacity-90 text-white"
+                  className="w-full bg-gradient-to-r from-green-500 to-emerald-500 hover:opacity-90 text-white text-lg py-6"
                 >
-                  <FileText className="w-4 h-4 mr-2" />
+                  <FileText className="w-5 h-5 mr-2" />
                   {t.downloadPDF}
                 </Button>
                 
+                <p className="text-xs text-center text-gray-500">
+                  {language === 'fr' ? 'Format lisible et imprimable (recommandé)' : 'Readable and printable format (recommended)'}
+                </p>
+                
                 <Button
                   onClick={downloadJSON}
+                  size="sm"
                   className="w-full"
-                  variant="outline"
+                  variant="ghost"
                 >
-                  <FileJson className="w-4 h-4 mr-2" />
-                  {t.downloadJSON}
+                  <FileJson className="w-3 h-3 mr-2" />
+                  {language === 'fr' ? 'ou télécharger JSON (technique)' : 'or download JSON (technical)'}
                 </Button>
               </div>
             </motion.div>
