@@ -783,16 +783,39 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Stats Section */}
+      {/* Values Section */}
       <section className="py-16 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+          <h2 className="text-3xl font-bold text-center text-gray-900 mb-12">
+            {language === 'fr' ? 'Nos valeurs' : 'Our values'}
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
             {[
-              { label: t.stats.specialists, value: "50+", icon: Users, color: "from-blue-500 to-cyan-500" },
-              { label: t.stats.consultations, value: "2000+", icon: Calendar, color: "from-purple-500 to-pink-500" },
-              { label: t.stats.users, value: "5000+", icon: Heart, color: "from-green-500 to-emerald-500" },
-              { label: t.stats.satisfaction, value: "98%", icon: Star, color: "from-amber-500 to-orange-500" }
-            ].map((stat, index) => (
+              { 
+                label: language === 'fr' ? 'Confidentialité' : 'Privacy', 
+                description: language === 'fr' ? 'Vos données sont protégées' : 'Your data is protected',
+                icon: Shield, 
+                color: "from-blue-500 to-cyan-500" 
+              },
+              { 
+                label: language === 'fr' ? 'Accessible' : 'Accessible', 
+                description: language === 'fr' ? 'Disponible 24/7' : 'Available 24/7',
+                icon: Globe, 
+                color: "from-purple-500 to-pink-500" 
+              },
+              { 
+                label: language === 'fr' ? 'Bienveillance' : 'Caring', 
+                description: language === 'fr' ? 'Communauté soutenante' : 'Supportive community',
+                icon: Heart, 
+                color: "from-green-500 to-emerald-500" 
+              },
+              { 
+                label: language === 'fr' ? 'Professionnel' : 'Professional', 
+                description: language === 'fr' ? 'Approche scientifique' : 'Scientific approach',
+                icon: CheckCircle, 
+                color: "from-amber-500 to-orange-500" 
+              }
+            ].map((value, index) => (
               <motion.div
                 key={index}
                 initial={{ opacity: 0, y: 20 }}
@@ -800,11 +823,11 @@ export default function Home() {
                 transition={{ delay: index * 0.1 }}
                 className="text-center"
               >
-                <div className={`inline-flex items-center justify-center w-14 h-14 bg-gradient-to-br ${stat.color} rounded-2xl mb-4 shadow-lg`}>
-                  {React.createElement(stat.icon, { className: "w-7 h-7 text-white" })}
+                <div className={`inline-flex items-center justify-center w-14 h-14 bg-gradient-to-br ${value.color} rounded-2xl mb-4 shadow-lg`}>
+                  {React.createElement(value.icon, { className: "w-7 h-7 text-white" })}
                 </div>
-                <p className="text-4xl font-bold text-gray-900 mb-2">{stat.value}</p>
-                <p className="text-gray-600">{stat.label}</p>
+                <p className="text-2xl font-bold text-gray-900 mb-2">{value.label}</p>
+                <p className="text-sm text-gray-600">{value.description}</p>
               </motion.div>
             ))}
           </div>
