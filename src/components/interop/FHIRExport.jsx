@@ -2,8 +2,9 @@ import React, { useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Download, FileJson, Loader2, CheckCircle } from "lucide-react";
+import { Download, FileJson, Loader2, CheckCircle, FileText } from "lucide-react";
 import { motion } from "framer-motion";
+import jsPDF from "jspdf";
 
 const translations = {
   fr: {
@@ -13,6 +14,8 @@ const translations = {
     exporting: "Export en cours...",
     success: "Export réussi !",
     download: "Télécharger",
+    downloadJSON: "Télécharger JSON",
+    downloadPDF: "Télécharger PDF (lisible)",
     formats: {
       json: "JSON (FHIR R4)",
       bundle: "Bundle complet"
@@ -31,6 +34,8 @@ const translations = {
     exporting: "Exporting...",
     success: "Export successful!",
     download: "Download",
+    downloadJSON: "Download JSON",
+    downloadPDF: "Download PDF (readable)",
     formats: {
       json: "JSON (FHIR R4)",
       bundle: "Complete Bundle"
@@ -219,13 +224,131 @@ export default function FHIRExport({ language = "fr" }) {
   };
 
   const downloadJSON = () => {
-    const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/fhir+json' });
+    // Add a human-readable header comment
+    const header = `/*
+ * FHIR HL7 R4 Export
+ * Date: ${new Date().toISOString()}
+ * Standard: HL7 FHIR R4
+ * Format: JSON
+ * Resources: ${exportData.entry.length}
+ * 
+ * Ce fichier contient vos données de santé au format FHIR standard international.
+ * Il peut être importé dans n'importe quel système médical compatible FHIR.
+ */
+
+`;
+    const jsonContent = JSON.stringify(exportData, null, 2);
+    const fullContent = header + jsonContent;
+    
+    const blob = new Blob([fullContent], { type: 'application/fhir+json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
     a.download = `fhir-export-${new Date().toISOString().split('T')[0]}.json`;
     a.click();
     URL.revokeObjectURL(url);
+  };
+
+  const downloadPDF = () => {
+    const doc = new jsPDF();
+    const pageWidth = doc.internal.pageSize.width;
+    let yPos = 20;
+
+    // Header
+    doc.setFontSize(18);
+    doc.setFont(undefined, 'bold');
+    doc.text('Export FHIR HL7 R4', pageWidth / 2, yPos, { align: 'center' });
+    yPos += 10;
+
+    doc.setFontSize(10);
+    doc.setFont(undefined, 'normal');
+    doc.text(`Date: ${new Date().toLocaleDateString()}`, pageWidth / 2, yPos, { align: 'center' });
+    yPos += 15;
+
+    // Summary
+    doc.setFontSize(14);
+    doc.setFont(undefined, 'bold');
+    doc.text('Résumé des données', 15, yPos);
+    yPos += 10;
+
+    doc.setFontSize(10);
+    doc.setFont(undefined, 'normal');
+    doc.text(`Total de ressources: ${exportData.entry.length}`, 15, yPos);
+    yPos += 7;
+
+    const patientEntry = exportData.entry.find(e => e.resource.resourceType === 'Patient');
+    if (patientEntry) {
+      doc.text(`Patient: ${patientEntry.resource.name[0].text}`, 15, yPos);
+      yPos += 7;
+    }
+
+    const observations = exportData.entry.filter(e => e.resource.resourceType === 'Observation');
+    doc.text(`Observations: ${observations.length}`, 15, yPos);
+    yPos += 7;
+
+    const encounters = exportData.entry.filter(e => e.resource.resourceType === 'Encounter');
+    doc.text(`Consultations: ${encounters.length}`, 15, yPos);
+    yPos += 15;
+
+    // Details section
+    doc.setFontSize(14);
+    doc.setFont(undefined, 'bold');
+    doc.text('Détails des ressources', 15, yPos);
+    yPos += 10;
+
+    exportData.entry.forEach((entry, index) => {
+      if (yPos > 270) {
+        doc.addPage();
+        yPos = 20;
+      }
+
+      doc.setFontSize(11);
+      doc.setFont(undefined, 'bold');
+      doc.text(`${index + 1}. ${entry.resource.resourceType}`, 15, yPos);
+      yPos += 6;
+
+      doc.setFontSize(9);
+      doc.setFont(undefined, 'normal');
+      
+      if (entry.resource.resourceType === 'Patient') {
+        doc.text(`   Nom: ${entry.resource.name?.[0]?.text || 'N/A'}`, 15, yPos);
+        yPos += 5;
+        doc.text(`   Email: ${entry.resource.telecom?.[0]?.value || 'N/A'}`, 15, yPos);
+        yPos += 5;
+      } else if (entry.resource.resourceType === 'Observation') {
+        doc.text(`   Code: ${entry.resource.code?.coding?.[0]?.display || 'N/A'}`, 15, yPos);
+        yPos += 5;
+        doc.text(`   Date: ${entry.resource.effectiveDateTime?.split('T')[0] || 'N/A'}`, 15, yPos);
+        yPos += 5;
+        if (entry.resource.valueInteger) {
+          doc.text(`   Score: ${entry.resource.valueInteger}`, 15, yPos);
+          yPos += 5;
+        }
+        if (entry.resource.valueCodeableConcept) {
+          doc.text(`   Valeur: ${entry.resource.valueCodeableConcept.coding?.[0]?.display || 'N/A'}`, 15, yPos);
+          yPos += 5;
+        }
+      } else if (entry.resource.resourceType === 'Encounter') {
+        doc.text(`   Date: ${entry.resource.period?.start?.split('T')[0] || 'N/A'}`, 15, yPos);
+        yPos += 5;
+        doc.text(`   Durée: ${entry.resource.length?.value || 'N/A'} min`, 15, yPos);
+        yPos += 5;
+      }
+      
+      yPos += 3;
+    });
+
+    // Footer
+    doc.setFontSize(8);
+    doc.setFont(undefined, 'italic');
+    const pageCount = doc.internal.pages.length - 1;
+    for (let i = 1; i <= pageCount; i++) {
+      doc.setPage(i);
+      doc.text(`Page ${i} sur ${pageCount}`, pageWidth / 2, 285, { align: 'center' });
+      doc.text('Format standard: HL7 FHIR R4', pageWidth / 2, 290, { align: 'center' });
+    }
+
+    doc.save(`fhir-export-${new Date().toISOString().split('T')[0]}.pdf`);
   };
 
   const getLoincCode = (type) => {
@@ -321,14 +444,24 @@ export default function FHIRExport({ language = "fr" }) {
                 </p>
               </div>
 
-              <Button
-                onClick={downloadJSON}
-                className="w-full"
-                variant="outline"
-              >
-                <Download className="w-4 h-4 mr-2" />
-                {t.download}
-              </Button>
+              <div className="space-y-2">
+                <Button
+                  onClick={downloadPDF}
+                  className="w-full bg-gradient-to-r from-blue-500 to-cyan-500 hover:opacity-90 text-white"
+                >
+                  <FileText className="w-4 h-4 mr-2" />
+                  {t.downloadPDF}
+                </Button>
+                
+                <Button
+                  onClick={downloadJSON}
+                  className="w-full"
+                  variant="outline"
+                >
+                  <FileJson className="w-4 h-4 mr-2" />
+                  {t.downloadJSON}
+                </Button>
+              </div>
             </motion.div>
           )}
         </div>
