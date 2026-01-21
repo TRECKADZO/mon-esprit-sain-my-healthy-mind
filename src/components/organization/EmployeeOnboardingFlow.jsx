@@ -61,10 +61,15 @@ export default function EmployeeOnboardingFlow({ organization, user, language = 
   const { data: onboarding, isLoading } = useQuery({
     queryKey: ['employeeOnboarding', organization?.id, user?.email],
     queryFn: async () => {
-      const onboardings = await base44.entities.EmployeeOnboarding.list();
-      return onboardings.find(o => 
-        o.organization_id === organization?.id && o.user_email === user?.email
-      ) || null;
+      try {
+        const onboardings = await base44.entities.EmployeeOnboarding.list();
+        return onboardings.find(o => 
+          o.organization_id === organization?.id && o.user_email === user?.email
+        ) || null;
+      } catch (error) {
+        console.error('Error loading employee onboarding:', error);
+        return null;
+      }
     },
     enabled: !!organization?.id && !!user?.email,
   });

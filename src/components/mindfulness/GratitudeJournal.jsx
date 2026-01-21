@@ -43,8 +43,13 @@ export default function GratitudeJournal({ language = "fr" }) {
   const { data: todayEntry } = useQuery({
     queryKey: ['gratitudeEntry', today],
     queryFn: async () => {
-      const entries = await base44.entities.GratitudeEntry.filter({ date: today });
-      return entries[0] || null;
+      try {
+        const entries = await base44.entities.GratitudeEntry.filter({ date: today });
+        return entries[0] || null;
+      } catch (error) {
+        console.error('Error loading gratitude entry:', error);
+        return null;
+      }
     },
   });
 

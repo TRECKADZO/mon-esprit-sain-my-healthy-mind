@@ -208,8 +208,13 @@ function LayoutContent({ children, currentPageName }) {
     queryKey: ['organizationMember', user?.email],
     queryFn: async () => {
       if (!user?.email) return null;
-      const members = await base44.entities.OrganizationMember.list();
-      return members.find(m => m.user_email === user.email) || null;
+      try {
+        const members = await base44.entities.OrganizationMember.list();
+        return members.find(m => m.user_email === user.email) || null;
+      } catch (error) {
+        console.error('Error loading organization member:', error);
+        return null;
+      }
     },
     enabled: !!user?.email,
   });
