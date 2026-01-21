@@ -16,6 +16,10 @@ import BadgeShowcase from "../components/gamification/BadgeShowcase";
 import CurrentPlan from "../components/treatment/CurrentPlan";
 import OnboardingWizard from "../components/onboarding/OnboardingWizard";
 import EmployeeOnboardingFlow from "../components/organization/EmployeeOnboardingFlow";
+import BreathingExercise from "../components/mindfulness/BreathingExercise";
+import GratitudeJournal from "../components/mindfulness/GratitudeJournal";
+import QuickExercises from "../components/mindfulness/QuickExercises";
+import DailyInspiration from "../components/mindfulness/DailyInspiration";
 import { PageTransition, FadeIn, ScaleIn } from "../components/ui/page-transition";
 import { Skeleton, SkeletonCard } from "../components/ui/skeleton";
 import { PullToRefresh } from "../components/ui/pull-to-refresh";
@@ -297,8 +301,28 @@ export default function Dashboard() {
                       />
                     </ScaleIn>
                   )}
+
+                  <ScaleIn delay={0.28}>
+                    <DailyInspiration language={language} />
+                  </ScaleIn>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <ScaleIn delay={0.3}>
+                      <BreathingExercise language={language} />
+                    </ScaleIn>
+                    <ScaleIn delay={0.32}>
+                      <GratitudeJournal language={language} />
+                    </ScaleIn>
+                  </div>
+
+                  <ScaleIn delay={0.34}>
+                    <QuickExercises 
+                      language={language}
+                      onSelectExercise={(id) => console.log("Exercise selected:", id)}
+                    />
+                  </ScaleIn>
                   
-                  <ScaleIn delay={0.3}>
+                  <ScaleIn delay={0.36}>
                     <ProgressTracking 
                       assessments={assessments} 
                       sessions={sessions}
