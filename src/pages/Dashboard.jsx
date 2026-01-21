@@ -181,8 +181,9 @@ export default function Dashboard() {
 
   return (
     <PageTransition variant="fade">
-      <div className="w-full max-w-full overflow-x-hidden min-h-screen bg-gradient-to-br from-blue-50 via-teal-50 to-purple-50 safe-bottom">
-        <PullToRefresh onRefresh={handleRefresh}>
+      <div className="w-full max-w-full overflow-x-hidden min-h-screen bg-gradient-to-br from-blue-50 via-teal-50 to-purple-50 safe-bottom relative">
+        <FloatingParticles type="joy" count={8} intensity={0.2} />
+        <PullToRefresh onRefresh={handleRefresh} onBeforeLift={() => play('gentle')}>
           <div className="w-full max-w-7xl mx-auto px-4 pt-2 pb-28">
             <FadeIn>
               <div className="mb-6 mt-2">
