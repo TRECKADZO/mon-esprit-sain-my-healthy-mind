@@ -1,68 +1,54 @@
 import React, { createContext, useContext, useState, useEffect } from "react";
 
-const CozyThemeContext = createContext();
+const CozyThemeContext = createContext({ isCozy: false, setCozy: () => {} });
 
 export function useCozyTheme() {
-  const context = useContext(CozyThemeContext);
-  if (!context) {
-    throw new Error("useCozyTheme must be used within CozyThemeProvider");
-  }
-  return context;
+  return useContext(CozyThemeContext);
 }
 
 export function CozyThemeProvider({ children }) {
-  const [isCozy, setIsCozy] = useState(false);
-
-  useEffect(() => {
+  const [isCozy, setCozy] = useState(() => {
     const saved = localStorage.getItem('cozy-mode');
-    setIsCozy(saved === 'true');
-  }, []);
+    if (saved !== null) return saved === 'true';
+    return false;
+  });
 
   useEffect(() => {
+    localStorage.setItem('cozy-mode', isCozy.toString());
+    
     if (isCozy) {
       document.documentElement.classList.add('cozy-mode');
-      document.body.style.background = '#2D1B3D';
-      document.body.style.color = '#F5E6FF';
     } else {
       document.documentElement.classList.remove('cozy-mode');
-      document.body.style.background = '';
-      document.body.style.color = '';
     }
   }, [isCozy]);
 
-  const toggleCozy = () => {
-    const newValue = !isCozy;
-    setIsCozy(newValue);
-    localStorage.setItem('cozy-mode', String(newValue));
-  };
-
   return (
-    <CozyThemeContext.Provider value={{ isCozy, toggleCozy }}>
+    <CozyThemeContext.Provider value={{ isCozy, setCozy }}>
       {children}
     </CozyThemeContext.Provider>
   );
 }
 
 export function CozyToggle({ language = "fr" }) {
-  const { isCozy, toggleCozy } = useCozyTheme();
+  const { isCozy, setCozy } = useCozyTheme();
   
-  const labels = {
-    fr: { on: "Mode Cozy 🌙", off: "Mode Cozy" },
-    en: { on: "Cozy Mode 🌙", off: "Cozy Mode" }
-  };
+  const t = {
+    fr: { cozy: 'Mode Cozy', on: 'Activé', off: 'Désactivé' },
+    en: { cozy: 'Cozy Mode', on: 'Enabled', off: 'Disabled' }
+  }[language];
 
   return (
     <button
-      onClick={toggleCozy}
-      className={`
-        px-4 py-2 rounded-full font-medium transition-all
-        ${isCozy 
-          ? 'bg-gradient-to-r from-purple-600 to-pink-600 text-white shadow-lg' 
-          : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-        }
-      `}
+      onClick={() => setCozy(!isCozy)}
+      className={`flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium transition-colors ${
+        isCozy 
+          ? 'bg-purple-100 text-purple-700' 
+          : 'bg-gray-100 text-gray-600'
+      }`}
     >
-      {isCozy ? labels[language].on : labels[language].off}
+      <span className={`w-2 h-2 rounded-full ${isCozy ? 'bg-purple-500' : 'bg-gray-400'}`} />
+      {isCozy ? t.cozy : t.cozy}
     </button>
   );
 }
