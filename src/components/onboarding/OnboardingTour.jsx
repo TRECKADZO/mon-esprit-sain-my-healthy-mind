@@ -159,9 +159,14 @@ export default function OnboardingTour({ language }) {
                 {currentStep === 0 ? t.welcome : currentStepData.title}
               </h2>
               <Button
+                type="button"
                 variant="ghost"
                 size="icon"
-                onClick={handleSkip}
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  handleSkip();
+                }}
                 className="text-gray-400 hover:text-gray-600"
               >
                 <X className="w-5 h-5" />
@@ -202,7 +207,12 @@ export default function OnboardingTour({ language }) {
             {/* Navigation */}
             <div className="flex justify-between items-center pt-4 border-t">
               <Button
-                onClick={handlePrev}
+                type="button"
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  handlePrev();
+                }}
                 variant="outline"
                 disabled={currentStep === 0}
                 className="min-w-[100px]"
@@ -216,7 +226,12 @@ export default function OnboardingTour({ language }) {
               </span>
 
               <Button
-                onClick={handleNext}
+                type="button"
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  handleNext();
+                }}
                 className="min-w-[100px] bg-gradient-to-r from-blue-500 to-purple-500 hover:opacity-90 text-white"
               >
                 {currentStep === t.steps.length - 1 ? t.finish : t.next}
