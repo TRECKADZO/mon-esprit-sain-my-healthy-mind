@@ -311,10 +311,7 @@ export default function Dashboard() {
                   </div>
 
                   <ScaleIn delay={0.34}>
-                    <QuickExercises 
-                      language={language}
-                      onSelectExercise={(id) => console.log("Exercise selected:", id)}
-                    />
+                    <QuickExercises language={language} />
                   </ScaleIn>
                   
                   <ScaleIn delay={0.36}>
