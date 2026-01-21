@@ -9,6 +9,7 @@ import PWAInstallButton from "@/components/pwa/PWAInstallButton";
 import { LiteModeProvider, useLiteMode, LiteModeToggle } from "@/components/lite/LiteMode";
 import DailyHug from "@/components/cute/DailyHug";
 import { CozyThemeProvider, CozyToggle } from "@/components/cute/CozyTheme";
+import { SoundEffectsProvider, SoundToggle } from "@/components/cute/SoundEffects";
 import {
   LayoutDashboard,
   Heart,
@@ -685,6 +686,7 @@ function LayoutContent({ children, currentPageName }) {
             <PWAInstallButton language={language} />
             <LiteModeToggle language={language} />
             <CozyToggle language={language} />
+            <SoundToggle language={language} />
             <Button
               variant="outline"
               size="sm"
@@ -798,12 +800,14 @@ function LayoutContent({ children, currentPageName }) {
 
       export default function Layout({ children, currentPageName }) {
         return (
-          <CozyThemeProvider>
-            <LiteModeProvider>
-              <LayoutContent currentPageName={currentPageName}>
-                {children}
-              </LayoutContent>
-            </LiteModeProvider>
-          </CozyThemeProvider>
+          <SoundEffectsProvider>
+            <CozyThemeProvider>
+              <LiteModeProvider>
+                <LayoutContent currentPageName={currentPageName}>
+                  {children}
+                </LayoutContent>
+              </LiteModeProvider>
+            </CozyThemeProvider>
+          </SoundEffectsProvider>
         );
       }
