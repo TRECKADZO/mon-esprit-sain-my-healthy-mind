@@ -15,34 +15,25 @@ export function CozyThemeProvider({ children }) {
 
   useEffect(() => {
     const saved = localStorage.getItem('cozy-mode');
-    if (saved === 'true') {
-      setIsCozy(true);
-      applyCozyTheme();
-    }
+    setIsCozy(saved === 'true');
   }, []);
 
-  const applyCozyTheme = () => {
-    document.documentElement.style.setProperty('--cozy-bg', '#2D1B3D');
-    document.documentElement.style.setProperty('--cozy-card', '#3D2A4D');
-    document.documentElement.style.setProperty('--cozy-text', '#F5E6FF');
-    document.documentElement.style.setProperty('--cozy-accent', '#FF9ECD');
-    document.documentElement.classList.add('cozy-mode');
-  };
-
-  const removeCozyTheme = () => {
-    document.documentElement.classList.remove('cozy-mode');
-  };
+  useEffect(() => {
+    if (isCozy) {
+      document.documentElement.classList.add('cozy-mode');
+      document.body.style.background = '#2D1B3D';
+      document.body.style.color = '#F5E6FF';
+    } else {
+      document.documentElement.classList.remove('cozy-mode');
+      document.body.style.background = '';
+      document.body.style.color = '';
+    }
+  }, [isCozy]);
 
   const toggleCozy = () => {
     const newValue = !isCozy;
     setIsCozy(newValue);
     localStorage.setItem('cozy-mode', String(newValue));
-    
-    if (newValue) {
-      applyCozyTheme();
-    } else {
-      removeCozyTheme();
-    }
   };
 
   return (

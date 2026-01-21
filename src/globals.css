@@ -463,33 +463,96 @@ button:not(:disabled):active,
 
 /* Cozy Mode Theme */
 .cozy-mode {
-  background: #2D1B3D;
+  background: #2D1B3D !important;
+  color: #F5E6FF !important;
 }
 
-.cozy-mode body {
-  background: #2D1B3D;
-  color: #F5E6FF;
+.cozy-mode body,
+.cozy-mode .main-content-with-bottom-nav {
+  background: #2D1B3D !important;
+  color: #F5E6FF !important;
 }
 
-.cozy-mode .bg-white {
-  background: rgba(61, 42, 77, 0.8) !important;
-  backdrop-filter: blur(10px);
+.cozy-mode .bg-white,
+.cozy-mode [class*="bg-white"] {
+  background: rgba(61, 42, 77, 0.9) !important;
+  color: #F5E6FF !important;
 }
 
-.cozy-mode .bg-gray-50 {
+.cozy-mode .bg-gray-50,
+.cozy-mode [class*="bg-gray-50"] {
   background: #241832 !important;
+  color: #F5E6FF !important;
+}
+
+.cozy-mode .bg-gray-100 {
+  background: #3D2A4D !important;
 }
 
 .cozy-mode .text-gray-900 {
   color: #F5E6FF !important;
 }
 
+.cozy-mode .text-gray-700 {
+  color: #E6D7FF !important;
+}
+
 .cozy-mode .text-gray-600 {
   color: #D4BBFF !important;
 }
 
+.cozy-mode .text-gray-500 {
+  color: #B8A3FF !important;
+}
+
 .cozy-mode .border-gray-200 {
   border-color: rgba(255, 158, 205, 0.2) !important;
+}
+
+.cozy-mode .border-gray-100 {
+  border-color: rgba(255, 158, 205, 0.15) !important;
+}
+
+.cozy-mode .shadow-lg,
+.cozy-mode .shadow-xl {
+  box-shadow: 0 8px 32px rgba(255, 158, 205, 0.15) !important;
+}
+
+.cozy-mode .glass-card {
+  background: rgba(61, 42, 77, 0.8) !important;
+  border-color: rgba(255, 158, 205, 0.2) !important;
+  color: #F5E6FF !important;
+}
+
+.cozy-mode .gradient-bg {
+  background: linear-gradient(135deg, #6B5B95 0%, #7D6B9C 100%) !important;
+}
+
+/* Sidebar in cozy mode */
+.cozy-mode [class*="sidebar"] {
+  background: #3D2A4D !important;
+  border-color: rgba(255, 158, 205, 0.2) !important;
+}
+
+/* Cards in cozy mode */
+.cozy-mode .card,
+.cozy-mode [class*="Card"] {
+  background: rgba(61, 42, 77, 0.8) !important;
+  color: #F5E6FF !important;
+}
+
+/* Buttons and inputs in cozy mode */
+.cozy-mode input,
+.cozy-mode textarea,
+.cozy-mode select {
+  background: rgba(36, 24, 50, 0.6) !important;
+  color: #F5E6FF !important;
+  border-color: rgba(255, 158, 205, 0.2) !important;
+}
+
+.cozy-mode input::placeholder,
+.cozy-mode textarea::placeholder {
+  color: #B8A3FF !important;
 }
 
 /* Glassmorphism enhancements */
