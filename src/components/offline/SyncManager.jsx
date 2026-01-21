@@ -64,6 +64,7 @@ export default function SyncManager({ language = 'fr' }) {
       );
     } catch (error) {
       console.error('Error counting pending items:', error);
+      setPendingCount(0);
     }
   };
 
@@ -74,6 +75,13 @@ export default function SyncManager({ language = 'fr' }) {
     setSyncError(null);
 
     try {
+      // Vérifier si dbManager est disponible
+      if (!dbManager || typeof dbManager.getUnsyncedItems !== 'function') {
+        console.warn('IndexedDB not available, skipping sync');
+        setPendingCount(0);
+        setIsSyncing(false);
+        return;
+      }
       // Sync Mood Entries
       const moodEntries = await dbManager.getUnsyncedItems(STORES.moodEntries);
       for (const entry of moodEntries) {
