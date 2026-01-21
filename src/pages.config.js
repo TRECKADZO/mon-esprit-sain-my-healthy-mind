@@ -53,6 +53,7 @@ import Therapy from './pages/Therapy';
 import TreatmentPlans from './pages/TreatmentPlans';
 import UserManagement from './pages/UserManagement';
 import Personalization from './pages/Personalization';
+import ProgressTracking from './pages/ProgressTracking';
 import __Layout from './Layout.jsx';
 
 
@@ -112,6 +113,7 @@ export const PAGES = {
     "TreatmentPlans": TreatmentPlans,
     "UserManagement": UserManagement,
     "Personalization": Personalization,
+    "ProgressTracking": ProgressTracking,
 }
 
 export const pagesConfig = {
