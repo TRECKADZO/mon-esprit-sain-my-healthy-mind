@@ -64,11 +64,19 @@ export default function PWAInstallPrompt({ language = "fr" }) {
       ? (Date.now() - dismissedDate.getTime()) / (1000 * 60 * 60 * 24) 
       : 999;
 
-    // Show prompt after 5 seconds if not installed and not recently dismissed
-    if (!isInStandalone && daysSinceDismissed > 7) {
+    console.log('[PWA] Install prompt check:', {
+      isStandalone: isInStandalone,
+      daysSinceDismissed,
+      isIOS: isIOSDevice,
+      dismissed: dismissed
+    });
+
+    // Show prompt after 3 seconds if not installed and not dismissed in last day
+    if (!isInStandalone && daysSinceDismissed > 1) {
       const timer = setTimeout(() => {
+        console.log('[PWA] Showing install prompt');
         setShowPrompt(true);
-      }, 5000);
+      }, 3000);
       return () => clearTimeout(timer);
     }
 
