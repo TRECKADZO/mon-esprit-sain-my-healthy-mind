@@ -557,16 +557,35 @@ button:not(:disabled):active,
 
 /* Glassmorphism enhancements */
 .glass-card {
-  background: rgba(255, 255, 255, 0.7);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  box-shadow: 
+    0 8px 32px rgba(0, 0, 0, 0.12),
+    0 0 0 1px rgba(255, 255, 255, 0.5);
+}
+
+.glass-card:hover {
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 
+    0 12px 48px rgba(0, 0, 0, 0.15),
+    0 0 0 1px rgba(255, 255, 255, 0.6);
 }
 
 .cozy-mode .glass-card {
-  background: rgba(61, 42, 77, 0.7);
-  border: 1px solid rgba(255, 158, 205, 0.2);
+  background: rgba(61, 42, 77, 0.85);
+  border: 1px solid rgba(255, 158, 205, 0.25);
+  box-shadow: 
+    0 8px 32px rgba(0, 0, 0, 0.2),
+    0 0 0 1px rgba(255, 158, 205, 0.1);
+}
+
+.cozy-mode .glass-card:hover {
+  background: rgba(61, 42, 77, 0.95);
+  box-shadow: 
+    0 12px 48px rgba(0, 0, 0, 0.25),
+    0 0 0 1px rgba(255, 158, 205, 0.15);
 }
 
 /* Bounce animation for buttons */
