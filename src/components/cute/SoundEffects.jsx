@@ -37,7 +37,7 @@ const playTone = (frequency, duration, type = "sine", volume = 0.1) => {
 
 const sounds = {
   tap: () => {
-    playTone(800, 0.05, "sine", 0.08);
+    playTone(800, 0.05, "sine", 0.06);
   },
   success: () => {
     playTone(523, 0.1, "sine", 0.1);
@@ -59,6 +59,14 @@ const sounds = {
   },
   pop: () => {
     playTone(1200, 0.03, "sine", 0.08);
+  },
+  gentle: () => {
+    playTone(523, 0.08, "sine", 0.06);
+    setTimeout(() => playTone(659, 0.12, "sine", 0.06), 70);
+  },
+  chime: () => {
+    playTone(1047, 0.1, "sine", 0.08);
+    setTimeout(() => playTone(784, 0.15, "sine", 0.08), 90);
   },
   swoosh: () => {
     const audioContext = new (window.AudioContext || window.webkitAudioContext)();
