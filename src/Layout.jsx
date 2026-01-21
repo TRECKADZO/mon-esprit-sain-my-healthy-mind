@@ -713,34 +713,44 @@ function LayoutContent({ children, currentPageName }) {
           {/* Mobile Header - Ultra compact - Only show if user is logged in */}
           {user && currentPageName !== "OrganizationSignup" && (
             <header className="bg-white border-b border-gray-200 px-3 py-2 md:hidden glass-effect sticky top-0 z-30 flex-shrink-0">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-1.5 flex-1 min-w-0">
-                <div className="w-7 h-7 gradient-bg rounded-lg flex items-center justify-center flex-shrink-0">
-                  <Heart className="w-3.5 h-3.5 text-white" />
+            <div className="space-y-2">
+              {/* Top row */}
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5 flex-1 min-w-0">
+                  <div className="w-7 h-7 gradient-bg rounded-lg flex items-center justify-center flex-shrink-0">
+                    <Heart className="w-3.5 h-3.5 text-white" />
+                  </div>
+                  <h1 className="text-sm font-bold text-gray-900 truncate">{t.appTitle}</h1>
                 </div>
-                <h1 className="text-sm font-bold text-gray-900 truncate">{t.appTitle}</h1>
+                <div className="flex items-center gap-2 flex-shrink-0">
+                  {unreadCount > 0 && (
+                    <Badge className="bg-red-500 text-white h-5 px-1.5 flex items-center justify-center text-[10px]">
+                      {unreadCount > 99 ? '99+' : unreadCount}
+                    </Badge>
+                  )}
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      toggleLanguage();
+                    }}
+                    className="flex items-center gap-1 h-8 px-2.5 bg-blue-50 text-blue-700 rounded-full text-xs font-semibold btn-native shadow-sm"
+                    style={{ WebkitTapHighlightColor: 'transparent', touchAction: 'manipulation' }}
+                  >
+                    <Globe className="w-3.5 h-3.5" />
+                    <span>{language === "fr" ? "EN" : "FR"}</span>
+                  </button>
+                </div>
               </div>
-              <div className="flex items-center gap-2 flex-shrink-0">
-                    {unreadCount > 0 && (
-                      <Badge className="bg-red-500 text-white h-5 px-1.5 flex items-center justify-center text-[10px]">
-                        {unreadCount > 99 ? '99+' : unreadCount}
-                      </Badge>
-                    )}
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        toggleLanguage();
-                      }}
-                      className="flex items-center gap-1 h-8 px-3 bg-blue-50 text-blue-700 rounded-full text-xs font-semibold btn-native shadow-sm"
-                      style={{ WebkitTapHighlightColor: 'transparent', touchAction: 'manipulation' }}
-                    >
-                      <Globe className="w-4 h-4" />
-                      <span>{language === "fr" ? "EN" : "FR"}</span>
-                    </button>
-                  </div>
-                  </div>
+
+              {/* Settings row */}
+              <div className="flex items-center gap-2 flex-wrap">
+                <LiteModeToggle language={language} />
+                <CozyToggle language={language} />
+                <SoundToggle language={language} />
+              </div>
+            </div>
                   </header>
                   )}
 
