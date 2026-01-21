@@ -85,8 +85,12 @@ const translations = {
   }
 };
 
-export default function QuickExercises({ language = "fr", onSelectExercise }) {
+export default function QuickExercises({ language = "fr" }) {
   const t = translations[language];
+
+  const handleStartExercise = (exerciseId) => {
+    window.location.href = `#/MindfulnessExercise?type=${exerciseId}`;
+  };
 
   return (
     <Card className="border-none shadow-xl overflow-hidden">
@@ -121,7 +125,7 @@ export default function QuickExercises({ language = "fr", onSelectExercise }) {
                       <span className="text-xs font-semibold text-gray-500">{exercise.duration}</span>
                       <Button
                         size="sm"
-                        onClick={() => onSelectExercise && onSelectExercise(exercise.id)}
+                        onClick={() => handleStartExercise(exercise.id)}
                         className={`h-7 text-xs bg-gradient-to-r ${exercise.color} text-white`}
                       >
                         {t.start}
