@@ -9,12 +9,10 @@ import MoodOverview from "../components/dashboard/MoodOverview";
 import QuickActions from "../components/dashboard/QuickActions";
 import WellnessTip from "../components/dashboard/WellnessTip";
 import RecentActivity from "../components/dashboard/RecentActivity";
-import OnboardingTour from "../components/onboarding/OnboardingTour";
 import ProgressTracking from "../components/dashboard/ProgressTracking";
 import GamificationWidget from "../components/gamification/GamificationWidget";
 import BadgeShowcase from "../components/gamification/BadgeShowcase";
 import CurrentPlan from "../components/treatment/CurrentPlan";
-import OnboardingWizard from "../components/onboarding/OnboardingWizard";
 import EmployeeOnboardingFlow from "../components/organization/EmployeeOnboardingFlow";
 import BreathingExercise from "../components/mindfulness/BreathingExercise";
 import GratitudeJournal from "../components/mindfulness/GratitudeJournal";
@@ -44,7 +42,6 @@ const translations = {
 export default function Dashboard() {
   const [language, setLanguage] = useState("fr");
   const [user, setUser] = useState(null);
-  const [showOnboarding, setShowOnboarding] = useState(false);
   const t = translations[language];
 
   const { data: settings, isLoading: loadingSettings } = useQuery({
@@ -119,27 +116,7 @@ export default function Dashboard() {
     loadUser();
   }, []);
 
-  useEffect(() => {
-    const checkOnboarding = async () => {
-      // Check if there's a pending invitation - skip normal onboarding
-      const pendingInvitation = localStorage.getItem('pendingInvitation');
-      if (pendingInvitation && user) {
-        const { orgId, code, deptName } = JSON.parse(pendingInvitation);
-        localStorage.removeItem('pendingInvitation');
-        
-        // Redirect to JoinOrganization
-        const params = new URLSearchParams({ org: orgId, code });
-        if (deptName) params.append('dept', deptName);
-        window.location.href = `#/JoinOrganization?${params.toString()}`;
-        return;
-      }
-      
-      if (user && (!user.profile_type || !user.onboarding_completed)) {
-        setShowOnboarding(true);
-      }
-    };
-    checkOnboarding();
-  }, [user]);
+  // Onboarding removed - users start on Home page
 
   // Redirect to personalization if needed (removed - causing issues)
 
@@ -177,9 +154,7 @@ export default function Dashboard() {
     return Math.round(avg);
   };
 
-  if (showOnboarding && user) {
-    return <OnboardingWizard open={showOnboarding} language={language} user={user} />;
-  }
+  // Onboarding removed
 
   const todayMood = getTodayMood();
   const wellnessScore = getAverageWellnessScore();
@@ -197,8 +172,6 @@ export default function Dashboard() {
   return (
     <PageTransition variant="fade">
       <div className="w-full max-w-full overflow-x-hidden min-h-screen bg-gradient-to-br from-blue-50 via-teal-50 to-purple-50 safe-bottom">
-        <OnboardingTour language={language} />
-        
         <PullToRefresh onRefresh={handleRefresh}>
           <div className="w-full max-w-7xl mx-auto px-4 pt-2 pb-28">
             <FadeIn>
