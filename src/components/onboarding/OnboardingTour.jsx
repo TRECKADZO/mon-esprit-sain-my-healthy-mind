@@ -143,8 +143,8 @@ export default function OnboardingTour({ language }) {
   const Icon = currentStepData.icon;
 
   return (
-    <Dialog open={showTour} onOpenChange={() => {}}>
-      <DialogContent className="max-w-2xl" hideClose>
+    <Dialog open={showTour} onOpenChange={() => {}} modal={true}>
+      <DialogContent className="max-w-2xl pointer-events-auto" hideClose onClick={(e) => e.stopPropagation()}>
         <AnimatePresence mode="wait">
           <motion.div
             key={currentStep}
@@ -205,7 +205,7 @@ export default function OnboardingTour({ language }) {
             </div>
 
             {/* Navigation */}
-            <div className="flex justify-between items-center pt-4 border-t">
+            <div className="flex justify-between items-center pt-4 border-t pointer-events-auto">
               <Button
                 type="button"
                 onClick={(e) => {
@@ -215,7 +215,8 @@ export default function OnboardingTour({ language }) {
                 }}
                 variant="outline"
                 disabled={currentStep === 0}
-                className="min-w-[100px]"
+                className="min-w-[100px] active:scale-95 transition-transform cursor-pointer"
+                style={{ pointerEvents: 'auto', touchAction: 'manipulation' }}
               >
                 <ChevronLeft className="w-4 h-4 mr-2" />
                 {t.prev}
@@ -230,9 +231,11 @@ export default function OnboardingTour({ language }) {
                 onClick={(e) => {
                   e.preventDefault();
                   e.stopPropagation();
+                  console.log('Button clicked!', currentStep);
                   handleNext();
                 }}
-                className="min-w-[100px] bg-gradient-to-r from-blue-500 to-purple-500 hover:opacity-90 text-white"
+                className="min-w-[100px] bg-gradient-to-r from-blue-500 to-purple-500 hover:opacity-90 text-white active:scale-95 transition-transform cursor-pointer"
+                style={{ pointerEvents: 'auto', touchAction: 'manipulation' }}
               >
                 {currentStep === t.steps.length - 1 ? t.finish : t.next}
                 {currentStep < t.steps.length - 1 && <ChevronRight className="w-4 h-4 ml-2" />}
