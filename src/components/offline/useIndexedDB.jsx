@@ -96,21 +96,41 @@ class IndexedDBManager {
   }
 
   async getAll(storeName, indexName, value) {
-    await this.init();
+    try {
+      await this.init();
+    } catch (error) {
+      console.error('IndexedDB init failed:', error);
+      return [];
+    }
+    
     return new Promise((resolve, reject) => {
-      const transaction = this.db.transaction([storeName], 'readonly');
-      const store = transaction.objectStore(storeName);
-      
-      let request;
-      if (indexName && value !== undefined) {
-        const index = store.index(indexName);
-        request = index.getAll(value);
-      } else {
-        request = store.getAll();
-      }
+      try {
+        const transaction = this.db.transaction([storeName], 'readonly');
+        const store = transaction.objectStore(storeName);
+        
+        let request;
+        if (indexName && value !== undefined && value !== null) {
+          const index = store.index(indexName);
+          // Utiliser IDBKeyRange pour chercher les valeurs false
+          if (value === false || value === true) {
+            const keyRange = IDBKeyRange.only(value);
+            request = index.getAll(keyRange);
+          } else {
+            request = index.getAll(value);
+          }
+        } else {
+          request = store.getAll();
+        }
 
-      request.onsuccess = () => resolve(request.result);
-      request.onerror = () => reject(request.error);
+        request.onsuccess = () => resolve(request.result || []);
+        request.onerror = () => {
+          console.error('IndexedDB getAll error:', request.error);
+          resolve([]);
+        };
+      } catch (error) {
+        console.error('IndexedDB transaction error:', error);
+        resolve([]);
+      }
     });
   }
 
