@@ -98,21 +98,38 @@ export default function OnboardingTour({ language }) {
 
   const completeTourMutation = useMutation({
     mutationFn: async () => {
-      const settings = await base44.entities.UserSettings.list();
-      if (settings && settings.length > 0) {
-        await base44.entities.UserSettings.update(settings[0].id, { 
-          onboarding_completed: true 
-        });
-      } else {
-        await base44.entities.UserSettings.create({ 
-          onboarding_completed: true,
-          language: language 
-        });
+      console.log('Starting onboarding completion...');
+      try {
+        const settings = await base44.entities.UserSettings.list();
+        console.log('Existing settings:', settings);
+        
+        if (settings && settings.length > 0) {
+          console.log('Updating settings...');
+          await base44.entities.UserSettings.update(settings[0].id, { 
+            onboarding_completed: true 
+          });
+        } else {
+          console.log('Creating new settings...');
+          await base44.entities.UserSettings.create({ 
+            onboarding_completed: true,
+            language: language 
+          });
+        }
+        console.log('Onboarding completed successfully!');
+      } catch (error) {
+        console.error('Error completing onboarding:', error);
+        alert(`Erreur lors de la finalisation: ${error.message}`);
+        throw error;
       }
     },
     onSuccess: () => {
+      console.log('Mutation success, closing tour...');
       setShowTour(false);
+      window.location.reload();
     },
+    onError: (error) => {
+      console.error('Mutation error:', error);
+    }
   });
 
   const handleNext = () => {
@@ -231,14 +248,15 @@ export default function OnboardingTour({ language }) {
                 onClick={(e) => {
                   e.preventDefault();
                   e.stopPropagation();
-                  console.log('Button clicked!', currentStep);
+                  console.log('Button clicked! Step:', currentStep, 'Total:', t.steps.length);
                   handleNext();
                 }}
-                className="min-w-[100px] bg-gradient-to-r from-blue-500 to-purple-500 hover:opacity-90 text-white active:scale-95 transition-transform cursor-pointer"
+                disabled={completeTourMutation.isPending}
+                className="min-w-[100px] bg-gradient-to-r from-blue-500 to-purple-500 hover:opacity-90 text-white active:scale-95 transition-transform cursor-pointer disabled:opacity-50"
                 style={{ pointerEvents: 'auto', touchAction: 'manipulation' }}
               >
-                {currentStep === t.steps.length - 1 ? t.finish : t.next}
-                {currentStep < t.steps.length - 1 && <ChevronRight className="w-4 h-4 ml-2" />}
+                {completeTourMutation.isPending ? 'Chargement...' : (currentStep === t.steps.length - 1 ? t.finish : t.next)}
+                {currentStep < t.steps.length - 1 && !completeTourMutation.isPending && <ChevronRight className="w-4 h-4 ml-2" />}
               </Button>
             </div>
           </motion.div>
