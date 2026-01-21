@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Brain, Eye, Hand, Zap } from "lucide-react";
 import { motion } from "framer-motion";
+import { createPageUrl } from "@/utils";
 
 const translations = {
   fr: {
@@ -89,7 +90,7 @@ export default function QuickExercises({ language = "fr" }) {
   const t = translations[language];
 
   const handleStartExercise = (exerciseId) => {
-    window.location.href = `#/MindfulnessExercise?type=${exerciseId}`;
+    window.location.href = createPageUrl(`MindfulnessExercise?type=${exerciseId}`);
   };
 
   return (
