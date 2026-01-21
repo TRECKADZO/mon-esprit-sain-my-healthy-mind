@@ -91,6 +91,13 @@ export default function Dashboard() {
     enabled: !!user?.email,
   });
 
+  const { data: personalization } = useQuery({
+    queryKey: ['userPersonalization'],
+    queryFn: () => base44.entities.UserPersonalization.list(),
+    enabled: !!user,
+    initialData: [],
+  });
+
   useEffect(() => {
     const loadUser = async () => {
       try {
@@ -124,6 +131,18 @@ export default function Dashboard() {
     };
     checkOnboarding();
   }, [user]);
+
+  // Redirect to personalization if needed
+  useEffect(() => {
+    const needsPersonalization = user && 
+      user.profile_type === 'patient' && 
+      user.onboarding_completed && 
+      !personalization?.[0];
+    
+    if (needsPersonalization) {
+      window.location.href = createPageUrl("Personalization");
+    }
+  }, [user, personalization]);
 
   useEffect(() => {
     if (settings && settings[0]?.language) {
