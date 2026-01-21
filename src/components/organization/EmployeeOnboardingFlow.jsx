@@ -64,7 +64,7 @@ export default function EmployeeOnboardingFlow({ organization, user, language = 
       const onboardings = await base44.entities.EmployeeOnboarding.list();
       return onboardings.find(o => 
         o.organization_id === organization?.id && o.user_email === user?.email
-      );
+      ) || null;
     },
     enabled: !!organization?.id && !!user?.email,
   });
