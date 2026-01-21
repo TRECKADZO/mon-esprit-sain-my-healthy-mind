@@ -4,8 +4,14 @@ const SoundContext = createContext();
 
 export function useSoundEffects() {
   const context = useContext(SoundContext);
+  // Return a no-op version if provider is missing
   if (!context) {
-    throw new Error("useSoundEffects must be used within SoundEffectsProvider");
+    return {
+      enabled: false,
+      toggle: () => {},
+      play: () => {},
+      sounds: {}
+    };
   }
   return context;
 }
