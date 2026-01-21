@@ -71,13 +71,15 @@ export default function PWAInstallPrompt({ language = "fr" }) {
       dismissed: dismissed
     });
 
-    // Show prompt after 3 seconds if not installed and not dismissed in last day
+    // Show prompt after 5 seconds if not installed and not dismissed in last day
     if (!isInStandalone && daysSinceDismissed > 1) {
       const timer = setTimeout(() => {
         console.log('[PWA] Showing install prompt');
         setShowPrompt(true);
-      }, 3000);
+      }, 5000);
       return () => clearTimeout(timer);
+    } else {
+      console.log('[PWA] Not showing prompt:', { isInStandalone, daysSinceDismissed });
     }
 
     // Listen for beforeinstallprompt event
