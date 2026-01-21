@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { ChevronRight, ChevronLeft, X, Heart, ClipboardCheck, MessageCircle, Target, Sparkles } from "lucide-react";
@@ -80,6 +80,7 @@ const translations = {
 export default function OnboardingTour({ language }) {
   const [showTour, setShowTour] = useState(false);
   const [currentStep, setCurrentStep] = useState(0);
+  const queryClient = useQueryClient();
   const t = translations[language];
 
   useEffect(() => {
@@ -115,12 +116,8 @@ export default function OnboardingTour({ language }) {
       await new Promise(resolve => setTimeout(resolve, 500));
     },
     onSuccess: async () => {
-      await queryClient.invalidateQueries(['userSettings']);
       setShowTour(false);
-      // Navigation vers le dashboard au lieu de recharger
-      setTimeout(() => {
-        navigate(createPageUrl('Dashboard'));
-      }, 300);
+      await queryClient.invalidateQueries(['userSettings']);
     }
   });
 
