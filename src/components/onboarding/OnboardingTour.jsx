@@ -98,37 +98,29 @@ export default function OnboardingTour({ language }) {
 
   const completeTourMutation = useMutation({
     mutationFn: async () => {
-      console.log('Starting onboarding completion...');
-      try {
-        const settings = await base44.entities.UserSettings.list();
-        console.log('Existing settings:', settings);
-        
-        if (settings && settings.length > 0) {
-          console.log('Updating settings...');
-          await base44.entities.UserSettings.update(settings[0].id, { 
-            onboarding_completed: true 
-          });
-        } else {
-          console.log('Creating new settings...');
-          await base44.entities.UserSettings.create({ 
-            onboarding_completed: true,
-            language: language 
-          });
-        }
-        console.log('Onboarding completed successfully!');
-      } catch (error) {
-        console.error('Error completing onboarding:', error);
-        alert(`Erreur lors de la finalisation: ${error.message}`);
-        throw error;
+      const settings = await base44.entities.UserSettings.list();
+      
+      if (settings && settings.length > 0) {
+        await base44.entities.UserSettings.update(settings[0].id, { 
+          onboarding_completed: true 
+        });
+      } else {
+        await base44.entities.UserSettings.create({ 
+          onboarding_completed: true,
+          language: language 
+        });
       }
+      
+      // Attendre un peu pour que la base de données se synchronise
+      await new Promise(resolve => setTimeout(resolve, 500));
     },
-    onSuccess: () => {
-      console.log('Mutation success, closing tour...');
+    onSuccess: async () => {
+      await queryClient.invalidateQueries(['userSettings']);
       setShowTour(false);
-      window.location.reload();
-    },
-    onError: (error) => {
-      console.error('Mutation error:', error);
+      // Navigation vers le dashboard au lieu de recharger
+      setTimeout(() => {
+        navigate(createPageUrl('Dashboard'));
+      }, 300);
     }
   });
 
