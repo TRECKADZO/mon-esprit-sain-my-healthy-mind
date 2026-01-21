@@ -4,6 +4,8 @@ import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Sparkles, Heart, Brain, TrendingUp } from "lucide-react";
+import { FloatingParticles } from "../components/cute/FloatingParticles";
+import { useSoundEffects } from "../components/cute/SoundEffects";
 import WellnessChart from "../components/dashboard/WellnessChart";
 import MoodOverview from "../components/dashboard/MoodOverview";
 import QuickActions from "../components/dashboard/QuickActions";
