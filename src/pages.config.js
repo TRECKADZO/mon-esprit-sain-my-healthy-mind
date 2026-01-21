@@ -26,6 +26,7 @@ import JoinOrganization from './pages/JoinOrganization';
 import Legal from './pages/Legal';
 import LiteSettings from './pages/LiteSettings';
 import Messages from './pages/Messages';
+import MindfulnessExercise from './pages/MindfulnessExercise';
 import MoodAnalytics from './pages/MoodAnalytics';
 import MoodInsights from './pages/MoodInsights';
 import MoodJournal from './pages/MoodJournal';
@@ -34,10 +35,12 @@ import OrganizationSignup from './pages/OrganizationSignup';
 import PWASetup from './pages/PWASetup';
 import PatientPortal from './pages/PatientPortal';
 import PatientSignup from './pages/PatientSignup';
+import Personalization from './pages/Personalization';
 import PracticeManagement from './pages/PracticeManagement';
 import Pricing from './pages/Pricing';
 import Privacy from './pages/Privacy';
 import Profile from './pages/Profile';
+import ProgressTracking from './pages/ProgressTracking';
 import ResetPassword from './pages/ResetPassword';
 import ResourceDetail from './pages/ResourceDetail';
 import Resources from './pages/Resources';
@@ -52,9 +55,6 @@ import TherapistProfile from './pages/TherapistProfile';
 import Therapy from './pages/Therapy';
 import TreatmentPlans from './pages/TreatmentPlans';
 import UserManagement from './pages/UserManagement';
-import Personalization from './pages/Personalization';
-import ProgressTracking from './pages/ProgressTracking';
-import MindfulnessExercise from './pages/MindfulnessExercise';
 import __Layout from './Layout.jsx';
 
 
@@ -87,6 +87,7 @@ export const PAGES = {
     "Legal": Legal,
     "LiteSettings": LiteSettings,
     "Messages": Messages,
+    "MindfulnessExercise": MindfulnessExercise,
     "MoodAnalytics": MoodAnalytics,
     "MoodInsights": MoodInsights,
     "MoodJournal": MoodJournal,
@@ -95,10 +96,12 @@ export const PAGES = {
     "PWASetup": PWASetup,
     "PatientPortal": PatientPortal,
     "PatientSignup": PatientSignup,
+    "Personalization": Personalization,
     "PracticeManagement": PracticeManagement,
     "Pricing": Pricing,
     "Privacy": Privacy,
     "Profile": Profile,
+    "ProgressTracking": ProgressTracking,
     "ResetPassword": ResetPassword,
     "ResourceDetail": ResourceDetail,
     "Resources": Resources,
@@ -113,9 +116,6 @@ export const PAGES = {
     "Therapy": Therapy,
     "TreatmentPlans": TreatmentPlans,
     "UserManagement": UserManagement,
-    "Personalization": Personalization,
-    "ProgressTracking": ProgressTracking,
-    "MindfulnessExercise": MindfulnessExercise,
 }
 
 export const pagesConfig = {

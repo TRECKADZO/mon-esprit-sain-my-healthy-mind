@@ -421,6 +421,10 @@ function LayoutContent({ children, currentPageName }) {
   // Items pour le menu mobile (limités aux plus importants)
   const mobileNavigationItems = navigationItems.filter(item => item.showInMobile);
 
+  // If user is not logged in and we're not on specific public pages, hide the menu
+  const isPublicPage = currentPageName === "Home" || currentPageName === "OrganizationSignup";
+  const showNavigation = user || isPublicPage;
+
   return (
     <SidebarProvider>
       <style>{`
@@ -619,7 +623,8 @@ function LayoutContent({ children, currentPageName }) {
       `}</style>
 
       <div className="min-h-screen flex w-full bg-gray-50 overflow-x-hidden max-w-full">
-        {/* Desktop Sidebar */}
+        {/* Desktop Sidebar - Only show if user is logged in */}
+        {user && (
         <Sidebar className="border-r border-gray-200 hidden md:block">
           <SidebarHeader className="border-b border-gray-200 p-4 lg:p-6">
             <div className="flex items-center gap-3">
@@ -698,10 +703,11 @@ function LayoutContent({ children, currentPageName }) {
             </Button>
           </SidebarFooter>
         </Sidebar>
+        )}
 
         <main className="flex-1 flex flex-col w-full max-w-full min-h-0 relative">
-          {/* Mobile Header - Ultra compact */}
-          {currentPageName !== "OrganizationSignup" && (
+          {/* Mobile Header - Ultra compact - Only show if user is logged in */}
+          {user && currentPageName !== "OrganizationSignup" && (
             <header className="bg-white border-b border-gray-200 px-3 py-2 md:hidden glass-effect sticky top-0 z-30 flex-shrink-0">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5 flex-1 min-w-0">
@@ -738,8 +744,8 @@ function LayoutContent({ children, currentPageName }) {
             {children}
           </div>
 
-          {/* Mobile Bottom Navigation - Compact */}
-          {currentPageName !== "OrganizationSignup" && (
+          {/* Mobile Bottom Navigation - Compact - Only show if user is logged in */}
+          {user && currentPageName !== "OrganizationSignup" && (
             <nav className="mobile-bottom-nav md:hidden z-40">
             <div className="mobile-nav-scroll relative no-scrollbar">
               {mobileNavigationItems.map((item) => {
@@ -778,7 +784,7 @@ function LayoutContent({ children, currentPageName }) {
         </main>
       </div>
 
-      {currentPageName !== "AIAssistant" && <ChatBotEnhanced language={language} />}
+      {user && currentPageName !== "AIAssistant" && <ChatBotEnhanced language={language} />}
 
       <PWAManager />
       <PWAUpdateNotification language={language} />
