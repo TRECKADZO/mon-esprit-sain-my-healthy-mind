@@ -19,15 +19,22 @@ class IndexedDBManager {
 
   async init() {
     if (this.initPromise) return this.initPromise;
+    
+    // Vérifier si IndexedDB est disponible
+    if (typeof indexedDB === 'undefined') {
+      console.warn('IndexedDB not available in this environment');
+      return Promise.reject(new Error('IndexedDB not available'));
+    }
 
     this.initPromise = new Promise((resolve, reject) => {
-      const request = indexedDB.open(DB_NAME, DB_VERSION);
+      try {
+        const request = indexedDB.open(DB_NAME, DB_VERSION);
 
-      request.onerror = () => reject(request.error);
-      request.onsuccess = () => {
-        this.db = request.result;
-        resolve(this.db);
-      };
+        request.onerror = () => reject(request.error);
+        request.onsuccess = () => {
+          this.db = request.result;
+          resolve(this.db);
+        };
 
       request.onupgradeneeded = (event) => {
         const db = event.target.result;
@@ -67,6 +74,10 @@ class IndexedDBManager {
           syncStore.createIndex('priority', 'priority', { unique: false });
         }
       };
+      } catch (error) {
+        console.error('Error initializing IndexedDB:', error);
+        reject(error);
+      }
     });
 
     return this.initPromise;
@@ -140,7 +151,15 @@ class IndexedDBManager {
   }
 
   async getUnsyncedItems(storeName) {
-    return this.getAll(storeName, 'synced', false);
+    try {
+      if (!this.db) {
+        await this.init();
+      }
+      return this.getAll(storeName, 'synced', false);
+    } catch (error) {
+      console.error('Error getting unsynced items:', error);
+      return [];
+    }
   }
 }
 
@@ -150,7 +169,12 @@ export function useIndexedDB(storeName) {
   const [isReady, setIsReady] = useState(false);
 
   useEffect(() => {
-    dbManager.init().then(() => setIsReady(true));
+    dbManager.init()
+      .then(() => setIsReady(true))
+      .catch((error) => {
+        console.error('Failed to initialize IndexedDB:', error);
+        setIsReady(false);
+      });
   }, []);
 
   const add = async (data) => {
