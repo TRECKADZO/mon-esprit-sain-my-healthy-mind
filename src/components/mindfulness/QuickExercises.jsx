@@ -10,7 +10,7 @@ const translations = {
     subtitle: "Prenez 2-5 minutes",
     exercises: [
       {
-        id: "54321",
+        id: "5-4-3-2-1",
         icon: Eye,
         name: "Technique 5-4-3-2-1",
         description: "Ancrage sensoriel contre l'anxiété",
@@ -26,7 +26,7 @@ const translations = {
         color: "from-purple-500 to-pink-500"
       },
       {
-        id: "mindful-moment",
+        id: "mindfulness",
         icon: Brain,
         name: "Moment de pleine conscience",
         description: "Observation sans jugement",
@@ -34,7 +34,7 @@ const translations = {
         color: "from-green-500 to-emerald-500"
       },
       {
-        id: "energy-boost",
+        id: "energy",
         icon: Zap,
         name: "Boost d'énergie",
         description: "Respiration dynamisante",
@@ -49,7 +49,7 @@ const translations = {
     subtitle: "Take 2-5 minutes",
     exercises: [
       {
-        id: "54321",
+        id: "5-4-3-2-1",
         icon: Eye,
         name: "5-4-3-2-1 Technique",
         description: "Sensory grounding for anxiety",
@@ -65,7 +65,7 @@ const translations = {
         color: "from-purple-500 to-pink-500"
       },
       {
-        id: "mindful-moment",
+        id: "mindfulness",
         icon: Brain,
         name: "Mindful Moment",
         description: "Non-judgmental observation",
@@ -73,7 +73,7 @@ const translations = {
         color: "from-green-500 to-emerald-500"
       },
       {
-        id: "energy-boost",
+        id: "energy",
         icon: Zap,
         name: "Energy Boost",
         description: "Energizing breathing",
