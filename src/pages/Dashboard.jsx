@@ -105,6 +105,13 @@ export default function Dashboard() {
   });
 
   useEffect(() => {
+    // Check if intro has been seen, redirect to Intro/Home if not
+    const introSeen = localStorage.getItem('intro-completed');
+    if (!introSeen) {
+      window.location.href = '#/Intro';
+      return;
+    }
+
     const loadUser = async () => {
       try {
         const currentUser = await base44.auth.me();
