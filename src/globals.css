@@ -461,6 +461,61 @@ button:not(:disabled):active,
   animation: haptic 0.1s ease;
 }
 
+/* Cozy Mode Theme */
+.cozy-mode {
+  background: #2D1B3D;
+}
+
+.cozy-mode body {
+  background: #2D1B3D;
+  color: #F5E6FF;
+}
+
+.cozy-mode .bg-white {
+  background: rgba(61, 42, 77, 0.8) !important;
+  backdrop-filter: blur(10px);
+}
+
+.cozy-mode .bg-gray-50 {
+  background: #241832 !important;
+}
+
+.cozy-mode .text-gray-900 {
+  color: #F5E6FF !important;
+}
+
+.cozy-mode .text-gray-600 {
+  color: #D4BBFF !important;
+}
+
+.cozy-mode .border-gray-200 {
+  border-color: rgba(255, 158, 205, 0.2) !important;
+}
+
+/* Glassmorphism enhancements */
+.glass-card {
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+}
+
+.cozy-mode .glass-card {
+  background: rgba(61, 42, 77, 0.7);
+  border: 1px solid rgba(255, 158, 205, 0.2);
+}
+
+/* Bounce animation for buttons */
+@keyframes bounce-cute {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+.btn-bounce:active {
+  animation: bounce-cute 0.3s ease;
+}
+
 /* Empty state */
 .empty-state {
   display: flex;

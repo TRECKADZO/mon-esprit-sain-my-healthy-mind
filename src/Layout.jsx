@@ -7,6 +7,8 @@ import PWAUpdateNotification from "@/components/pwa/PWAUpdateNotification";
 import PWAManager from "@/components/pwa/PWAManager";
 import PWAInstallButton from "@/components/pwa/PWAInstallButton";
 import { LiteModeProvider, useLiteMode, LiteModeToggle } from "@/components/lite/LiteMode";
+import DailyHug from "@/components/cute/DailyHug";
+import { CozyThemeProvider, CozyToggle } from "@/components/cute/CozyTheme";
 import {
   LayoutDashboard,
   Heart,
@@ -681,8 +683,9 @@ function LayoutContent({ children, currentPageName }) {
 
           <SidebarFooter className="border-t border-gray-200 p-3 lg:p-4 space-y-2 lg:space-y-3">
             <PWAInstallButton language={language} />
-                      <LiteModeToggle language={language} />
-                      <Button
+            <LiteModeToggle language={language} />
+            <CozyToggle language={language} />
+            <Button
               variant="outline"
               size="sm"
               onClick={toggleLanguage}
@@ -784,6 +787,7 @@ function LayoutContent({ children, currentPageName }) {
       </div>
 
       {user && currentPageName !== "AIAssistant" && <ChatBotEnhanced language={language} />}
+      {user && <DailyHug language={language} />}
 
       <PWAManager />
       <PWAUpdateNotification language={language} />
@@ -793,11 +797,13 @@ function LayoutContent({ children, currentPageName }) {
       }
 
       export default function Layout({ children, currentPageName }) {
-      return (
-      <LiteModeProvider>
-      <LayoutContent currentPageName={currentPageName}>
-        {children}
-      </LayoutContent>
-      </LiteModeProvider>
-      );
+        return (
+          <CozyThemeProvider>
+            <LiteModeProvider>
+              <LayoutContent currentPageName={currentPageName}>
+                {children}
+              </LayoutContent>
+            </LiteModeProvider>
+          </CozyThemeProvider>
+        );
       }

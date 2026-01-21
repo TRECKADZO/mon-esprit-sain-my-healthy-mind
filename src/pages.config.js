@@ -20,6 +20,7 @@ import EmployeeSignup from './pages/EmployeeSignup';
 import ForgotPassword from './pages/ForgotPassword';
 import Goals from './pages/Goals';
 import Home from './pages/Home';
+import Intro from './pages/Intro';
 import Invite from './pages/Invite';
 import InviteSignup from './pages/InviteSignup';
 import JoinOrganization from './pages/JoinOrganization';
@@ -55,7 +56,6 @@ import TherapistProfile from './pages/TherapistProfile';
 import Therapy from './pages/Therapy';
 import TreatmentPlans from './pages/TreatmentPlans';
 import UserManagement from './pages/UserManagement';
-import Intro from './pages/Intro';
 import __Layout from './Layout.jsx';
 
 
@@ -82,6 +82,7 @@ export const PAGES = {
     "ForgotPassword": ForgotPassword,
     "Goals": Goals,
     "Home": Home,
+    "Intro": Intro,
     "Invite": Invite,
     "InviteSignup": InviteSignup,
     "JoinOrganization": JoinOrganization,
@@ -117,7 +118,6 @@ export const PAGES = {
     "Therapy": Therapy,
     "TreatmentPlans": TreatmentPlans,
     "UserManagement": UserManagement,
-    "Intro": Intro,
 }
 
 export const pagesConfig = {
