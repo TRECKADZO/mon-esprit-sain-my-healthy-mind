@@ -381,10 +381,15 @@ Réponds en ${language === 'fr' ? 'français' : 'anglais'} de manière structur�
                 {t.exampleQuestions.map((question, idx) => (
                   <motion.button
                     key={idx}
+                    type="button"
                     whileHover={{ scale: 1.02 }}
                     whileTap={{ scale: 0.98 }}
-                    onClick={() => handleQuickAction(question)}
-                    className="p-3 md:p-4 bg-gradient-to-br from-blue-50 to-purple-50 rounded-xl border-2 border-transparent hover:border-blue-300 transition-all text-left text-sm md:text-base"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      handleQuickAction(question);
+                    }}
+                    className="p-3 md:p-4 bg-gradient-to-br from-blue-50 to-purple-50 rounded-xl border-2 border-transparent hover:border-blue-300 transition-all text-left text-sm md:text-base cursor-pointer active:scale-95"
                   >
                     {question}
                   </motion.button>
