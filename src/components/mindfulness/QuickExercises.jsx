@@ -1,10 +1,8 @@
 import React from "react";
-import { useNavigate } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Brain, Eye, Hand, Zap } from "lucide-react";
 import { motion } from "framer-motion";
-import { createPageUrl } from "@/utils";
 
 const translations = {
   fr: {
@@ -88,11 +86,10 @@ const translations = {
 };
 
 export default function QuickExercises({ language = "fr" }) {
-  const navigate = useNavigate();
   const t = translations[language];
 
   const handleStartExercise = (exerciseId) => {
-    navigate(createPageUrl(`MindfulnessExercise?type=${exerciseId}`));
+    window.location.href = `#/MindfulnessExercise?type=${exerciseId}`;
   };
 
   return (
