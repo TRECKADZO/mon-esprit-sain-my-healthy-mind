@@ -20,7 +20,7 @@ import BreathingExercise from "../components/mindfulness/BreathingExercise";
 import GratitudeJournal from "../components/mindfulness/GratitudeJournal";
 import QuickExercises from "../components/mindfulness/QuickExercises";
 import DailyInspiration from "../components/mindfulness/DailyInspiration";
-import OnboardingTour from "../components/onboarding/OnboardingTour";
+import EnhancedOnboardingTour from "../components/onboarding/EnhancedOnboardingTour";
 import PersonalizedWelcome from "../components/onboarding/PersonalizedWelcome";
 import InitialSetupFlow from "../components/onboarding/InitialSetupFlow";
 import { PageTransition, FadeIn, ScaleIn } from "../components/ui/page-transition";
@@ -184,7 +184,7 @@ export default function Dashboard() {
 
   return (
     <PageTransition variant="fade">
-      <OnboardingTour language={language} />
+      <EnhancedOnboardingTour language={language} />
       <PersonalizedWelcome language={language} />
       <InitialSetupFlow language={language} />
       <div className="w-full max-w-full overflow-x-hidden min-h-screen bg-gradient-to-br from-blue-50 via-teal-50 to-purple-50 safe-bottom relative">
