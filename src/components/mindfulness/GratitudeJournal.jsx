@@ -44,9 +44,8 @@ export default function GratitudeJournal({ language = "fr" }) {
     queryKey: ['gratitudeEntry', today],
     queryFn: async () => {
       const entries = await base44.entities.GratitudeEntry.filter({ date: today });
-      return entries[0];
+      return entries[0] || null;
     },
-    initialData: null,
   });
 
   useEffect(() => {

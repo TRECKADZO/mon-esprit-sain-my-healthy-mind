@@ -209,7 +209,7 @@ function LayoutContent({ children, currentPageName }) {
     queryFn: async () => {
       if (!user?.email) return null;
       const members = await base44.entities.OrganizationMember.list();
-      return members.find(m => m.user_email === user.email);
+      return members.find(m => m.user_email === user.email) || null;
     },
     enabled: !!user?.email,
   });
