@@ -89,8 +89,13 @@ export default function Dashboard() {
     queryKey: ['employeeOnboarding', user?.email],
     queryFn: async () => {
       if (!user?.email) return null;
-      const onboardings = await base44.entities.EmployeeOnboarding.list();
-      return onboardings.find(o => o.user_email === user.email && o.status !== 'completed');
+      try {
+        const onboardings = await base44.entities.EmployeeOnboarding.list();
+        return onboardings.find(o => o.user_email === user.email && o.status !== 'completed') || null;
+      } catch (error) {
+        console.error('Error loading employee onboarding:', error);
+        return null;
+      }
     },
     enabled: !!user?.email,
   });
@@ -136,17 +141,7 @@ export default function Dashboard() {
     checkOnboarding();
   }, [user]);
 
-  // Redirect to personalization if needed
-  useEffect(() => {
-    const needsPersonalization = user && 
-      user.profile_type === 'patient' && 
-      user.onboarding_completed && 
-      !personalization?.[0];
-    
-    if (needsPersonalization) {
-      window.location.href = createPageUrl("Personalization");
-    }
-  }, [user, personalization]);
+  // Redirect to personalization if needed (removed - causing issues)
 
   useEffect(() => {
     if (settings && settings[0]?.language) {
