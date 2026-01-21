@@ -74,21 +74,32 @@ export default function GratitudeJournal({ language = "fr" }) {
   });
 
   const handleAdd = () => {
-    if (gratitudeText.trim()) {
-      const newItems = [...items, gratitudeText.trim()];
-      setItems(newItems);
-      setGratitudeText("");
-      saveEntryMutation.mutate(newItems);
+    const trimmed = gratitudeText.trim();
+    
+    // Validation de sécurité
+    if (!trimmed) return;
+    if (trimmed.length > 500) {
+      alert(language === 'fr' ? "Texte trop long (max 500 caractères)" : "Text too long (max 500 characters)");
+      return;
+    }
+    if (items.length >= 20) {
+      alert(language === 'fr' ? "Maximum 20 entrées par jour" : "Maximum 20 entries per day");
+      return;
+    }
 
-      if (newItems.length === 3) {
-        setShowSuccess(true);
-        confetti({
-          particleCount: 50,
-          spread: 60,
-          origin: { y: 0.7 }
-        });
-        setTimeout(() => setShowSuccess(false), 3000);
-      }
+    const newItems = [...items, trimmed];
+    setItems(newItems);
+    setGratitudeText("");
+    saveEntryMutation.mutate(newItems);
+
+    if (newItems.length === 3) {
+      setShowSuccess(true);
+      confetti({
+        particleCount: 50,
+        spread: 60,
+        origin: { y: 0.7 }
+      });
+      setTimeout(() => setShowSuccess(false), 3000);
     }
   };
 
@@ -142,7 +153,7 @@ export default function GratitudeJournal({ language = "fr" }) {
                   className="flex items-center gap-2 p-3 bg-white rounded-lg shadow-sm"
                 >
                   <span className="text-pink-500">💖</span>
-                  <span className="flex-1 text-sm text-gray-900">{item}</span>
+                  <span className="flex-1 text-sm text-gray-900 break-words">{item}</span>
                   <Button
                     variant="ghost"
                     size="sm"

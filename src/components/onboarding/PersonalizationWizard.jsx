@@ -77,12 +77,25 @@ export default function PersonalizationWizard({ language = "fr", onComplete }) {
   };
 
   const addCustomGoal = () => {
-    if (customGoal.trim()) {
-      const customId = `custom_${Date.now()}`;
-      setSelectedGoals([...selectedGoals, customId]);
-      setCustomGoal("");
-      setShowCustomInput(false);
+    const trimmed = customGoal.trim();
+    
+    // Validation de sécurité
+    if (!trimmed) return;
+    if (trimmed.length > 200) {
+      alert(language === 'fr' ? "Objectif trop long (max 200 caractères)" : "Goal too long (max 200 characters)");
+      return;
     }
+    
+    const customGoals = selectedGoals.filter(id => id.startsWith('custom_'));
+    if (customGoals.length >= 10) {
+      alert(language === 'fr' ? "Maximum 10 objectifs personnalisés" : "Maximum 10 custom goals");
+      return;
+    }
+
+    const customId = `custom_${Date.now()}`;
+    setSelectedGoals([...selectedGoals, customId]);
+    setCustomGoal("");
+    setShowCustomInput(false);
   };
 
   const handleContinue = () => {

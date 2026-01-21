@@ -35,10 +35,22 @@ export default function PersonalizationPage() {
 
   const savePersonalizationMutation = useMutation({
     mutationFn: async (selectedGoals) => {
-      await base44.entities.UserPersonalization.create({
-        selected_goals: selectedGoals,
-        completed_at: new Date().toISOString()
-      });
+      // Vérifier si personnalisation existe déjà
+      const existing = await base44.entities.UserPersonalization.list();
+      
+      if (existing && existing[0]) {
+        // Mettre à jour au lieu de créer un doublon
+        await base44.entities.UserPersonalization.update(existing[0].id, {
+          selected_goals: selectedGoals,
+          completed_at: new Date().toISOString()
+        });
+      } else {
+        // Créer nouvelle personnalisation
+        await base44.entities.UserPersonalization.create({
+          selected_goals: selectedGoals,
+          completed_at: new Date().toISOString()
+        });
+      }
 
       // Mettre à jour les paramètres utilisateur pour marquer l'onboarding comme terminé
       const userSettings = await base44.entities.UserSettings.list();
