@@ -8,6 +8,10 @@ export function useNetworkStatus() {
   const [effectiveType, setEffectiveType] = useState('4g');
 
   useEffect(() => {
+    if (typeof window === 'undefined' || typeof navigator === 'undefined') {
+      return;
+    }
+
     const updateOnlineStatus = () => {
       setIsOnline(navigator.onLine);
     };
