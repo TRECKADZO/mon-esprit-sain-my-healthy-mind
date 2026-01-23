@@ -6,6 +6,7 @@ import { createPageUrl } from "@/utils";
 
 const translations = {
   fr: {
+    greeting: "Bonjour! 👋",
     skip: "Passer",
     next: "Suivant",
     start: "Commencer",
@@ -33,10 +34,17 @@ const translations = {
         description: "Accédez à un réseau de thérapeutes qualifiés près de chez vous",
         icon: Users,
         gradient: "from-emerald-400 via-teal-400 to-cyan-400"
+      },
+      {
+        title: "Commençons votre parcours de bien-être",
+        description: "Explorez nos outils de suivi d'humeur, d'auto-évaluation et de connexion avec des thérapeutes",
+        icon: Sparkles,
+        gradient: "from-indigo-400 via-purple-400 to-pink-400"
       }
     ]
   },
   en: {
+    greeting: "Hello! 👋",
     skip: "Skip",
     next: "Next",
     start: "Get Started",
@@ -64,6 +72,12 @@ const translations = {
         description: "Access a network of qualified therapists near you",
         icon: Users,
         gradient: "from-emerald-400 via-teal-400 to-cyan-400"
+      },
+      {
+        title: "Let's begin your wellness journey",
+        description: "Explore our mood tracking, self-assessment tools and connect with therapists",
+        icon: Sparkles,
+        gradient: "from-indigo-400 via-purple-400 to-pink-400"
       }
     ]
   }
@@ -163,6 +177,18 @@ export default function Intro() {
               transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
               className="text-center"
             >
+              {/* Greeting */}
+              <motion.div
+                initial={{ opacity: 0, y: -20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.1 }}
+                className="mb-6"
+              >
+                <p className="text-2xl md:text-3xl font-semibold text-gray-800">
+                  {t.greeting}
+                </p>
+              </motion.div>
+
               {/* Icon */}
               <motion.div
                 initial={{ scale: 0, rotate: -180 }}
@@ -172,10 +198,10 @@ export default function Intro() {
                   delay: 0.2,
                   ease: [0.16, 1, 0.3, 1]
                 }}
-                className="mb-12 inline-block"
+                className="mb-8 inline-block"
               >
-                <div className={`w-32 h-32 rounded-[2.5rem] bg-gradient-to-br ${slide.gradient} flex items-center justify-center shadow-2xl`}>
-                  <Icon className="w-16 h-16 text-white" strokeWidth={1.5} />
+                <div className={`w-24 h-24 md:w-32 md:h-32 rounded-[2rem] md:rounded-[2.5rem] bg-gradient-to-br ${slide.gradient} flex items-center justify-center shadow-2xl`}>
+                  <Icon className="w-12 h-12 md:w-16 md:h-16 text-white" strokeWidth={1.5} />
                 </div>
               </motion.div>
 
@@ -184,7 +210,7 @@ export default function Intro() {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6, delay: 0.4 }}
-                className="text-4xl md:text-5xl font-bold text-gray-900 mb-6 leading-tight"
+                className="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 mb-4 leading-tight px-4"
               >
                 {slide.title}
               </motion.h1>
@@ -194,7 +220,7 @@ export default function Intro() {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6, delay: 0.5 }}
-                className="text-lg md:text-xl text-gray-600 leading-relaxed max-w-xl mx-auto"
+                className="text-base md:text-lg lg:text-xl text-gray-600 leading-relaxed max-w-xl mx-auto px-6"
               >
                 {slide.description}
               </motion.p>
