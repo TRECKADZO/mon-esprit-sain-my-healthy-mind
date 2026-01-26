@@ -33,7 +33,8 @@ import {
   X,
   Brain,
   Settings,
-  Database
+  Database,
+  ChevronLeft
 } from "lucide-react";
 import {
   Sidebar,
@@ -204,6 +205,21 @@ function LayoutContent({ children, currentPageName }) {
   const isAdmin = user?.role === 'admin';
 
   const isOrgAdmin = user?.profile_type === 'organization' || (organizations && organizations.length > 0 && organizations[0].admin_email === user?.email);
+
+  // Root pages that don't show back button
+  const rootPages = [
+    "Home",
+    "Dashboard",
+    "EmployeeDashboard",
+    "PatientPortal",
+    "OrganizationDashboard",
+    "SpecialistDashboard",
+    "Messages",
+    "Profile",
+    "CommunityHub",
+    "AIAssistant"
+  ];
+  const isRootPage = rootPages.includes(currentPageName);
 
   // Check if user is an employee
   const { data: memberData } = useQuery({
@@ -717,9 +733,21 @@ function LayoutContent({ children, currentPageName }) {
               {/* Top row */}
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5 flex-1 min-w-0">
-                  <div className="w-7 h-7 gradient-bg rounded-lg flex items-center justify-center flex-shrink-0">
-                    <Heart className="w-3.5 h-3.5 text-white" />
-                  </div>
+                  {!isRootPage && (
+                    <button
+                      type="button"
+                      onClick={() => window.history.back()}
+                      className="flex items-center justify-center w-7 h-7 rounded-lg hover:bg-gray-100 active:bg-gray-200 transition-colors flex-shrink-0"
+                      style={{ WebkitTapHighlightColor: 'transparent' }}
+                    >
+                      <ChevronLeft className="w-5 h-5 text-gray-700" />
+                    </button>
+                  )}
+                  {isRootPage && (
+                    <div className="w-7 h-7 gradient-bg rounded-lg flex items-center justify-center flex-shrink-0">
+                      <Heart className="w-3.5 h-3.5 text-white" />
+                    </div>
+                  )}
                   <h1 className="text-sm font-bold text-gray-900 truncate">{t.appTitle}</h1>
                 </div>
                 <div className="flex items-center gap-2 flex-shrink-0">

@@ -503,19 +503,44 @@ export default function Profile() {
                   <p className="text-sm text-red-700 mt-1">{t.deleteAccountDesc}</p>
                   <p className="text-xs text-red-500 mt-1">{t.deleteWarning}</p>
                   
-                  <div className="mt-4 p-3 bg-white rounded-lg border border-red-200">
-                    <p className="text-sm font-medium text-gray-900">{t.deleteViaEmail}</p>
-                    <p className="text-sm text-gray-600 mt-1">{t.deleteViaEmailDesc}</p>
-                    <a 
-                      href={`mailto:infos@e-medicare.co?subject=${encodeURIComponent(language === 'fr' ? 'Demande de suppression de compte' : 'Account deletion request')}&body=${encodeURIComponent(language === 'fr' ? `Bonjour,\n\nJe souhaite supprimer mon compte Mon Esprit Sain.\n\nMon adresse email de connexion : ${user?.email || ''}\n\nCordialement` : `Hello,\n\nI would like to delete my Mon Esprit Sain account.\n\nMy login email address: ${user?.email || ''}\n\nBest regards`)}`}
-                      className="inline-flex items-center gap-2 mt-3 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors text-sm font-medium"
-                    >
-                      <Mail className="w-4 h-4" />
-                      infos@e-medicare.co
-                    </a>
-                    <p className="text-xs text-gray-500 mt-2">{t.deleteEmailSubject}</p>
-                    <p className="text-xs text-gray-500">{t.deleteEmailBody}</p>
-                  </div>
+                  <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                      <Button 
+                        variant="destructive" 
+                        className="w-full mt-4 bg-red-600 hover:bg-red-700"
+                      >
+                        <Trash2 className="w-4 h-4 mr-2" />
+                        {t.deleteAccount}
+                      </Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent className="max-w-md">
+                      <AlertDialogHeader>
+                        <AlertDialogTitle className="flex items-center gap-2 text-red-600">
+                          <AlertTriangle className="w-5 h-5" />
+                          {t.deleteConfirmTitle}
+                        </AlertDialogTitle>
+                        <AlertDialogDescription className="text-gray-600 pt-2">
+                          {t.deleteConfirmDesc}
+                        </AlertDialogDescription>
+                      </AlertDialogHeader>
+                      <div className="my-4 p-4 bg-red-50 rounded-lg border border-red-200">
+                        <p className="text-sm font-medium text-gray-900 mb-2">{t.deleteViaEmail}</p>
+                        <p className="text-sm text-gray-600 mb-3">{t.deleteViaEmailDesc}</p>
+                        <a 
+                          href={`mailto:infos@e-medicare.co?subject=${encodeURIComponent(language === 'fr' ? 'Demande de suppression de compte' : 'Account deletion request')}&body=${encodeURIComponent(language === 'fr' ? `Bonjour,\n\nJe souhaite supprimer mon compte Mon Esprit Sain.\n\nMon adresse email de connexion : ${user?.email || ''}\n\nCordialement` : `Hello,\n\nI would like to delete my Mon Esprit Sain account.\n\nMy login email address: ${user?.email || ''}\n\nBest regards`)}`}
+                          className="inline-flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors text-sm font-medium"
+                        >
+                          <Mail className="w-4 h-4" />
+                          infos@e-medicare.co
+                        </a>
+                        <p className="text-xs text-gray-500 mt-3">{t.deleteEmailSubject}</p>
+                        <p className="text-xs text-gray-500">{t.deleteEmailBody}</p>
+                      </div>
+                      <AlertDialogFooter>
+                        <AlertDialogCancel>{t.cancel}</AlertDialogCancel>
+                      </AlertDialogFooter>
+                    </AlertDialogContent>
+                  </AlertDialog>
                 </div>
               </div>
             </div>
