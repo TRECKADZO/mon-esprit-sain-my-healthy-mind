@@ -123,6 +123,14 @@ function LayoutContent({ children, currentPageName }) {
   const [user, setUser] = useState(null);
   const [unreadCount, setUnreadCount] = useState(0);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [isStandaloneMode, setIsStandaloneMode] = useState(false);
+  const [navigationStacks, setNavigationStacks] = useState({
+    Dashboard: [],
+    Messages: [],
+    Profile: [],
+    PatientPortal: [],
+    SpecialistDashboard: []
+  });
   const t = translations[language];
 
   const { data: organizations } = useQuery({
@@ -142,6 +150,16 @@ function LayoutContent({ children, currentPageName }) {
       }
     };
     loadUser();
+
+    // Check if running in standalone mode (PWA or native app)
+    const checkStandaloneMode = () => {
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches ||
+                          window.navigator.standalone || 
+                          document.referrer.includes('android-app://') ||
+                          window.isNativeApp === true;
+      setIsStandaloneMode(isStandalone);
+    };
+    checkStandaloneMode();
   }, []);
 
   useEffect(() => {
@@ -699,7 +717,7 @@ function LayoutContent({ children, currentPageName }) {
           </SidebarContent>
 
           <SidebarFooter className="border-t border-gray-200 p-3 lg:p-4 space-y-2 lg:space-y-3">
-            <PWAInstallButton language={language} />
+            {!isStandaloneMode && <PWAInstallButton language={language} />}
             <LiteModeToggle language={language} />
             <CozyToggle language={language} />
             <SoundToggle language={language} />
@@ -798,6 +816,15 @@ function LayoutContent({ children, currentPageName }) {
                   if (isActive) {
                     e.preventDefault();
                     window.scrollTo({ top: 0, behavior: 'smooth' });
+                  } else {
+                    // Track navigation in stack for this tab
+                    const tabName = item.title;
+                    if (navigationStacks[tabName]) {
+                      setNavigationStacks(prev => ({
+                        ...prev,
+                        [tabName]: [...prev[tabName], location.pathname]
+                      }));
+                    }
                   }
                 };
 
@@ -837,8 +864,12 @@ function LayoutContent({ children, currentPageName }) {
       {user && currentPageName !== "AIAssistant" && <ChatBotEnhanced language={language} />}
       {user && <DailyHug language={language} />}
 
-      <PWAManager />
-      <PWAUpdateNotification language={language} />
+      {!isStandaloneMode && (
+        <>
+          <PWAManager />
+          <PWAUpdateNotification language={language} />
+        </>
+      )}
       {/* PWA Install Prompt removed - users can install via browser menu */}
       </SidebarProvider>
       );

@@ -127,6 +127,8 @@ export default function Profile() {
   const [saveStatus, setSaveStatus] = useState(null);
   const [resetPasswordStatus, setResetPasswordStatus] = useState(null);
   const [isResettingPassword, setIsResettingPassword] = useState(false);
+  const [isDeletingAccount, setIsDeletingAccount] = useState(false);
+  const [deleteError, setDeleteError] = useState(null);
   const [formData, setFormData] = useState({
     display_name: "",
     language: "fr",
@@ -230,6 +232,31 @@ export default function Profile() {
     } finally {
       setIsResettingPassword(false);
       setTimeout(() => setResetPasswordStatus(null), 5000);
+    }
+  };
+
+  const handleDeleteAccount = async () => {
+    setIsDeletingAccount(true);
+    setDeleteError(null);
+    
+    try {
+      // Call deletion function
+      const response = await base44.functions.invoke('deleteUserAccount', {
+        email: user?.email
+      });
+      
+      if (response.data?.success) {
+        // Logout and redirect
+        await base44.auth.logout();
+        window.location.href = createPageUrl('Home');
+      } else {
+        setDeleteError(response.data?.error || t.error);
+      }
+    } catch (error) {
+      console.error("Error deleting account:", error);
+      setDeleteError(error.message || t.error);
+    } finally {
+      setIsDeletingAccount(false);
     }
   };
 
@@ -508,9 +535,19 @@ export default function Profile() {
                       <Button 
                         variant="destructive" 
                         className="w-full mt-4 bg-red-600 hover:bg-red-700"
+                        disabled={isDeletingAccount}
                       >
-                        <Trash2 className="w-4 h-4 mr-2" />
-                        {t.deleteAccount}
+                        {isDeletingAccount ? (
+                          <>
+                            <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                            {language === 'fr' ? 'Suppression...' : 'Deleting...'}
+                          </>
+                        ) : (
+                          <>
+                            <Trash2 className="w-4 h-4 mr-2" />
+                            {t.deleteAccount}
+                          </>
+                        )}
                       </Button>
                     </AlertDialogTrigger>
                     <AlertDialogContent className="max-w-md">
@@ -523,21 +560,40 @@ export default function Profile() {
                           {t.deleteConfirmDesc}
                         </AlertDialogDescription>
                       </AlertDialogHeader>
-                      <div className="my-4 p-4 bg-red-50 rounded-lg border border-red-200">
-                        <p className="text-sm font-medium text-gray-900 mb-2">{t.deleteViaEmail}</p>
+                      {deleteError && (
+                        <div className="p-3 bg-red-50 rounded-lg border border-red-200">
+                          <p className="text-sm text-red-700">{deleteError}</p>
+                        </div>
+                      )}
+                      <div className="my-4 p-4 bg-amber-50 rounded-lg border border-amber-200">
+                        <p className="text-sm font-medium text-gray-900 mb-2">
+                          {language === 'fr' ? 'Méthode recommandée' : 'Recommended method'}
+                        </p>
                         <p className="text-sm text-gray-600 mb-3">{t.deleteViaEmailDesc}</p>
                         <a 
                           href={`mailto:infos@e-medicare.co?subject=${encodeURIComponent(language === 'fr' ? 'Demande de suppression de compte' : 'Account deletion request')}&body=${encodeURIComponent(language === 'fr' ? `Bonjour,\n\nJe souhaite supprimer mon compte Mon Esprit Sain.\n\nMon adresse email de connexion : ${user?.email || ''}\n\nCordialement` : `Hello,\n\nI would like to delete my Mon Esprit Sain account.\n\nMy login email address: ${user?.email || ''}\n\nBest regards`)}`}
-                          className="inline-flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors text-sm font-medium"
+                          className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium"
                         >
                           <Mail className="w-4 h-4" />
-                          infos@e-medicare.co
+                          {language === 'fr' ? 'Envoyer par email' : 'Send via email'}
                         </a>
-                        <p className="text-xs text-gray-500 mt-3">{t.deleteEmailSubject}</p>
-                        <p className="text-xs text-gray-500">{t.deleteEmailBody}</p>
                       </div>
                       <AlertDialogFooter>
-                        <AlertDialogCancel>{t.cancel}</AlertDialogCancel>
+                        <AlertDialogCancel disabled={isDeletingAccount}>{t.cancel}</AlertDialogCancel>
+                        <AlertDialogAction
+                          onClick={handleDeleteAccount}
+                          disabled={isDeletingAccount}
+                          className="bg-red-600 hover:bg-red-700"
+                        >
+                          {isDeletingAccount ? (
+                            <>
+                              <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                              {language === 'fr' ? 'Suppression...' : 'Deleting...'}
+                            </>
+                          ) : (
+                            t.confirm
+                          )}
+                        </AlertDialogAction>
                       </AlertDialogFooter>
                     </AlertDialogContent>
                   </AlertDialog>
