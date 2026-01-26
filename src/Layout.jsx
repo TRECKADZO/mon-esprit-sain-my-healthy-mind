@@ -793,11 +793,19 @@ function LayoutContent({ children, currentPageName }) {
               {mobileNavigationItems.map((item) => {
                 const isActive = location.pathname === item.url;
                 const Icon = item.icon;
-                
+
+                const handleClick = (e) => {
+                  if (isActive) {
+                    e.preventDefault();
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }
+                };
+
                 return (
                   <Link
                     key={item.title}
                     to={item.url}
+                    onClick={handleClick}
                     className={`mobile-nav-item ${isActive ? 'mobile-nav-item-active' : ''}`}
                   >
                     <div className="relative">
