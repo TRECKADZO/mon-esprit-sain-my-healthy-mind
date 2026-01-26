@@ -782,7 +782,7 @@ function LayoutContent({ children, currentPageName }) {
                   </header>
                   )}
 
-          <div className="flex-1 min-h-0 bg-gray-50 main-content-with-bottom-nav w-full max-w-full overflow-y-auto" style={{ WebkitOverflowScrolling: 'touch' }}>
+          <div className="flex-1 min-h-0 bg-gray-50 main-content-with-bottom-nav w-full max-w-full overflow-y-auto" style={{ WebkitOverflowScrolling: 'touch', overscrollBehavior: 'none' }}>
             {children}
           </div>
 
