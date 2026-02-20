@@ -118,9 +118,9 @@ export default function Intro() {
   const isLastSlide = currentSlide === t.slides.length - 1;
 
   return (
-    <div className="min-h-screen w-full flex flex-col relative overflow-hidden bg-white">
+    <div className="min-h-screen w-full flex flex-col relative bg-white overflow-y-auto">
       {/* Animated Background */}
-      <div className="absolute inset-0 overflow-hidden">
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <motion.div
           key={currentSlide}
           initial={{ opacity: 0, scale: 1.2 }}
@@ -154,8 +154,8 @@ export default function Intro() {
         ))}
       </div>
 
-      {/* Skip Button */}
-      <div className="absolute top-8 right-8 z-10">
+      {/* Skip Button - Fixed at top */}
+      <div className="sticky top-0 left-0 right-0 flex justify-end p-4 md:p-8 z-20 bg-gradient-to-b from-white/80 to-transparent backdrop-blur-sm">
         <Button
           onClick={handleSkip}
           variant="ghost"
@@ -166,7 +166,7 @@ export default function Intro() {
       </div>
 
       {/* Content */}
-      <div className="flex-1 flex items-center justify-center px-6 relative z-10">
+      <div className="flex-1 flex items-center justify-center px-6 py-8 relative z-10">
         <div className="max-w-2xl w-full">
           <AnimatePresence mode="wait">
             <motion.div
@@ -230,7 +230,7 @@ export default function Intro() {
       </div>
 
       {/* Navigation */}
-      <div className="relative z-10 pb-12 px-6">
+      <div className="relative z-10 pb-12 pt-8 px-6 bg-gradient-to-t from-white/80 to-transparent backdrop-blur-sm">
         <div className="max-w-2xl mx-auto">
           {/* Progress Indicators */}
           <div className="flex justify-center gap-2 mb-8">
