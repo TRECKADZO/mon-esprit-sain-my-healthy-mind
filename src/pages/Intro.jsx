@@ -118,7 +118,7 @@ export default function Intro() {
   const isLastSlide = currentSlide === t.slides.length - 1;
 
   return (
-    <div className="min-h-screen w-full flex flex-col relative bg-white overflow-y-auto">
+    <div className="h-screen w-full flex flex-col relative bg-white overflow-y-auto">
       {/* Animated Background */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <motion.div
