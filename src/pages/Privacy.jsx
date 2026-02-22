@@ -19,7 +19,8 @@ import {
   AlertTriangle,
   Smartphone,
   MapPin,
-  Bell
+  Bell,
+  Building2
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 
@@ -29,6 +30,25 @@ const translations = {
     subtitle: "Comment nous protégeons et utilisons vos données",
     lastUpdate: "Dernière mise à jour",
     effectiveDate: "Date d'effet : 5 décembre 2024",
+    
+    developer: {
+      title: "Développeur et responsable des données",
+      icon: Building2,
+      content: `**Identité du développeur**
+Nom : e-Medicare
+Application : Mon Esprit Sain
+Type : Application de santé mentale et bien-être
+Contact développeur : infos@e-medicare.co
+
+**Responsable du traitement des données**
+e-Medicare agit en tant que responsable du traitement de vos données personnelles.
+Localisation : Abidjan, Cocody, Côte d'Ivoire
+
+**Support et contact**
+Email : infos@e-medicare.co
+Site web : https://monespritsain.base44.app
+Disponibilité : Réponse sous 48 heures ouvrées`
+    },
     
     intro: {
       title: "Introduction",
@@ -304,6 +324,80 @@ Si des données sont transférées en dehors de l'Union Européenne, nous nous a
 Pour nos utilisateurs en Afrique, nous nous conformons également aux réglementations locales de protection des données applicables dans chaque pays.`
     },
     
+    permissions: {
+      title: "Permissions de l'application",
+      icon: Smartphone,
+      content: `**Permissions demandées**
+Notre application peut demander les permissions suivantes :
+
+**Appareil photo** (optionnel)
+• Pour ajouter des photos à votre journal d'humeur
+• Pour définir une photo de profil
+• Vous pouvez refuser et utiliser l'app normalement
+
+**Microphone** (optionnel)
+• Pour les notes vocales dans le journal d'humeur
+• Pour les consultations vidéo avec les thérapeutes
+• Vous pouvez refuser et utiliser le texte à la place
+
+**Stockage / Fichiers** (optionnel)
+• Pour sauvegarder les rapports PDF que vous générez
+• Pour accéder aux photos de votre galerie
+• Nécessaire pour les fonctionnalités d'export
+
+**Notifications** (optionnel)
+• Pour les rappels d'humeur
+• Pour les notifications de rendez-vous
+• Vous pouvez les désactiver dans les paramètres
+
+**Internet** (requis)
+• Pour synchroniser vos données
+• Pour les consultations en ligne
+• Pour accéder aux ressources
+
+**Comment gérer les permissions**
+Vous pouvez modifier les permissions à tout moment dans les paramètres de votre appareil :
+Android : Paramètres > Applications > Mon Esprit Sain > Autorisations
+iOS : Réglages > Mon Esprit Sain > Autorisations
+
+**Aucune permission abusive**
+Nous ne demandons que les permissions strictement nécessaires aux fonctionnalités que vous utilisez. Aucune permission n'est obligatoire sauf celle d'accès Internet.`
+    },
+    
+    googlePlay: {
+      title: "Conformité Google Play",
+      icon: Shield,
+      content: `**Politique de sécurité Google Play**
+Cette application respecte toutes les politiques de Google Play concernant :
+• La protection des données utilisateur
+• La sécurité des données de santé
+• Les permissions d'application
+• Le contenu généré par les utilisateurs
+
+**Déclaration de sécurité des données**
+• Chiffrement des données en transit et au repos
+• Pas de vente de données à des tiers
+• Possibilité de supprimer toutes vos données
+• Politique de confidentialité accessible publiquement
+
+**Section de sécurité des données Google Play**
+Nos pratiques de données déclarées sur Google Play :
+• Collecte de données personnelles : OUI (email, nom)
+• Collecte de données de santé : OUI (journal d'humeur, évaluations)
+• Partage avec des tiers : NON (sauf prestataires techniques)
+• Chiffrement en transit : OUI (SSL/TLS)
+• Possibilité de suppression : OUI (dans l'application)
+• Politique de confidentialité : https://monespritsain.base44.app/Privacy
+
+**Public cible**
+• Application destinée aux adultes (16+ ans)
+• Consentement parental requis pour 16-18 ans
+• Contenu approprié et modéré
+
+**Pas de publicité ciblée**
+Nous n'utilisons aucun SDK publicitaire ni système de tracking à des fins marketing.`
+    },
+    
     notifications: {
       title: "Notifications et communications",
       icon: Bell,
@@ -397,6 +491,25 @@ Cette politique est disponible en français et en anglais. En cas de divergence,
     subtitle: "How we protect and use your data",
     lastUpdate: "Last updated",
     effectiveDate: "Effective Date: December 5, 2024",
+    
+    developer: {
+      title: "Developer and Data Controller",
+      icon: Building2,
+      content: `**Developer Identity**
+Name: e-Medicare
+Application: Mon Esprit Sain
+Type: Mental health and wellness application
+Developer contact: infos@e-medicare.co
+
+**Data Controller**
+e-Medicare acts as the data controller for your personal data.
+Location: Abidjan, Cocody, Côte d'Ivoire
+
+**Support and Contact**
+Email: infos@e-medicare.co
+Website: https://monespritsain.base44.app
+Availability: Response within 48 business hours`
+    },
     
     intro: {
       title: "Introduction",
@@ -672,6 +785,80 @@ If data is transferred outside the European Union, we ensure that:
 For our users in Africa, we also comply with applicable local data protection regulations in each country.`
     },
     
+    permissions: {
+      title: "App Permissions",
+      icon: Smartphone,
+      content: `**Requested Permissions**
+Our application may request the following permissions:
+
+**Camera** (optional)
+• To add photos to your mood journal
+• To set a profile picture
+• You can refuse and use the app normally
+
+**Microphone** (optional)
+• For voice notes in mood journal
+• For video consultations with therapists
+• You can refuse and use text instead
+
+**Storage / Files** (optional)
+• To save PDF reports you generate
+• To access photos from your gallery
+• Required for export features
+
+**Notifications** (optional)
+• For mood reminders
+• For appointment notifications
+• You can disable them in settings
+
+**Internet** (required)
+• To sync your data
+• For online consultations
+• To access resources
+
+**How to Manage Permissions**
+You can change permissions anytime in your device settings:
+Android: Settings > Apps > Mon Esprit Sain > Permissions
+iOS: Settings > Mon Esprit Sain > Permissions
+
+**No Abusive Permissions**
+We only request permissions strictly necessary for the features you use. No permission is mandatory except Internet access.`
+    },
+    
+    googlePlay: {
+      title: "Google Play Compliance",
+      icon: Shield,
+      content: `**Google Play Security Policy**
+This application complies with all Google Play policies regarding:
+• User data protection
+• Health data security
+• Application permissions
+• User-generated content
+
+**Data Safety Declaration**
+• Data encryption in transit and at rest
+• No sale of data to third parties
+• Ability to delete all your data
+• Publicly accessible privacy policy
+
+**Google Play Data Safety Section**
+Our data practices declared on Google Play:
+• Personal data collection: YES (email, name)
+• Health data collection: YES (mood journal, assessments)
+• Sharing with third parties: NO (except technical providers)
+• Encryption in transit: YES (SSL/TLS)
+• Deletion possible: YES (in-app)
+• Privacy policy: https://monespritsain.base44.app/Privacy
+
+**Target Audience**
+• Application intended for adults (16+ years)
+• Parental consent required for 16-18 years
+• Appropriate and moderated content
+
+**No Targeted Advertising**
+We do not use any advertising SDK or tracking system for marketing purposes.`
+    },
+    
     notifications: {
       title: "Notifications and Communications",
       icon: Bell,
@@ -780,6 +967,7 @@ export default function Privacy() {
   const t = translations[language];
 
   const sections = [
+    t.developer,
     t.intro,
     t.dataTypes,
     t.dataUsage,
@@ -787,6 +975,8 @@ export default function Privacy() {
     t.dataSecurity,
     t.userRights,
     t.dataRetention,
+    t.permissions,
+    t.googlePlay,
     t.cookies,
     t.children,
     t.thirdParty,
