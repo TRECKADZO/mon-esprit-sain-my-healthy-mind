@@ -484,6 +484,20 @@ function LayoutContent({ children, currentPageName }) {
           max-width: 100vw;
         }
 
+        /* Support multi-fenêtres et redimensionnement */
+        @media (min-width: 600px) {
+          .max-w-7xl {
+            max-width: 100% !important;
+          }
+        }
+
+        /* Support orientation paysage sur tablettes */
+        @media (min-width: 768px) and (orientation: landscape) {
+          .mobile-bottom-nav {
+            display: none !important;
+          }
+        }
+
         * {
           box-sizing: border-box;
         }

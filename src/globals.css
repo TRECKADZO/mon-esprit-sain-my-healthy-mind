@@ -96,6 +96,7 @@
     @apply bg-background text-foreground;
     overflow: hidden;
     width: 100%;
+    min-height: 100vh;
     height: 100vh;
     position: fixed;
   }
@@ -104,6 +105,28 @@
     width: 100%;
     height: 100%;
     overflow: hidden;
+  }
+
+  /* Support grands écrans et tablettes */
+  @media (min-width: 768px) {
+    body {
+      max-width: none;
+    }
+  }
+
+  /* Support orientation paysage */
+  @media (orientation: landscape) {
+    body {
+      height: 100vh;
+    }
+  }
+
+  /* Support écrans pliables et grands écrans */
+  @media (min-width: 600px) and (min-height: 600px) {
+    body, #root {
+      max-width: 100%;
+      width: 100%;
+    }
   }
 
   /* Mobile optimizations */
