@@ -169,6 +169,14 @@ export default function SpecialistDashboard() {
       try {
         const currentUser = await base44.auth.me();
         setUser(currentUser);
+        
+        // Redirect to profile setup if profile_type is specialist but no therapist profile exists
+        if (currentUser?.profile_type === 'specialist') {
+          const profile = await base44.entities.Therapist.filter({ created_by: currentUser.email });
+          if (!profile || profile.length === 0) {
+            window.location.href = '/#/SpecialistProfileSetup';
+          }
+        }
       } catch (error) {
         console.error("Error loading user:", error);
       }
