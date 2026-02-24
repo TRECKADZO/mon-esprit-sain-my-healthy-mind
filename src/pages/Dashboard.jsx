@@ -185,6 +185,7 @@ export default function Dashboard() {
   return (
     <PageTransition variant="fade">
       <EnhancedOnboardingTour language={language} />
+      <PersonalizedWelcome language={language} />
       <div className="w-full max-w-full overflow-x-hidden min-h-screen bg-gradient-to-br from-blue-50 via-teal-50 to-purple-50 safe-bottom relative">
         <FloatingParticles type="joy" count={8} intensity={0.2} />
         <PullToRefresh onRefresh={handleRefresh} onBeforeLift={() => play('gentle')}>

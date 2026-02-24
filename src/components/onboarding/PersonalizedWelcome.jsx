@@ -46,16 +46,12 @@ export default function PersonalizedWelcome({ language, onComplete }) {
     const checkWelcome = async () => {
       try {
         const user = await base44.auth.me();
-        const settings = await base44.entities.UserSettings.list();
         
-        // Show welcome if: no settings, onboarding not completed, OR no profile_type selected
-        const shouldShow = !settings || settings.length === 0 || !settings[0].onboarding_completed || !user?.profile_type;
-        
-        if (shouldShow) {
+        // Afficher uniquement si l'utilisateur n'a pas de profile_type
+        if (!user?.profile_type) {
           setShowWelcome(true);
-          if (user?.profile_type) {
-            setUserProfile(user.profile_type);
-          }
+        } else {
+          setUserProfile(user.profile_type);
         }
       } catch (error) {
         console.error("Error checking welcome:", error);
@@ -97,31 +93,16 @@ export default function PersonalizedWelcome({ language, onComplete }) {
     }
   };
 
-  const handleSkip = async () => {
-    try {
-      const settings = await base44.entities.UserSettings.list();
-      if (settings && settings.length > 0) {
-        await base44.entities.UserSettings.update(settings[0].id, {
-          onboarding_completed: true
-        });
-      } else {
-        await base44.entities.UserSettings.create({
-          onboarding_completed: true,
-          language
-        });
-      }
-      setShowWelcome(false);
-      onComplete?.();
-    } catch (error) {
-      console.error("Error skipping welcome:", error);
-    }
+  const handleSkip = () => {
+    // Ne pas permettre de skip - forcer le choix du profil
+    setShowWelcome(false);
   };
 
   if (!showWelcome) return null;
 
   return (
-    <Dialog open={showWelcome} onOpenChange={() => {}}>
-      <DialogContent className="max-w-xl">
+    <Dialog open={showWelcome} onOpenChange={(open) => !open && setShowWelcome(false)}>
+      <DialogContent className="max-w-xl" onPointerDownOutside={(e) => e.preventDefault()} onInteractOutside={(e) => e.preventDefault()}>
         <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
