@@ -134,6 +134,7 @@ export default function Therapy() {
   const [preselectedDate, setPreselectedDate] = useState(null);
   const [preselectedTime, setPreselectedTime] = useState(null);
   const [user, setUser] = useState(null);
+  const [error, setError] = useState(null);
 
   const { data: settings } = useQuery({
     queryKey: ['userSettings'],
@@ -141,9 +142,17 @@ export default function Therapy() {
     initialData: [],
   });
 
-  const { data: therapists, refetch: refetchTherapists, isLoading: loadingTherapists } = useQuery({
+  const { data: therapists, refetch: refetchTherapists, isLoading: loadingTherapists, error: therapistsError } = useQuery({
     queryKey: ['therapists'],
-    queryFn: () => base44.entities.Therapist.list(),
+    queryFn: async () => {
+      try {
+        return await base44.entities.Therapist.list();
+      } catch (err) {
+        console.error("Error loading therapists:", err);
+        setError(err.message);
+        return [];
+      }
+    },
     initialData: [],
   });
 
@@ -170,6 +179,7 @@ export default function Therapy() {
         }
       } catch (error) {
         console.error("Error loading user:", error);
+        setError("Erreur de chargement. Veuillez vous reconnecter.");
       }
     };
     loadUser();
@@ -297,6 +307,30 @@ export default function Therapy() {
     filters.sessionType !== "all" || 
     filters.country !== "all" || 
     filters.language !== "all";
+
+  if (error) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50 flex items-center justify-center p-4">
+        <Card className="max-w-md w-full border-none shadow-xl">
+          <CardContent className="p-8 text-center">
+            <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+              <X className="w-8 h-8 text-red-600" />
+            </div>
+            <h2 className="text-xl font-bold text-gray-900 mb-2">
+              {language === 'fr' ? 'Erreur de chargement' : 'Loading Error'}
+            </h2>
+            <p className="text-gray-600 mb-6">{error}</p>
+            <Button 
+              onClick={() => window.location.reload()}
+              className="w-full bg-gradient-to-r from-purple-500 to-pink-500"
+            >
+              {language === 'fr' ? 'Réessayer' : 'Retry'}
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
 
   if (showCountrySelector) {
     return (
