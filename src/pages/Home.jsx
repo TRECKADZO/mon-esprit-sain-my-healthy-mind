@@ -265,10 +265,6 @@ export default function Home() {
   const t = translations[language];
 
   useEffect(() => {
-    // Skip intro check if already on Home page from direct navigation
-    if (window.location.pathname === '/' || window.location.pathname.includes('Home')) {
-      return;
-    }
     // Check if intro has been seen, if not redirect to Intro
     const introSeen = localStorage.getItem('intro-completed');
     if (!introSeen) {

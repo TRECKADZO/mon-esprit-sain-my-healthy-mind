@@ -88,13 +88,13 @@ export default function Intro() {
   const [language, setLanguage] = useState("fr");
   const t = translations[language];
 
-  useEffect(() => {
-    // Check if intro has been seen
-    const introSeen = localStorage.getItem('intro-completed');
-    if (introSeen) {
-      window.location.href = createPageUrl('Home');
-    }
-  }, []);
+  // Don't redirect if intro is already completed - let user access page normally
+  // useEffect(() => {
+  //   const introSeen = localStorage.getItem('intro-completed');
+  //   if (introSeen) {
+  //     window.location.href = createPageUrl('Home');
+  //   }
+  // }, []);
 
   const handleNext = () => {
     if (currentSlide < t.slides.length - 1) {
