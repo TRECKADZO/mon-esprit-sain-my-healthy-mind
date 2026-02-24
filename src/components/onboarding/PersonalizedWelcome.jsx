@@ -128,7 +128,7 @@ export default function PersonalizedWelcome({ language, onComplete }) {
             type="button"
             variant="ghost"
             size="icon"
-            onClick={handleComplete}
+            onClick={handleSkip}
             className="absolute top-4 right-4"
           >
             <X className="w-5 h-5" />
