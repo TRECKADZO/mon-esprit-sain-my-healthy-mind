@@ -45,12 +45,14 @@ export default function PersonalizedWelcome({ language, onComplete }) {
   useEffect(() => {
     const checkWelcome = async () => {
       try {
+        const user = await base44.auth.me();
         const settings = await base44.entities.UserSettings.list();
-        if (!settings || settings.length === 0 || !settings[0].onboarding_completed) {
+        
+        // Show welcome if: no settings, onboarding not completed, OR no profile_type selected
+        const shouldShow = !settings || settings.length === 0 || !settings[0].onboarding_completed || !user?.profile_type;
+        
+        if (shouldShow) {
           setShowWelcome(true);
-          
-          // Check user profile type
-          const user = await base44.auth.me();
           if (user?.profile_type) {
             setUserProfile(user.profile_type);
           }
