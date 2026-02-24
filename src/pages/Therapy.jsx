@@ -7,13 +7,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
   Search,
   MapPin,
   Star,
@@ -224,60 +217,55 @@ export default function Therapy() {
             {/* Filters */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div>
-                <label className="text-sm font-medium text-gray-700 mb-2 block">
-                  <MapPin className="w-4 h-4 inline mr-1" />
-                  {t.country}
+                <label className="text-sm font-medium text-gray-700 mb-2 block flex items-center gap-1">
+                  <MapPin className="w-4 h-4" />
+                  <span>{t.country}</span>
                 </label>
-                <Select value={selectedCountry} onValueChange={setSelectedCountry}>
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">{t.allCountries}</SelectItem>
-                    {Object.entries(countryNames).map(([code, name]) => (
-                      <SelectItem key={code} value={code}>{name}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <select
+                  value={selectedCountry}
+                  onChange={(e) => setSelectedCountry(e.target.value)}
+                  className="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                >
+                  <option value="all">{t.allCountries}</option>
+                  {Object.entries(countryNames).map(([code, name]) => (
+                    <option key={code} value={code}>{name}</option>
+                  ))}
+                </select>
               </div>
 
               <div>
-                <label className="text-sm font-medium text-gray-700 mb-2 block">
-                  <Video className="w-4 h-4 inline mr-1" />
-                  {t.sessionType}
+                <label className="text-sm font-medium text-gray-700 mb-2 block flex items-center gap-1">
+                  <Video className="w-4 h-4" />
+                  <span>{t.sessionType}</span>
                 </label>
-                <Select value={selectedSessionType} onValueChange={setSelectedSessionType}>
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">{t.allTypes}</SelectItem>
-                    <SelectItem value="video">{t.video}</SelectItem>
-                    <SelectItem value="phone">{t.phone}</SelectItem>
-                    <SelectItem value="chat">{t.chat}</SelectItem>
-                    <SelectItem value="in_person">{t.inPerson}</SelectItem>
-                  </SelectContent>
-                </Select>
+                <select
+                  value={selectedSessionType}
+                  onChange={(e) => setSelectedSessionType(e.target.value)}
+                  className="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                >
+                  <option value="all">{t.allTypes}</option>
+                  <option value="video">{t.video}</option>
+                  <option value="phone">{t.phone}</option>
+                  <option value="chat">{t.chat}</option>
+                  <option value="in_person">{t.inPerson}</option>
+                </select>
               </div>
 
               <div>
-                <label className="text-sm font-medium text-gray-700 mb-2 block">
-                  <Award className="w-4 h-4 inline mr-1" />
-                  {t.specialty}
+                <label className="text-sm font-medium text-gray-700 mb-2 block flex items-center gap-1">
+                  <Award className="w-4 h-4" />
+                  <span>{t.specialty}</span>
                 </label>
-                <Select value={selectedSpecialty} onValueChange={setSelectedSpecialty}>
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">{t.allSpecialties}</SelectItem>
-                    {allSpecialties.map((specialty) => (
-                      <SelectItem key={specialty} value={specialty}>
-                        {specialty}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <select
+                  value={selectedSpecialty}
+                  onChange={(e) => setSelectedSpecialty(e.target.value)}
+                  className="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                >
+                  <option value="all">{t.allSpecialties}</option>
+                  {allSpecialties.map((specialty) => (
+                    <option key={specialty} value={specialty}>{specialty}</option>
+                  ))}
+                </select>
               </div>
             </div>
           </CardContent>
