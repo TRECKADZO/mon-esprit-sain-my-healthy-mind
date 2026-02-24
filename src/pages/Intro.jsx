@@ -110,7 +110,7 @@ export default function Intro() {
 
   const completeIntro = () => {
     localStorage.setItem('intro-completed', 'true');
-    window.location.href = createPageUrl('Home');
+    window.location.hash = '#/Home';
   };
 
   const slide = t.slides[currentSlide];
