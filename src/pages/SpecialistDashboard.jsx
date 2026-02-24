@@ -201,6 +201,16 @@ export default function SpecialistDashboard() {
 
   // Check if specialist profile is complete
   const needsProfileSetup = user && isSpecialist && (!therapistProfile || therapistProfile.length === 0);
+  
+  // Debug log
+  if (user && isSpecialist) {
+    console.log('SpecialistDashboard - Profile check:', { 
+      hasUser: !!user, 
+      isSpecialist, 
+      therapistProfile: therapistProfile?.length,
+      needsProfileSetup 
+    });
+  }
 
   if (user && !isSpecialist) {
     return (
