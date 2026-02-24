@@ -63,30 +63,32 @@ export default function PersonalizedWelcome({ language, onComplete }) {
   const handleSelectProfile = async (type) => {
     setSelectedType(type);
     try {
+      // Update user profile type
       await base44.auth.updateMe({ 
         profile_type: type,
         profile_completed: false
       });
       
+      // Update or create settings
       const settings = await base44.entities.UserSettings.list();
       if (settings && settings.length > 0) {
         await base44.entities.UserSettings.update(settings[0].id, {
-          onboarding_completed: true
+          onboarding_completed: false
         });
       } else {
         await base44.entities.UserSettings.create({
-          onboarding_completed: true,
+          onboarding_completed: false,
           language
         });
       }
       
       // Redirect to appropriate setup page
       if (type === 'organization') {
-        window.location.hash = '#/OrganizationSignup';
+        window.location.href = '/#/OrganizationSignup';
       } else if (type === 'patient') {
-        window.location.hash = '#/PatientSignup';
+        window.location.href = '/#/PatientSignup';
       } else if (type === 'specialist') {
-        window.location.hash = '#/SpecialistProfileSetup';
+        window.location.href = '/#/SpecialistProfileSetup';
       }
     } catch (error) {
       console.error("Error selecting profile:", error);
