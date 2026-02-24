@@ -7,9 +7,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { Stethoscope, Check, Loader2, ArrowRight } from "lucide-react";
-import { toast } from "react-hot-toast";
+import { Stethoscope, Check, Loader2, ArrowRight, AlertCircle } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 
 const countries = [
   { code: "CI", name: "Côte d'Ivoire", flag: "🇨🇮" },
@@ -43,6 +43,7 @@ export default function SpecialistProfileSetup() {
   });
   const [isProcessing, setIsProcessing] = useState(false);
   const [acceptedTerms, setAcceptedTerms] = useState(false);
+  const [errorMsg, setErrorMsg] = useState("");
 
   useEffect(() => {
     const loadUser = async () => {
@@ -119,21 +120,25 @@ export default function SpecialistProfileSetup() {
       return true;
     },
     onSuccess: () => {
-      toast.success('✅ Profil professionnel créé avec succès !');
-      setTimeout(() => {
-        window.location.href = '/#/SpecialistDashboard';
-      }, 1000);
+      setIsProcessing(false);
+      window.location.href = '/#/SpecialistDashboard';
     },
     onError: (error) => {
       console.error('Error setting up profile:', error);
-      toast.error('Erreur lors de la configuration du profil');
+      setErrorMsg(error.message || 'Erreur lors de la configuration du profil');
+      setIsProcessing(false);
     }
   });
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    setErrorMsg("");
     if (!acceptedTerms) {
-      toast.error('Veuillez accepter les conditions d\'utilisation');
+      setErrorMsg('Veuillez accepter les conditions d\'utilisation');
+      return;
+    }
+    if (formData.session_types.length === 0) {
+      setErrorMsg('Veuillez sélectionner au moins un type de consultation');
       return;
     }
     setIsProcessing(true);
@@ -176,6 +181,12 @@ export default function SpecialistProfileSetup() {
         </CardHeader>
 
         <CardContent>
+          {errorMsg && (
+            <Alert variant="destructive" className="mb-4">
+              <AlertCircle className="h-4 w-4" />
+              <AlertDescription>{errorMsg}</AlertDescription>
+            </Alert>
+          )}
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
