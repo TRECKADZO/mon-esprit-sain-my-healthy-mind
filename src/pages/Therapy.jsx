@@ -180,14 +180,13 @@ export default function Therapy() {
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="mb-6">
-          <Button 
-            variant="ghost" 
+          <button 
             onClick={() => window.history.back()}
-            className="mb-4"
+            className="mb-4 px-4 py-2 hover:bg-gray-100 rounded-lg transition-colors flex items-center gap-2"
           >
-            <ArrowLeft className="w-4 h-4 mr-2" />
-            {t.back}
-          </Button>
+            <ArrowLeft className="w-4 h-4" />
+            <span>{t.back}</span>
+          </button>
           
           <div className="flex items-center gap-4 mb-2">
             <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-pink-500 rounded-2xl flex items-center justify-center">
@@ -405,21 +404,20 @@ export default function Therapy() {
 
                       {/* Actions */}
                       <div className="flex gap-2">
-                        <Button
-                          variant="outline"
-                          className="flex-1"
-                          onClick={() => window.location.href = createPageUrl('TherapistProfile') + '?id=' + therapist.id}
-                        >
-                          <User className="w-4 h-4 mr-2" />
-                          {t.viewProfile}
-                        </Button>
-                        <Button
-                          className="flex-1 bg-gradient-to-r from-purple-500 to-pink-500 hover:opacity-90"
-                          onClick={() => window.location.href = createPageUrl('Appointments') + '?therapist=' + therapist.id}
-                        >
-                          <Calendar className="w-4 h-4 mr-2" />
-                          {t.bookAppointment}
-                        </Button>
+                       <button
+                         className="flex-1 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors flex items-center justify-center gap-2"
+                         onClick={() => window.location.href = createPageUrl('TherapistProfile') + '?id=' + therapist.id}
+                       >
+                         <User className="w-4 h-4" />
+                         <span>{t.viewProfile}</span>
+                       </button>
+                       <button
+                         className="flex-1 px-4 py-2 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-lg hover:opacity-90 transition-opacity flex items-center justify-center gap-2"
+                         onClick={() => window.location.href = createPageUrl('Appointments') + '?therapist=' + therapist.id}
+                       >
+                         <Calendar className="w-4 h-4" />
+                         <span>{t.bookAppointment}</span>
+                       </button>
                       </div>
                     </CardContent>
                   </Card>
