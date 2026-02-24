@@ -1,21 +1,9 @@
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
-import { Card, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Search, MapPin, DollarSign, Star, Video, Phone, MessageCircle, User as UserIcon, Filter, X } from "lucide-react";
+import { Search, MapPin, DollarSign, Star, Video, Phone, MessageCircle, User as UserIcon, Filter, X, ChevronDown } from "lucide-react";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
-import { motion } from "framer-motion";
 
 const translations = {
   fr: {
@@ -210,77 +198,82 @@ export default function TherapistMarketplace() {
         <div className="mb-6">
           <div className="relative">
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
-            <Input
+            <input
+              type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder={t.search}
-              className="pl-12 h-14 text-lg"
+              className="w-full pl-12 pr-4 h-14 text-lg border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
             />
           </div>
         </div>
 
         {/* Filters */}
         <div className="mb-6">
-          <Button
-            variant="outline"
+          <button
             onClick={() => setShowFilters(!showFilters)}
-            className="w-full md:w-auto"
+            className="w-full md:w-auto px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors flex items-center justify-center gap-2"
           >
-            <Filter className="w-4 h-4 mr-2" />
+            <Filter className="w-4 h-4" />
             {t.filters}
-          </Button>
+          </button>
 
           {showFilters && (
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: "auto" }}
-              className="mt-4 p-4 bg-white rounded-xl shadow-lg"
-            >
+            <div className="mt-4 p-4 bg-white rounded-xl shadow-lg">
               <div className="grid md:grid-cols-3 gap-4">
-                <Select value={filters.country} onValueChange={(v) => setFilters({ ...filters, country: v })}>
-                  <SelectTrigger>
-                    <SelectValue placeholder={t.country} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value={null}>{t.country}</SelectItem>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">{t.country}</label>
+                  <select
+                    value={filters.country}
+                    onChange={(e) => setFilters({ ...filters, country: e.target.value })}
+                    className="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  >
+                    <option value="">{t.country}</option>
                     {Object.entries(countries).map(([code, name]) => (
-                      <SelectItem key={code} value={code}>{name}</SelectItem>
+                      <option key={code} value={code}>{name}</option>
                     ))}
-                  </SelectContent>
-                </Select>
+                  </select>
+                </div>
 
-                <Select value={filters.specialty} onValueChange={(v) => setFilters({ ...filters, specialty: v })}>
-                  <SelectTrigger>
-                    <SelectValue placeholder={t.specialty} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value={null}>{t.specialty}</SelectItem>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">{t.specialty}</label>
+                  <select
+                    value={filters.specialty}
+                    onChange={(e) => setFilters({ ...filters, specialty: e.target.value })}
+                    className="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  >
+                    <option value="">{t.specialty}</option>
                     {specialties.map(spec => (
-                      <SelectItem key={spec} value={spec}>{spec}</SelectItem>
+                      <option key={spec} value={spec}>{spec}</option>
                     ))}
-                  </SelectContent>
-                </Select>
+                  </select>
+                </div>
 
-                <Select value={filters.sessionType} onValueChange={(v) => setFilters({ ...filters, sessionType: v })}>
-                  <SelectTrigger>
-                    <SelectValue placeholder={t.sessionType} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value={null}>{t.sessionType}</SelectItem>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">{t.sessionType}</label>
+                  <select
+                    value={filters.sessionType}
+                    onChange={(e) => setFilters({ ...filters, sessionType: e.target.value })}
+                    className="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  >
+                    <option value="">{t.sessionType}</option>
                     {Object.entries(t.sessionTypes).map(([key, value]) => (
-                      <SelectItem key={key} value={key}>{value}</SelectItem>
+                      <option key={key} value={key}>{value}</option>
                     ))}
-                  </SelectContent>
-                </Select>
+                  </select>
+                </div>
               </div>
 
               <div className="flex gap-4 mt-4">
-                <Button variant="outline" size="sm" onClick={clearFilters}>
-                  <X className="w-4 h-4 mr-2" />
+                <button
+                  onClick={clearFilters}
+                  className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors flex items-center gap-2"
+                >
+                  <X className="w-4 h-4" />
                   {t.clearFilters}
-                </Button>
+                </button>
               </div>
-            </motion.div>
+            </div>
           )}
         </div>
 
@@ -289,112 +282,99 @@ export default function TherapistMarketplace() {
           <p className="text-sm text-gray-600">
             {filteredTherapists.length} {t.results}
           </p>
-          <Select value={sortBy} onValueChange={setSortBy}>
-            <SelectTrigger className="w-48">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {Object.entries(t.sortOptions).map(([key, value]) => (
-                <SelectItem key={key} value={key}>{value}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <select
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value)}
+            className="w-48 p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          >
+            {Object.entries(t.sortOptions).map(([key, value]) => (
+              <option key={key} value={key}>{value}</option>
+            ))}
+          </select>
         </div>
 
         {/* Results */}
         {isLoading ? (
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
             {[1, 2, 3].map(i => (
-              <Card key={i} className="animate-pulse">
-                <CardContent className="p-6">
-                  <div className="w-20 h-20 bg-gray-200 rounded-full mx-auto mb-4" />
-                  <div className="h-4 bg-gray-200 rounded mb-2" />
-                  <div className="h-3 bg-gray-200 rounded" />
-                </CardContent>
-              </Card>
+              <div key={i} className="bg-white rounded-xl shadow-lg animate-pulse p-6">
+                <div className="w-20 h-20 bg-gray-200 rounded-full mx-auto mb-4" />
+                <div className="h-4 bg-gray-200 rounded mb-2" />
+                <div className="h-3 bg-gray-200 rounded" />
+              </div>
             ))}
           </div>
         ) : filteredTherapists.length === 0 ? (
-          <Card>
-            <CardContent className="p-12 text-center">
-              <p className="text-gray-600">{t.noResults}</p>
-            </CardContent>
-          </Card>
+          <div className="bg-white rounded-xl shadow-lg p-12 text-center">
+            <p className="text-gray-600">{t.noResults}</p>
+          </div>
         ) : (
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
             {filteredTherapists.map((therapist) => (
-              <motion.div
-                key={therapist.id}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-              >
-                <Card className="h-full hover:shadow-xl transition-shadow">
-                  <CardContent className="p-6">
-                    <div className="text-center mb-4">
-                      {therapist.photo_url ? (
-                        <img
-                          src={therapist.photo_url}
-                          alt={therapist.full_name}
-                          className="w-20 h-20 rounded-full mx-auto mb-3 object-cover"
-                        />
-                      ) : (
-                        <div className="w-20 h-20 bg-gradient-to-br from-blue-400 to-purple-400 rounded-full mx-auto mb-3 flex items-center justify-center">
-                          <UserIcon className="w-10 h-10 text-white" />
-                        </div>
-                      )}
-                      <h3 className="font-bold text-lg text-gray-900">{therapist.full_name}</h3>
-                      <p className="text-sm text-gray-600">{therapist.profession_type}</p>
-                      <div className="flex items-center justify-center gap-2 mt-2">
-                        <MapPin className="w-3 h-3 text-gray-400" />
-                        <span className="text-xs text-gray-600">{countries[therapist.country]}</span>
+              <div key={therapist.id} className="bg-white rounded-xl shadow-lg hover:shadow-xl transition-shadow p-6 h-full">
+                <div className="text-center mb-4">
+                  {therapist.photo_url ? (
+                    <img
+                      src={therapist.photo_url}
+                      alt={therapist.full_name}
+                      className="w-20 h-20 rounded-full mx-auto mb-3 object-cover"
+                    />
+                  ) : (
+                    <div className="w-20 h-20 bg-gradient-to-br from-blue-400 to-purple-400 rounded-full mx-auto mb-3 flex items-center justify-center">
+                      <UserIcon className="w-10 h-10 text-white" />
+                    </div>
+                  )}
+                  <h3 className="font-bold text-lg text-gray-900">{therapist.full_name}</h3>
+                  <p className="text-sm text-gray-600">{therapist.profession_type}</p>
+                  <div className="flex items-center justify-center gap-2 mt-2">
+                    <MapPin className="w-3 h-3 text-gray-400" />
+                    <span className="text-xs text-gray-600">{countries[therapist.country]}</span>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-center gap-2 mb-3">
+                  <Star className="w-4 h-4 text-yellow-500 fill-yellow-500" />
+                  <span className="font-bold">{therapist.rating?.toFixed(1) || "N/A"}</span>
+                  <span className="text-xs text-gray-500">({therapist.total_reviews || 0})</span>
+                  {therapist.is_verified && (
+                    <span className="ml-2 px-2 py-1 bg-gray-100 text-gray-700 rounded text-xs">{t.verified}</span>
+                  )}
+                </div>
+
+                <div className="flex flex-wrap gap-1 justify-center mb-4">
+                  {therapist.session_types?.map(type => {
+                    const Icon = type === 'video' ? Video : type === 'phone' ? Phone : MessageCircle;
+                    return (
+                      <div key={type} className="flex items-center gap-1 px-2 py-1 bg-gray-100 rounded-full">
+                        <Icon className="w-3 h-3 text-gray-600" />
+                        <span className="text-xs text-gray-600">{t.sessionTypes[type]}</span>
                       </div>
-                    </div>
+                    );
+                  })}
+                </div>
 
-                    <div className="flex items-center justify-center gap-2 mb-3">
-                      <Star className="w-4 h-4 text-yellow-500 fill-yellow-500" />
-                      <span className="font-bold">{therapist.rating?.toFixed(1) || "N/A"}</span>
-                      <span className="text-xs text-gray-500">({therapist.total_reviews || 0})</span>
-                      {therapist.is_verified && (
-                        <Badge variant="secondary" className="ml-2">{t.verified}</Badge>
-                      )}
-                    </div>
+                <div className="flex items-center justify-center gap-2 mb-4">
+                  <DollarSign className="w-4 h-4 text-green-600" />
+                  <span className="font-bold text-green-600">{t.from} {getMinPrice(therapist)}€{t.perSession}</span>
+                </div>
 
-                    <div className="flex flex-wrap gap-1 justify-center mb-4">
-                      {therapist.session_types?.map(type => {
-                        const Icon = type === 'video' ? Video : type === 'phone' ? Phone : MessageCircle;
-                        return (
-                          <div key={type} className="flex items-center gap-1 px-2 py-1 bg-gray-100 rounded-full">
-                            <Icon className="w-3 h-3 text-gray-600" />
-                            <span className="text-xs text-gray-600">{t.sessionTypes[type]}</span>
-                          </div>
-                        );
-                      })}
-                    </div>
+                {therapist.is_available && (
+                  <div className="mb-3 w-full text-center px-3 py-1 bg-green-500 text-white rounded-lg text-sm font-medium">{t.available}</div>
+                )}
 
-                    <div className="flex items-center justify-center gap-2 mb-4">
-                      <DollarSign className="w-4 h-4 text-green-600" />
-                      <span className="font-bold text-green-600">{t.from} {getMinPrice(therapist)}€{t.perSession}</span>
-                    </div>
-
-                    {therapist.is_available && (
-                      <Badge className="mb-3 w-full justify-center bg-green-500">{t.available}</Badge>
-                    )}
-
-                    <div className="grid grid-cols-2 gap-2">
-                      <Link to={createPageUrl(`TherapistProfile?id=${therapist.id}`)}>
-                        <Button variant="outline" size="sm" className="w-full">
-                          {t.viewProfile}
-                        </Button>
-                      </Link>
-                      <Link to={createPageUrl(`BookAppointment?therapist=${therapist.id}`)}>
-                        <Button size="sm" className="w-full bg-gradient-to-r from-blue-500 to-purple-500">
-                          {t.book}
-                        </Button>
-                      </Link>
-                    </div>
-                  </CardContent>
-                </Card>
-              </motion.div>
+                <div className="grid grid-cols-2 gap-2">
+                  <Link to={createPageUrl(`TherapistProfile?id=${therapist.id}`)}>
+                    <button className="w-full px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors text-sm font-medium">
+                      {t.viewProfile}
+                    </button>
+                  </Link>
+                  <Link to={createPageUrl(`BookAppointment?therapist=${therapist.id}`)}>
+                    <button className="w-full px-4 py-2 bg-gradient-to-r from-blue-500 to-purple-500 text-white rounded-lg hover:opacity-90 transition-opacity text-sm font-medium">
+                      {t.book}
+                    </button>
+                  </Link>
+                </div>
+              </div>
             ))}
           </div>
         )}
