@@ -457,9 +457,9 @@ function LayoutContent({ children, currentPageName }) {
   // Items pour le menu mobile (limités aux plus importants)
   const mobileNavigationItems = navigationItems.filter(item => item.showInMobile);
 
-  // If user is not logged in and we're not on specific public pages, hide the menu
-  const isPublicPage = currentPageName === "Home" || currentPageName === "OrganizationSignup";
-  const showNavigation = user || isPublicPage;
+  // Define pages where navigation should be hidden
+  const hideNavigationPages = ["Intro", "OrganizationSignup"];
+  const showNavigation = !hideNavigationPages.includes(currentPageName);
 
   return (
     <SidebarProvider>
@@ -673,8 +673,8 @@ function LayoutContent({ children, currentPageName }) {
       `}</style>
 
       <div className="min-h-screen flex w-full bg-gray-50 overflow-x-hidden max-w-full">
-        {/* Desktop Sidebar - Only show if user is logged in */}
-        {user && (
+        {/* Desktop Sidebar */}
+        {showNavigation && (
         <Sidebar className="border-r border-gray-200 hidden md:block">
           <SidebarHeader className="border-b border-gray-200 p-4 lg:p-6">
             <div className="flex items-center gap-3">
@@ -758,8 +758,8 @@ function LayoutContent({ children, currentPageName }) {
         )}
 
         <main className="flex-1 flex flex-col w-full overflow-hidden relative">
-          {/* Mobile Header - Ultra compact - Only show if user is logged in */}
-          {user && currentPageName !== "OrganizationSignup" && currentPageName !== "Intro" && (
+          {/* Mobile Header - Ultra compact */}
+          {showNavigation && (
             <header className="bg-white border-b border-gray-200 px-3 py-2 md:hidden glass-effect sticky top-0 z-30 flex-shrink-0">
             <div className="space-y-2">
               {/* Top row */}
@@ -818,8 +818,8 @@ function LayoutContent({ children, currentPageName }) {
             {children}
           </div>
 
-          {/* Mobile Bottom Navigation - Compact - Only show if user is logged in */}
-          {user && currentPageName !== "OrganizationSignup" && currentPageName !== "Intro" && (
+          {/* Mobile Bottom Navigation - Compact */}
+          {showNavigation && (
             <nav className="mobile-bottom-nav md:hidden z-40">
             <div className="mobile-nav-scroll relative no-scrollbar">
               {mobileNavigationItems.map((item) => {
