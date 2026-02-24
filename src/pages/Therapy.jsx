@@ -2,10 +2,6 @@ import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
 import { createPageUrl } from "@/utils";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
 import {
   Search,
   MapPin,
@@ -20,7 +16,6 @@ import {
   Filter,
   ArrowLeft
 } from "lucide-react";
-import { motion } from "framer-motion";
 
 const translations = {
   fr: {
@@ -166,7 +161,7 @@ export default function Therapy() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 flex items-center justify-center">
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 flex items-center justify-center p-4">
         <div className="text-center">
           <div className="w-16 h-16 border-4 border-blue-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
           <p className="text-gray-600">{t.loading}</p>
@@ -174,6 +169,9 @@ export default function Therapy() {
       </div>
     );
   }
+
+  console.log('Therapists loaded:', therapists.length);
+  console.log('Filtered therapists:', filteredTherapists.length);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 p-4 md:p-8 pb-24">
@@ -200,228 +198,220 @@ export default function Therapy() {
         </div>
 
         {/* Search and Filters */}
-        <Card className="mb-6 border-none shadow-xl">
-          <CardContent className="p-6">
-            {/* Search Bar */}
-            <div className="relative mb-4">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
-              <Input
-                placeholder={t.search}
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-10"
-              />
+        <div className="bg-white rounded-xl shadow-xl mb-6 p-6">
+          {/* Search Bar */}
+          <div className="relative mb-4">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+            <input
+              type="text"
+              placeholder={t.search}
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+            />
+          </div>
+
+          {/* Filters */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+              <label className="text-sm font-medium text-gray-700 mb-2 flex items-center gap-1">
+                <MapPin className="w-4 h-4" />
+                <span>{t.country}</span>
+              </label>
+              <select
+                value={selectedCountry}
+                onChange={(e) => setSelectedCountry(e.target.value)}
+                className="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+              >
+                <option value="all">{t.allCountries}</option>
+                {Object.entries(countryNames).map(([code, name]) => (
+                  <option key={code} value={code}>{name}</option>
+                ))}
+              </select>
             </div>
 
-            {/* Filters */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div>
-                <label className="text-sm font-medium text-gray-700 mb-2 block flex items-center gap-1">
-                  <MapPin className="w-4 h-4" />
-                  <span>{t.country}</span>
-                </label>
-                <select
-                  value={selectedCountry}
-                  onChange={(e) => setSelectedCountry(e.target.value)}
-                  className="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-                >
-                  <option value="all">{t.allCountries}</option>
-                  {Object.entries(countryNames).map(([code, name]) => (
-                    <option key={code} value={code}>{name}</option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="text-sm font-medium text-gray-700 mb-2 block flex items-center gap-1">
-                  <Video className="w-4 h-4" />
-                  <span>{t.sessionType}</span>
-                </label>
-                <select
-                  value={selectedSessionType}
-                  onChange={(e) => setSelectedSessionType(e.target.value)}
-                  className="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-                >
-                  <option value="all">{t.allTypes}</option>
-                  <option value="video">{t.video}</option>
-                  <option value="phone">{t.phone}</option>
-                  <option value="chat">{t.chat}</option>
-                  <option value="in_person">{t.inPerson}</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="text-sm font-medium text-gray-700 mb-2 block flex items-center gap-1">
-                  <Award className="w-4 h-4" />
-                  <span>{t.specialty}</span>
-                </label>
-                <select
-                  value={selectedSpecialty}
-                  onChange={(e) => setSelectedSpecialty(e.target.value)}
-                  className="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-                >
-                  <option value="all">{t.allSpecialties}</option>
-                  {allSpecialties.map((specialty) => (
-                    <option key={specialty} value={specialty}>{specialty}</option>
-                  ))}
-                </select>
-              </div>
+            <div>
+              <label className="text-sm font-medium text-gray-700 mb-2 flex items-center gap-1">
+                <Video className="w-4 h-4" />
+                <span>{t.sessionType}</span>
+              </label>
+              <select
+                value={selectedSessionType}
+                onChange={(e) => setSelectedSessionType(e.target.value)}
+                className="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+              >
+                <option value="all">{t.allTypes}</option>
+                <option value="video">{t.video}</option>
+                <option value="phone">{t.phone}</option>
+                <option value="chat">{t.chat}</option>
+                <option value="in_person">{t.inPerson}</option>
+              </select>
             </div>
-          </CardContent>
-        </Card>
+
+            <div>
+              <label className="text-sm font-medium text-gray-700 mb-2 flex items-center gap-1">
+                <Award className="w-4 h-4" />
+                <span>{t.specialty}</span>
+              </label>
+              <select
+                value={selectedSpecialty}
+                onChange={(e) => setSelectedSpecialty(e.target.value)}
+                className="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+              >
+                <option value="all">{t.allSpecialties}</option>
+                {allSpecialties.map((specialty) => (
+                  <option key={specialty} value={specialty}>{specialty}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+        </div>
 
         {/* Results */}
         {filteredTherapists.length === 0 ? (
-          <Card className="border-none shadow-xl">
-            <CardContent className="p-12 text-center">
-              <div className="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                <Search className="w-10 h-10 text-gray-400" />
-              </div>
-              <h3 className="text-xl font-bold text-gray-900 mb-2">{t.noResults}</h3>
-              <p className="text-gray-600">{t.noResultsDesc}</p>
-            </CardContent>
-          </Card>
+          <div className="bg-white rounded-xl shadow-xl p-12 text-center">
+            <div className="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+              <Search className="w-10 h-10 text-gray-400" />
+            </div>
+            <h3 className="text-xl font-bold text-gray-900 mb-2">{t.noResults}</h3>
+            <p className="text-gray-600">{t.noResultsDesc}</p>
+          </div>
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            {filteredTherapists.map((therapist, index) => {
+            {filteredTherapists.map((therapist) => {
               const minPrice = getMinPrice(therapist);
               
               return (
-                <motion.div
-                  key={therapist.id}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: index * 0.1 }}
-                >
-                  <Card className="border-none shadow-xl hover:shadow-2xl transition-all">
-                    <CardHeader>
-                      <div className="flex items-start gap-4">
-                        {therapist.photo_url ? (
-                          <img
-                            src={therapist.photo_url}
-                            alt={therapist.full_name}
-                            className="w-16 h-16 rounded-full object-cover"
-                          />
-                        ) : (
-                          <div className="w-16 h-16 bg-gradient-to-br from-purple-400 to-pink-500 rounded-full flex items-center justify-center">
-                            <User className="w-8 h-8 text-white" />
-                          </div>
-                        )}
+                <div key={therapist.id} className="bg-white rounded-xl shadow-xl hover:shadow-2xl transition-all">
+                  {/* Header */}
+                  <div className="p-6 border-b border-gray-100">
+                    <div className="flex items-start gap-4">
+                      {therapist.photo_url ? (
+                        <img
+                          src={therapist.photo_url}
+                          alt={therapist.full_name}
+                          className="w-16 h-16 rounded-full object-cover"
+                        />
+                      ) : (
+                        <div className="w-16 h-16 bg-gradient-to-br from-purple-400 to-pink-500 rounded-full flex items-center justify-center">
+                          <User className="w-8 h-8 text-white" />
+                        </div>
+                      )}
+                      
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2 mb-1 flex-wrap">
+                          <h3 className="text-lg font-bold text-gray-900">
+                            {therapist.full_name}
+                          </h3>
+                          {therapist.is_verified && (
+                            <span className="inline-flex items-center gap-1 px-2 py-1 bg-blue-100 text-blue-700 rounded-full text-xs font-medium">
+                              <Award className="w-3 h-3" />
+                              {t.verified}
+                            </span>
+                          )}
+                          {therapist.is_available && (
+                            <span className="inline-flex items-center px-2 py-1 bg-green-100 text-green-700 rounded-full text-xs font-medium">
+                              {t.available}
+                            </span>
+                          )}
+                        </div>
                         
-                        <div className="flex-1">
-                          <div className="flex items-center gap-2 mb-1">
-                            <h3 className="text-lg font-bold text-gray-900">
-                              {therapist.full_name}
-                            </h3>
-                            {therapist.is_verified && (
-                              <Badge className="bg-blue-100 text-blue-700">
-                                <Award className="w-3 h-3 mr-1" />
-                                {t.verified}
-                              </Badge>
-                            )}
-                            {therapist.is_available && (
-                              <Badge className="bg-green-100 text-green-700">
-                                {t.available}
-                              </Badge>
+                        <p className="text-sm text-gray-600">
+                          {language === 'fr' ? therapist.title_fr : therapist.title_en}
+                        </p>
+                        
+                        {therapist.rating && (
+                          <div className="flex items-center gap-1 mt-1">
+                            <Star className="w-4 h-4 text-yellow-500 fill-current" />
+                            <span className="text-sm font-medium">{therapist.rating}</span>
+                            {therapist.total_reviews > 0 && (
+                              <span className="text-xs text-gray-500">
+                                ({therapist.total_reviews})
+                              </span>
                             )}
                           </div>
-                          
-                          <p className="text-sm text-gray-600">
-                            {language === 'fr' ? therapist.title_fr : therapist.title_en}
-                          </p>
-                          
-                          {therapist.rating && (
-                            <div className="flex items-center gap-1 mt-1">
-                              <Star className="w-4 h-4 text-yellow-500 fill-current" />
-                              <span className="text-sm font-medium">{therapist.rating}</span>
-                              {therapist.total_reviews > 0 && (
-                                <span className="text-xs text-gray-500">
-                                  ({therapist.total_reviews})
-                                </span>
-                              )}
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Content */}
+                  <div className="p-6">
+                    {/* Location */}
+                    <div className="flex items-center gap-2 text-sm text-gray-600 mb-3">
+                      <MapPin className="w-4 h-4" />
+                      <span>{therapist.city}, {countryNames[therapist.country]}</span>
+                    </div>
+
+                    {/* Specialties */}
+                    {therapist.specialties && therapist.specialties.length > 0 && (
+                      <div className="flex flex-wrap gap-2 mb-3">
+                        {therapist.specialties.slice(0, 3).map((specialty) => (
+                          <span key={specialty} className="inline-block px-3 py-1 bg-purple-50 border border-purple-200 text-purple-700 rounded-lg text-sm">
+                            {specialty}
+                          </span>
+                        ))}
+                        {therapist.specialties.length > 3 && (
+                          <span className="inline-block px-3 py-1 bg-gray-50 border border-gray-200 text-gray-700 rounded-lg text-sm">
+                            +{therapist.specialties.length - 3}
+                          </span>
+                        )}
+                      </div>
+                    )}
+
+                    {/* Session Types */}
+                    {therapist.session_types && therapist.session_types.length > 0 && (
+                      <div className="flex gap-2 mb-4 flex-wrap">
+                        {therapist.session_types.map((type) => {
+                          const Icon = sessionTypeIcons[type];
+                          return (
+                            <div
+                              key={type}
+                              className="flex items-center gap-1 px-2 py-1 bg-blue-50 rounded-lg text-sm text-blue-700"
+                            >
+                              {Icon && <Icon className="w-4 h-4" />}
+                              <span className="text-xs">
+                                {t[type] || type}
+                              </span>
                             </div>
-                          )}
-                        </div>
+                          );
+                        })}
                       </div>
-                    </CardHeader>
+                    )}
 
-                    <CardContent>
-                      {/* Location */}
-                      <div className="flex items-center gap-2 text-sm text-gray-600 mb-3">
-                        <MapPin className="w-4 h-4" />
-                        <span>{therapist.city}, {countryNames[therapist.country]}</span>
-                      </div>
-
-                      {/* Specialties */}
-                      {therapist.specialties && therapist.specialties.length > 0 && (
-                        <div className="flex flex-wrap gap-2 mb-3">
-                          {therapist.specialties.slice(0, 3).map((specialty) => (
-                            <Badge key={specialty} variant="outline" className="bg-purple-50">
-                              {specialty}
-                            </Badge>
-                          ))}
-                          {therapist.specialties.length > 3 && (
-                            <Badge variant="outline" className="bg-gray-50">
-                              +{therapist.specialties.length - 3}
-                            </Badge>
-                          )}
-                        </div>
+                    {/* Experience and Price */}
+                    <div className="flex items-center justify-between mb-4 text-sm">
+                      {therapist.years_experience && (
+                        <span className="text-gray-600">
+                          {therapist.years_experience} {t.yearsExp}
+                        </span>
                       )}
-
-                      {/* Session Types */}
-                      {therapist.session_types && therapist.session_types.length > 0 && (
-                        <div className="flex gap-2 mb-4">
-                          {therapist.session_types.map((type) => {
-                            const Icon = sessionTypeIcons[type];
-                            return (
-                              <div
-                                key={type}
-                                className="flex items-center gap-1 px-2 py-1 bg-blue-50 rounded-lg text-sm text-blue-700"
-                              >
-                                {Icon && <Icon className="w-4 h-4" />}
-                                <span className="text-xs">
-                                  {t[type] || type}
-                                </span>
-                              </div>
-                            );
-                          })}
-                        </div>
+                      {minPrice && (
+                        <span className="font-bold text-purple-600">
+                          {t.from} {minPrice} {therapist.currency || 'FCFA'}
+                        </span>
                       )}
+                    </div>
 
-                      {/* Experience and Price */}
-                      <div className="flex items-center justify-between mb-4 text-sm">
-                        {therapist.years_experience && (
-                          <span className="text-gray-600">
-                            {therapist.years_experience} {t.yearsExp}
-                          </span>
-                        )}
-                        {minPrice && (
-                          <span className="font-bold text-purple-600">
-                            {t.from} {minPrice} {therapist.currency || 'FCFA'}
-                          </span>
-                        )}
-                      </div>
-
-                      {/* Actions */}
-                      <div className="flex gap-2">
-                       <button
-                         className="flex-1 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors flex items-center justify-center gap-2"
-                         onClick={() => window.location.href = createPageUrl('TherapistProfile') + '?id=' + therapist.id}
-                       >
-                         <User className="w-4 h-4" />
-                         <span>{t.viewProfile}</span>
-                       </button>
-                       <button
-                         className="flex-1 px-4 py-2 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-lg hover:opacity-90 transition-opacity flex items-center justify-center gap-2"
-                         onClick={() => window.location.href = createPageUrl('Appointments') + '?therapist=' + therapist.id}
-                       >
-                         <Calendar className="w-4 h-4" />
-                         <span>{t.bookAppointment}</span>
-                       </button>
-                      </div>
-                    </CardContent>
-                  </Card>
-                </motion.div>
+                    {/* Actions */}
+                    <div className="flex gap-2">
+                      <button
+                        className="flex-1 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors flex items-center justify-center gap-2"
+                        onClick={() => window.location.href = createPageUrl('TherapistProfile') + '?id=' + therapist.id}
+                      >
+                        <User className="w-4 h-4" />
+                        <span>{t.viewProfile}</span>
+                      </button>
+                      <button
+                        className="flex-1 px-4 py-2 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-lg hover:opacity-90 transition-opacity flex items-center justify-center gap-2"
+                        onClick={() => window.location.href = createPageUrl('Appointments') + '?therapist=' + therapist.id}
+                      >
+                        <Calendar className="w-4 h-4" />
+                        <span>{t.bookAppointment}</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
               );
             })}
           </div>
