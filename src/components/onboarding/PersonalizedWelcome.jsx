@@ -11,11 +11,13 @@ const translations = {
     subtitle: "Commençons votre parcours de bien-être",
     patient: "Je suis en quête de bien-être",
     specialist: "Je suis professionnel",
+    organization: "Je représente une entreprise",
     getStarted: "Commencer",
     skip: "Passer",
     messages: {
       patient: "Explorez nos outils de suivi d'humeur, d'auto-évaluation et de connexion avec des thérapeutes.",
-      specialist: "Gérez vos patients, consultations et trouvez des collaborations enrichissantes."
+      specialist: "Gérez vos patients, consultations et trouvez des collaborations enrichissantes.",
+      organization: "Offrez le bien-être mental à vos employés avec notre solution B2B."
     }
   },
   en: {
@@ -23,11 +25,13 @@ const translations = {
     subtitle: "Let's start your wellness journey",
     patient: "I'm seeking wellness",
     specialist: "I'm a professional",
+    organization: "I represent a company",
     getStarted: "Get Started",
     skip: "Skip",
     messages: {
       patient: "Explore our mood tracking, self-assessment and therapist connection tools.",
-      specialist: "Manage your patients, consultations and find enriching collaborations."
+      specialist: "Manage your patients, consultations and find enriching collaborations.",
+      organization: "Provide mental wellness to your employees with our B2B solution."
     }
   }
 };
@@ -35,6 +39,7 @@ const translations = {
 export default function PersonalizedWelcome({ language, onComplete }) {
   const [showWelcome, setShowWelcome] = useState(false);
   const [userProfile, setUserProfile] = useState(null);
+  const [selectedType, setSelectedType] = useState(null);
   const t = translations[language];
 
   useEffect(() => {
@@ -57,7 +62,38 @@ export default function PersonalizedWelcome({ language, onComplete }) {
     checkWelcome();
   }, []);
 
-  const handleComplete = async () => {
+  const handleSelectProfile = async (type) => {
+    setSelectedType(type);
+    try {
+      await base44.auth.updateMe({ 
+        profile_type: type,
+        profile_completed: false
+      });
+      
+      const settings = await base44.entities.UserSettings.list();
+      if (settings && settings.length > 0) {
+        await base44.entities.UserSettings.update(settings[0].id, {
+          onboarding_completed: true
+        });
+      } else {
+        await base44.entities.UserSettings.create({
+          onboarding_completed: true,
+          language
+        });
+      }
+      
+      // Redirect based on profile type
+      if (type === 'organization') {
+        window.location.hash = '#/OrganizationSignup';
+      } else {
+        window.location.reload();
+      }
+    } catch (error) {
+      console.error("Error selecting profile:", error);
+    }
+  };
+
+  const handleSkip = async () => {
     try {
       const settings = await base44.entities.UserSettings.list();
       if (settings && settings.length > 0) {
@@ -73,7 +109,7 @@ export default function PersonalizedWelcome({ language, onComplete }) {
       setShowWelcome(false);
       onComplete?.();
     } catch (error) {
-      console.error("Error completing welcome:", error);
+      console.error("Error skipping welcome:", error);
     }
   };
 
@@ -121,15 +157,32 @@ export default function PersonalizedWelcome({ language, onComplete }) {
             transition={{ delay: 0.3 }}
             className="space-y-3"
           >
-            <div className="p-4 bg-gradient-to-br from-blue-50 to-cyan-50 rounded-xl border-2 border-blue-200">
+            <button
+              type="button"
+              onClick={() => handleSelectProfile('patient')}
+              className="w-full p-4 bg-gradient-to-br from-blue-50 to-cyan-50 rounded-xl border-2 border-blue-200 hover:border-blue-400 transition-all text-left"
+            >
               <h3 className="font-bold text-gray-900 mb-1">{t.patient}</h3>
               <p className="text-sm text-gray-600">{t.messages.patient}</p>
-            </div>
+            </button>
 
-            <div className="p-4 bg-gradient-to-br from-purple-50 to-pink-50 rounded-xl border-2 border-purple-200">
+            <button
+              type="button"
+              onClick={() => handleSelectProfile('specialist')}
+              className="w-full p-4 bg-gradient-to-br from-purple-50 to-pink-50 rounded-xl border-2 border-purple-200 hover:border-purple-400 transition-all text-left"
+            >
               <h3 className="font-bold text-gray-900 mb-1">{t.specialist}</h3>
               <p className="text-sm text-gray-600">{t.messages.specialist}</p>
-            </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => handleSelectProfile('organization')}
+              className="w-full p-4 bg-gradient-to-br from-green-50 to-emerald-50 rounded-xl border-2 border-green-200 hover:border-green-400 transition-all text-left"
+            >
+              <h3 className="font-bold text-gray-900 mb-1">{t.organization}</h3>
+              <p className="text-sm text-gray-600">{t.messages.organization}</p>
+            </button>
           </motion.div>
 
           {/* CTA Buttons */}
@@ -137,20 +190,14 @@ export default function PersonalizedWelcome({ language, onComplete }) {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.4 }}
-            className="flex gap-3 pt-4"
+            className="flex justify-center pt-4"
           >
             <Button
-              onClick={handleComplete}
+              onClick={handleSkip}
               variant="outline"
-              className="flex-1"
+              className="w-full"
             >
               {t.skip}
-            </Button>
-            <Button
-              onClick={handleComplete}
-              className="flex-1 bg-gradient-to-r from-blue-500 to-purple-500 text-white"
-            >
-              {t.getStarted}
             </Button>
           </motion.div>
         </motion.div>
