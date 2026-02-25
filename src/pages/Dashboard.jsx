@@ -121,9 +121,14 @@ export default function Dashboard() {
     const loadUser = async () => {
       try {
         const currentUser = await base44.auth.me();
+        if (!currentUser) {
+          window.location.href = '#/Home';
+          return;
+        }
         setUser(currentUser);
       } catch (error) {
         console.error("Error loading user:", error);
+        window.location.href = '#/Home';
       }
     };
     loadUser();
@@ -181,6 +186,19 @@ export default function Dashboard() {
   );
 
   const isLoading = loadingSettings || loadingMood || loadingAssessments;
+
+  if (!user) {
+    return (
+      <div className="w-full min-h-screen bg-gradient-to-br from-blue-50 via-teal-50 to-purple-50 flex items-center justify-center p-4">
+        <Card className="max-w-md w-full">
+          <CardContent className="p-12 text-center">
+            <Brain className="w-16 h-16 text-blue-500 mx-auto mb-4 animate-pulse" />
+            <p className="text-gray-600">Chargement...</p>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
 
   return (
     <PageTransition variant="fade">

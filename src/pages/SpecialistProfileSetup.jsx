@@ -49,6 +49,10 @@ export default function SpecialistProfileSetup() {
     const loadUser = async () => {
       try {
         const currentUser = await base44.auth.me();
+        if (!currentUser) {
+          window.location.href = '/#/Home';
+          return;
+        }
         setUser(currentUser);
         setFormData(prev => ({
           ...prev,
@@ -56,6 +60,7 @@ export default function SpecialistProfileSetup() {
         }));
       } catch (error) {
         console.error("Error loading user:", error);
+        setErrorMsg("Erreur de connexion. Veuillez vous reconnecter.");
       }
     };
     loadUser();
