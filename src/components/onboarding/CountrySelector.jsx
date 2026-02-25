@@ -78,8 +78,15 @@ export default function CountrySelector({ open, language = "fr", profileType, on
       }
     },
     onSuccess: () => {
-      if (onComplete) {
+      // Redirect based on profile type
+      if (profileType === 'specialist') {
+        window.location.href = '/#/SpecialistProfileSetup';
+      } else if (profileType === 'organization') {
+        window.location.href = '/#/OrganizationSignup';
+      } else if (onComplete) {
         onComplete(selectedCountry.code);
+      } else {
+        window.location.reload();
       }
     },
   });

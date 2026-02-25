@@ -120,6 +120,22 @@ export default function ProfileTypeSelector({ open, language = "fr" }) {
       icon: Stethoscope,
       gradient: "from-purple-500 to-pink-500",
       data: t.specialist
+    },
+    {
+      type: "organization",
+      icon: Users,
+      gradient: "from-green-500 to-emerald-500",
+      data: {
+        title: language === 'fr' ? 'Entreprise' : 'Organization',
+        description: language === 'fr' ? 'Je représente une entreprise' : 'I represent an organization',
+        features: [
+          language === 'fr' ? 'Tableau de bord B2B' : 'B2B Dashboard',
+          language === 'fr' ? 'Gestion des employés' : 'Employee Management',
+          language === 'fr' ? 'Analytics d\'équipe' : 'Team Analytics',
+          language === 'fr' ? 'Invitations d\'employés' : 'Employee Invitations',
+          language === 'fr' ? 'Rapports personnalisés' : 'Custom Reports'
+        ]
+      }
     }
   ];
 
