@@ -83,6 +83,8 @@ export default function CountrySelector({ open, language = "fr", profileType, on
         window.location.href = '/#/SpecialistProfileSetup';
       } else if (profileType === 'organization') {
         window.location.href = '/#/OrganizationSignup';
+      } else if (profileType === 'patient') {
+        window.location.href = '/#/PatientProfileSetup';
       } else if (onComplete) {
         onComplete(selectedCountry.code);
       } else {
