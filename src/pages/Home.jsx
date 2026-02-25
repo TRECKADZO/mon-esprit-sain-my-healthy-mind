@@ -265,13 +265,6 @@ export default function Home() {
   const t = translations[language];
 
   useEffect(() => {
-    // Check if intro has been seen, if not redirect to Intro
-    const introSeen = localStorage.getItem('intro-completed');
-    if (!introSeen) {
-      window.location.href = createPageUrl('Intro');
-      return;
-    }
-
     const checkAuth = async () => {
       try {
         const authenticated = await base44.auth.isAuthenticated();
