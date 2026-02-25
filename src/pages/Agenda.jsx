@@ -150,13 +150,14 @@ export default function Agenda() {
                     <p className="text-gray-700 text-sm mb-3">
                       {t.profileTipText}
                     </p>
-                    <Button
-                      size="sm"
-                      onClick={() => window.location.href = '/#/SpecialistProfileSetup'}
-                      className="bg-gradient-to-r from-blue-500 to-purple-500 text-white"
-                    >
-                      {t.completeProfile}
-                    </Button>
+                    <Link to={createPageUrl("SpecialistProfileSetup")}>
+                      <Button
+                        size="sm"
+                        className="bg-gradient-to-r from-blue-500 to-purple-500 text-white"
+                      >
+                        {t.completeProfile}
+                      </Button>
+                    </Link>
                   </div>
                 </div>
               </CardContent>

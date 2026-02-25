@@ -23,6 +23,8 @@ import {
   AlertCircle
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { Link } from "react-router-dom";
+import { createPageUrl } from "@/utils";
 
 const translations = {
   fr: {
@@ -414,12 +416,11 @@ export default function AvailabilityManager({ specialistEmail, language = "fr" }
                 ? 'Vous devez compléter votre profil professionnel avant de gérer vos disponibilités.'
                 : 'You must complete your professional profile before managing availability.'}
             </p>
-            <Button
-              onClick={() => window.location.href = '/#/SpecialistProfileSetup'}
-              className="bg-gradient-to-r from-blue-500 to-purple-500 text-white"
-            >
-              {language === 'fr' ? 'Compléter mon profil' : 'Complete my profile'}
-            </Button>
+            <Link to={createPageUrl("SpecialistProfileSetup")}>
+              <Button className="bg-gradient-to-r from-blue-500 to-purple-500 text-white">
+                {language === 'fr' ? 'Compléter mon profil' : 'Complete my profile'}
+              </Button>
+            </Link>
           </CardContent>
         </Card>
       ) : (

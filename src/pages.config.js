@@ -84,6 +84,7 @@ import OrganizationDashboard from './pages/OrganizationDashboard';
 import OrganizationSignup from './pages/OrganizationSignup';
 import PWASetup from './pages/PWASetup';
 import PatientPortal from './pages/PatientPortal';
+import PatientProfileSetup from './pages/PatientProfileSetup';
 import PatientSignup from './pages/PatientSignup';
 import Personalization from './pages/Personalization';
 import PracticeManagement from './pages/PracticeManagement';
@@ -105,7 +106,6 @@ import TherapistProfile from './pages/TherapistProfile';
 import Therapy from './pages/Therapy';
 import TreatmentPlans from './pages/TreatmentPlans';
 import UserManagement from './pages/UserManagement';
-import PatientProfileSetup from './pages/PatientProfileSetup';
 import __Layout from './Layout.jsx';
 
 
@@ -147,6 +147,7 @@ export const PAGES = {
     "OrganizationSignup": OrganizationSignup,
     "PWASetup": PWASetup,
     "PatientPortal": PatientPortal,
+    "PatientProfileSetup": PatientProfileSetup,
     "PatientSignup": PatientSignup,
     "Personalization": Personalization,
     "PracticeManagement": PracticeManagement,
@@ -168,7 +169,6 @@ export const PAGES = {
     "Therapy": Therapy,
     "TreatmentPlans": TreatmentPlans,
     "UserManagement": UserManagement,
-    "PatientProfileSetup": PatientProfileSetup,
 }
 
 export const pagesConfig = {
