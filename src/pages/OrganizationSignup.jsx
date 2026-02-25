@@ -302,10 +302,10 @@ export default function OrganizationSignup() {
                       value={formData.industry}
                       onValueChange={(value) => setFormData({ ...formData, industry: value })}
                     >
-                      <SelectTrigger>
-                        <SelectValue />
+                      <SelectTrigger className="w-full">
+                        <SelectValue placeholder={t.form.industry} />
                       </SelectTrigger>
-                      <SelectContent>
+                      <SelectContent position="popper" sideOffset={5}>
                         {Object.entries(t.industries).map(([key, value]) => (
                           <SelectItem key={key} value={key}>{value}</SelectItem>
                         ))}
@@ -319,10 +319,10 @@ export default function OrganizationSignup() {
                       value={formData.country}
                       onValueChange={(value) => setFormData({ ...formData, country: value })}
                     >
-                      <SelectTrigger>
-                        <SelectValue />
+                      <SelectTrigger className="w-full">
+                        <SelectValue placeholder={t.form.country} />
                       </SelectTrigger>
-                      <SelectContent>
+                      <SelectContent position="popper" sideOffset={5}>
                         {countries.map(country => (
                           <SelectItem key={country.code} value={country.code}>
                             {country.name}
