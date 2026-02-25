@@ -122,8 +122,10 @@ export default function OrganizationSignup() {
     const loadUserAndLanguage = async () => {
       try {
         const currentUser = await base44.auth.me();
-        setUserEmail(currentUser.email);
-        setFormData(prev => ({ ...prev, company_email: currentUser.email }));
+        if (currentUser) {
+          setUserEmail(currentUser.email);
+          setFormData(prev => ({ ...prev, company_email: currentUser.email }));
+        }
         
         const settings = await base44.entities.UserSettings.list();
         if (settings?.[0]?.language) {
