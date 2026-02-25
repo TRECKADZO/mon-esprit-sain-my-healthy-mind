@@ -117,25 +117,29 @@ export default function ProfileManagement({ therapist, user, language = "fr" }) 
 
   useEffect(() => {
     if (therapist) {
-      setFormData({
-        full_name: therapist.full_name || "",
-        profession_type: therapist.profession_type || "",
-        title_fr: therapist.title_fr || "",
-        title_en: therapist.title_en || "",
-        bio_fr: therapist.bio_fr || "",
-        bio_en: therapist.bio_en || "",
-        specialties: therapist.specialties || [],
-        years_experience: therapist.years_experience || 0,
-        session_prices: {
-          video: therapist.session_prices?.video || "",
-          phone: therapist.session_prices?.phone || "",
-          chat: therapist.session_prices?.chat || "",
-          in_person: therapist.session_prices?.in_person || ""
-        },
-        session_types: therapist.session_types || [],
-        is_available: therapist.is_available !== false,
-        city: therapist.city || ""
-      });
+      try {
+        setFormData({
+          full_name: therapist.full_name || "",
+          profession_type: therapist.profession_type || "",
+          title_fr: therapist.title_fr || "",
+          title_en: therapist.title_en || "",
+          bio_fr: therapist.bio_fr || "",
+          bio_en: therapist.bio_en || "",
+          specialties: Array.isArray(therapist.specialties) ? therapist.specialties : [],
+          years_experience: Number(therapist.years_experience) || 0,
+          session_prices: {
+            video: therapist.session_prices?.video ?? "",
+            phone: therapist.session_prices?.phone ?? "",
+            chat: therapist.session_prices?.chat ?? "",
+            in_person: therapist.session_prices?.in_person ?? ""
+          },
+          session_types: Array.isArray(therapist.session_types) ? therapist.session_types : [],
+          is_available: therapist.is_available !== false,
+          city: therapist.city || ""
+        });
+      } catch (error) {
+        console.error("Erreur lors du chargement du profil:", error);
+      }
     }
   }, [therapist]);
 
@@ -191,10 +195,10 @@ export default function ProfileManagement({ therapist, user, language = "fr" }) 
   };
 
   const addSpecialty = () => {
-    if (newSpecialty.trim()) {
+    if (newSpecialty && newSpecialty.trim()) {
       setFormData(prev => ({
         ...prev,
-        specialties: [...(prev.specialties || []), newSpecialty.trim()]
+        specialties: [...(Array.isArray(prev.specialties) ? prev.specialties : []), newSpecialty.trim()]
       }));
       setNewSpecialty("");
     }
@@ -203,28 +207,24 @@ export default function ProfileManagement({ therapist, user, language = "fr" }) 
   const removeSpecialty = (index) => {
     setFormData(prev => ({
       ...prev,
-      specialties: prev.specialties.filter((_, i) => i !== index)
+      specialties: Array.isArray(prev.specialties) ? prev.specialties.filter((_, i) => i !== index) : []
     }));
   };
 
   const toggleSessionType = (type) => {
-    setFormData(prev => ({
-      ...prev,
-      session_types: prev.session_types.includes(type)
-        ? prev.session_types.filter(t => t !== type)
-        : [...prev.session_types, type]
-    }));
+    setFormData(prev => {
+      const currentTypes = Array.isArray(prev.session_types) ? prev.session_types : [];
+      return {
+        ...prev,
+        session_types: currentTypes.includes(type)
+          ? currentTypes.filter(t => t !== type)
+          : [...currentTypes, type]
+      };
+    });
   };
 
   if (!therapist) {
-    return (
-      <Card className="border-none shadow-lg">
-        <CardContent className="p-12 text-center">
-          <AlertCircle className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-          <p className="text-gray-600">Chargement du profil...</p>
-        </CardContent>
-      </Card>
-    );
+    return null;
   }
 
   return (
@@ -373,7 +373,7 @@ export default function ProfileManagement({ therapist, user, language = "fr" }) 
                 </Button>
               </div>
               <div className="flex flex-wrap gap-2">
-                {formData.specialties?.map((specialty, index) => (
+                {Array.isArray(formData.specialties) && formData.specialties.map((specialty, index) => (
                   <Badge 
                     key={index}
                     className="bg-purple-100 text-purple-800 cursor-pointer hover:bg-purple-200"
@@ -390,7 +390,8 @@ export default function ProfileManagement({ therapist, user, language = "fr" }) 
               <div className="grid grid-cols-2 gap-2 mt-2">
                 {Object.keys(sessionTypeIcons).map(type => {
                   const Icon = sessionTypeIcons[type];
-                  const isSelected = formData.session_types?.includes(type);
+                  const currentTypes = Array.isArray(formData.session_types) ? formData.session_types : [];
+                  const isSelected = currentTypes.includes(type);
                   return (
                     <Button
                       key={type}
@@ -421,7 +422,8 @@ export default function ProfileManagement({ therapist, user, language = "fr" }) 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {Object.keys(sessionTypeIcons).map(type => {
                 const Icon = sessionTypeIcons[type];
-                const isActive = formData.session_types?.includes(type);
+                const currentTypes = Array.isArray(formData.session_types) ? formData.session_types : [];
+                const isActive = currentTypes.includes(type);
                 
                 return (
                   <div 
