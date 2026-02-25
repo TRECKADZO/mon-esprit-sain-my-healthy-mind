@@ -3,7 +3,7 @@ import { base44 } from "@/api/base44Client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Calendar, MessageSquare, Users, TrendingUp, AlertCircle, Settings, MessageCircle, ArrowLeft, ArrowRight } from "lucide-react";
+import { Calendar, MessageSquare, Users, TrendingUp, AlertCircle, Settings, MessageCircle, ArrowLeft, ArrowRight, Stethoscope } from "lucide-react";
 import UpcomingAppointments from "../components/specialist/UpcomingAppointments";
 import PatientInvitations from "../components/specialist/PatientInvitations";
 import PracticeStats from "../components/specialist/PracticeStats";
@@ -224,7 +224,7 @@ export default function SpecialistDashboard() {
   }
 
   // Loading state
-  if (!user || isLoadingTherapist || isLoadingAppointments) {
+  if (!user || loadingAppointments) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 flex items-center justify-center p-4">
         <Card className="max-w-md w-full">
