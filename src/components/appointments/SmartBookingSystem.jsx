@@ -112,9 +112,9 @@ export default function SmartBookingSystem({ open, onClose, language = "fr", pre
   });
 
   const { data: availability } = useQuery({
-    queryKey: ['availability', selectedSpecialist?.created_by],
+    queryKey: ['availability', selectedSpecialist?.user_email],
     queryFn: () => base44.entities.SpecialistAvailability.filter({ 
-      specialist_email: selectedSpecialist.created_by,
+      specialist_email: selectedSpecialist.user_email,
       is_active: true 
     }),
     enabled: !!selectedSpecialist,
@@ -122,12 +122,12 @@ export default function SmartBookingSystem({ open, onClose, language = "fr", pre
   });
 
   const { data: existingAppointments } = useQuery({
-    queryKey: ['existingAppointments', selectedSpecialist?.created_by, selectedDate],
+    queryKey: ['existingAppointments', selectedSpecialist?.user_email, selectedDate],
     queryFn: async () => {
       if (!selectedSpecialist || !selectedDate) return [];
       const dateStr = format(selectedDate, 'yyyy-MM-dd');
       const all = await base44.entities.Appointment.filter({ 
-        specialist_email: selectedSpecialist.created_by 
+        specialist_email: selectedSpecialist.user_email 
       });
       return all.filter(apt => {
         const aptDate = format(parseISO(apt.appointment_date), 'yyyy-MM-dd');
@@ -299,7 +299,7 @@ Mon Esprit Sain
       const appointmentData = {
         patient_email: user.email,
         patient_name: user.full_name,
-        specialist_email: selectedSpecialist.created_by,
+        specialist_email: selectedSpecialist.user_email,
         specialist_name: selectedSpecialist.full_name,
         appointment_date: appointmentDateTime,
         duration_minutes: selectedTime.duration,
