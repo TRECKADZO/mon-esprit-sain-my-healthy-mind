@@ -78,20 +78,7 @@ export default function InitialSetupFlow({ language, onComplete }) {
   const t = translations[language];
 
   useEffect(() => {
-    const checkSetup = async () => {
-      try {
-        const personalization = await base44.entities.UserPersonalization.list();
-        const user = await base44.auth.me();
-        
-        if (!personalization || personalization.length === 0) {
-          setDisplayName(user?.full_name || "");
-          setShowSetup(true);
-        }
-      } catch (error) {
-        console.error("Error checking setup:", error);
-      }
-    };
-    checkSetup();
+    // Initial setup flow disabled
   }, []);
 
   const handleGoalToggle = (goal) => {

@@ -111,17 +111,7 @@ export default function EnhancedOnboardingTour({ language }) {
   const t = translations[language];
 
   useEffect(() => {
-    const checkOnboarding = async () => {
-      try {
-        const settings = await base44.entities.UserSettings.list();
-        if (!settings || settings.length === 0 || !settings[0].onboarding_completed) {
-          setShowTour(true);
-        }
-      } catch (error) {
-        console.error("Error checking onboarding:", error);
-      }
-    };
-    checkOnboarding();
+    // Onboarding tour disabled
   }, []);
 
   const completeTourMutation = useMutation({
