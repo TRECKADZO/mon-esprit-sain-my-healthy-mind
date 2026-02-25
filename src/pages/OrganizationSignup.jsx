@@ -223,23 +223,23 @@ export default function OrganizationSignup() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 p-4">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 p-3 md:p-4">
       <div className="max-w-6xl mx-auto">
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-blue-500 to-purple-500 rounded-2xl mb-4">
-            <Building2 className="w-10 h-10 text-white" />
+        <div className="text-center mb-6 md:mb-8">
+          <div className="inline-flex items-center justify-center w-16 h-16 md:w-20 md:h-20 bg-gradient-to-br from-blue-500 to-purple-500 rounded-2xl mb-3 md:mb-4">
+            <Building2 className="w-8 h-8 md:w-10 md:h-10 text-white" />
           </div>
-          <h1 className="text-4xl font-bold text-gray-900 mb-2">{t.title}</h1>
-          <p className="text-xl text-gray-600 mb-4">{t.subtitle}</p>
-          <div className="inline-flex items-center gap-2 px-4 py-2 bg-green-100 text-green-800 rounded-full">
-            <CheckCircle className="w-5 h-5" />
-            <span className="font-bold">{t.trial}</span>
+          <h1 className="text-2xl md:text-4xl font-bold text-gray-900 mb-2 px-2">{t.title}</h1>
+          <p className="text-base md:text-xl text-gray-600 mb-4 px-2">{t.subtitle}</p>
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 md:px-4 md:py-2 bg-green-100 text-green-800 rounded-full">
+            <CheckCircle className="w-4 h-4 md:w-5 md:h-5" />
+            <span className="font-bold text-sm md:text-base">{t.trial}</span>
           </div>
         </div>
 
-        <div className="grid md:grid-cols-3 gap-6 mb-8">
-          {/* Benefits */}
-          <Card className="md:col-span-1 border-none shadow-xl">
+        <div className="grid md:grid-cols-3 gap-4 md:gap-6 mb-6 md:mb-8">
+          {/* Benefits - Hidden on mobile */}
+          <Card className="hidden md:block md:col-span-1 border-none shadow-xl">
             <CardHeader>
               <CardTitle className="text-lg">{t.benefits.title}</CardTitle>
             </CardHeader>
@@ -272,40 +272,43 @@ export default function OrganizationSignup() {
 
           {/* Form */}
           <Card className="md:col-span-2 border-none shadow-xl">
-            <CardContent className="p-6">
+            <CardContent className="p-4 md:p-6">
               <form onSubmit={handleSubmit} className="space-y-4">
-                <div className="grid md:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <Label>{t.form.companyName} *</Label>
+                    <Label className="text-sm md:text-base">{t.form.companyName} *</Label>
                     <Input
                       value={formData.company_name}
                       onChange={(e) => setFormData({ ...formData, company_name: e.target.value })}
                       required
+                      className="h-11"
                     />
                   </div>
 
                   <div>
-                    <Label>{t.form.companyEmail} *</Label>
+                    <Label className="text-sm md:text-base">{t.form.companyEmail} *</Label>
                     <Input
                       type="email"
                       value={formData.company_email}
                       onChange={(e) => setFormData({ ...formData, company_email: e.target.value })}
                       required
                       disabled
-                      className="bg-gray-100"
+                      className="bg-gray-100 h-11"
                     />
                   </div>
 
                   <div>
-                    <Label>{t.form.industry} *</Label>
+                    <Label className="text-sm md:text-base">{t.form.industry} *</Label>
                     <Select
                       value={formData.industry}
                       onValueChange={(value) => setFormData({ ...formData, industry: value })}
                     >
-                      <SelectTrigger className="w-full">
-                        <SelectValue placeholder={t.form.industry} />
+                      <SelectTrigger className="w-full h-11">
+                        <SelectValue>
+                          {t.industries[formData.industry]}
+                        </SelectValue>
                       </SelectTrigger>
-                      <SelectContent position="popper" sideOffset={5}>
+                      <SelectContent>
                         {Object.entries(t.industries).map(([key, value]) => (
                           <SelectItem key={key} value={key}>{value}</SelectItem>
                         ))}
@@ -314,15 +317,17 @@ export default function OrganizationSignup() {
                   </div>
 
                   <div>
-                    <Label>{t.form.country} *</Label>
+                    <Label className="text-sm md:text-base">{t.form.country} *</Label>
                     <Select
                       value={formData.country}
                       onValueChange={(value) => setFormData({ ...formData, country: value })}
                     >
-                      <SelectTrigger className="w-full">
-                        <SelectValue placeholder={t.form.country} />
+                      <SelectTrigger className="w-full h-11">
+                        <SelectValue>
+                          {countries.find(c => c.code === formData.country)?.name}
+                        </SelectValue>
                       </SelectTrigger>
-                      <SelectContent position="popper" sideOffset={5}>
+                      <SelectContent>
                         {countries.map(country => (
                           <SelectItem key={country.code} value={country.code}>
                             {country.name}
@@ -333,13 +338,14 @@ export default function OrganizationSignup() {
                   </div>
 
                   <div>
-                    <Label>{t.form.employeeCount} *</Label>
+                    <Label className="text-sm md:text-base">{t.form.employeeCount} *</Label>
                     <Input
                       type="number"
                       value={formData.employee_count}
                       onChange={(e) => setFormData({ ...formData, employee_count: parseInt(e.target.value) })}
                       required
                       min="1"
+                      className="h-11"
                     />
                   </div>
                 </div>
