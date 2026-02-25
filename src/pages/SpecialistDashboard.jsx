@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { createPageUrl } from "@/utils";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Calendar, MessageSquare, Users, TrendingUp, AlertCircle, Settings, MessageCircle, ArrowLeft, ArrowRight, Stethoscope } from "lucide-react";
@@ -258,7 +259,7 @@ export default function SpecialistDashboard() {
                 }
               </p>
               <Button
-                onClick={() => window.location.href = '/#/SpecialistProfileSetup'}
+                onClick={() => window.location.href = createPageUrl('SpecialistProfileSetup')}
                 className="bg-gradient-to-r from-blue-500 to-purple-500 text-white px-8 py-6 text-lg"
               >
                 {language === 'fr' ? 'Compléter mon profil' : 'Complete my profile'}
