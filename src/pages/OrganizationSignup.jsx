@@ -299,42 +299,32 @@ export default function OrganizationSignup() {
 
                   <div>
                     <Label className="text-sm md:text-base">{t.form.industry} *</Label>
-                    <Select
+                    <select
                       value={formData.industry}
-                      onValueChange={(value) => setFormData({ ...formData, industry: value })}
+                      onChange={(e) => setFormData({ ...formData, industry: e.target.value })}
+                      className="flex h-11 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                      required
                     >
-                      <SelectTrigger className="w-full h-11">
-                        <SelectValue>
-                          {t.industries[formData.industry]}
-                        </SelectValue>
-                      </SelectTrigger>
-                      <SelectContent>
-                        {Object.entries(t.industries).map(([key, value]) => (
-                          <SelectItem key={key} value={key}>{value}</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                      {Object.entries(t.industries).map(([key, value]) => (
+                        <option key={key} value={key}>{value}</option>
+                      ))}
+                    </select>
                   </div>
 
                   <div>
                     <Label className="text-sm md:text-base">{t.form.country} *</Label>
-                    <Select
+                    <select
                       value={formData.country}
-                      onValueChange={(value) => setFormData({ ...formData, country: value })}
+                      onChange={(e) => setFormData({ ...formData, country: e.target.value })}
+                      className="flex h-11 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                      required
                     >
-                      <SelectTrigger className="w-full h-11">
-                        <SelectValue>
-                          {countries.find(c => c.code === formData.country)?.name}
-                        </SelectValue>
-                      </SelectTrigger>
-                      <SelectContent>
-                        {countries.map(country => (
-                          <SelectItem key={country.code} value={country.code}>
-                            {country.name}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                      {countries.map(country => (
+                        <option key={country.code} value={country.code}>
+                          {country.name}
+                        </option>
+                      ))}
+                    </select>
                   </div>
 
                   <div>
