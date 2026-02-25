@@ -56,6 +56,7 @@ import Agenda from './pages/Agenda';
 import Appointments from './pages/Appointments';
 import Assessments from './pages/Assessments';
 import AssessmentsLite from './pages/AssessmentsLite';
+import BookAppointment from './pages/BookAppointment';
 import Certificates from './pages/Certificates';
 import Collaboration from './pages/Collaboration';
 import Community from './pages/Community';
@@ -105,7 +106,6 @@ import TherapistProfile from './pages/TherapistProfile';
 import Therapy from './pages/Therapy';
 import TreatmentPlans from './pages/TreatmentPlans';
 import UserManagement from './pages/UserManagement';
-import BookAppointment from './pages/BookAppointment';
 import __Layout from './Layout.jsx';
 
 
@@ -119,6 +119,7 @@ export const PAGES = {
     "Appointments": Appointments,
     "Assessments": Assessments,
     "AssessmentsLite": AssessmentsLite,
+    "BookAppointment": BookAppointment,
     "Certificates": Certificates,
     "Collaboration": Collaboration,
     "Community": Community,
@@ -168,7 +169,6 @@ export const PAGES = {
     "Therapy": Therapy,
     "TreatmentPlans": TreatmentPlans,
     "UserManagement": UserManagement,
-    "BookAppointment": BookAppointment,
 }
 
 export const pagesConfig = {
