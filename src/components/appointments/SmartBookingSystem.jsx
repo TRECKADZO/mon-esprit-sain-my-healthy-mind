@@ -293,6 +293,12 @@ Mon Esprit Sain
       return;
     }
 
+    if (!selectedSpecialist.user_email) {
+      console.error("❌ Specialist email is missing");
+      alert("Erreur: L'email du spécialiste est manquant. Veuillez contacter le support.");
+      return;
+    }
+
     try {
       const appointmentDateTime = `${format(selectedDate, 'yyyy-MM-dd')}T${selectedTime.time}:00`;
       
