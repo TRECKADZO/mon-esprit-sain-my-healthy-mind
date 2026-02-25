@@ -1528,6 +1528,7 @@ export default function AssessmentTest({ testType, onComplete, language }) {
 
               {currentQuestion < totalQuestions - 1 ? (
                 <Button
+                  type="button"
                   onClick={handleNext}
                   disabled={!isCurrentAnswered}
                   className="px-8 bg-gradient-to-r from-purple-500 to-pink-500 hover:opacity-90 text-white"
@@ -1536,6 +1537,7 @@ export default function AssessmentTest({ testType, onComplete, language }) {
                 </Button>
               ) : (
                 <Button
+                  type="button"
                   onClick={handleSubmit}
                   disabled={!allAnswered || isSubmitting}
                   className="px-8 bg-gradient-to-r from-green-500 to-emerald-500 hover:opacity-90 text-white"
