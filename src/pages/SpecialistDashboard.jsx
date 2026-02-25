@@ -100,7 +100,7 @@ export default function SpecialistDashboard() {
 
   const { data: therapistProfile } = useQuery({
     queryKey: ['therapistProfile', user?.email],
-    queryFn: () => base44.entities.Therapist.filter({ created_by: user?.email }),
+    queryFn: () => base44.entities.Therapist.filter({ user_email: user?.email }),
     enabled: !!user?.email,
     initialData: [],
   });
