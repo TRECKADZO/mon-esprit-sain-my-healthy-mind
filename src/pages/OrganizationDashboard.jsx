@@ -15,6 +15,7 @@ import {
   Building2,
   AlertCircle
 } from "lucide-react";
+import { createPageUrl } from "@/utils";
 import { BarChart, Bar, LineChart, Line, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts";
 import B2BOnboardingWizard from "@/components/organization/B2BOnboardingWizard";
 import EmployeeInvitation from "@/components/organization/EmployeeInvitation";
@@ -171,7 +172,7 @@ export default function OrganizationDashboard() {
               <h2 className="text-3xl font-bold text-gray-900 mb-3">{t.noOrganization}</h2>
               <p className="text-gray-600 mb-6">Créez votre organisation pour commencer</p>
               <Button
-                onClick={() => window.location.href = '/#/OrganizationSignup'}
+                onClick={() => window.location.href = createPageUrl('OrganizationSignup')}
                 className="bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-600 hover:to-purple-600"
                 size="lg"
               >

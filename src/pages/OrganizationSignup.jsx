@@ -9,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Building2, CheckCircle, Loader2, Users, Shield, BarChart3 } from "lucide-react";
 import { motion } from "framer-motion";
 import { Checkbox } from "@/components/ui/checkbox";
+import { createPageUrl } from "@/utils";
 
 const translations = {
   fr: {
@@ -178,7 +179,7 @@ export default function OrganizationSignup() {
     onSuccess: () => {
       setSuccess(true);
       setTimeout(() => {
-        window.location.href = '/OrganizationDashboard';
+        window.location.href = createPageUrl('OrganizationDashboard');
       }, 1500);
     }
   });
