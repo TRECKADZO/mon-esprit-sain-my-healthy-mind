@@ -290,7 +290,7 @@ export default function TherapistProfile() {
                           <Icon className="w-5 h-5 text-blue-600" />
                           <span className="font-medium">{t.sessionType[type]}</span>
                         </div>
-                        <span className="text-lg font-bold text-green-600">{price}€</span>
+                        <span className="text-lg font-bold text-green-600">{price.toLocaleString()} FCFA</span>
                       </div>
                     );
                   })}
