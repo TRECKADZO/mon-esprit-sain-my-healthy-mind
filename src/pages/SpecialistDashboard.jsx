@@ -168,9 +168,20 @@ export default function SpecialistDashboard() {
     const loadUser = async () => {
       try {
         const currentUser = await base44.auth.me();
+        if (!currentUser) {
+          window.location.href = '/Home';
+          return;
+        }
         setUser(currentUser);
+
+        // Redirect non-specialists
+        if (currentUser.profile_type !== 'specialist') {
+          window.location.href = '/Dashboard';
+          return;
+        }
       } catch (error) {
         console.error("Error loading user:", error);
+        window.location.href = '/Home';
       }
     };
     loadUser();
@@ -212,20 +223,18 @@ export default function SpecialistDashboard() {
     });
   }
 
-  if (user && !isSpecialist) {
+  // Loading state
+  if (!user || isLoadingTherapist || isLoadingAppointments) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-red-50 via-orange-50 to-yellow-50 p-4 md:p-8">
-        <div className="max-w-2xl mx-auto">
-          <Card className="border-none shadow-2xl">
-            <CardContent className="p-12 text-center">
-              <div className="w-20 h-20 bg-gradient-to-br from-red-100 to-orange-100 rounded-full flex items-center justify-center mx-auto mb-6">
-                <AlertCircle className="w-10 h-10 text-red-500" />
-              </div>
-              <h2 className="text-3xl font-bold text-gray-900 mb-4">{t.accessDenied}</h2>
-              <p className="text-gray-600 text-lg">{t.specialistsOnly}</p>
-            </CardContent>
-          </Card>
-        </div>
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 flex items-center justify-center p-4">
+        <Card className="max-w-md w-full">
+          <CardContent className="p-12 text-center">
+            <div className="w-16 h-16 mx-auto mb-4 bg-gradient-to-br from-purple-500 to-pink-500 rounded-2xl flex items-center justify-center">
+              <Stethoscope className="w-8 h-8 text-white animate-pulse" />
+            </div>
+            <p className="text-gray-600">{t.loading}</p>
+          </CardContent>
+        </Card>
       </div>
     );
   }
