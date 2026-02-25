@@ -91,9 +91,14 @@ export default function OrganizationDashboard() {
     const loadUser = async () => {
       try {
         const currentUser = await base44.auth.me();
+        if (!currentUser) {
+          window.location.href = createPageUrl('Home');
+          return;
+        }
         setUser(currentUser);
       } catch (error) {
         console.error("Error loading user:", error);
+        window.location.href = createPageUrl('Home');
       }
     };
     loadUser();
