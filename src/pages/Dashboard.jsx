@@ -118,27 +118,6 @@ export default function Dashboard() {
           window.location.href = '#/Home';
           return;
         }
-
-        // Check if profile setup is incomplete
-        if (!currentUser.profile_completed && currentUser.profile_type) {
-          // Redirect to appropriate setup page
-          if (currentUser.profile_type === 'specialist') {
-            window.location.href = '#/SpecialistProfileSetup';
-          } else if (currentUser.profile_type === 'organization') {
-            window.location.href = '#/OrganizationSignup';
-          } else if (currentUser.profile_type === 'patient') {
-            window.location.href = '#/PatientProfileSetup';
-          }
-          return;
-        }
-
-        // Check if intro has been seen, redirect to Intro if not
-        const introSeen = localStorage.getItem('intro-completed');
-        if (!introSeen && currentUser.profile_completed) {
-          window.location.href = '#/Intro';
-          return;
-        }
-
         setUser(currentUser);
       } catch (error) {
         console.error("Error loading user:", error);
