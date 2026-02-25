@@ -105,7 +105,7 @@ export default function ProfileTypeSelector({ open, language = "fr" }) {
   };
 
   const handleCountrySelected = () => {
-    window.location.reload();
+    // Country selector will handle the redirect
   };
 
   const profiles = [
