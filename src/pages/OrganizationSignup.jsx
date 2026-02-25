@@ -122,10 +122,20 @@ export default function OrganizationSignup() {
     const loadUserAndLanguage = async () => {
       try {
         const currentUser = await base44.auth.me();
-        if (currentUser) {
-          setUserEmail(currentUser.email);
-          setFormData(prev => ({ ...prev, company_email: currentUser.email }));
+        if (!currentUser) {
+          window.location.href = '/#/Home';
+          return;
         }
+        
+        // Check if organization already exists for this user
+        const existingOrgs = await base44.entities.Organization.filter({ admin_email: currentUser.email });
+        if (existingOrgs.length > 0 && currentUser.profile_completed) {
+          window.location.href = '/#/OrganizationDashboard';
+          return;
+        }
+        
+        setUserEmail(currentUser.email);
+        setFormData(prev => ({ ...prev, company_email: currentUser.email }));
         
         const settings = await base44.entities.UserSettings.list();
         if (settings?.[0]?.language) {
@@ -157,6 +167,7 @@ export default function OrganizationSignup() {
       trialEnds.setDate(trialEnds.getDate() + 30);
 
       const orgData = {
+        admin_email: currentUser.email,
         company_name: data.company_name,
         company_email: data.company_email,
         industry: data.industry,

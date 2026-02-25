@@ -119,6 +119,20 @@ export default function Dashboard() {
           return;
         }
         setUser(currentUser);
+
+        // Redirect based on profile type if profile not completed
+        if (!currentUser.profile_completed && currentUser.profile_type) {
+          if (currentUser.profile_type === 'specialist') {
+            window.location.href = window.location.origin + '/#/SpecialistProfileSetup';
+            return;
+          } else if (currentUser.profile_type === 'organization') {
+            window.location.href = window.location.origin + '/#/OrganizationSignup';
+            return;
+          } else if (currentUser.profile_type === 'patient' && !currentUser.onboarding_completed) {
+            window.location.href = window.location.origin + '/#/PatientProfileSetup';
+            return;
+          }
+        }
       } catch (error) {
         console.error("Error loading user:", error);
         window.location.href = '#/Home';

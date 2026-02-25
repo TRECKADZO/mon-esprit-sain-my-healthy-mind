@@ -53,6 +53,14 @@ export default function SpecialistProfileSetup() {
           window.location.href = '/#/Home';
           return;
         }
+        
+        // Check if already completed specialist profile
+        const existingTherapists = await base44.entities.Therapist.filter({ user_email: currentUser.email });
+        if (existingTherapists.length > 0 && currentUser.profile_completed) {
+          window.location.href = '/#/SpecialistDashboard';
+          return;
+        }
+        
         setUser(currentUser);
         setFormData(prev => ({
           ...prev,
