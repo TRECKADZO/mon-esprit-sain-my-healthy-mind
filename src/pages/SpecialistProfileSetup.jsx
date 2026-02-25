@@ -239,7 +239,9 @@ export default function SpecialistProfileSetup() {
                   onValueChange={(value) => setFormData({ ...formData, country: value })}
                 >
                   <SelectTrigger>
-                    <SelectValue />
+                    <SelectValue>
+                      {countries.find(c => c.code === formData.country)?.flag} {countries.find(c => c.code === formData.country)?.name}
+                    </SelectValue>
                   </SelectTrigger>
                   <SelectContent>
                     {countries.map((c) => (
