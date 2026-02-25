@@ -173,6 +173,7 @@ export default function OrganizationSignup() {
 
       await base44.auth.updateMe({
         profile_type: 'organization',
+        profile_completed: true,
         onboarding_completed: true
       });
 
@@ -181,7 +182,7 @@ export default function OrganizationSignup() {
     onSuccess: () => {
       setSuccess(true);
       setTimeout(() => {
-        window.location.href = createPageUrl('OrganizationDashboard');
+        window.location.href = window.location.origin + '/#/OrganizationDashboard';
       }, 1500);
     }
   });

@@ -78,13 +78,14 @@ export default function CountrySelector({ open, language = "fr", profileType, on
       }
     },
     onSuccess: () => {
-      // Redirect based on profile type
+      setIsProcessing(false);
+      // Redirect based on profile type using direct navigation
       if (profileType === 'specialist') {
-        window.location.href = '/#/SpecialistProfileSetup';
+        window.location.href = window.location.origin + '/#/SpecialistProfileSetup';
       } else if (profileType === 'organization') {
-        window.location.href = '/#/OrganizationSignup';
+        window.location.href = window.location.origin + '/#/OrganizationSignup';
       } else if (profileType === 'patient') {
-        window.location.href = '/#/PatientProfileSetup';
+        window.location.href = window.location.origin + '/#/PatientProfileSetup';
       } else if (onComplete) {
         onComplete(selectedCountry.code);
       } else {

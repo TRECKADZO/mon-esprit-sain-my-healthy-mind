@@ -85,12 +85,18 @@ export default function ProfileTypeSelector({ open, language = "fr" }) {
     mutationFn: async (profileType) => {
       return base44.auth.updateMe({ 
         profile_type: profileType,
-        profile_completed: false
+        profile_completed: false,
+        onboarding_completed: false
       });
     },
     onSuccess: () => {
+      setIsProcessing(false);
       setShowCountrySelector(true);
     },
+    onError: (error) => {
+      console.error('Error updating profile:', error);
+      setIsProcessing(false);
+    }
   });
 
   const handleSelectProfile = (type) => {
