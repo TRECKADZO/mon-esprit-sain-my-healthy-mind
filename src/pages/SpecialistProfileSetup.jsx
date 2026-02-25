@@ -5,7 +5,6 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { Stethoscope, Check, Loader2, ArrowRight, AlertCircle } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -214,43 +213,35 @@ export default function SpecialistProfileSetup() {
 
               <div>
                 <Label>Type de professionnel *</Label>
-                <Select
-                  required
+                <select
                   value={formData.profession_type}
-                  onValueChange={(value) => setFormData({ ...formData, profession_type: value })}
+                  onChange={(e) => setFormData({ ...formData, profession_type: e.target.value })}
+                  className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                  required
                 >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Sélectionner..." />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {professions.map((prof) => (
-                      <SelectItem key={prof} value={prof}>
-                        {prof}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                  <option value="">Sélectionner...</option>
+                  {professions.map((prof) => (
+                    <option key={prof} value={prof}>
+                      {prof}
+                    </option>
+                  ))}
+                </select>
               </div>
 
               <div>
                 <Label>Pays *</Label>
-                <Select
+                <select
                   value={formData.country}
-                  onValueChange={(value) => setFormData({ ...formData, country: value })}
+                  onChange={(e) => setFormData({ ...formData, country: e.target.value })}
+                  className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                  required
                 >
-                  <SelectTrigger>
-                    <SelectValue>
-                      {countries.find(c => c.code === formData.country)?.flag} {countries.find(c => c.code === formData.country)?.name}
-                    </SelectValue>
-                  </SelectTrigger>
-                  <SelectContent>
-                    {countries.map((c) => (
-                      <SelectItem key={c.code} value={c.code}>
-                        {c.flag} {c.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                  {countries.map((c) => (
+                    <option key={c.code} value={c.code}>
+                      {c.flag} {c.name}
+                    </option>
+                  ))}
+                </select>
               </div>
 
               <div>
