@@ -152,7 +152,7 @@ export default function Agenda() {
                     </p>
                     <Button
                       size="sm"
-                      onClick={() => window.location.href = '/PracticeManagement'}
+                      onClick={() => window.location.href = '/#/SpecialistProfileSetup'}
                       className="bg-gradient-to-r from-blue-500 to-purple-500 text-white"
                     >
                       {t.completeProfile}
