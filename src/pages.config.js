@@ -105,6 +105,7 @@ import TherapistProfile from './pages/TherapistProfile';
 import Therapy from './pages/Therapy';
 import TreatmentPlans from './pages/TreatmentPlans';
 import UserManagement from './pages/UserManagement';
+import BookAppointment from './pages/BookAppointment';
 import __Layout from './Layout.jsx';
 
 
@@ -167,6 +168,7 @@ export const PAGES = {
     "Therapy": Therapy,
     "TreatmentPlans": TreatmentPlans,
     "UserManagement": UserManagement,
+    "BookAppointment": BookAppointment,
 }
 
 export const pagesConfig = {
