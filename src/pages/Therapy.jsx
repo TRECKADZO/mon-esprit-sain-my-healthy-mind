@@ -404,7 +404,7 @@ export default function Therapy() {
                       </button>
                       <button
                         className="flex-1 px-4 py-2 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-lg hover:opacity-90 transition-opacity flex items-center justify-center gap-2"
-                        onClick={() => window.location.href = createPageUrl('Appointments') + '?therapist=' + therapist.id}
+                        onClick={() => window.location.href = '/#/Appointments?therapist=' + therapist.id}
                       >
                         <Calendar className="w-4 h-4" />
                         <span>{t.bookAppointment}</span>
