@@ -72,7 +72,7 @@ export default function PatientProfileSetup() {
         }
         
         // Check if already completed
-        if (currentUser.profile_completed) {
+        if (currentUser.profile_completed && currentUser.onboarding_completed) {
           window.location.href = '/#/Dashboard';
           return;
         }
