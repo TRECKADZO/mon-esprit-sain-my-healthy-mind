@@ -12,48 +12,37 @@ import {
   Save, 
   CheckCircle, 
   AlertCircle,
-  Star,
   Award,
   Briefcase,
-  MapPin,
   DollarSign,
   Video,
   Phone,
   MessageCircle,
-  Building
+  MapPin
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
 const translations = {
   fr: {
-    pageTitle: "Profil Professionnel",
-    subtitle: "Gérez vos informations professionnelles",
     basicInfo: "Informations de base",
     fullName: "Nom complet",
     profession: "Profession",
     specialties: "Spécialités",
-    professionalTitle: "Titre",
     titleFr: "Titre (Français)",
     titleEn: "Titre (Anglais)",
     bioFr: "Biographie (Français)",
     bioEn: "Biographie (Anglais)",
-    education: "Formation",
-    certifications: "Certifications",
     experience: "Années d'expérience",
     pricing: "Tarification",
-    pricePerSession: "Prix par session",
     sessionTypes: "Types de consultation",
     availability: "Disponibilité",
     available: "Disponible",
     unavailable: "Indisponible",
     saveChanges: "Enregistrer",
-    saved: "Modifications enregistrées",
+    saved: "✓ Modifications enregistrées",
     error: "Erreur lors de l'enregistrement",
-    country: "Pays",
     city: "Ville",
-    addSpecialty: "Ajouter une spécialité",
-    addCertification: "Ajouter une certification",
-    addEducation: "Ajouter une formation",
+    addSpecialty: "Ajouter",
     sessionTypeLabels: {
       video: "Vidéo",
       phone: "Téléphone",
@@ -64,34 +53,25 @@ const translations = {
     fcfa: "FCFA"
   },
   en: {
-    pageTitle: "Professional Profile",
-    subtitle: "Manage your professional information",
     basicInfo: "Basic Information",
     fullName: "Full name",
     profession: "Profession",
     specialties: "Specialties",
-    professionalTitle: "Title",
     titleFr: "Title (French)",
     titleEn: "Title (English)",
     bioFr: "Biography (French)",
     bioEn: "Biography (English)",
-    education: "Education",
-    certifications: "Certifications",
     experience: "Years of experience",
     pricing: "Pricing",
-    pricePerSession: "Price per session",
     sessionTypes: "Consultation types",
     availability: "Availability",
     available: "Available",
     unavailable: "Unavailable",
     saveChanges: "Save changes",
-    saved: "Changes saved",
+    saved: "✓ Changes saved",
     error: "Error saving",
-    country: "Country",
     city: "City",
-    addSpecialty: "Add specialty",
-    addCertification: "Add certification",
-    addEducation: "Add education",
+    addSpecialty: "Add",
     sessionTypeLabels: {
       video: "Video",
       phone: "Phone",
@@ -119,10 +99,7 @@ export default function ProfileManagement({ therapist, user, language = "fr" }) 
     bio_fr: "",
     bio_en: "",
     specialties: [],
-    certifications: [],
-    education: [],
     years_experience: 0,
-    price_per_session: 0,
     session_prices: {
       video: "",
       phone: "",
@@ -131,8 +108,7 @@ export default function ProfileManagement({ therapist, user, language = "fr" }) 
     },
     session_types: [],
     is_available: true,
-    city: "",
-    country: ""
+    city: ""
   });
   const [saveStatus, setSaveStatus] = useState(null);
   const [newSpecialty, setNewSpecialty] = useState("");
@@ -149,10 +125,7 @@ export default function ProfileManagement({ therapist, user, language = "fr" }) 
         bio_fr: therapist.bio_fr || "",
         bio_en: therapist.bio_en || "",
         specialties: therapist.specialties || [],
-        certifications: therapist.certifications || [],
-        education: therapist.education || [],
         years_experience: therapist.years_experience || 0,
-        price_per_session: therapist.price_per_session || 0,
         session_prices: {
           video: therapist.session_prices?.video || "",
           phone: therapist.session_prices?.phone || "",
@@ -161,18 +134,19 @@ export default function ProfileManagement({ therapist, user, language = "fr" }) 
         },
         session_types: therapist.session_types || [],
         is_available: therapist.is_available !== false,
-        city: therapist.city || "",
-        country: therapist.country || user?.country || "CI"
+        city: therapist.city || ""
       });
     }
-  }, [therapist, user]);
+  }, [therapist]);
 
   const updateProfileMutation = useMutation({
     mutationFn: async (data) => {
-      // Convert empty strings to 0 for session prices
+      if (!therapist?.id) {
+        throw new Error("Profil thérapeute non trouvé");
+      }
+
       const processedData = {
         ...data,
-        user_email: user?.email, // CRITICAL: Add user_email
         session_prices: {
           video: parseFloat(data.session_prices.video) || 0,
           phone: parseFloat(data.session_prices.phone) || 0,
@@ -181,30 +155,14 @@ export default function ProfileManagement({ therapist, user, language = "fr" }) 
         }
       };
 
-      if (therapist) {
-        return await base44.entities.Therapist.update(therapist.id, processedData);
-      } else {
-        return await base44.entities.Therapist.create(processedData);
-      }
+      return await base44.entities.Therapist.update(therapist.id, processedData);
     },
-    onSuccess: (updatedTherapist) => {
-      // Revalidate all relevant queries
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['therapist'] });
-      queryClient.invalidateQueries({ queryKey: ['therapists'] });
-      queryClient.invalidateQueries({ queryKey: ['therapistProfile'] });
-      
-      // Force refetch of therapist data
-      queryClient.refetchQueries({ 
-        queryKey: ['therapist', user?.email],
-        exact: true 
-      });
-
       setSaveStatus('success');
       setTimeout(() => {
         setSaveStatus(null);
-        // Redirect to reload the page with updated profile
-        window.location.reload();
-      }, 1500);
+      }, 2000);
     },
     onError: (error) => {
       console.error("Error saving profile:", error);
@@ -258,6 +216,17 @@ export default function ProfileManagement({ therapist, user, language = "fr" }) 
     }));
   };
 
+  if (!therapist) {
+    return (
+      <Card className="border-none shadow-lg">
+        <CardContent className="p-12 text-center">
+          <AlertCircle className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+          <p className="text-gray-600">Chargement du profil...</p>
+        </CardContent>
+      </Card>
+    );
+  }
+
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
       {/* Save Status */}
@@ -287,16 +256,16 @@ export default function ProfileManagement({ therapist, user, language = "fr" }) 
         )}
       </AnimatePresence>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Basic Information */}
-        <Card className="border-none shadow-lg md:shadow-xl">
-          <CardHeader className="pb-3 md:pb-6">
-            <CardTitle className="flex items-center gap-2 text-base md:text-lg">
-              <User className="w-4 h-4 md:w-5 md:h-5 text-blue-500" />
+        <Card className="border-none shadow-lg">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <User className="w-5 h-5 text-blue-500" />
               {t.basicInfo}
             </CardTitle>
           </CardHeader>
-          <CardContent className="space-y-3 md:space-y-4">
+          <CardContent className="space-y-4">
             <div>
               <Label>{t.fullName}</Label>
               <Input
@@ -311,7 +280,7 @@ export default function ProfileManagement({ therapist, user, language = "fr" }) 
               <Input
                 value={formData.profession_type}
                 onChange={(e) => handleChange('profession_type', e.target.value)}
-                placeholder="Psychologue, Psychiatre..."
+                placeholder="Psychologue"
               />
             </div>
 
@@ -347,18 +316,14 @@ export default function ProfileManagement({ therapist, user, language = "fr" }) 
                 <Input
                   type="number"
                   value={formData.years_experience}
-                  onChange={(e) => handleChange('years_experience', parseInt(e.target.value))}
-                  placeholder="0"
+                  onChange={(e) => handleChange('years_experience', parseInt(e.target.value) || 0)}
                 />
               </div>
             </div>
 
             <div>
-              <Label className="flex items-center gap-2">
-                <Building className="w-4 h-4" />
-                {t.availability}
-              </Label>
-              <div className="flex items-center gap-4 mt-2">
+              <Label>{t.availability}</Label>
+              <div className="flex gap-2 mt-2">
                 <Button
                   type="button"
                   onClick={() => handleChange('is_available', true)}
@@ -381,14 +346,14 @@ export default function ProfileManagement({ therapist, user, language = "fr" }) 
         </Card>
 
         {/* Specialties & Session Types */}
-        <Card className="border-none shadow-lg md:shadow-xl">
-          <CardHeader className="pb-3 md:pb-6">
-            <CardTitle className="flex items-center gap-2 text-base md:text-lg">
-              <Award className="w-4 h-4 md:w-5 md:h-5 text-purple-500" />
+        <Card className="border-none shadow-lg">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Award className="w-5 h-5 text-purple-500" />
               {t.specialties} & {t.sessionTypes}
             </CardTitle>
           </CardHeader>
-          <CardContent className="space-y-3 md:space-y-4">
+          <CardContent className="space-y-4">
             <div>
               <Label>{t.specialties}</Label>
               <div className="flex gap-2 mb-2">
@@ -396,10 +361,15 @@ export default function ProfileManagement({ therapist, user, language = "fr" }) 
                   value={newSpecialty}
                   onChange={(e) => setNewSpecialty(e.target.value)}
                   placeholder="Anxiété, Dépression..."
-                  onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addSpecialty())}
+                  onKeyPress={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      addSpecialty();
+                    }
+                  }}
                 />
-                <Button type="button" onClick={addSpecialty}>
-                  +
+                <Button type="button" onClick={addSpecialty} size="sm">
+                  {t.addSpecialty}
                 </Button>
               </div>
               <div className="flex flex-wrap gap-2">
@@ -416,7 +386,7 @@ export default function ProfileManagement({ therapist, user, language = "fr" }) 
             </div>
 
             <div>
-              <Label className="text-sm md:text-base">{t.sessionTypes}</Label>
+              <Label>{t.sessionTypes}</Label>
               <div className="grid grid-cols-2 gap-2 mt-2">
                 {Object.keys(sessionTypeIcons).map(type => {
                   const Icon = sessionTypeIcons[type];
@@ -427,10 +397,10 @@ export default function ProfileManagement({ therapist, user, language = "fr" }) 
                       type="button"
                       onClick={() => toggleSessionType(type)}
                       variant={isSelected ? "default" : "outline"}
-                      className={`justify-start text-xs md:text-sm py-5 md:py-2 ${isSelected ? 'bg-gradient-to-r from-blue-500 to-purple-500 text-white' : ''}`}
+                      className={`justify-start ${isSelected ? 'bg-gradient-to-r from-blue-500 to-purple-500 text-white' : ''}`}
                     >
-                      <Icon className="w-3 h-3 md:w-4 md:h-4 mr-1 md:mr-2" />
-                      <span className="truncate">{t.sessionTypeLabels[type]}</span>
+                      <Icon className="w-4 h-4 mr-2" />
+                      {t.sessionTypeLabels[type]}
                     </Button>
                   );
                 })}
@@ -440,15 +410,15 @@ export default function ProfileManagement({ therapist, user, language = "fr" }) 
         </Card>
 
         {/* Pricing by Session Type */}
-        <Card className="border-none shadow-lg md:shadow-xl lg:col-span-2">
-          <CardHeader className="pb-3 md:pb-6">
-            <CardTitle className="flex items-center gap-2 text-base md:text-lg">
-              <DollarSign className="w-4 h-4 md:w-5 md:h-5 text-green-500" />
+        <Card className="border-none shadow-lg lg:col-span-2">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <DollarSign className="w-5 h-5 text-green-500" />
               {t.priceByType}
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {Object.keys(sessionTypeIcons).map(type => {
                 const Icon = sessionTypeIcons[type];
                 const isActive = formData.session_types?.includes(type);
@@ -456,27 +426,27 @@ export default function ProfileManagement({ therapist, user, language = "fr" }) 
                 return (
                   <div 
                     key={type}
-                    className={`p-3 md:p-4 rounded-xl border-2 transition-all ${
+                    className={`p-4 rounded-xl border-2 transition-all ${
                       isActive 
                         ? 'border-blue-500 bg-blue-50' 
                         : 'border-gray-200 bg-gray-50 opacity-50'
                     }`}
                   >
-                    <div className="flex items-center gap-2 mb-2 md:mb-3">
-                      <div className={`w-8 h-8 md:w-10 md:h-10 rounded-lg flex items-center justify-center ${
+                    <div className="flex items-center gap-2 mb-3">
+                      <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${
                         isActive 
                           ? 'bg-gradient-to-br from-blue-500 to-purple-500' 
                           : 'bg-gray-300'
                       }`}>
-                        <Icon className="w-4 h-4 md:w-5 md:h-5 text-white" />
+                        <Icon className="w-5 h-5 text-white" />
                       </div>
-                      <span className="font-semibold text-sm md:text-base text-gray-900">
+                      <span className="font-semibold text-gray-900">
                         {t.sessionTypeLabels[type]}
                       </span>
                     </div>
                     
                     <div>
-                      <Label className="text-[10px] md:text-xs text-gray-600 mb-1 block">
+                      <Label className="text-xs text-gray-600 mb-1 block">
                         Prix ({t.fcfa})
                       </Label>
                       <Input
@@ -485,44 +455,31 @@ export default function ProfileManagement({ therapist, user, language = "fr" }) 
                         onChange={(e) => handleSessionPriceChange(type, e.target.value)}
                         placeholder="25000"
                         disabled={!isActive}
-                        className={`text-base md:text-lg font-bold ${!isActive ? 'cursor-not-allowed' : ''}`}
+                        className="text-lg font-bold"
                       />
                     </div>
-
-                    {!isActive && (
-                      <p className="text-[10px] md:text-xs text-gray-500 mt-2 italic hidden md:block">
-                        Activez ce type de consultation pour définir le prix
-                      </p>
-                    )}
                   </div>
                 );
               })}
-            </div>
-
-            <div className="mt-4 p-4 bg-blue-50 rounded-lg border-l-4 border-blue-500">
-              <p className="text-sm text-blue-800">
-                💡 <strong>Astuce:</strong> Vous pouvez définir des prix différents pour chaque type de consultation. 
-                Activez d'abord le type de consultation souhaité ci-dessus, puis définissez son prix.
-              </p>
             </div>
           </CardContent>
         </Card>
 
         {/* Biography */}
-        <Card className="border-none shadow-lg md:shadow-xl lg:col-span-2">
-          <CardHeader className="pb-3 md:pb-6">
-            <CardTitle className="flex items-center gap-2 text-base md:text-lg">
-              <Briefcase className="w-4 h-4 md:w-5 md:h-5 text-orange-500" />
+        <Card className="border-none shadow-lg lg:col-span-2">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Briefcase className="w-5 h-5 text-orange-500" />
               Biographie
             </CardTitle>
           </CardHeader>
-          <CardContent className="space-y-3 md:space-y-4">
+          <CardContent className="space-y-4">
             <div>
               <Label>{t.bioFr}</Label>
               <Textarea
                 value={formData.bio_fr}
                 onChange={(e) => handleChange('bio_fr', e.target.value)}
-                placeholder="Décrivez votre parcours, votre approche thérapeutique..."
+                placeholder="Décrivez votre parcours..."
                 rows={4}
               />
             </div>
@@ -532,7 +489,7 @@ export default function ProfileManagement({ therapist, user, language = "fr" }) 
               <Textarea
                 value={formData.bio_en}
                 onChange={(e) => handleChange('bio_en', e.target.value)}
-                placeholder="Describe your background, therapeutic approach..."
+                placeholder="Describe your background..."
                 rows={4}
               />
             </div>
@@ -541,13 +498,13 @@ export default function ProfileManagement({ therapist, user, language = "fr" }) 
       </div>
 
       {/* Save Button */}
-      <div className="flex justify-end sticky bottom-20 md:bottom-0 md:static z-[90] bg-gradient-to-t from-white via-white to-transparent pt-6 -mx-4 px-4 md:mx-0 md:px-0 md:bg-none md:pt-0">
+      <div className="flex justify-end">
         <Button
           type="submit"
           disabled={updateProfileMutation.isPending}
-          className="bg-gradient-to-r from-blue-500 to-purple-500 hover:opacity-90 text-white px-6 py-5 md:px-8 md:py-6 text-base md:text-lg shadow-2xl w-full md:w-auto"
+          className="bg-gradient-to-r from-blue-500 to-purple-500 hover:opacity-90 text-white px-8 py-6 text-lg shadow-xl"
         >
-          <Save className="w-4 h-4 md:w-5 md:h-5 mr-2" />
+          <Save className="w-5 h-5 mr-2" />
           {t.saveChanges}
         </Button>
       </div>
