@@ -136,6 +136,16 @@ export default function AvailabilityManager({ specialistEmail, language = "fr" }
   const queryClient = useQueryClient();
   const t = translations[language];
 
+  const { data: therapist } = useQuery({
+    queryKey: ['therapist', specialistEmail],
+    queryFn: async () => {
+      if (!specialistEmail) return null;
+      const therapists = await base44.entities.Therapist.filter({ user_email: specialistEmail });
+      return therapists[0] || null;
+    },
+    enabled: !!specialistEmail,
+  });
+
   const { data: availabilitySlots } = useQuery({
     queryKey: ['availability', specialistEmail],
     queryFn: async () => {
@@ -392,6 +402,28 @@ export default function AvailabilityManager({ specialistEmail, language = "fr" }
         </Card>
       )}
 
+      {!therapist ? (
+        <Card className="border-none shadow-xl bg-gradient-to-r from-blue-50 to-purple-50">
+          <CardContent className="p-8 text-center">
+            <AlertCircle className="w-16 h-16 text-blue-500 mx-auto mb-4" />
+            <h3 className="text-xl font-bold text-gray-900 mb-2">
+              {language === 'fr' ? 'Profil professionnel requis' : 'Professional profile required'}
+            </h3>
+            <p className="text-gray-600 mb-6">
+              {language === 'fr' 
+                ? 'Vous devez compléter votre profil professionnel avant de gérer vos disponibilités.'
+                : 'You must complete your professional profile before managing availability.'}
+            </p>
+            <Button
+              onClick={() => window.location.href = '/#/SpecialistProfileSetup'}
+              className="bg-gradient-to-r from-blue-500 to-purple-500 text-white"
+            >
+              {language === 'fr' ? 'Compléter mon profil' : 'Complete my profile'}
+            </Button>
+          </CardContent>
+        </Card>
+      ) : (
+        <>
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-2xl font-bold text-gray-900">{t.title}</h2>
@@ -744,6 +776,8 @@ export default function AvailabilityManager({ specialistEmail, language = "fr" }
             </Button>
           </CardContent>
         </Card>
+      )}
+        </>
       )}
     </div>
   );

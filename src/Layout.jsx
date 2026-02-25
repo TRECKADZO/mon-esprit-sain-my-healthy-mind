@@ -306,7 +306,7 @@ function LayoutContent({ children, currentPageName }) {
       url: createPageUrl("PracticeManagement"),
       icon: Settings,
       show: isSpecialist,
-      showInMobile: false
+      showInMobile: true
     },
     {
       title: t.agenda,
@@ -320,7 +320,7 @@ function LayoutContent({ children, currentPageName }) {
       url: createPageUrl("Collaboration"),
       icon: Users,
       show: isSpecialist,
-      showInMobile: false
+      showInMobile: true
     },
     {
       title: t.aiAssistant,
