@@ -192,7 +192,7 @@ export default function OrganizationDashboard() {
   }
 
   // Calculate metrics
-  const orgMembers = members.filter(m => m.organization_id === organization.id);
+  const orgMembers = (members || []).filter(m => m.organization_id === organization.id);
   const activeMembers = orgMembers.filter(m => m.status === 'active');
   const totalEmployees = activeMembers.length;
   
@@ -205,7 +205,7 @@ export default function OrganizationDashboard() {
 
   // Filter assessments for organization members
   const memberEmails = orgMembers.map(m => m.user_email);
-  const orgAssessments = assessments.filter(a => memberEmails.includes(a.created_by));
+  const orgAssessments = (assessments || []).filter(a => memberEmails.includes(a.created_by));
   
   const averageWellness = orgAssessments.length > 0
     ? Math.round((orgAssessments.reduce((sum, a) => sum + (100 - a.total_score), 0) / orgAssessments.length))
