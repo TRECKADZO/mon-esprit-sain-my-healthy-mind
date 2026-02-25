@@ -353,6 +353,13 @@ function LayoutContent({ children, currentPageName }) {
       showInMobile: true
     },
     {
+      title: language === 'fr' ? 'Spécialistes' : 'Specialists',
+      url: createPageUrl("Therapy"),
+      icon: Stethoscope,
+      show: isPatient || !user?.profile_type,
+      showInMobile: true
+    },
+    {
       title: t.moodJournal,
       url: createPageUrl("MoodJournal"),
       icon: Heart,
