@@ -16,7 +16,6 @@ import {
   AlertCircle
 } from "lucide-react";
 import { BarChart, Bar, LineChart, Line, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts";
-import OrganizationOnboarding from "@/components/organization/OrganizationOnboarding";
 import B2BOnboardingWizard from "@/components/organization/B2BOnboardingWizard";
 import EmployeeInvitation from "@/components/organization/EmployeeInvitation";
 import InvitationLinkGenerator from "@/components/organization/InvitationLinkGenerator";
@@ -83,7 +82,6 @@ const COLORS = ['#10b981', '#3b82f6', '#f59e0b', '#ef4444'];
 export default function OrganizationDashboard() {
   const [language, setLanguage] = useState("fr");
   const [user, setUser] = useState(null);
-  const [showOnboarding, setShowOnboarding] = useState(false);
   const [showB2BOnboarding, setShowB2BOnboarding] = useState(false);
   const t = translations[language];
 
@@ -173,7 +171,7 @@ export default function OrganizationDashboard() {
               <h2 className="text-3xl font-bold text-gray-900 mb-3">{t.noOrganization}</h2>
               <p className="text-gray-600 mb-6">Créez votre organisation pour commencer</p>
               <Button
-                onClick={() => setShowOnboarding(true)}
+                onClick={() => window.location.href = '/#/OrganizationSignup'}
                 className="bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-600 hover:to-purple-600"
                 size="lg"
               >
@@ -182,14 +180,7 @@ export default function OrganizationDashboard() {
             </CardContent>
           </Card>
         </div>
-        <OrganizationOnboarding 
-          open={showOnboarding} 
-          onClose={() => { 
-            setShowOnboarding(false); 
-            refetchOrgs(); 
-          }}
-          language={language}
-        />
+
       </div>
     );
   }
