@@ -306,20 +306,19 @@ export default function SpecialistProfileSetup() {
                 ].map((type) => (
                   <div
                     key={type.value}
-                    onClick={() => handleSessionTypeToggle(type.value)}
                     className={`p-3 rounded-lg border-2 cursor-pointer transition-all ${
                       formData.session_types.includes(type.value)
                         ? 'border-purple-500 bg-purple-50'
                         : 'border-gray-200'
                     }`}
                   >
-                    <div className="flex items-center gap-2">
+                    <label className="flex items-center gap-2 cursor-pointer">
                       <Checkbox
                         checked={formData.session_types.includes(type.value)}
                         onCheckedChange={() => handleSessionTypeToggle(type.value)}
                       />
                       <span className="text-sm font-medium">{type.label}</span>
-                    </div>
+                    </label>
                   </div>
                 ))}
               </div>
