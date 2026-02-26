@@ -13,12 +13,10 @@ import {
   BarChart3,
   Shield,
   Building2,
-  AlertCircle
 } from "lucide-react";
 import { createPageUrl } from "@/utils";
 import { BarChart, Bar, LineChart, Line, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts";
 import B2BOnboardingWizard from "@/components/organization/B2BOnboardingWizard";
-import EmployeeInvitation from "@/components/organization/EmployeeInvitation";
 import InvitationLinkGenerator from "@/components/organization/InvitationLinkGenerator";
 import InvitationCodeDisplay from "@/components/organization/InvitationCodeDisplay";
 import OrganizationSettings from "@/components/organization/OrganizationSettings";
@@ -82,27 +80,15 @@ const COLORS = ['#10b981', '#3b82f6', '#f59e0b', '#ef4444'];
 
 export default function OrganizationDashboard() {
   const [language, setLanguage] = useState("fr");
-  const [user, setUser] = useState(null);
   const [showB2BOnboarding, setShowB2BOnboarding] = useState(false);
   const t = translations[language];
 
   // Load user
-  useEffect(() => {
-    const loadUser = async () => {
-      try {
-        const currentUser = await base44.auth.me();
-        if (!currentUser) {
-          window.location.href = createPageUrl('Home');
-          return;
-        }
-        setUser(currentUser);
-      } catch (error) {
-        console.error("Error loading user:", error);
-        window.location.href = createPageUrl('Home');
-      }
-    };
-    loadUser();
-  }, []);
+  const { data: user, isLoading: userLoading } = useQuery({
+    queryKey: ['currentUser'],
+    queryFn: () => base44.auth.me(),
+    retry: false,
+  });
 
   // Load language settings
   const { data: settings } = useQuery({
@@ -117,63 +103,39 @@ export default function OrganizationDashboard() {
     }
   }, [settings]);
 
-  // Load organization
-  const { data: organizations, isLoading: loadingOrg, refetch: refetchOrgs, isFetching } = useQuery({
-    queryKey: ['organizations', user?.email],
-    queryFn: async () => {
-      const orgs = await base44.entities.Organization.list();
-      console.log('Organizations loaded:', orgs);
-      return orgs;
-    },
+  // Load all data in parallel
+  const { data: organizations = [], isLoading: orgsLoading } = useQuery({
+    queryKey: ['organizations'],
+    queryFn: () => base44.entities.Organization.list(),
     enabled: !!user,
-    initialData: [],
-    staleTime: Infinity,
-    gcTime: Infinity,
   });
 
-  // Load members
-  const { data: members } = useQuery({
+  const { data: members = [] } = useQuery({
     queryKey: ['organizationMembers'],
     queryFn: () => base44.entities.OrganizationMember.list(),
     enabled: !!user,
-    initialData: [],
   });
 
-  // Load assessments
-  const { data: assessments } = useQuery({
+  const { data: assessments = [] } = useQuery({
     queryKey: ['allAssessments'],
     queryFn: () => base44.entities.WellnessAssessment.list('-date', 1000),
-    enabled: !!organizations?.[0],
-    initialData: [],
+    enabled: !!user && organizations.length > 0,
   });
 
-  // Get the organization - check if user created it, is admin, or is a member
-  const organization = organizations?.find(org => {
-    const isCreator = org.created_by === user?.email;
-    const isAdmin = org.admin_email === user?.email;
-    const isMember = (members || []).some(m => m.user_email === user?.email && m.organization_id === org.id);
-    
-    console.log('Checking org:', org.company_name, {
-      isCreator,
-      isAdmin,
-      isMember,
-      orgCreatedBy: org.created_by,
-      orgAdminEmail: org.admin_email,
-      userEmail: user?.email
-    });
-    
-    return isCreator || isAdmin || isMember;
-  }) || null;
+  // Simple organization selection - first org where user is creator or admin
+  const organization = organizations.find(org => 
+    org.created_by === user?.email || org.admin_email === user?.email
+  );
 
-  // Check if organization needs guided onboarding
+  // Auto-trigger onboarding once
   useEffect(() => {
     if (organization && !organization.onboarding_completed) {
       setShowB2BOnboarding(true);
     }
-  }, [organization]);
+  }, [organization?.id, organization?.onboarding_completed]);
 
   // Loading state
-  if (!user || (loadingOrg && !organizations?.length)) {
+  if (userLoading || (orgsLoading && !organization)) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-blue-50 to-purple-50 flex items-center justify-center">
         <div className="text-center">
@@ -185,7 +147,7 @@ export default function OrganizationDashboard() {
   }
 
   // No organization found
-  if (!organization && !loadingOrg && !isFetching) {
+  if (!organization) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-blue-50 to-purple-50 p-4 pb-24">
         <div className="max-w-4xl mx-auto mt-12">
@@ -193,21 +155,7 @@ export default function OrganizationDashboard() {
             <CardContent>
               <Building2 className="w-20 h-20 text-gray-400 mx-auto mb-6" />
               <h2 className="text-3xl font-bold text-gray-900 mb-3">{t.noOrganization}</h2>
-              <p className="text-gray-600 mb-4">Créez votre organisation pour commencer</p>
-              <p className="text-xs text-gray-500 mb-6 text-left max-w-md mx-auto">
-                <strong>Debug Info:</strong><br/>
-                Organisations trouvées: {organizations?.length || 0}<br/>
-                Email utilisateur: {user?.email}<br/>
-                <br/>
-                {organizations?.map((org, i) => (
-                  <span key={i}>
-                    Org {i+1}: {org.company_name}<br/>
-                    - created_by: {org.created_by}<br/>
-                    - admin_email: {org.admin_email}<br/>
-                    <br/>
-                  </span>
-                ))}
-              </p>
+              <p className="text-gray-600 mb-6">Créez votre organisation pour commencer</p>
               <Button
                 onClick={() => window.location.href = createPageUrl('OrganizationSignup')}
                 className="bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-600 hover:to-purple-600"
@@ -215,23 +163,15 @@ export default function OrganizationDashboard() {
               >
                 {t.setupOrganization}
               </Button>
-              <Button
-                onClick={() => refetchOrgs()}
-                variant="outline"
-                className="ml-2"
-              >
-                Rafraîchir
-              </Button>
             </CardContent>
           </Card>
         </div>
-
       </div>
     );
   }
 
   // Calculate metrics
-  const orgMembers = (members || []).filter(m => m.organization_id === organization.id);
+  const orgMembers = members.filter(m => m.organization_id === organization.id);
   const activeMembers = orgMembers.filter(m => m.status === 'active');
   const totalEmployees = activeMembers.length;
   
@@ -244,7 +184,7 @@ export default function OrganizationDashboard() {
 
   // Filter assessments for organization members
   const memberEmails = orgMembers.map(m => m.user_email);
-  const orgAssessments = (assessments || []).filter(a => memberEmails.includes(a.created_by));
+  const orgAssessments = assessments.filter(a => memberEmails.includes(a.created_by));
   
   const averageWellness = orgAssessments.length > 0
     ? Math.round((orgAssessments.reduce((sum, a) => sum + (100 - a.total_score), 0) / orgAssessments.length))
@@ -382,10 +322,7 @@ export default function OrganizationDashboard() {
         <B2BOnboardingWizard
           organization={organization}
           open={showB2BOnboarding}
-          onComplete={() => {
-            setShowB2BOnboarding(false);
-            refetchOrgs();
-          }}
+          onComplete={() => setShowB2BOnboarding(false)}
           language={language}
         />
 
