@@ -83,19 +83,41 @@ export default function ProfileTypeSelector({ open, language = "fr" }) {
 
   const updateProfileMutation = useMutation({
     mutationFn: async (profileType) => {
+      console.log('Updating profile type to:', profileType);
+      
+      // For organization, redirect directly to signup
+      if (profileType === 'organization') {
+        await base44.auth.updateMe({ 
+          profile_type: profileType,
+          profile_completed: false,
+          onboarding_completed: false
+        });
+        return { skipCountry: true };
+      }
+      
+      // For patient and specialist, set profile type
       return base44.auth.updateMe({ 
         profile_type: profileType,
         profile_completed: false,
         onboarding_completed: false
       });
     },
-    onSuccess: () => {
+    onSuccess: (result) => {
       setIsProcessing(false);
-      setShowCountrySelector(true);
+      
+      // If organization, skip country selector and go directly
+      if (result?.skipCountry || selectedType === 'organization') {
+        window.location.href = '/#/OrganizationSignup';
+      } else {
+        setShowCountrySelector(true);
+      }
     },
     onError: (error) => {
       console.error('Error updating profile:', error);
       setIsProcessing(false);
+      alert(language === 'fr' 
+        ? 'Erreur lors de la sélection du profil. Veuillez réessayer.' 
+        : 'Error selecting profile. Please try again.');
     }
   });
 

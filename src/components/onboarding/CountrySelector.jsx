@@ -60,6 +60,8 @@ export default function CountrySelector({ open, language = "fr", profileType, on
 
   const updateCountryMutation = useMutation({
     mutationFn: async (countryCode) => {
+      console.log('Updating country to:', countryCode, 'for profile type:', profileType);
+      
       await base44.auth.updateMe({ 
         country: countryCode
       });
@@ -76,22 +78,35 @@ export default function CountrySelector({ open, language = "fr", profileType, on
           language: language
         });
       }
+      
+      return countryCode;
     },
     onSuccess: () => {
+      console.log('Country updated successfully, redirecting for profile type:', profileType);
       setIsProcessing(false);
-      // Redirect based on profile type using direct navigation
-      if (profileType === 'specialist') {
-        window.location.href = window.location.origin + '/#/SpecialistProfileSetup';
-      } else if (profileType === 'organization') {
-        window.location.href = window.location.origin + '/#/OrganizationSignup';
-      } else if (profileType === 'patient') {
-        window.location.href = window.location.origin + '/#/PatientProfileSetup';
-      } else if (onComplete) {
-        onComplete(selectedCountry.code);
-      } else {
-        window.location.reload();
-      }
+      
+      // Redirect based on profile type
+      setTimeout(() => {
+        if (profileType === 'specialist') {
+          window.location.href = '/#/SpecialistProfileSetup';
+        } else if (profileType === 'organization') {
+          window.location.href = '/#/OrganizationSignup';
+        } else if (profileType === 'patient') {
+          window.location.href = '/#/PatientProfileSetup';
+        } else if (onComplete) {
+          onComplete(selectedCountry?.code);
+        } else {
+          window.location.href = '/#/Dashboard';
+        }
+      }, 300);
     },
+    onError: (error) => {
+      console.error('Error updating country:', error);
+      setIsProcessing(false);
+      alert(language === 'fr' 
+        ? 'Erreur lors de la sélection du pays. Veuillez réessayer.' 
+        : 'Error selecting country. Please try again.');
+    }
   });
 
   const handleContinue = () => {

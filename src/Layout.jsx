@@ -291,7 +291,7 @@ function LayoutContent({ children, currentPageName }) {
       title: language === 'fr' ? 'Mon Entreprise' : 'My Organization',
       url: createPageUrl("OrganizationDashboard"),
       icon: Briefcase,
-      show: isOrgAdmin,
+      show: isOrgAdmin && !isEmployee,
       showInMobile: true,
       badge: "B2B"
     },
