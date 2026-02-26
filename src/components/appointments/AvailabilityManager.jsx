@@ -459,21 +459,17 @@ export default function AvailabilityManager({ specialistEmail, language = "fr" }
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                       <Label>{t.day} *</Label>
-                      <Select 
+                      <select
                         value={formData.day_of_week}
-                        onValueChange={(value) => setFormData({...formData, day_of_week: value})}
+                        onChange={(e) => setFormData({...formData, day_of_week: e.target.value})}
+                        className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                       >
-                        <SelectTrigger>
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {dayOrder.map(day => (
-                            <SelectItem key={day} value={day}>
-                              {t.days[day]}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
+                        {dayOrder.map(day => (
+                          <option key={day} value={day}>
+                            {t.days[day]}
+                          </option>
+                        ))}
+                      </select>
                     </div>
 
                     <div className="flex items-center gap-2">
@@ -509,20 +505,16 @@ export default function AvailabilityManager({ specialistEmail, language = "fr" }
 
                     <div>
                       <Label>{t.duration} *</Label>
-                      <Select 
+                      <select
                         value={formData.session_duration_minutes.toString()}
-                        onValueChange={(value) => setFormData({...formData, session_duration_minutes: parseInt(value)})}
+                        onChange={(e) => setFormData({...formData, session_duration_minutes: parseInt(e.target.value)})}
+                        className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                       >
-                        <SelectTrigger>
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="30">30 min</SelectItem>
-                          <SelectItem value="45">45 min</SelectItem>
-                          <SelectItem value="60">60 min</SelectItem>
-                          <SelectItem value="90">90 min</SelectItem>
-                        </SelectContent>
-                      </Select>
+                        <option value="30">30 min</option>
+                        <option value="45">45 min</option>
+                        <option value="60">60 min</option>
+                        <option value="90">90 min</option>
+                      </select>
                     </div>
                   </div>
 
