@@ -144,12 +144,22 @@ export default function OrganizationDashboard() {
   // Auto-trigger onboarding once
   useEffect(() => {
     if (organization && !organization.onboarding_completed) {
+      console.log('🚀 Triggering onboarding for:', organization.company_name);
       setShowB2BOnboarding(true);
     }
   }, [organization?.id, organization?.onboarding_completed]);
 
+  // Debug render
+  console.log('🎨 Rendering OrganizationDashboard', {
+    userLoading,
+    orgsLoading,
+    hasUser: !!user,
+    hasOrganization: !!organization,
+    orgCount: organizations.length
+  });
+
   // Loading state
-  if (userLoading || (orgsLoading && !organization)) {
+  if (userLoading || orgsLoading) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-blue-50 to-purple-50 flex items-center justify-center">
         <div className="text-center">
