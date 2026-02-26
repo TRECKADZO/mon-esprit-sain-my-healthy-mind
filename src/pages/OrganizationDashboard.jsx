@@ -133,7 +133,7 @@ export default function OrganizationDashboard() {
   const { data: members } = useQuery({
     queryKey: ['organizationMembers'],
     queryFn: () => base44.entities.OrganizationMember.list(),
-    enabled: !!organizations?.[0],
+    enabled: !!user,
     initialData: [],
   });
 
@@ -145,8 +145,12 @@ export default function OrganizationDashboard() {
     initialData: [],
   });
 
-  // Get the organization
-  const organization = organizations?.[0] || null;
+  // Get the organization - check if user created it, is admin, or is a member
+  const organization = organizations?.find(org => 
+    org.created_by === user?.email || 
+    org.admin_email === user?.email ||
+    (members || []).some(m => m.user_email === user?.email && m.organization_id === org.id)
+  ) || null;
 
   // Check if organization needs guided onboarding
   useEffect(() => {
