@@ -358,10 +358,16 @@ export default function TherapistProfile({ therapist, onBack, onBook, language }
               <CardContent className="p-4 space-y-4">
                 {/* Prix */}
                 <div className="text-center p-4 bg-gradient-to-br from-green-50 to-emerald-50 rounded-2xl">
-                  <p className="text-3xl md:text-4xl font-bold text-gray-900">
-                    ${therapist.price_per_session || 0}
-                  </p>
-                  <p className="text-xs md:text-sm text-gray-600">{t.perSession}</p>
+                  {therapist.session_prices && Object.keys(therapist.session_prices).length > 0 ? (
+                    <>
+                      <p className="text-3xl md:text-4xl font-bold text-gray-900">
+                        {Math.min(...Object.values(therapist.session_prices).filter(p => p > 0)).toLocaleString('fr-FR')} FCFA
+                      </p>
+                      <p className="text-xs md:text-sm text-gray-600">{t.perSession}</p>
+                    </>
+                  ) : (
+                    <p className="text-3xl md:text-4xl font-bold text-green-600">✨ Gratuit</p>
+                  )}
                 </div>
 
                 {/* Types de session */}
