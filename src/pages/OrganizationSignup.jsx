@@ -95,11 +95,26 @@ const translations = {
 
 const countries = [
   { code: "CI", name: "Côte d'Ivoire" },
-  { code: "SN", name: "Sénégal" },
-  { code: "CM", name: "Cameroun" },
   { code: "BJ", name: "Bénin" },
+  { code: "BF", name: "Burkina Faso" },
+  { code: "SN", name: "Sénégal" },
+  { code: "ML", name: "Mali" },
+  { code: "NE", name: "Niger" },
+  { code: "TG", name: "Togo" },
+  { code: "GN", name: "Guinée" },
+  { code: "CM", name: "Cameroun" },
+  { code: "GA", name: "Gabon" },
+  { code: "CG", name: "Congo-Brazzaville" },
+  { code: "CD", name: "RD Congo" },
   { code: "FR", name: "France" },
-  { code: "CA", name: "Canada" }
+  { code: "CA", name: "Canada" },
+  { code: "US", name: "United States" },
+  { code: "GB", name: "United Kingdom" },
+  { code: "BE", name: "Belgique" },
+  { code: "CH", name: "Suisse" },
+  { code: "MA", name: "Maroc" },
+  { code: "DZ", name: "Algérie" },
+  { code: "TN", name: "Tunisie" }
 ];
 
 export default function OrganizationSignup() {
