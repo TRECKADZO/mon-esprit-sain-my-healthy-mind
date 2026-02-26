@@ -283,18 +283,17 @@ export default function AdvancedAnalytics({ appointments, patients, language }) 
               <TrendingUp className="w-6 h-6 text-blue-500" />
               {t.title}
             </CardTitle>
-            <Select value={dateRange} onValueChange={setDateRange}>
-              <SelectTrigger className="w-[200px]">
-                <SelectValue placeholder={t.dateRange} />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="7">{t.last7Days}</SelectItem>
-                <SelectItem value="30">{t.last30Days}</SelectItem>
-                <SelectItem value="90">{t.last3Months}</SelectItem>
-                <SelectItem value="180">{t.last6Months}</SelectItem>
-                <SelectItem value="365">{t.thisYear}</SelectItem>
-              </SelectContent>
-            </Select>
+            <select
+              value={dateRange}
+              onChange={(e) => setDateRange(e.target.value)}
+              className="flex h-10 w-[200px] rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            >
+              <option value="7">{t.last7Days}</option>
+              <option value="30">{t.last30Days}</option>
+              <option value="90">{t.last3Months}</option>
+              <option value="180">{t.last6Months}</option>
+              <option value="365">{t.thisYear}</option>
+            </select>
           </div>
         </CardHeader>
         <CardContent>
