@@ -150,9 +150,18 @@ export default function TherapistCard({ therapist, onSelect, onViewProfile, lang
 
         <CardFooter className="p-6 pt-0">
           <div className="w-full space-y-3">
-            <div className="flex items-center justify-center p-3 bg-gradient-to-r from-green-50 to-emerald-50 rounded-xl">
-              <span className="text-lg font-bold text-green-600">{t.free}</span>
-            </div>
+            {therapist.session_prices && Object.keys(therapist.session_prices).length > 0 ? (
+              <div className="flex items-center justify-center p-3 bg-gradient-to-r from-blue-50 to-purple-50 rounded-xl">
+                <span className="text-sm text-gray-600 mr-2">À partir de</span>
+                <span className="text-lg font-bold text-blue-600">
+                  {Math.min(...Object.values(therapist.session_prices).filter(p => p > 0)).toLocaleString('fr-FR')} FCFA
+                </span>
+              </div>
+            ) : (
+              <div className="flex items-center justify-center p-3 bg-gradient-to-r from-green-50 to-emerald-50 rounded-xl">
+                <span className="text-lg font-bold text-green-600">{t.free}</span>
+              </div>
+            )}
             <div className="grid grid-cols-2 gap-2">
               <Button
                 onClick={onViewProfile}
