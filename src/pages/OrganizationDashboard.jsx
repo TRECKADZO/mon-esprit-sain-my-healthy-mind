@@ -86,7 +86,11 @@ export default function OrganizationDashboard() {
   // Load user
   const { data: user, isLoading: userLoading } = useQuery({
     queryKey: ['currentUser'],
-    queryFn: () => base44.auth.me(),
+    queryFn: async () => {
+      const u = await base44.auth.me();
+      console.log('🔑 User loaded:', u?.email);
+      return u;
+    },
     retry: false,
   });
 
@@ -106,7 +110,11 @@ export default function OrganizationDashboard() {
   // Load all data in parallel
   const { data: organizations = [], isLoading: orgsLoading } = useQuery({
     queryKey: ['organizations'],
-    queryFn: () => base44.entities.Organization.list(),
+    queryFn: async () => {
+      const orgs = await base44.entities.Organization.list();
+      console.log('🏢 Organizations loaded:', orgs.length, orgs);
+      return orgs;
+    },
     enabled: !!user,
   });
 
@@ -126,6 +134,12 @@ export default function OrganizationDashboard() {
   const organization = organizations.find(org => 
     org.created_by === user?.email || org.admin_email === user?.email
   );
+
+  console.log('🎯 Organization found:', organization?.company_name || 'NONE', {
+    totalOrgs: organizations.length,
+    userEmail: user?.email,
+    organizationMatch: organization ? 'YES' : 'NO'
+  });
 
   // Auto-trigger onboarding once
   useEffect(() => {
