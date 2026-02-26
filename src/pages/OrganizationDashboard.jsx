@@ -118,15 +118,17 @@ export default function OrganizationDashboard() {
   }, [settings]);
 
   // Load organization
-  const { data: organizations, isLoading: loadingOrg, refetch: refetchOrgs } = useQuery({
+  const { data: organizations, isLoading: loadingOrg, refetch: refetchOrgs, isFetching } = useQuery({
     queryKey: ['organizations', user?.email],
     queryFn: async () => {
       const orgs = await base44.entities.Organization.list();
+      console.log('Organizations loaded:', orgs);
       return orgs;
     },
     enabled: !!user,
     initialData: [],
-    staleTime: 30000,
+    staleTime: Infinity,
+    gcTime: Infinity,
   });
 
   // Load members
@@ -171,7 +173,7 @@ export default function OrganizationDashboard() {
   }, [organization]);
 
   // Loading state
-  if (!user || loadingOrg) {
+  if (!user || (loadingOrg && !organizations?.length)) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-blue-50 to-purple-50 flex items-center justify-center">
         <div className="text-center">
@@ -183,7 +185,7 @@ export default function OrganizationDashboard() {
   }
 
   // No organization found
-  if (!organization && !loadingOrg) {
+  if (!organization && !loadingOrg && !isFetching) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-blue-50 to-purple-50 p-4 pb-24">
         <div className="max-w-4xl mx-auto mt-12">
