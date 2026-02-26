@@ -4,6 +4,16 @@ Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
 
+    // Verify this is an authenticated request (admin or system)
+    try {
+      const user = await base44.auth.me();
+      if (!user || user.role !== 'admin') {
+        return Response.json({ error: 'Unauthorized: Admin access required' }, { status: 403 });
+      }
+    } catch (error) {
+      return Response.json({ error: 'Unauthorized: Authentication required' }, { status: 401 });
+    }
+
     // Get all pending/in-progress onboardings
     const onboardings = await base44.asServiceRole.entities.EmployeeOnboarding.list();
     const incomplete = onboardings.filter(o => 

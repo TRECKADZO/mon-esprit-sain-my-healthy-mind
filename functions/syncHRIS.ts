@@ -3,7 +3,38 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.4';
 Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
-    const { integration_id } = await req.json();
+    
+    // Verify webhook signature or admin authentication
+    const webhookSignature = req.headers.get('x-webhook-signature');
+    const webhookSecret = Deno.env.get('HRIS_WEBHOOK_SECRET');
+    
+    // First try webhook authentication
+    let isValidWebhook = false;
+    if (webhookSignature && webhookSecret) {
+      const body = await req.text();
+      const expectedSignature = await crypto.subtle.digest(
+        'SHA-256',
+        new TextEncoder().encode(webhookSecret + body)
+      );
+      const expectedHex = Array.from(new Uint8Array(expectedSignature))
+        .map(b => b.toString(16).padStart(2, '0'))
+        .join('');
+      isValidWebhook = webhookSignature === expectedHex;
+    }
+    
+    // If not valid webhook, require admin authentication
+    if (!isValidWebhook) {
+      try {
+        const user = await base44.auth.me();
+        if (!user || user.role !== 'admin') {
+          return Response.json({ error: 'Unauthorized: Admin access or valid webhook signature required' }, { status: 403 });
+        }
+      } catch (error) {
+        return Response.json({ error: 'Unauthorized: Authentication required' }, { status: 401 });
+      }
+    }
+    
+    const { integration_id } = JSON.parse(await req.text());
 
     if (!integration_id) {
       return Response.json({ error: 'integration_id required' }, { status: 400 });
