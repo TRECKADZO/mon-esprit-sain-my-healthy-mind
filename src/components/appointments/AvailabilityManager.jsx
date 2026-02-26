@@ -528,21 +528,17 @@ export default function AvailabilityManager({ specialistEmail, language = "fr" }
 
                   <div>
                     <Label>{t.buffer}</Label>
-                    <Select 
+                    <select
                       value={formData.buffer_time_minutes.toString()}
-                      onValueChange={(value) => setFormData({...formData, buffer_time_minutes: parseInt(value)})}
+                      onChange={(e) => setFormData({...formData, buffer_time_minutes: parseInt(e.target.value)})}
+                      className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                     >
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="0">0 min</SelectItem>
-                        <SelectItem value="5">5 min</SelectItem>
-                        <SelectItem value="10">10 min</SelectItem>
-                        <SelectItem value="15">15 min</SelectItem>
-                        <SelectItem value="30">30 min</SelectItem>
-                      </SelectContent>
-                    </Select>
+                      <option value="0">0 min</option>
+                      <option value="5">5 min</option>
+                      <option value="10">10 min</option>
+                      <option value="15">15 min</option>
+                      <option value="30">30 min</option>
+                    </select>
                   </div>
 
                   <div>
