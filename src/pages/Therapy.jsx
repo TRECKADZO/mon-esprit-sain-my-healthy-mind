@@ -388,7 +388,7 @@ export default function Therapy() {
                       )}
                       {minPrice && (
                         <span className="font-bold text-green-600">
-                          {t.from} {minPrice.toLocaleString()} FCFA/séance
+                          {t.from} {minPrice.toLocaleString('fr-FR')} FCFA/séance
                         </span>
                       )}
                     </div>
