@@ -146,11 +146,22 @@ export default function OrganizationDashboard() {
   });
 
   // Get the organization - check if user created it, is admin, or is a member
-  const organization = organizations?.find(org => 
-    org.created_by === user?.email || 
-    org.admin_email === user?.email ||
-    (members || []).some(m => m.user_email === user?.email && m.organization_id === org.id)
-  ) || null;
+  const organization = organizations?.find(org => {
+    const isCreator = org.created_by === user?.email;
+    const isAdmin = org.admin_email === user?.email;
+    const isMember = (members || []).some(m => m.user_email === user?.email && m.organization_id === org.id);
+    
+    console.log('Checking org:', org.company_name, {
+      isCreator,
+      isAdmin,
+      isMember,
+      orgCreatedBy: org.created_by,
+      orgAdminEmail: org.admin_email,
+      userEmail: user?.email
+    });
+    
+    return isCreator || isAdmin || isMember;
+  }) || null;
 
   // Check if organization needs guided onboarding
   useEffect(() => {
@@ -181,9 +192,19 @@ export default function OrganizationDashboard() {
               <Building2 className="w-20 h-20 text-gray-400 mx-auto mb-6" />
               <h2 className="text-3xl font-bold text-gray-900 mb-3">{t.noOrganization}</h2>
               <p className="text-gray-600 mb-4">Créez votre organisation pour commencer</p>
-              <p className="text-xs text-gray-500 mb-6">
+              <p className="text-xs text-gray-500 mb-6 text-left max-w-md mx-auto">
+                <strong>Debug Info:</strong><br/>
                 Organisations trouvées: {organizations?.length || 0}<br/>
-                Email utilisateur: {user?.email}
+                Email utilisateur: {user?.email}<br/>
+                <br/>
+                {organizations?.map((org, i) => (
+                  <span key={i}>
+                    Org {i+1}: {org.company_name}<br/>
+                    - created_by: {org.created_by}<br/>
+                    - admin_email: {org.admin_email}<br/>
+                    <br/>
+                  </span>
+                ))}
               </p>
               <Button
                 onClick={() => window.location.href = createPageUrl('OrganizationSignup')}
