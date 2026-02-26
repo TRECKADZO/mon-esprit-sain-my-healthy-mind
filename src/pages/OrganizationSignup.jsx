@@ -191,7 +191,8 @@ export default function OrganizationSignup() {
         status: 'trial',
         trial_ends_at: trialEnds.toISOString(),
         max_seats: 50,
-        price_per_seat: 5
+        price_per_seat: 5,
+        onboarding_completed: false
       };
 
       const org = await base44.entities.Organization.create(orgData);
@@ -199,7 +200,9 @@ export default function OrganizationSignup() {
       await base44.auth.updateMe({
         profile_type: 'organization',
         profile_completed: true,
-        onboarding_completed: true
+        onboarding_completed: true,
+        organization_ids: [org.id],
+        owned_organization_ids: [org.id]
       });
 
       return org;

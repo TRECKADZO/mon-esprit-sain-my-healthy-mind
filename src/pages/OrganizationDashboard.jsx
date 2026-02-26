@@ -131,9 +131,9 @@ export default function OrganizationDashboard() {
   });
 
   // Simple organization selection - first org where user is creator or admin
-  const organization = organizations.find(org => 
-    org.created_by === user?.email || org.admin_email === user?.email
-  );
+  const organization = organizations.length > 0 
+    ? organizations.find(org => org.created_by === user?.email || org.admin_email === user?.email) 
+    : null;
 
   console.log('🎯 Organization found:', organization?.company_name || 'NONE', {
     totalOrgs: organizations.length,
@@ -143,11 +143,11 @@ export default function OrganizationDashboard() {
 
   // Auto-trigger onboarding once
   useEffect(() => {
-    if (organization && !organization.onboarding_completed) {
+    if (organization?.id && organization.onboarding_completed === false) {
       console.log('🚀 Triggering onboarding for:', organization.company_name);
       setShowB2BOnboarding(true);
     }
-  }, [organization, organization?.onboarding_completed]);
+  }, [organization?.id]);
 
   // Debug render
   console.log('🎨 Rendering OrganizationDashboard', {
