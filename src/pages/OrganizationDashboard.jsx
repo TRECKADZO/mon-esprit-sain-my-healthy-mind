@@ -172,7 +172,7 @@ export default function OrganizationDashboard() {
   }
 
   // No organization found
-  if (!organization) {
+  if (!organization && !loadingOrg) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-blue-50 to-purple-50 p-4 pb-24">
         <div className="max-w-4xl mx-auto mt-12">
@@ -180,13 +180,24 @@ export default function OrganizationDashboard() {
             <CardContent>
               <Building2 className="w-20 h-20 text-gray-400 mx-auto mb-6" />
               <h2 className="text-3xl font-bold text-gray-900 mb-3">{t.noOrganization}</h2>
-              <p className="text-gray-600 mb-6">Créez votre organisation pour commencer</p>
+              <p className="text-gray-600 mb-4">Créez votre organisation pour commencer</p>
+              <p className="text-xs text-gray-500 mb-6">
+                Organisations trouvées: {organizations?.length || 0}<br/>
+                Email utilisateur: {user?.email}
+              </p>
               <Button
                 onClick={() => window.location.href = createPageUrl('OrganizationSignup')}
                 className="bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-600 hover:to-purple-600"
                 size="lg"
               >
                 {t.setupOrganization}
+              </Button>
+              <Button
+                onClick={() => refetchOrgs()}
+                variant="outline"
+                className="ml-2"
+              >
+                Rafraîchir
               </Button>
             </CardContent>
           </Card>

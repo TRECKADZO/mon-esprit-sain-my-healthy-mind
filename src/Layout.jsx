@@ -134,9 +134,10 @@ function LayoutContent({ children, currentPageName }) {
   const t = translations[language];
 
   const { data: organizations } = useQuery({
-    queryKey: ['organizations'],
+    queryKey: ['organizations', user?.email],
     queryFn: () => base44.entities.Organization.list(),
     initialData: [],
+    enabled: !!user,
   });
 
   useEffect(() => {
@@ -222,7 +223,7 @@ function LayoutContent({ children, currentPageName }) {
   const isSpecialist = user?.profile_type === 'specialist';
   const isAdmin = user?.role === 'admin';
 
-  const isOrgAdmin = user?.profile_type === 'organization' || (organizations && organizations.length > 0 && organizations[0].admin_email === user?.email);
+  const isOrgAdmin = user?.profile_type === 'organization' || (organizations && organizations.length > 0 && (organizations.some(org => org.admin_email === user?.email || org.created_by === user?.email)));
 
   // Root pages that don't show back button
   const rootPages = [
