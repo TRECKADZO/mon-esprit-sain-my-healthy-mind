@@ -147,7 +147,7 @@ export default function OrganizationDashboard() {
       console.log('🚀 Triggering onboarding for:', organization.company_name);
       setShowB2BOnboarding(true);
     }
-  }, [organization?.id, organization?.onboarding_completed]);
+  }, [organization, organization?.onboarding_completed]);
 
   // Debug render
   console.log('🎨 Rendering OrganizationDashboard', {
@@ -195,7 +195,7 @@ export default function OrganizationDashboard() {
   }
 
   // Calculate metrics
-  const orgMembers = members.filter(m => m.organization_id === organization.id);
+  const orgMembers = organization ? members.filter(m => m.organization_id === organization.id) : [];
   const activeMembers = orgMembers.filter(m => m.status === 'active');
   const totalEmployees = activeMembers.length;
   
