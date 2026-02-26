@@ -119,13 +119,14 @@ export default function OrganizationDashboard() {
 
   // Load organization
   const { data: organizations, isLoading: loadingOrg, refetch: refetchOrgs } = useQuery({
-    queryKey: ['organizations'],
+    queryKey: ['organizations', user?.email],
     queryFn: async () => {
       const orgs = await base44.entities.Organization.list();
       return orgs;
     },
     enabled: !!user,
     initialData: [],
+    staleTime: 30000,
   });
 
   // Load members
