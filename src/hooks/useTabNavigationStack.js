@@ -17,21 +17,34 @@ export function useTabNavigationStack(tabRoots) {
   const activeTabRef = useRef(null);
 
   const getTabForPath = useCallback((pathname) => {
-    // Find which tab this path belongs to
+    // Exact match first, then prefix match
+    const exact = Object.entries(tabRoots).find(([, root]) => pathname === root);
+    if (exact) return exact[0];
     return Object.entries(tabRoots).find(([, root]) =>
-      pathname === root || pathname.startsWith(root + '/')
+      root !== '/' && pathname.startsWith(root + '/')
     )?.[0] ?? null;
   }, [tabRoots]);
 
   const handleTabPress = useCallback((tabKey) => {
-    const isActive = getTabForPath(location.pathname) === tabKey;
+    const root = tabRoots[tabKey] ?? tabKey; // fallback: key IS the path
+    const currentTab = getTabForPath(location.pathname);
+    const isActive = currentTab === tabKey || location.pathname === root;
     if (isActive) {
       // Reset to root
-      navigate(tabRoots[tabKey], { replace: true });
-      setStacks(prev => ({ ...prev, [tabKey]: [tabRoots[tabKey]] }));
+      navigate(root, { replace: true });
+      setStacks(prev => ({ ...prev, [tabKey]: [root] }));
     } else {
-      // Navigate to last position in that tab's stack
-      const stack = stacks[tabKey] || [tabRoots[tabKey]];
+      // Save current location in the current tab's stack
+      if (currentTab) {
+        setStacks(prev => {
+          const existing = prev[currentTab] || [tabRoots[currentTab] ?? currentTab];
+          const last = existing[existing.length - 1];
+          if (last === location.pathname) return prev;
+          return { ...prev, [currentTab]: [...existing, location.pathname] };
+        });
+      }
+      // Navigate to last position in target tab's stack
+      const stack = stacks[tabKey] || [root];
       const target = stack[stack.length - 1];
       navigate(target);
       activeTabRef.current = tabKey;

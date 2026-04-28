@@ -1,9 +1,10 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
 import PWAUpdateNotification from "@/components/pwa/PWAUpdateNotification";
+import { useTabNavigationStack } from "@/hooks/useTabNavigationStack";
 import OfflineManager from "@/components/offline/OfflineManager";
 import PWAManager from "@/components/pwa/PWAManager";
 import PWAInstallButton from "@/components/pwa/PWAInstallButton";
@@ -128,8 +129,7 @@ function LayoutContent({ children, currentPageName }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isStandaloneMode, setIsStandaloneMode] = useState(false);
 
-  // Per-tab navigation stacks: track last visited path per tab root
-  const [tabStacks, setTabStacks] = useState({});
+  // Per-tab navigation stacks are managed by useTabNavigationStack hook below
   const t = translations[language];
 
   const { data: organizations } = useQuery({
@@ -464,6 +464,14 @@ function LayoutContent({ children, currentPageName }) {
   // Items pour le menu mobile (limités aux plus importants)
   const mobileNavigationItems = navigationItems.filter(item => item.showInMobile);
 
+  // Build tabRoots from mobile nav items (stable key = url)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const tabRoots = useMemo(() => {
+    return Object.fromEntries(mobileNavigationItems.map(item => [item.url, item.url]));
+  }, [mobileNavigationItems.map(i => i.url).join(',')]);
+
+  const { handleTabPress, getTabForPath } = useTabNavigationStack(tabRoots);
+
   // Define pages where navigation should be hidden
   const hideNavigationPages = ["Intro", "OrganizationSignup", "Home"];
   const showNavigation = !hideNavigationPages.includes(currentPageName) && !!user;
@@ -531,7 +539,11 @@ function LayoutContent({ children, currentPageName }) {
           -webkit-backdrop-filter: blur(20px);
           border-top: 1px solid rgba(226, 232, 240, 0.8);
           box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.08);
-          padding-bottom: max(env(safe-area-inset-bottom), 8px);
+          /* Safe area for iPhone home indicator */
+          padding-bottom: max(env(safe-area-inset-bottom, 0px), 8px);
+          /* Safe area for side notches (landscape) */
+          padding-left: env(safe-area-inset-left, 0px);
+          padding-right: env(safe-area-inset-right, 0px);
         }
 
         .mobile-nav-scroll {
@@ -656,26 +668,16 @@ function LayoutContent({ children, currentPageName }) {
           scrollbar-width: none;
         }
 
-        /* Content padding for bottom nav */
-        @media (max-width: 768px) {
-          .main-content-with-bottom-nav {
-            padding-bottom: calc(68px + env(safe-area-inset-bottom));
-          }
+        /* Content padding — handled by index.css .main-content-with-bottom-nav */
 
-          * {
-            -webkit-tap-highlight-color: transparent;
-          }
-          
-          input, textarea, button {
-            font-size: 16px !important;
-          }
+        @media (max-width: 768px) {
+          * { -webkit-tap-highlight-color: transparent; }
+          input, textarea, button { font-size: 16px !important; }
         }
 
         /* Desktop adjustments */
         @media (min-width: 769px) {
-          .mobile-bottom-nav {
-            display: none;
-          }
+          .mobile-bottom-nav { display: none; }
         }
       `}</style>
 
@@ -766,9 +768,12 @@ function LayoutContent({ children, currentPageName }) {
         )}
 
         <main className="flex-1 flex flex-col w-full overflow-hidden relative">
-          {/* Mobile Header - Ultra compact */}
+          {/* Mobile Header - Ultra compact, accounts for status bar safe area */}
           {showNavigation && (
-            <header className="bg-white border-b border-gray-200 px-3 py-2 md:hidden glass-effect sticky top-0 z-30 flex-shrink-0">
+            <header
+              className="bg-white border-b border-gray-200 px-3 py-2 md:hidden glass-effect sticky top-0 z-30 flex-shrink-0"
+              style={{ paddingTop: `max(env(safe-area-inset-top, 0px), 8px)` }}
+            >
             <div className="space-y-2">
               {/* Top row */}
               <div className="flex items-center justify-between gap-2">
@@ -835,28 +840,12 @@ function LayoutContent({ children, currentPageName }) {
                 const Icon = item.icon;
 
                 const handleClick = (e) => {
+                  e.preventDefault();
                   if (isActive) {
-                    // Re-tapping active tab: scroll to top and reset stack
-                    e.preventDefault();
+                    // Re-tapping active tab: scroll to top
                     window.scrollTo({ top: 0, behavior: 'smooth' });
-                    // Reset stack for this tab
-                    setTabStacks(prev => ({ ...prev, [item.url]: [item.url] }));
-                    navigate(item.url, { replace: true });
-                  } else {
-                    // Save current page in stack for current tab before switching
-                    const currentTabUrl = mobileNavigationItems.find(i => location.pathname === i.url)?.url;
-                    if (currentTabUrl) {
-                      setTabStacks(prev => ({
-                        ...prev,
-                        [currentTabUrl]: [...(prev[currentTabUrl] || []), location.pathname]
-                      }));
-                    }
-                    // Navigate to last known position in target tab, or its root
-                    const targetStack = tabStacks[item.url];
-                    const targetPath = targetStack?.length ? targetStack[targetStack.length - 1] : item.url;
-                    e.preventDefault();
-                    navigate(targetPath);
                   }
+                  handleTabPress(item.url);
                 };
 
                 return (
