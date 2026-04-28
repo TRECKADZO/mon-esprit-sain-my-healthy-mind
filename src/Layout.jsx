@@ -4,6 +4,7 @@ import { createPageUrl } from "@/utils";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
 import PWAUpdateNotification from "@/components/pwa/PWAUpdateNotification";
+import OfflineManager from "@/components/offline/OfflineManager";
 import PWAManager from "@/components/pwa/PWAManager";
 import PWAInstallButton from "@/components/pwa/PWAInstallButton";
 import PushNotificationManager, { PushNotificationToggle } from "@/components/pwa/PushNotificationManager";
@@ -885,6 +886,7 @@ function LayoutContent({ children, currentPageName }) {
         </main>
       </div>
 
+      <OfflineManager language={language} />
       {user && <PushNotificationManager user={user} language={language} />}
       {user && currentPageName !== "AIAssistant" && <ChatBotEnhanced language={language} />}
       {user && <DailyHug language={language} />}

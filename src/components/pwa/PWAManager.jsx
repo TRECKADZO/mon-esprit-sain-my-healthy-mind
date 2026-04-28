@@ -69,11 +69,19 @@ export default function PWAManager() {
     }
   }, []);
 
-  // Handle online/offline events
+  // Handle online/offline events + trigger background sync on reconnect
   useEffect(() => {
-    const handleOnline = () => {
+    const handleOnline = async () => {
       console.log('[PWA] Back online');
-      // Could trigger background sync here
+      if ('serviceWorker' in navigator && 'SyncManager' in window) {
+        try {
+          const reg = await navigator.serviceWorker.ready;
+          await reg.sync.register('background-sync');
+          console.log('[PWA] Background sync registered');
+        } catch (e) {
+          console.log('[PWA] Background sync registration failed:', e.message);
+        }
+      }
     };
 
     const handleOffline = () => {
