@@ -203,9 +203,9 @@ export default function Dashboard() {
     <PageTransition variant="fade">
       <EnhancedOnboardingTour language={language} />
       <PersonalizedWelcome language={language} />
-      <div className="w-full max-w-full overflow-x-hidden min-h-screen bg-gradient-to-br from-blue-50 via-teal-50 to-purple-50 safe-bottom relative">
-        <FloatingParticles type="joy" count={8} intensity={0.2} />
-        <PullToRefresh onRefresh={handleRefresh} onBeforeLift={() => play('gentle')}>
+      <PullToRefresh onRefresh={handleRefresh} onBeforeLift={() => play('gentle')} className="w-full max-w-full overflow-x-hidden min-h-screen bg-gradient-to-br from-blue-50 via-teal-50 to-purple-50 safe-bottom relative">
+        <div className="w-full max-w-full overflow-x-hidden min-h-screen bg-gradient-to-br from-blue-50 via-teal-50 to-purple-50 safe-bottom relative">
+          <FloatingParticles type="joy" count={8} intensity={0.2} />
           <div className="w-full max-w-7xl mx-auto px-4 pt-2 pb-28">
             <FadeIn>
               <div className="mb-6 mt-2">
@@ -370,8 +370,8 @@ export default function Dashboard() {
               )}
             </div>
           </div>
-        </PullToRefresh>
-      </div>
+        </div>
+      </PullToRefresh>
     </PageTransition>
   );
 }
