@@ -686,7 +686,7 @@ function LayoutContent({ children, currentPageName }) {
         }
       `}</style>
 
-      <div className="flex w-full bg-gray-50 max-w-full" style={{ height: '100dvh', minHeight: '100dvh', overflow: showNavigation ? 'hidden' : 'auto', overflowX: 'hidden' }}>
+      <div className="flex w-full bg-gray-50 max-w-full" style={{ height: showNavigation ? '100dvh' : 'auto', minHeight: showNavigation ? '100dvh' : '100vh', overflow: showNavigation ? 'hidden' : 'visible', overflowX: 'hidden' }}>
         {/* Desktop Sidebar */}
         {showNavigation && (
         <Sidebar className="border-r border-gray-200 hidden md:block">
