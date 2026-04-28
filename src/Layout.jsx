@@ -474,7 +474,7 @@ function LayoutContent({ children, currentPageName }) {
   const { handleTabPress, getTabForPath } = useTabNavigationStack(tabRoots);
 
   // Define pages where navigation should be hidden
-  const hideNavigationPages = ["Intro", "OrganizationSignup"];
+  const hideNavigationPages = ["Intro", "OrganizationSignup", "Home"];
   const showNavigation = !hideNavigationPages.includes(currentPageName) && !!user;
 
   return (
