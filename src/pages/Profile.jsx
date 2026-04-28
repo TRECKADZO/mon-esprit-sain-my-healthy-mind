@@ -257,16 +257,19 @@ export default function Profile() {
       });
       
       if (response.data?.success) {
-        // Logout and redirect
-        await base44.auth.logout();
-        window.location.href = createPageUrl('Home');
+        // Show success message before logout
+        setSaveStatus('success');
+        setTimeout(async () => {
+          await base44.auth.logout();
+          window.location.href = createPageUrl('Home');
+        }, 1500);
       } else {
         setDeleteError(response.data?.error || t.error);
+        setIsDeletingAccount(false);
       }
     } catch (error) {
       console.error("Error deleting account:", error);
       setDeleteError(error.message || t.error);
-    } finally {
       setIsDeletingAccount(false);
     }
   };

@@ -3,7 +3,7 @@ import { RefreshCw } from "lucide-react";
 
 const THRESHOLD = 72;
 
-export function PullToRefresh({ onRefresh, children, className = "" }) {
+export function PullToRefresh({ onRefresh, children, className = "", onBeforeLift = null }) {
   const [pullY, setPullY] = useState(0);
   const [refreshing, setRefreshing] = useState(false);
 
@@ -50,12 +50,13 @@ export function PullToRefresh({ onRefresh, children, className = "" }) {
       refreshingRef.current = true;
       setRefreshing(true);
       setPullY(THRESHOLD);
+      onBeforeLift?.();
       try { await onRefresh(); } catch (e) { console.error(e); }
       refreshingRef.current = false;
       setRefreshing(false);
     }
     setPullY(0);
-  }, [pullY, onRefresh]);
+  }, [pullY, onRefresh, onBeforeLift]);
 
   useEffect(() => {
     const el = wrapperRef.current;
@@ -74,17 +75,25 @@ export function PullToRefresh({ onRefresh, children, className = "" }) {
   const progress = Math.min(pullY / THRESHOLD, 1);
 
   return (
-    <div ref={wrapperRef} className={`relative ${className}`}>
+    <div 
+      ref={wrapperRef} 
+      className={`relative ${className}`}
+      role="region"
+      aria-live="polite"
+      aria-label={refreshing ? "Content refreshing" : "Pull to refresh"}
+    >
       {/* Indicator only — never moves the content */}
       {visible && (
         <div
           className="absolute left-1/2 -translate-x-1/2 z-50"
           style={{ top: Math.min(pullY - 10, THRESHOLD - 10), pointerEvents: "none", opacity: progress }}
+          aria-hidden="false"
         >
-          <div className="bg-white rounded-full p-2 shadow-md border border-gray-100">
+          <div className="bg-white rounded-full p-2 shadow-md border border-gray-100 select-none">
             <RefreshCw
-              className={`w-5 h-5 text-blue-500 ${refreshing ? "animate-spin" : ""}`}
+              className={`w-5 h-5 text-blue-500 transition-transform ${refreshing ? "animate-spin" : ""}`}
               style={{ transform: refreshing ? "none" : `rotate(${progress * 270}deg)` }}
+              aria-label={refreshing ? "Loading..." : "Pull down to refresh"}
             />
           </div>
         </div>
