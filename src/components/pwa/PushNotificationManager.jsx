@@ -1,108 +1,20 @@
 import { useEffect, useRef, useState } from "react";
 import { base44 } from "@/api/base44Client";
-import { Bell, BellOff } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import WebPushManager, { WebPushToggle, updateBadge, sendPushToUser } from "./WebPushManager";
 
-const NOTIFICATION_INTERVAL = 30000; // 30 secondes
-
-export function usePushNotifications() {
-  const [permission, setPermission] = useState(
-    "Notification" in window ? Notification.permission : "denied"
-  );
-
-  const requestPermission = async () => {
-    if (!("Notification" in window)) return "denied";
-    const result = await Notification.requestPermission();
-    setPermission(result);
-    return result;
-  };
-
-  const sendNotification = (title, body, options = {}) => {
-    if (permission !== "granted") return;
-    try {
-      const notif = new Notification(title, {
-        body,
-        icon: "/icon-192.png",
-        badge: "/icon-192.png",
-        tag: options.tag || "mes-notification",
-        renotify: true,
-        ...options,
-      });
-      notif.onclick = () => {
-        window.focus();
-        if (options.url) window.location.href = options.url;
-        notif.close();
-      };
-    } catch (e) {
-      console.log("[Push] Notification failed:", e.message);
-    }
-  };
-
-  return { permission, requestPermission, sendNotification };
-}
+const NOTIFICATION_INTERVAL = 30000;
 
 export function PushNotificationToggle({ language = "fr" }) {
-  const { permission, requestPermission } = usePushNotifications();
-  const [loading, setLoading] = useState(false);
-
-  const handleToggle = async () => {
-    if (permission === "granted") return; // pas de révocation via API
-    setLoading(true);
-    await requestPermission();
-    setLoading(false);
-  };
-
-  if (permission === "denied") return null;
-
-  return (
-    <Button
-      variant="outline"
-      size="sm"
-      onClick={handleToggle}
-      disabled={loading || permission === "granted"}
-      className="w-full justify-start gap-2 text-sm"
-    >
-      {permission === "granted" ? (
-        <>
-          <Bell className="w-4 h-4 text-green-500" />
-          {language === "fr" ? "Notifications activées" : "Notifications on"}
-        </>
-      ) : (
-        <>
-          <BellOff className="w-4 h-4" />
-          {language === "fr" ? "Activer les notifications" : "Enable notifications"}
-        </>
-      )}
-    </Button>
-  );
+  return <WebPushToggle language={language} />;
 }
 
-/**
- * Composant invisible qui tourne en fond et envoie des notifications push
- * quand de nouveaux messages ou RDV arrivent.
- */
 export default function PushNotificationManager({ user, language = "fr" }) {
-  const { permission, requestPermission, sendNotification } = usePushNotifications();
   const lastUnreadRef = useRef({});
   const lastAptsRef = useRef([]);
-  const askedRef = useRef(false);
 
-  // Demander la permission une fois, 5s après le chargement
+  // Polling pour messages + notifications foreground + badge
   useEffect(() => {
-    if (!user || askedRef.current) return;
-    if (!("Notification" in window)) return;
-    if (Notification.permission !== "default") return;
-
-    askedRef.current = true;
-    const timer = setTimeout(() => {
-      requestPermission();
-    }, 5000);
-    return () => clearTimeout(timer);
-  }, [user]);
-
-  // Polling pour les messages non lus
-  useEffect(() => {
-    if (!user?.email || permission !== "granted") return;
+    if (!user?.email) return;
 
     const checkMessages = async () => {
       try {
@@ -112,31 +24,47 @@ export default function PushNotificationManager({ user, language = "fr" }) {
           (c) => c.patient_email === user.email || c.specialist_email === user.email
         );
 
+        let totalUnread = 0;
+
         for (const conv of userConvs) {
-          const unread = isPatient ? conv.unread_count_patient : conv.unread_count_specialist;
-          const prev = lastUnreadRef.current[conv.id] ?? 0;
+          const unread = isPatient ? (conv.unread_count_patient || 0) : (conv.unread_count_specialist || 0);
+          totalUnread += unread;
+          const prev = lastUnreadRef.current[conv.id] ?? unread;
 
           if (unread > prev && conv.last_message) {
             const sender = isPatient ? conv.specialist_name : conv.patient_name;
-            sendNotification(
-              language === "fr" ? "Nouveau message" : "New message",
-              `${sender}: ${conv.last_message}`,
-              { tag: `msg-${conv.id}`, url: "/#/Messages" }
-            );
+            const title = language === "fr" ? "Nouveau message" : "New message";
+            const message = `${sender}: ${conv.last_message}`;
+
+            // Foreground notification (si permission accordée directement)
+            if ("Notification" in window && Notification.permission === "granted") {
+              try {
+                new Notification(title, {
+                  body: message,
+                  icon: "/icon-192.png",
+                  tag: `msg-${conv.id}`,
+                  renotify: true
+                });
+              } catch (_) {}
+            }
           }
           lastUnreadRef.current[conv.id] = unread;
         }
+
+        // Update badge
+        updateBadge(totalUnread);
+
       } catch (_) {}
     };
 
     checkMessages();
     const interval = setInterval(checkMessages, NOTIFICATION_INTERVAL);
     return () => clearInterval(interval);
-  }, [user, permission, language]);
+  }, [user?.email, user?.profile_type, language]);
 
   // Rappel RDV dans 1h
   useEffect(() => {
-    if (!user?.email || permission !== "granted") return;
+    if (!user?.email) return;
 
     const checkAppointments = async () => {
       try {
@@ -156,22 +84,30 @@ export default function PushNotificationManager({ user, language = "fr" }) {
           if (!lastAptsRef.current.includes(apt.id)) {
             lastAptsRef.current.push(apt.id);
             const other = user.profile_type === "patient" ? apt.specialist_name : apt.patient_name;
-            sendNotification(
-              language === "fr" ? "RDV dans 1 heure" : "Appointment in 1 hour",
-              language === "fr"
-                ? `Votre consultation avec ${other} commence bientôt`
-                : `Your consultation with ${other} starts soon`,
-              { tag: `apt-${apt.id}`, url: "/#/Appointments" }
-            );
+            const title = language === "fr" ? "RDV dans 1 heure" : "Appointment in 1 hour";
+            const message = language === "fr"
+              ? `Votre consultation avec ${other} commence bientôt`
+              : `Your consultation with ${other} starts soon`;
+
+            // Foreground
+            if ("Notification" in window && Notification.permission === "granted") {
+              try {
+                new Notification(title, {
+                  body: message,
+                  icon: "/icon-192.png",
+                  tag: `apt-${apt.id}`
+                });
+              } catch (_) {}
+            }
           }
         }
       } catch (_) {}
     };
 
     checkAppointments();
-    const interval = setInterval(checkAppointments, 60000); // toutes les minutes
+    const interval = setInterval(checkAppointments, 60000);
     return () => clearInterval(interval);
-  }, [user, permission, language]);
+  }, [user?.email, user?.profile_type, language]);
 
-  return null;
+  return <WebPushManager user={user} />;
 }
