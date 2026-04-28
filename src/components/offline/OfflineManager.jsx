@@ -1,57 +1,61 @@
 /**
- * OfflineManager — composant racine unique qui gère :
- * - Détection online/offline
- * - Bannière de statut
- * - Sync automatique au retour de la connexion
- * - Toast de confirmation
+ * OfflineManager
+ * - Bannière visuelle quand offline / reconnexion
+ * - Sync automatique des données IndexedDB au retour de la connexion
+ * - Refetch automatique de React Query au retour en ligne
  */
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useNetworkStatus } from './useNetworkStatus';
 import { dbManager, STORES } from './useIndexedDB';
+import { useQueryClient } from '@tanstack/react-query';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Wifi, WifiOff, RefreshCw, CheckCircle, AlertCircle, CloudOff } from 'lucide-react';
+import { WifiOff, RefreshCw, CheckCircle, AlertCircle, Wifi } from 'lucide-react';
 
 const T = {
   fr: {
-    offline: 'Hors ligne — données mises en cache',
+    offline: 'Hors ligne — consultation en mode cache',
     syncing: 'Synchronisation en cours…',
-    synced: 'Synchronisé !',
-    syncError: 'Erreur de sync',
-    pending: (n) => `${n} modification${n > 1 ? 's' : ''} en attente`,
+    synced: 'Synchronisé avec succès !',
+    syncError: 'Erreur de synchronisation',
     backOnline: 'Connexion rétablie',
+    pending: (n) => `${n} donnée${n > 1 ? 's' : ''} en attente de sync`,
+    syncNow: 'Sync maintenant',
   },
   en: {
-    offline: 'Offline — data cached locally',
+    offline: 'Offline — browsing cached data',
     syncing: 'Syncing…',
-    synced: 'Synced!',
+    synced: 'Synced successfully!',
     syncError: 'Sync error',
-    pending: (n) => `${n} pending change${n > 1 ? 's' : ''}`,
     backOnline: 'Back online',
+    pending: (n) => `${n} item${n > 1 ? 's' : ''} pending sync`,
+    syncNow: 'Sync now',
   },
 };
 
-async function flushQueue() {
-  const stores = [
+async function flushPendingData() {
+  const jobs = [
     { store: STORES.moodEntries, entity: base44.entities.MoodEntry },
     { store: STORES.assessments, entity: base44.entities.WellnessAssessment },
     { store: STORES.goals, entity: base44.entities.MentalHealthGoal },
   ];
 
-  let total = 0;
-  for (const { store, entity } of stores) {
+  let synced = 0;
+  for (const { store, entity } of jobs) {
     const items = await dbManager.getUnsyncedItems(store).catch(() => []);
     for (const item of items) {
-      const { id, synced, created_date, ...data } = item;
-      await entity.create(data).catch(() => null);
-      await dbManager.update(store, { ...item, synced: true }).catch(() => null);
-      total++;
+      try {
+        const { id, synced: _s, created_date, ...data } = item;
+        await entity.create(data);
+        await dbManager.update(store, { ...item, synced: true });
+        synced++;
+      } catch (_) {}
     }
   }
-  return total;
+  return synced;
 }
 
-async function getPendingCount() {
+async function countPending() {
   const stores = [STORES.moodEntries, STORES.assessments, STORES.goals];
   let total = 0;
   for (const store of stores) {
@@ -63,123 +67,117 @@ async function getPendingCount() {
 
 export default function OfflineManager({ language = 'fr' }) {
   const { isOnline } = useNetworkStatus();
+  const queryClient = useQueryClient();
   const t = T[language] || T.fr;
-  const [status, setStatus] = useState('idle'); // idle | syncing | synced | error
-  const [pendingCount, setPendingCount] = useState(0);
-  const wasOfflineRef = useRef(false);
+
+  const [status, setStatus] = useState('idle'); // idle | syncing | synced | error | back_online
+  const [pending, setPending] = useState(0);
+  const prevOnlineRef = useRef(isOnline);
   const isMounted = useRef(true);
+  const syncingRef = useRef(false);
 
   useEffect(() => () => { isMounted.current = false; }, []);
 
-  // Poll pending count
+  // Compter les items en attente
   useEffect(() => {
     const tick = async () => {
-      const n = await getPendingCount();
-      if (isMounted.current) setPendingCount(n);
+      const n = await countPending();
+      if (isMounted.current) setPending(n);
     };
     tick();
-    const iv = setInterval(tick, 8000);
+    const iv = setInterval(tick, 10000);
     return () => clearInterval(iv);
   }, []);
 
-  // Sync automatique au retour de la connexion
-  useEffect(() => {
-    if (!isOnline) {
-      wasOfflineRef.current = true;
-      return;
-    }
-
-    if (wasOfflineRef.current) {
-      wasOfflineRef.current = false;
-      doSync();
-    }
-  }, [isOnline]);
-
-  // Sync si items en attente au chargement
-  useEffect(() => {
-    if (isOnline && pendingCount > 0 && status === 'idle') {
-      doSync();
-    }
-  }, [pendingCount]);
-
   const doSync = useCallback(async () => {
-    if (status === 'syncing') return;
-    setStatus('syncing');
+    if (syncingRef.current || !navigator.onLine) return;
+    syncingRef.current = true;
+    if (isMounted.current) setStatus('syncing');
+
     try {
-      await flushQueue();
-      const n = await getPendingCount();
+      await flushPendingData();
+      // Invalider tous les caches React Query pour refetch les données fraîches
+      await queryClient.invalidateQueries();
+      const n = await countPending();
       if (isMounted.current) {
-        setPendingCount(n);
+        setPending(n);
         setStatus('synced');
         setTimeout(() => isMounted.current && setStatus('idle'), 3000);
       }
-    } catch (e) {
+    } catch (_) {
       if (isMounted.current) {
         setStatus('error');
         setTimeout(() => isMounted.current && setStatus('idle'), 4000);
       }
+    } finally {
+      syncingRef.current = false;
     }
-  }, [status]);
+  }, [queryClient]);
 
-  // Register SW background-sync listener
+  // Réagir aux changements online/offline
   useEffect(() => {
-    if (!('serviceWorker' in navigator)) return;
-    const handler = (event) => {
-      if (event.data?.type === 'SYNC_REQUEST') doSync();
-    };
-    navigator.serviceWorker.addEventListener('message', handler);
-    return () => navigator.serviceWorker.removeEventListener('message', handler);
-  }, [doSync]);
+    const wasOnline = prevOnlineRef.current;
+    prevOnlineRef.current = isOnline;
 
-  // ——— Rendu ———
-  const showBanner =
+    if (isOnline && !wasOnline) {
+      // Vient de se reconnecter
+      setStatus('back_online');
+      setTimeout(() => {
+        if (isMounted.current) doSync();
+      }, 800);
+    } else if (!isOnline) {
+      setStatus('idle');
+    }
+  }, [isOnline, doSync]);
+
+  // Sync au chargement si des données sont en attente
+  useEffect(() => {
+    if (isOnline && pending > 0 && status === 'idle') {
+      doSync();
+    }
+  }, [pending]);
+
+  // ——— Calcul du rendu ———
+  const visible =
     !isOnline ||
+    status === 'back_online' ||
     status === 'syncing' ||
     status === 'synced' ||
     status === 'error' ||
-    (isOnline && pendingCount > 0 && status === 'idle');
+    (isOnline && pending > 0 && status === 'idle');
 
-  if (!showBanner) return null;
+  if (!visible) return null;
 
-  const bg =
-    !isOnline ? 'bg-red-500' :
-    status === 'syncing' ? 'bg-blue-500' :
-    status === 'synced' ? 'bg-green-500' :
-    status === 'error' ? 'bg-red-600' :
-    'bg-orange-500';
-
-  const Icon =
-    !isOnline ? WifiOff :
-    status === 'syncing' ? RefreshCw :
-    status === 'synced' ? CheckCircle :
-    status === 'error' ? AlertCircle :
-    CloudOff;
-
-  const label =
-    !isOnline ? t.offline :
-    status === 'syncing' ? t.syncing :
-    status === 'synced' ? t.synced :
-    status === 'error' ? t.syncError :
-    t.pending(pendingCount);
+  const config = !isOnline
+    ? { bg: 'bg-red-500', Icon: WifiOff, label: t.offline, spin: false }
+    : status === 'back_online'
+    ? { bg: 'bg-blue-500', Icon: Wifi, label: t.backOnline, spin: false }
+    : status === 'syncing'
+    ? { bg: 'bg-blue-500', Icon: RefreshCw, label: t.syncing, spin: true }
+    : status === 'synced'
+    ? { bg: 'bg-green-500', Icon: CheckCircle, label: t.synced, spin: false }
+    : status === 'error'
+    ? { bg: 'bg-red-600', Icon: AlertCircle, label: t.syncError, spin: false }
+    : { bg: 'bg-orange-500', Icon: RefreshCw, label: t.pending(pending), spin: false };
 
   return (
     <AnimatePresence>
       <motion.div
         key="offline-banner"
-        initial={{ opacity: 0, y: -40 }}
-        animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, y: -40 }}
-        transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-        className={`fixed top-0 left-0 right-0 z-[100] ${bg} text-white flex items-center justify-center gap-2 py-2 px-4 text-sm font-medium shadow-lg`}
+        initial={{ y: -50, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        exit={{ y: -50, opacity: 0 }}
+        transition={{ type: 'spring', stiffness: 400, damping: 35 }}
+        className={`fixed top-0 left-0 right-0 z-[200] ${config.bg} text-white flex items-center justify-center gap-2 py-2 px-4 text-sm font-semibold shadow-md`}
       >
-        <Icon className={`w-4 h-4 flex-shrink-0 ${status === 'syncing' ? 'animate-spin' : ''}`} />
-        <span>{label}</span>
-        {isOnline && pendingCount > 0 && status === 'idle' && (
+        <config.Icon className={`w-4 h-4 flex-shrink-0 ${config.spin ? 'animate-spin' : ''}`} />
+        <span>{config.label}</span>
+        {isOnline && pending > 0 && status === 'idle' && (
           <button
             onClick={doSync}
-            className="ml-2 underline text-white/90 hover:text-white text-xs"
+            className="ml-2 bg-white/20 hover:bg-white/30 px-2 py-0.5 rounded text-xs transition-colors"
           >
-            {language === 'fr' ? 'Sync maintenant' : 'Sync now'}
+            {t.syncNow}
           </button>
         )}
       </motion.div>
