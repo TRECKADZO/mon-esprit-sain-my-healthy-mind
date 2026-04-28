@@ -1,14 +1,14 @@
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useMutation } from "@tanstack/react-query";
+import { useNavigate } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Building2, CheckCircle, Loader2, Users, Shield, BarChart3 } from "lucide-react";
+import { Building2, CheckCircle, Loader2, Users, Shield, BarChart3, AlertCircle } from "lucide-react";
 import { motion } from "framer-motion";
 import { Checkbox } from "@/components/ui/checkbox";
-import { createPageUrl } from "@/utils";
 
 const translations = {
   fr: {
@@ -127,8 +127,9 @@ export default function OrganizationSignup() {
     country: "CI",
     employee_count: 50
   });
-  const [userEmail, setUserEmail] = useState("");
   const [acceptedTerms, setAcceptedTerms] = useState(false);
+  const [errorMsg, setErrorMsg] = useState("");
+  const navigate = useNavigate();
 
   const t = translations[language];
 
@@ -137,18 +138,18 @@ export default function OrganizationSignup() {
       try {
         const currentUser = await base44.auth.me();
         if (!currentUser) {
-          window.location.href = '/#/Home';
+          navigate("/Home");
           return;
         }
         
         // Check if organization already exists for this user
-        const existingOrgs = await base44.entities.Organization.filter({ admin_email: currentUser.email });
-        if (existingOrgs.length > 0 && currentUser.profile_completed) {
-          window.location.href = '/#/OrganizationDashboard';
+        const existingOrgs = await base44.entities.Organization.list();
+        const myOrgs = existingOrgs.filter(o => o.admin_email === currentUser.email || o.created_by === currentUser.email);
+        if (myOrgs.length > 0 && currentUser.profile_completed) {
+          navigate("/OrganizationDashboard");
           return;
         }
         
-        setUserEmail(currentUser.email);
         setFormData(prev => ({ ...prev, company_email: currentUser.email }));
         
         const settings = await base44.entities.UserSettings.list();
@@ -164,16 +165,9 @@ export default function OrganizationSignup() {
 
   const createMutation = useMutation({
     mutationFn: async (data) => {
-      // Check if user is logged in, if not, redirect to signup
-      let currentUser;
-      try {
-        currentUser = await base44.auth.me();
-      } catch (error) {
-        // Save data in localStorage and redirect to signup
-        localStorage.setItem('pendingOrgSignup', JSON.stringify(data));
-        window.location.href = '/?signup=true&type=organization';
-        return;
-      }
+      setErrorMsg("");
+      const currentUser = await base44.auth.me();
+      if (!currentUser) throw new Error("Vous devez être connecté pour créer un compte entreprise.");
 
       // Create organization
       const invitationCode = Math.random().toString(36).substring(2, 10).toUpperCase();
@@ -186,7 +180,7 @@ export default function OrganizationSignup() {
         company_email: data.company_email,
         industry: data.industry,
         country: data.country,
-        employee_count: data.employee_count,
+        employee_count: Number(data.employee_count) || 1,
         invitation_code: invitationCode,
         status: 'trial',
         trial_ends_at: trialEnds.toISOString(),
@@ -209,9 +203,10 @@ export default function OrganizationSignup() {
     },
     onSuccess: () => {
       setSuccess(true);
-      setTimeout(() => {
-        window.location.href = window.location.origin + '/#/OrganizationDashboard';
-      }, 1500);
+      setTimeout(() => navigate("/OrganizationDashboard"), 1500);
+    },
+    onError: (error) => {
+      setErrorMsg(error.message || "Une erreur est survenue. Veuillez réessayer.");
     }
   });
 
@@ -399,9 +394,16 @@ export default function OrganizationSignup() {
                   </label>
                 </div>
 
+                {errorMsg && (
+                  <div className="flex items-center gap-2 p-3 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm">
+                    <AlertCircle className="w-4 h-4 flex-shrink-0" />
+                    {errorMsg}
+                  </div>
+                )}
+
                 <Button
                   type="submit"
-                  disabled={createMutation.isPending || !acceptedTerms}
+                  disabled={createMutation.isPending || !acceptedTerms || !formData.company_name}
                   className="w-full h-12 bg-gradient-to-r from-blue-500 to-purple-500 text-lg"
                 >
                   {createMutation.isPending ? (
