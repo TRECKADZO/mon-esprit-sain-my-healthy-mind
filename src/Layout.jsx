@@ -772,7 +772,7 @@ function LayoutContent({ children, currentPageName }) {
         </Sidebar>
         )}
 
-        <main className="flex-1 flex flex-col w-full overflow-hidden relative" style={{ minHeight: 0 }}>
+        <main className="flex-1 flex flex-col w-full overflow-y-auto relative" style={{ minHeight: 0 }}>
           {/* Mobile Header - Ultra compact, accounts for status bar safe area */}
           {showNavigation && (
             <header
