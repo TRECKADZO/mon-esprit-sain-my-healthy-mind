@@ -685,7 +685,7 @@ function LayoutContent({ children, currentPageName }) {
         }
       `}</style>
 
-      <div className="min-h-screen flex w-full bg-gray-50 overflow-x-hidden max-w-full">
+      <div className="flex w-full bg-gray-50 overflow-x-hidden max-w-full" style={{ height: '100dvh', minHeight: '100dvh' }}>
         {/* Desktop Sidebar */}
         {showNavigation && (
         <Sidebar className="border-r border-gray-200 hidden md:block">
@@ -771,7 +771,7 @@ function LayoutContent({ children, currentPageName }) {
         </Sidebar>
         )}
 
-        <main className="flex-1 flex flex-col w-full overflow-hidden relative">
+        <main className="flex-1 flex flex-col w-full overflow-hidden relative" style={{ minHeight: 0 }}>
           {/* Mobile Header - Ultra compact, accounts for status bar safe area */}
           {showNavigation && (
             <header
@@ -831,7 +831,7 @@ function LayoutContent({ children, currentPageName }) {
                   </header>
                   )}
 
-          <div className="flex-1 bg-gray-50 main-content-with-bottom-nav w-full overflow-y-auto overflow-x-hidden" style={{ WebkitOverflowScrolling: 'touch', overscrollBehavior: 'contain' }}>
+          <div className="flex-1 bg-gray-50 main-content-with-bottom-nav w-full overflow-y-auto overflow-x-hidden" style={{ WebkitOverflowScrolling: 'touch', overscrollBehavior: 'contain', minHeight: 0 }}>
             {children}
           </div>
 
