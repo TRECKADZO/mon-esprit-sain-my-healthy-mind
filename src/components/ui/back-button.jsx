@@ -3,10 +3,6 @@ import { useNavigate } from "react-router-dom";
 import { ChevronLeft } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-/**
- * Android-style back button.
- * Uses navigate(-1) unless a specific `to` path is provided.
- */
 export function BackButton({ to, label, className = "" }) {
   const navigate = useNavigate();
 
