@@ -6,6 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import PWAUpdateNotification from "@/components/pwa/PWAUpdateNotification";
 import PWAManager from "@/components/pwa/PWAManager";
 import PWAInstallButton from "@/components/pwa/PWAInstallButton";
+import PushNotificationManager, { PushNotificationToggle } from "@/components/pwa/PushNotificationManager";
 import { LiteModeProvider, useLiteMode, LiteModeToggle } from "@/components/lite/LiteMode";
 import DailyHug from "@/components/cute/DailyHug";
 import { CozyThemeProvider, CozyToggle } from "@/components/cute/CozyTheme";
@@ -740,6 +741,7 @@ function LayoutContent({ children, currentPageName }) {
 
           <SidebarFooter className="border-t border-gray-200 p-3 lg:p-4 space-y-2 lg:space-y-3">
             {!isStandaloneMode && <PWAInstallButton language={language} />}
+            <PushNotificationToggle language={language} />
             <LiteModeToggle language={language} />
             <CozyToggle language={language} />
             <SoundToggle language={language} />
@@ -883,6 +885,7 @@ function LayoutContent({ children, currentPageName }) {
         </main>
       </div>
 
+      {user && <PushNotificationManager user={user} language={language} />}
       {user && currentPageName !== "AIAssistant" && <ChatBotEnhanced language={language} />}
       {user && <DailyHug language={language} />}
 
