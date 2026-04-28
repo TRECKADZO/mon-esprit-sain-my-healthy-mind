@@ -967,10 +967,7 @@ export default function Home() {
             </div>
             <div>
               <h4 className="font-bold mb-4">Contact</h4>
-              <p className="text-gray-400 mb-2">
-                <Phone className="w-4 h-4 inline mr-2" />
-                +225 XX XX XX XX XX
-              </p>
+
               <p className="text-gray-400">
                 Infos@e-medicare.co
               </p>
