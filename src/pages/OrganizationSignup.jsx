@@ -14,6 +14,7 @@ const translations = {
   fr: {
     title: "Créez votre compte entreprise",
     subtitle: "Offrez un programme de bien-être mental à vos employés",
+    stepInfo: "Étape 2 : Vous avez créé un compte administrateur. Complétez maintenant les infos de votre entreprise.",
     benefits: {
       title: "Pourquoi Mon Esprit Sain pour votre entreprise ?",
       items: [
@@ -54,6 +55,7 @@ const translations = {
   en: {
     title: "Create Your Organization Account",
     subtitle: "Provide mental wellness program for your employees",
+    stepInfo: "Step 2: You created an admin account. Now complete your company information.",
     benefits: {
       title: "Why Mon Esprit Sain for your company?",
       items: [
@@ -243,6 +245,9 @@ export default function OrganizationSignup() {
           </div>
           <h1 className="text-2xl md:text-4xl font-bold text-gray-900 mb-2 px-2">{t.title}</h1>
           <p className="text-base md:text-xl text-gray-600 mb-4 px-2">{t.subtitle}</p>
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 md:px-4 md:py-2 bg-blue-100 text-blue-800 rounded-full mb-4">
+            <span className="text-sm md:text-base font-medium">{t.stepInfo}</span>
+          </div>
           <div className="inline-flex items-center gap-2 px-3 py-1.5 md:px-4 md:py-2 bg-green-100 text-green-800 rounded-full">
             <CheckCircle className="w-4 h-4 md:w-5 md:h-5" />
             <span className="font-bold text-sm md:text-base">{t.trial}</span>
