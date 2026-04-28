@@ -144,7 +144,7 @@ const translations = {
       legal: "Mentions légales",
       privacy: "Confidentialité",
       terms: "Conditions d'utilisation",
-      copyright: "© 2024 Mon Esprit Sain. Tous droits réservés."
+      copyright: "Mon Esprit Sain. Tous droits réservés."
     }
   },
   en: {
@@ -251,7 +251,7 @@ const translations = {
       legal: "Legal Notice",
       privacy: "Privacy Policy",
       terms: "Terms of Use",
-      copyright: "© 2024 My Healthy Mind. All rights reserved."
+      copyright: "My Healthy Mind. All rights reserved."
     }
   }
 };
