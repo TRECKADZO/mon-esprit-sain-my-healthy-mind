@@ -785,7 +785,7 @@ function LayoutContent({ children, currentPageName }) {
                   {!isRootPage && (
                     <button
                       type="button"
-                      onClick={() => window.history.back()}
+                      onClick={() => navigate(-1)}
                       className="flex items-center justify-center w-7 h-7 rounded-lg hover:bg-gray-100 active:bg-gray-200 transition-colors flex-shrink-0"
                       style={{ WebkitTapHighlightColor: 'transparent' }}
                     >
