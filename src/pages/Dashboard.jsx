@@ -23,6 +23,7 @@ import DailyInspiration from "../components/mindfulness/DailyInspiration";
 import EnhancedOnboardingTour from "../components/onboarding/EnhancedOnboardingTour";
 import PersonalizedWelcome from "../components/onboarding/PersonalizedWelcome";
 import InitialSetupFlow from "../components/onboarding/InitialSetupFlow";
+import InteractiveCalendarBooking from "../components/appointments/InteractiveCalendarBooking";
 import { PageTransition, FadeIn, ScaleIn } from "../components/ui/page-transition";
 import { Skeleton, SkeletonCard } from "../components/ui/skeleton";
 import { PullToRefresh } from "../components/ui/pull-to-refresh";
@@ -299,6 +300,12 @@ export default function Dashboard() {
                         language={language}
                         onNoPlan={() => window.location.href = '/TreatmentPlans'}
                       />
+                    </ScaleIn>
+                  )}
+
+                  {isPatient && (
+                    <ScaleIn delay={0.27}>
+                      <InteractiveCalendarBooking language={language} user={user} />
                     </ScaleIn>
                   )}
 
