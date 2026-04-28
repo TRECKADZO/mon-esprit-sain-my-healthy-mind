@@ -24,6 +24,7 @@ import {
   Download,
   Key
 } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -129,6 +130,7 @@ export default function Profile() {
   const [isResettingPassword, setIsResettingPassword] = useState(false);
   const [isDeletingAccount, setIsDeletingAccount] = useState(false);
   const [deleteError, setDeleteError] = useState(null);
+  const navigate = useNavigate();
   const [formData, setFormData] = useState({
     display_name: "",
     language: "fr",
@@ -248,7 +250,7 @@ export default function Profile() {
       if (response.data?.success) {
         // Logout and redirect
         await base44.auth.logout();
-        window.location.href = createPageUrl('Home');
+        navigate('/Home');
       } else {
         setDeleteError(response.data?.error || t.error);
       }

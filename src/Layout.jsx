@@ -771,7 +771,7 @@ function LayoutContent({ children, currentPageName }) {
         <main className="flex-1 flex flex-col w-full overflow-hidden relative">
           {/* Mobile Header - Ultra compact */}
           {showNavigation && (
-            <header className="bg-white border-b border-gray-200 px-3 py-2 md:hidden glass-effect sticky top-0 z-30 flex-shrink-0">
+            <header className="bg-white border-b border-gray-200 px-3 py-2 md:hidden glass-effect sticky top-0 z-30 flex-shrink-0 safe-top" style={{ paddingTop: 'max(env(safe-area-inset-top), 0.5rem)' }}>
             <div className="space-y-2">
               {/* Top row */}
               <div className="flex items-center justify-between gap-2">
@@ -825,7 +825,7 @@ function LayoutContent({ children, currentPageName }) {
                   </header>
                   )}
 
-          <div className="flex-1 bg-gray-50 main-content-with-bottom-nav w-full overflow-y-auto overflow-x-hidden" style={{ WebkitOverflowScrolling: 'touch' }}>
+          <div className="flex-1 bg-gray-50 main-content-with-bottom-nav w-full overflow-y-auto overflow-x-hidden" style={{ WebkitOverflowScrolling: 'touch', overscrollBehavior: 'none' }}>
             {children}
           </div>
 
