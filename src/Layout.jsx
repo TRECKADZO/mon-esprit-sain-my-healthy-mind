@@ -466,8 +466,8 @@ function LayoutContent({ children, currentPageName }) {
   const mobileNavigationItems = navigationItems.filter(item => item.showInMobile);
 
   // Define pages where navigation should be hidden
-  const hideNavigationPages = ["Intro", "OrganizationSignup"];
-  const showNavigation = !hideNavigationPages.includes(currentPageName);
+  const hideNavigationPages = ["Intro", "OrganizationSignup", "Home"];
+  const showNavigation = !hideNavigationPages.includes(currentPageName) && !!user;
 
   return (
     <SidebarProvider>
