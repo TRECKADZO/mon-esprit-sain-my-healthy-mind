@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from "react";
-import { Link, useLocation } from "react-router-dom";
+import React, { useState, useEffect, useCallback } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
@@ -121,18 +121,15 @@ const translations = {
 
 function LayoutContent({ children, currentPageName }) {
   const location = useLocation();
+  const navigate = useNavigate();
   const [language, setLanguage] = useState("fr");
   const [user, setUser] = useState(null);
   const [unreadCount, setUnreadCount] = useState(0);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isStandaloneMode, setIsStandaloneMode] = useState(false);
-  const [navigationStacks, setNavigationStacks] = useState({
-    Dashboard: [],
-    Messages: [],
-    Profile: [],
-    PatientPortal: [],
-    SpecialistDashboard: []
-  });
+
+  // Per-tab navigation stacks: track last visited path per tab root
+  const [tabStacks, setTabStacks] = useState({});
   const t = translations[language];
 
   const { data: organizations } = useQuery({
@@ -839,17 +836,26 @@ function LayoutContent({ children, currentPageName }) {
 
                 const handleClick = (e) => {
                   if (isActive) {
+                    // Re-tapping active tab: scroll to top and reset stack
                     e.preventDefault();
                     window.scrollTo({ top: 0, behavior: 'smooth' });
+                    // Reset stack for this tab
+                    setTabStacks(prev => ({ ...prev, [item.url]: [item.url] }));
+                    navigate(item.url, { replace: true });
                   } else {
-                    // Track navigation in stack for this tab
-                    const tabName = item.title;
-                    if (navigationStacks[tabName]) {
-                      setNavigationStacks(prev => ({
+                    // Save current page in stack for current tab before switching
+                    const currentTabUrl = mobileNavigationItems.find(i => location.pathname === i.url)?.url;
+                    if (currentTabUrl) {
+                      setTabStacks(prev => ({
                         ...prev,
-                        [tabName]: [...prev[tabName], location.pathname]
+                        [currentTabUrl]: [...(prev[currentTabUrl] || []), location.pathname]
                       }));
                     }
+                    // Navigate to last known position in target tab, or its root
+                    const targetStack = tabStacks[item.url];
+                    const targetPath = targetStack?.length ? targetStack[targetStack.length - 1] : item.url;
+                    e.preventDefault();
+                    navigate(targetPath);
                   }
                 };
 

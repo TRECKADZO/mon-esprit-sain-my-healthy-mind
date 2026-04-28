@@ -156,3 +156,152 @@ button:focus-visible {
     @apply bg-background text-foreground;
   }
 }
+
+/* ===================== DARK MODE ===================== */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: 222 20% 10%;
+    --foreground: 210 20% 95%;
+    --card: 222 20% 13%;
+    --card-foreground: 210 20% 95%;
+    --popover: 222 20% 13%;
+    --popover-foreground: 210 20% 95%;
+    --primary: 210 90% 65%;
+    --primary-foreground: 222 20% 10%;
+    --secondary: 222 15% 20%;
+    --secondary-foreground: 210 20% 90%;
+    --muted: 222 15% 18%;
+    --muted-foreground: 215 15% 55%;
+    --accent: 222 15% 20%;
+    --accent-foreground: 210 20% 90%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 222 15% 20%;
+    --input: 222 15% 20%;
+    --ring: 210 90% 65%;
+    --sidebar-background: 222 20% 11%;
+    --sidebar-foreground: 210 20% 85%;
+    --sidebar-primary: 210 90% 65%;
+    --sidebar-primary-foreground: 222 20% 10%;
+    --sidebar-accent: 222 15% 18%;
+    --sidebar-accent-foreground: 210 20% 90%;
+    --sidebar-border: 222 15% 18%;
+    --sidebar-ring: 210 90% 65%;
+  }
+
+  /* Gradient backgrounds → dark versions */
+  .bg-gradient-to-br.from-blue-50,
+  .bg-gradient-to-br.from-blue-50.via-teal-50,
+  .bg-gradient-to-br.from-blue-50.via-purple-50 {
+    background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%) !important;
+  }
+
+  /* Cards */
+  .bg-white {
+    background-color: hsl(222, 20%, 13%) !important;
+  }
+  .bg-gray-50 {
+    background-color: hsl(222, 15%, 16%) !important;
+  }
+  .bg-gray-100 {
+    background-color: hsl(222, 15%, 18%) !important;
+  }
+
+  /* Text */
+  .text-gray-900 { color: #f1f5f9 !important; }
+  .text-gray-800 { color: #e2e8f0 !important; }
+  .text-gray-700 { color: #cbd5e1 !important; }
+  .text-gray-600 { color: #94a3b8 !important; }
+  .text-gray-500 { color: #64748b !important; }
+
+  /* Borders */
+  .border-gray-100 { border-color: hsl(222, 15%, 22%) !important; }
+  .border-gray-200 { border-color: hsl(222, 15%, 22%) !important; }
+
+  /* Colored soft backgrounds */
+  .bg-blue-50 { background-color: rgba(59, 130, 246, 0.12) !important; }
+  .bg-purple-50 { background-color: rgba(139, 92, 246, 0.12) !important; }
+  .bg-green-50 { background-color: rgba(16, 185, 129, 0.12) !important; }
+  .bg-red-50 { background-color: rgba(239, 68, 68, 0.12) !important; }
+  .bg-orange-50 { background-color: rgba(249, 115, 22, 0.12) !important; }
+  .bg-pink-50 { background-color: rgba(236, 72, 153, 0.12) !important; }
+  .bg-teal-50 { background-color: rgba(20, 184, 166, 0.12) !important; }
+  .bg-cyan-50 { background-color: rgba(6, 182, 212, 0.12) !important; }
+  .bg-emerald-50 { background-color: rgba(16, 185, 129, 0.12) !important; }
+  .bg-indigo-50 { background-color: rgba(99, 102, 241, 0.12) !important; }
+  .bg-amber-50 { background-color: rgba(245, 158, 11, 0.12) !important; }
+  .bg-yellow-50 { background-color: rgba(234, 179, 8, 0.12) !important; }
+
+  /* Text on colored soft backgrounds */
+  .text-blue-800, .text-blue-900 { color: #93c5fd !important; }
+  .text-purple-800, .text-purple-900 { color: #c4b5fd !important; }
+  .text-green-800, .text-green-900 { color: #6ee7b7 !important; }
+  .text-red-800, .text-red-900 { color: #fca5a5 !important; }
+  .text-orange-800, .text-orange-900 { color: #fdba74 !important; }
+
+  /* Borders on colored */
+  .border-blue-100 { border-color: rgba(59, 130, 246, 0.2) !important; }
+  .border-purple-100 { border-color: rgba(139, 92, 246, 0.2) !important; }
+  .border-green-100 { border-color: rgba(16, 185, 129, 0.2) !important; }
+  .border-red-100 { border-color: rgba(239, 68, 68, 0.2) !important; }
+  .border-amber-200 { border-color: rgba(245, 158, 11, 0.25) !important; }
+
+  /* Inputs */
+  input, textarea, select {
+    background-color: hsl(222, 20%, 15%) !important;
+    color: #f1f5f9 !important;
+    border-color: hsl(222, 15%, 25%) !important;
+  }
+  input::placeholder, textarea::placeholder {
+    color: #64748b !important;
+  }
+  input:disabled {
+    background-color: hsl(222, 15%, 18%) !important;
+    color: #64748b !important;
+  }
+
+  /* Mobile bottom nav */
+  .mobile-bottom-nav {
+    background: rgba(17, 24, 39, 0.98) !important;
+    border-top-color: rgba(55, 65, 81, 0.8) !important;
+  }
+  .mobile-nav-label { color: #9ca3af !important; }
+
+  /* Glass effect */
+  .glass-effect {
+    background: rgba(17, 24, 39, 0.95) !important;
+  }
+  .glass-card {
+    background: rgba(30, 41, 59, 0.85) !important;
+    border-color: rgba(148, 163, 184, 0.1) !important;
+  }
+
+  /* Sidebar */
+  [data-sidebar] {
+    background-color: hsl(222, 20%, 11%) !important;
+    border-color: hsl(222, 15%, 18%) !important;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.15);
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.25);
+  }
+
+  /* Pull to refresh indicator */
+  .mobile-bottom-nav ~ * .bg-white,
+  div[class*="fixed"][class*="rounded-full"] {
+    background-color: hsl(222, 20%, 18%) !important;
+  }
+
+  /* Header */
+  header.bg-white {
+    background: rgba(17, 24, 39, 0.97) !important;
+    border-color: hsl(222, 15%, 20%) !important;
+  }
+
+  /* Cozy mode stays dark already - preserve it */
+  .cozy-mode { filter: none; }
+}
