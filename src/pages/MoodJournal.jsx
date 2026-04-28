@@ -18,7 +18,6 @@ import EnhancedMoodNotes from "../components/mood/EnhancedMoodNotes";
 import { PageTransition, ScaleIn, SlideInBottom } from "../components/ui/page-transition";
 import { SkeletonCard } from "../components/ui/skeleton";
 import { PullToRefresh } from "../components/ui/pull-to-refresh";
-import { BackButton } from "../components/ui/back-button";
 
 const translations = {
   fr: {
@@ -165,35 +164,20 @@ export default function MoodJournal() {
         return await base44.entities.MoodEntry.create(entry);
       }
     },
-    onMutate: async (entry) => {
-      await queryClient.cancelQueries({ queryKey: ['moodEntries'] });
-      const previous = queryClient.getQueryData(['moodEntries']);
-      if (editingEntry) {
-        queryClient.setQueryData(['moodEntries'], (old = []) =>
-          old.map(e => e.id === editingEntry.id ? { ...e, ...entry } : e)
-        );
-      } else {
-        const optimistic = { ...entry, id: `temp-${Date.now()}` };
-        queryClient.setQueryData(['moodEntries'], (old = []) => [optimistic, ...old]);
-      }
-      return { previous };
-    },
     onSuccess: async () => {
       queryClient.invalidateQueries({ queryKey: ['moodEntries'] });
+      
+      // Award badges after saving mood entry
       try {
         await base44.functions.invoke('awardBadges', {});
         queryClient.invalidateQueries({ queryKey: ['userProgress'] });
       } catch (error) {
         console.error('Error awarding badges:', error);
       }
+      
       setShowForm(false);
       setEditingEntry(null);
       resetEntry();
-    },
-    onError: (_err, _entry, context) => {
-      if (context?.previous) {
-        queryClient.setQueryData(['moodEntries'], context.previous);
-      }
     },
   });
 
@@ -406,7 +390,6 @@ export default function MoodJournal() {
           <div className="max-w-7xl mx-auto">
             <ScaleIn>
               <div className="mb-8">
-                <BackButton className="mb-3" />
                 <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-2 flex items-center gap-3">
                   <Heart className="w-10 h-10 text-pink-500" />
                   {t.title}

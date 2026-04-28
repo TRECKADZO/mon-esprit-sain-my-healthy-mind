@@ -18,6 +18,7 @@ import {
   Bell,
   Shield,
   Loader2,
+  ArrowLeft,
   Trash2,
   AlertTriangle,
   Download,
@@ -37,8 +38,6 @@ import {
 import { motion, AnimatePresence } from "framer-motion";
 import { Switch } from "@/components/ui/switch";
 import { createPageUrl } from "@/utils";
-import { BackButton } from "@/components/ui/back-button";
-import { PullToRefresh } from "@/components/ui/pull-to-refresh";
 
 const translations = {
   fr: {
@@ -170,6 +169,7 @@ export default function Profile() {
 
   const saveMutation = useMutation({
     mutationFn: async () => {
+      // Update or create settings with display_name
       const settings = await base44.entities.UserSettings.list();
       const settingsData = {
         display_name: formData.display_name.trim(),
@@ -178,36 +178,25 @@ export default function Profile() {
         wellness_tips: formData.wellness_tips,
         assessment_reminders: formData.assessment_reminders
       };
+
       if (settings.length > 0) {
         await base44.entities.UserSettings.update(settings[0].id, settingsData);
       } else {
         await base44.entities.UserSettings.create(settingsData);
       }
+      
       return settingsData;
-    },
-    // Optimistic update: reflect changes in UI immediately
-    onMutate: async () => {
-      await queryClient.cancelQueries({ queryKey: ['userSettings'] });
-      const previous = queryClient.getQueryData(['userSettings']);
-      queryClient.setQueryData(['userSettings'], (old) => {
-        const optimistic = { ...(old?.[0] || {}), ...formData };
-        return [optimistic];
-      });
-      setSaveStatus(null);
-      return { previous };
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['userSettings'] });
       setSaveStatus('success');
+      
+      // Reload to apply changes
       setTimeout(() => {
         window.location.reload();
       }, 1200);
     },
-    onError: (error, _vars, context) => {
-      // Roll back optimistic update on failure
-      if (context?.previous) {
-        queryClient.setQueryData(['userSettings'], context.previous);
-      }
+    onError: (error) => {
       console.error("Error saving profile:", error);
       setSaveStatus('error');
       setTimeout(() => setSaveStatus(null), 3000);
@@ -257,19 +246,16 @@ export default function Profile() {
       });
       
       if (response.data?.success) {
-        // Show success message before logout
-        setSaveStatus('success');
-        setTimeout(async () => {
-          await base44.auth.logout();
-          window.location.href = createPageUrl('Home');
-        }, 1500);
+        // Logout and redirect
+        await base44.auth.logout();
+        window.location.href = createPageUrl('Home');
       } else {
         setDeleteError(response.data?.error || t.error);
-        setIsDeletingAccount(false);
       }
     } catch (error) {
       console.error("Error deleting account:", error);
       setDeleteError(error.message || t.error);
+    } finally {
       setIsDeletingAccount(false);
     }
   };
@@ -282,25 +268,19 @@ export default function Profile() {
     );
   }
 
-  const handleProfileRefresh = async () => {
-    const settings = await base44.entities.UserSettings.list();
-    const userSettings = settings[0] || {};
-    setFormData({
-      display_name: userSettings.display_name || user?.full_name || "",
-      language: userSettings.language || "fr",
-      mood_reminders: userSettings.mood_reminders !== false,
-      wellness_tips: userSettings.wellness_tips !== false,
-      assessment_reminders: userSettings.assessment_reminders !== false
-    });
-  };
-
   return (
-    <PullToRefresh onRefresh={handleProfileRefresh} className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50">
-    <div className="p-4 md:p-8 pb-24">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 p-4 md:p-8 pb-24">
       <div className="max-w-2xl mx-auto">
         {/* Header */}
         <div className="mb-6">
-          <BackButton label={t.back} className="mb-4" />
+          <Button 
+            variant="ghost" 
+            onClick={() => window.history.back()}
+            className="mb-4"
+          >
+            <ArrowLeft className="w-4 h-4 mr-2" />
+            {t.back}
+          </Button>
           
           <div className="flex items-center gap-4">
             <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-purple-500 rounded-full flex items-center justify-center">
@@ -460,32 +440,35 @@ export default function Profile() {
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              <label className="flex items-center justify-between p-4 bg-gray-50 rounded-xl cursor-pointer">
-                <span className="font-medium text-gray-900">{t.moodReminders}</span>
+              <div className="flex items-center justify-between p-4 bg-gray-50 rounded-xl">
+                <div>
+                  <p className="font-medium text-gray-900">{t.moodReminders}</p>
+                </div>
                 <Switch
                   checked={formData.mood_reminders}
                   onCheckedChange={(checked) => handleChange('mood_reminders', checked)}
-                  aria-label={t.moodReminders}
                 />
-              </label>
+              </div>
 
-              <label className="flex items-center justify-between p-4 bg-gray-50 rounded-xl cursor-pointer">
-                <span className="font-medium text-gray-900">{t.wellnessTips}</span>
+              <div className="flex items-center justify-between p-4 bg-gray-50 rounded-xl">
+                <div>
+                  <p className="font-medium text-gray-900">{t.wellnessTips}</p>
+                </div>
                 <Switch
                   checked={formData.wellness_tips}
                   onCheckedChange={(checked) => handleChange('wellness_tips', checked)}
-                  aria-label={t.wellnessTips}
                 />
-              </label>
+              </div>
 
-              <label className="flex items-center justify-between p-4 bg-gray-50 rounded-xl cursor-pointer">
-                <span className="font-medium text-gray-900">{t.assessmentReminders}</span>
+              <div className="flex items-center justify-between p-4 bg-gray-50 rounded-xl">
+                <div>
+                  <p className="font-medium text-gray-900">{t.assessmentReminders}</p>
+                </div>
                 <Switch
                   checked={formData.assessment_reminders}
                   onCheckedChange={(checked) => handleChange('assessment_reminders', checked)}
-                  aria-label={t.assessmentReminders}
                 />
-              </label>
+              </div>
             </CardContent>
           </Card>
 
@@ -621,6 +604,5 @@ export default function Profile() {
         </Card>
       </div>
     </div>
-    </PullToRefresh>
   );
 }

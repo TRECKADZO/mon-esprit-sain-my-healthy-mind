@@ -1,14 +1,12 @@
-import React, { useState, useEffect, useCallback, useMemo } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import React, { useState, useEffect } from "react";
+import { Link, useLocation } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
 import PWAUpdateNotification from "@/components/pwa/PWAUpdateNotification";
-import { useTabNavigationStack } from "@/hooks/useTabNavigationStack";
 import OfflineManager from "@/components/offline/OfflineManager";
 import PWAManager from "@/components/pwa/PWAManager";
 import PWAInstallButton from "@/components/pwa/PWAInstallButton";
-import PWAInstallPromptBanner from "@/components/pwa/PWAInstallPromptBanner";
 import PushNotificationManager, { PushNotificationToggle } from "@/components/pwa/PushNotificationManager";
 import { LiteModeProvider, useLiteMode, LiteModeToggle } from "@/components/lite/LiteMode";
 import DailyHug from "@/components/cute/DailyHug";
@@ -123,14 +121,18 @@ const translations = {
 
 function LayoutContent({ children, currentPageName }) {
   const location = useLocation();
-  const navigate = useNavigate();
   const [language, setLanguage] = useState("fr");
   const [user, setUser] = useState(null);
   const [unreadCount, setUnreadCount] = useState(0);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isStandaloneMode, setIsStandaloneMode] = useState(false);
-
-  // Per-tab navigation stacks are managed by useTabNavigationStack hook below
+  const [navigationStacks, setNavigationStacks] = useState({
+    Dashboard: [],
+    Messages: [],
+    Profile: [],
+    PatientPortal: [],
+    SpecialistDashboard: []
+  });
   const t = translations[language];
 
   const { data: organizations } = useQuery({
@@ -465,14 +467,6 @@ function LayoutContent({ children, currentPageName }) {
   // Items pour le menu mobile (limités aux plus importants)
   const mobileNavigationItems = navigationItems.filter(item => item.showInMobile);
 
-  // Build tabRoots from mobile nav items (stable key = url)
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const tabRoots = useMemo(() => {
-    return Object.fromEntries(mobileNavigationItems.map(item => [item.url, item.url]));
-  }, [mobileNavigationItems.map(i => i.url).join(',')]);
-
-  const { handleTabPress, getTabForPath } = useTabNavigationStack(tabRoots);
-
   // Define pages where navigation should be hidden
   const hideNavigationPages = ["Intro", "OrganizationSignup", "Home"];
   const showNavigation = !hideNavigationPages.includes(currentPageName) && !!user;
@@ -528,7 +522,7 @@ function LayoutContent({ children, currentPageName }) {
           -webkit-backdrop-filter: blur(20px);
         }
 
-        /* Mobile Bottom Navigation - Android Material You style */
+        /* Mobile Bottom Navigation - IMPROVED */
         .mobile-bottom-nav {
           position: fixed;
           bottom: 0;
@@ -538,11 +532,9 @@ function LayoutContent({ children, currentPageName }) {
           background: rgba(255, 255, 255, 0.98);
           backdrop-filter: blur(20px);
           -webkit-backdrop-filter: blur(20px);
-          border-top: 1px solid rgba(226, 232, 240, 0.6);
-          box-shadow: 0 -2px 16px rgba(0, 0, 0, 0.06);
-          padding-bottom: max(env(safe-area-inset-bottom, 0px), 4px);
-          padding-left: env(safe-area-inset-left, 0px);
-          padding-right: env(safe-area-inset-right, 0px);
+          border-top: 1px solid rgba(226, 232, 240, 0.8);
+          box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.08);
+          padding-bottom: max(env(safe-area-inset-bottom), 8px);
         }
 
         .mobile-nav-scroll {
@@ -561,7 +553,6 @@ function LayoutContent({ children, currentPageName }) {
           display: none;
         }
 
-        /* Android Material You — pill indicator nav item */
         .mobile-nav-item {
           flex: 0 0 auto;
           scroll-snap-align: center;
@@ -569,69 +560,64 @@ function LayoutContent({ children, currentPageName }) {
           flex-direction: column;
           align-items: center;
           justify-content: center;
-          min-width: 56px;
-          padding: 6px 8px 4px;
-          border-radius: 0;
-          transition: none;
+          min-width: 64px;
+          padding: 8px;
+          border-radius: 12px;
+          transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
           text-decoration: none;
           position: relative;
           -webkit-tap-highlight-color: transparent;
           cursor: pointer;
           transform: translateZ(0);
           backface-visibility: hidden;
+          will-change: transform;
         }
 
         .mobile-nav-item:active {
-          opacity: 0.6;
+          transform: scale(0.92) translateZ(0);
+          opacity: 0.7;
         }
 
-        /* Android nav: pill indicator behind icon */
-        .mobile-nav-icon-wrap {
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          width: 48px;
-          height: 28px;
-          border-radius: 14px;
-          transition: background 0.2s ease, transform 0.15s ease;
-          margin-bottom: 2px;
+        .mobile-nav-item-active {
+          background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+          box-shadow: 0 4px 16px rgba(102, 126, 234, 0.4);
+          transform: translateY(-3px) scale(1.05) translateZ(0);
         }
 
-        .mobile-nav-item-active .mobile-nav-icon-wrap {
-          background: #e8eaff;
-        }
-
-        .mobile-nav-item:active .mobile-nav-icon-wrap {
-          transform: scale(0.92);
+        .mobile-nav-item-active:active {
+          transform: translateY(-2px) scale(0.98) translateZ(0);
         }
 
         .mobile-nav-icon {
           width: 20px;
           height: 20px;
-          color: #64748B;
-          transition: color 0.15s ease, transform 0.15s ease;
+          margin-bottom: 2px;
+          transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
         .mobile-nav-item-active .mobile-nav-icon {
-          color: #4f46e5;
-          transform: scale(1.1);
+          color: white;
+          transform: scale(1.15);
+          filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1));
+        }
+
+        .mobile-nav-item:active .mobile-nav-icon {
+          transform: scale(0.85);
         }
 
         .mobile-nav-label {
-          font-size: 10px;
-          font-weight: 500;
+          font-size: 9px;
+          font-weight: 600;
           text-align: center;
           white-space: nowrap;
           color: #64748B;
-          max-width: 64px;
+          max-width: 60px;
           overflow: hidden;
           text-overflow: ellipsis;
-          letter-spacing: 0.01em;
         }
 
         .mobile-nav-item-active .mobile-nav-label {
-          color: #4f46e5;
-          font-weight: 600;
+          color: white;
         }
 
         .mobile-nav-badge {
@@ -673,20 +659,30 @@ function LayoutContent({ children, currentPageName }) {
           scrollbar-width: none;
         }
 
-        /* Content padding — handled by index.css .main-content-with-bottom-nav */
-
+        /* Content padding for bottom nav */
         @media (max-width: 768px) {
-          * { -webkit-tap-highlight-color: transparent; }
-          input, textarea, button { font-size: 16px !important; }
+          .main-content-with-bottom-nav {
+            padding-bottom: calc(68px + env(safe-area-inset-bottom));
+          }
+
+          * {
+            -webkit-tap-highlight-color: transparent;
+          }
+          
+          input, textarea, button {
+            font-size: 16px !important;
+          }
         }
 
         /* Desktop adjustments */
         @media (min-width: 769px) {
-          .mobile-bottom-nav { display: none; }
+          .mobile-bottom-nav {
+            display: none;
+          }
         }
       `}</style>
 
-      <div className="flex w-full bg-gray-50 max-w-full" style={{ height: showNavigation ? '100dvh' : 'auto', minHeight: showNavigation ? '100dvh' : '100vh', overflowY: showNavigation ? 'hidden' : 'auto', overflowX: 'hidden' }}>
+      <div className="min-h-screen flex w-full bg-gray-50 overflow-x-hidden max-w-full">
         {/* Desktop Sidebar */}
         {showNavigation && (
         <Sidebar className="border-r border-gray-200 hidden md:block">
@@ -772,13 +768,10 @@ function LayoutContent({ children, currentPageName }) {
         </Sidebar>
         )}
 
-        <main className="flex-1 flex flex-col w-full overflow-y-auto relative" style={{ minHeight: 0 }}>
-          {/* Mobile Header - Ultra compact, accounts for status bar safe area */}
+        <main className="flex-1 flex flex-col w-full overflow-hidden relative">
+          {/* Mobile Header - Ultra compact */}
           {showNavigation && (
-            <header
-              className="bg-white border-b border-gray-200 px-3 py-2 md:hidden glass-effect sticky top-0 z-30 flex-shrink-0"
-              style={{ paddingTop: `max(env(safe-area-inset-top, 0px), 8px)` }}
-            >
+            <header className="bg-white border-b border-gray-200 px-3 py-2 md:hidden glass-effect sticky top-0 z-30 flex-shrink-0">
             <div className="space-y-2">
               {/* Top row */}
               <div className="flex items-center justify-between gap-2">
@@ -786,7 +779,7 @@ function LayoutContent({ children, currentPageName }) {
                   {!isRootPage && (
                     <button
                       type="button"
-                      onClick={() => navigate(-1)}
+                      onClick={() => window.history.back()}
                       className="flex items-center justify-center w-7 h-7 rounded-lg hover:bg-gray-100 active:bg-gray-200 transition-colors flex-shrink-0"
                       style={{ WebkitTapHighlightColor: 'transparent' }}
                     >
@@ -832,25 +825,32 @@ function LayoutContent({ children, currentPageName }) {
                   </header>
                   )}
 
-          <div className="flex-1 bg-gray-50 main-content-with-bottom-nav w-full overflow-y-auto overflow-x-hidden" style={{ WebkitOverflowScrolling: 'touch', overscrollBehavior: 'contain', minHeight: 0 }}>
+          <div className="flex-1 bg-gray-50 main-content-with-bottom-nav w-full overflow-y-auto overflow-x-hidden" style={{ WebkitOverflowScrolling: 'touch' }}>
             {children}
           </div>
 
           {/* Mobile Bottom Navigation - Compact */}
           {showNavigation && (
-            <nav className="mobile-bottom-nav md:hidden z-40" role="navigation" aria-label={language === 'fr' ? 'Navigation principale' : 'Main navigation'}>
-            <div className="mobile-nav-scroll relative no-scrollbar" role="tablist" aria-label={language === 'fr' ? 'Onglets principaux' : 'Main tabs'}>
+            <nav className="mobile-bottom-nav md:hidden z-40">
+            <div className="mobile-nav-scroll relative no-scrollbar">
               {mobileNavigationItems.map((item) => {
                 const isActive = location.pathname === item.url;
                 const Icon = item.icon;
 
                 const handleClick = (e) => {
-                  e.preventDefault();
                   if (isActive) {
-                    // Re-tapping active tab: scroll to top
+                    e.preventDefault();
                     window.scrollTo({ top: 0, behavior: 'smooth' });
+                  } else {
+                    // Track navigation in stack for this tab
+                    const tabName = item.title;
+                    if (navigationStacks[tabName]) {
+                      setNavigationStacks(prev => ({
+                        ...prev,
+                        [tabName]: [...prev[tabName], location.pathname]
+                      }));
+                    }
                   }
-                  handleTabPress(item.url);
                 };
 
                 return (
@@ -858,26 +858,23 @@ function LayoutContent({ children, currentPageName }) {
                     key={item.title}
                     to={item.url}
                     onClick={handleClick}
-                    role="tab"
-                    aria-selected={isActive}
-                    aria-label={item.title}
                     className={`mobile-nav-item ${isActive ? 'mobile-nav-item-active' : ''}`}
                   >
-                    <div className="mobile-nav-icon-wrap">
-                      <div className="relative">
-                        <Icon className={`mobile-nav-icon ${item.highlight && !isActive ? '!text-orange-500' : ''}`} />
-                        {typeof item.badge === 'number' && item.badge > 0 && (
-                          <span className="mobile-nav-badge">
-                            {item.badge > 99 ? '99' : item.badge}
-                          </span>
-                        )}
-                        {item.badge === "NEW" && (
-                          <span className="mobile-nav-new-badge">NEW</span>
-                        )}
-                        {item.highlight && !isActive && (
-                          <span className="absolute -top-0.5 -right-0.5 w-2 h-2 bg-orange-500 rounded-full animate-pulse" />
-                        )}
-                      </div>
+                    <div className="relative">
+                      <Icon className={`mobile-nav-icon ${item.highlight && !isActive ? 'text-orange-500' : ''}`} />
+                      {typeof item.badge === 'number' && item.badge > 0 && (
+                        <span className="mobile-nav-badge">
+                          {item.badge > 99 ? '99' : item.badge}
+                        </span>
+                      )}
+                      {item.badge === "NEW" && (
+                        <span className="mobile-nav-new-badge">
+                          NEW
+                        </span>
+                      )}
+                      {item.highlight && !isActive && (
+                        <span className="absolute -top-0.5 -right-0.5 w-2 h-2 bg-orange-500 rounded-full animate-pulse" />
+                      )}
                     </div>
                     <span className="mobile-nav-label">{item.title}</span>
                   </Link>
@@ -898,7 +895,6 @@ function LayoutContent({ children, currentPageName }) {
         <>
           <PWAManager />
           <PWAUpdateNotification language={language} />
-          <PWAInstallPromptBanner language={language} />
         </>
       )}
       {/* PWA Install Prompt removed - users can install via browser menu */}

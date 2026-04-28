@@ -1,106 +1,91 @@
-import React, { useState, useRef, useEffect, useCallback } from "react";
+import React, { useState, useRef } from "react";
 import { RefreshCw } from "lucide-react";
 
-const THRESHOLD = 72;
+export function PullToRefresh({ onRefresh, children, className = "" }) {
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const [pullDistance, setPullDistance] = useState(0);
+  const startY = useRef(0);
+  const containerRef = useRef(null);
+  const isPulling = useRef(false);
 
-export function PullToRefresh({ onRefresh, children, className = "", onBeforeLift = null }) {
-  const [pullY, setPullY] = useState(0);
-  const [refreshing, setRefreshing] = useState(false);
+  const handleTouchStart = (e) => {
+    const container = containerRef.current;
+    if (container && container.scrollTop === 0) {
+      startY.current = e.touches[0].clientY;
+      isPulling.current = true;
+    }
+  };
 
-  const wrapperRef = useRef(null);
-  const startYRef = useRef(null);
-  const refreshingRef = useRef(false);
-
-  const getScrollParent = useCallback(() => {
-    let el = wrapperRef.current?.parentElement;
-    while (el) {
-      const { overflowY } = window.getComputedStyle(el);
-      if ((overflowY === "auto" || overflowY === "scroll") && el.scrollHeight > el.clientHeight) {
-        return el;
+  const handleTouchMove = (e) => {
+    if (!isPulling.current) return;
+    
+    const container = containerRef.current;
+    if (container && container.scrollTop === 0 && startY.current > 0) {
+      const currentY = e.touches[0].clientY;
+      const distance = currentY - startY.current;
+      
+      if (distance > 0 && distance < 100) {
+        setPullDistance(distance);
+        // Ne pas empêcher le scroll par défaut
+      } else if (distance >= 100) {
+        setPullDistance(100);
       }
-      el = el.parentElement;
     }
-    return document.documentElement;
-  }, []);
+  };
 
-  const getScrollTop = useCallback(() => {
-    const p = getScrollParent();
-    return p === document.documentElement ? (window.scrollY || document.documentElement.scrollTop) : p.scrollTop;
-  }, [getScrollParent]);
-
-  const onTouchStart = useCallback((e) => {
-    if (refreshingRef.current) return;
-    if (getScrollTop() > 4) return;
-    startYRef.current = e.touches[0].clientY;
-  }, [getScrollTop]);
-
-  const onTouchMove = useCallback((e) => {
-    if (startYRef.current === null || refreshingRef.current) return;
-    if (getScrollTop() > 4) { startYRef.current = null; return; }
-    const delta = e.touches[0].clientY - startYRef.current;
-    if (delta <= 0) { startYRef.current = null; return; }
-    e.preventDefault();
-    setPullY(Math.min(THRESHOLD + 20, delta * 0.45));
-  }, [getScrollTop]);
-
-  const onTouchEnd = useCallback(async () => {
-    const py = pullY;
-    startYRef.current = null;
-    if (py >= THRESHOLD && !refreshingRef.current) {
-      refreshingRef.current = true;
-      setRefreshing(true);
-      setPullY(THRESHOLD);
-      onBeforeLift?.();
-      try { await onRefresh(); } catch (e) { console.error(e); }
-      refreshingRef.current = false;
-      setRefreshing(false);
+  const handleTouchEnd = async () => {
+    if (!isPulling.current) return;
+    
+    if (pullDistance > 60 && !isRefreshing) {
+      setIsRefreshing(true);
+      try {
+        await onRefresh();
+      } catch (error) {
+        console.error("Refresh error:", error);
+      } finally {
+        setTimeout(() => {
+          setIsRefreshing(false);
+          setPullDistance(0);
+        }, 500);
+      }
+    } else {
+      setPullDistance(0);
     }
-    setPullY(0);
-  }, [pullY, onRefresh, onBeforeLift]);
-
-  useEffect(() => {
-    const el = wrapperRef.current;
-    if (!el) return;
-    el.addEventListener("touchstart", onTouchStart, { passive: true });
-    el.addEventListener("touchmove", onTouchMove, { passive: false });
-    el.addEventListener("touchend", onTouchEnd, { passive: true });
-    return () => {
-      el.removeEventListener("touchstart", onTouchStart);
-      el.removeEventListener("touchmove", onTouchMove);
-      el.removeEventListener("touchend", onTouchEnd);
-    };
-  }, [onTouchStart, onTouchMove, onTouchEnd]);
-
-  const visible = pullY > 0 || refreshing;
-  const progress = Math.min(pullY / THRESHOLD, 1);
+    
+    startY.current = 0;
+    isPulling.current = false;
+  };
 
   return (
     <div 
-      ref={wrapperRef} 
+      ref={containerRef}
       className={`relative ${className}`}
-      role="region"
-      aria-live="polite"
-      aria-label={refreshing ? "Content refreshing" : "Pull to refresh"}
+      onTouchStart={handleTouchStart}
+      onTouchMove={handleTouchMove}
+      onTouchEnd={handleTouchEnd}
+      style={{ 
+        overflowY: 'auto',
+        WebkitOverflowScrolling: 'touch',
+        height: '100%'
+      }}
     >
-      {/* Indicator only — never moves the content */}
-      {visible && (
-        <div
-          className="absolute left-1/2 -translate-x-1/2 z-50"
-          style={{ top: Math.min(pullY - 10, THRESHOLD - 10), pointerEvents: "none", opacity: progress }}
-          aria-hidden="false"
+      {(pullDistance > 0 || isRefreshing) && (
+        <div 
+          className="fixed top-16 left-1/2 transform -translate-x-1/2 z-50 bg-white rounded-full p-2 shadow-lg transition-all"
+          style={{ 
+            opacity: Math.min(pullDistance / 60, 1),
+            transform: `translateX(-50%) scale(${Math.min(pullDistance / 60, 1)})`
+          }}
         >
-          <div className="bg-white rounded-full p-2 shadow-md border border-gray-100 select-none">
-            <RefreshCw
-              className={`w-5 h-5 text-blue-500 transition-transform ${refreshing ? "animate-spin" : ""}`}
-              style={{ transform: refreshing ? "none" : `rotate(${progress * 270}deg)` }}
-              aria-label={refreshing ? "Loading..." : "Pull down to refresh"}
-            />
-          </div>
+          <RefreshCw 
+            className={`w-5 h-5 text-blue-500 ${isRefreshing ? 'animate-spin' : ''}`} 
+            style={{ 
+              transform: isRefreshing ? 'none' : `rotate(${pullDistance * 3.6}deg)` 
+            }}
+          />
         </div>
       )}
       {children}
     </div>
   );
 }
-
-export default PullToRefresh;

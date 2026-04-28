@@ -4,7 +4,6 @@ import { useQuery } from "@tanstack/react-query";
 import GoalTracker from "../components/goals/GoalTracker";
 import { PageTransition } from "../components/ui/page-transition";
 import { PullToRefresh } from "../components/ui/pull-to-refresh";
-import { BackButton } from "../components/ui/back-button";
 
 export default function Goals() {
   const [language, setLanguage] = useState("fr");
@@ -32,7 +31,6 @@ export default function Goals() {
       <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 p-4 md:p-8 pb-24 safe-bottom">
         <PullToRefresh onRefresh={refetchGoals}>
           <div className="max-w-7xl mx-auto">
-            <BackButton className="mb-4" />
             <GoalTracker language={language} />
           </div>
         </PullToRefresh>

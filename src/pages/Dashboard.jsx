@@ -23,7 +23,6 @@ import DailyInspiration from "../components/mindfulness/DailyInspiration";
 import EnhancedOnboardingTour from "../components/onboarding/EnhancedOnboardingTour";
 import PersonalizedWelcome from "../components/onboarding/PersonalizedWelcome";
 import InitialSetupFlow from "../components/onboarding/InitialSetupFlow";
-import InteractiveCalendarBooking from "../components/appointments/InteractiveCalendarBooking";
 import { PageTransition, FadeIn, ScaleIn } from "../components/ui/page-transition";
 import { Skeleton, SkeletonCard } from "../components/ui/skeleton";
 import { PullToRefresh } from "../components/ui/pull-to-refresh";
@@ -203,9 +202,9 @@ export default function Dashboard() {
     <PageTransition variant="fade">
       <EnhancedOnboardingTour language={language} />
       <PersonalizedWelcome language={language} />
-      <PullToRefresh onRefresh={handleRefresh} onBeforeLift={() => play('gentle')} className="w-full max-w-full overflow-x-hidden min-h-screen bg-gradient-to-br from-blue-50 via-teal-50 to-purple-50 safe-bottom relative">
-        <div className="w-full max-w-full overflow-x-hidden min-h-screen bg-gradient-to-br from-blue-50 via-teal-50 to-purple-50 safe-bottom relative">
-          <FloatingParticles type="joy" count={8} intensity={0.2} />
+      <div className="w-full max-w-full overflow-x-hidden min-h-screen bg-gradient-to-br from-blue-50 via-teal-50 to-purple-50 safe-bottom relative">
+        <FloatingParticles type="joy" count={8} intensity={0.2} />
+        <PullToRefresh onRefresh={handleRefresh} onBeforeLift={() => play('gentle')}>
           <div className="w-full max-w-7xl mx-auto px-4 pt-2 pb-28">
             <FadeIn>
               <div className="mb-6 mt-2">
@@ -303,12 +302,6 @@ export default function Dashboard() {
                     </ScaleIn>
                   )}
 
-                  {isPatient && (
-                    <ScaleIn delay={0.27}>
-                      <InteractiveCalendarBooking language={language} user={user} />
-                    </ScaleIn>
-                  )}
-
                   <ScaleIn delay={0.28}>
                     <DailyInspiration language={language} />
                   </ScaleIn>
@@ -370,8 +363,8 @@ export default function Dashboard() {
               )}
             </div>
           </div>
-        </div>
-      </PullToRefresh>
+        </PullToRefresh>
+      </div>
     </PageTransition>
   );
 }

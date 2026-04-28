@@ -144,7 +144,7 @@ const translations = {
       legal: "Mentions légales",
       privacy: "Confidentialité",
       terms: "Conditions d'utilisation",
-      copyright: "Mon Esprit Sain. Tous droits réservés."
+      copyright: "© 2024 Mon Esprit Sain. Tous droits réservés."
     }
   },
   en: {
@@ -251,7 +251,7 @@ const translations = {
       legal: "Legal Notice",
       privacy: "Privacy Policy",
       terms: "Terms of Use",
-      copyright: "My Healthy Mind. All rights reserved."
+      copyright: "© 2024 My Healthy Mind. All rights reserved."
     }
   }
 };
@@ -349,7 +349,7 @@ export default function Home() {
   ];
 
   return (
-    <div className="w-full h-screen bg-white overflow-y-auto">
+    <div className="min-h-screen bg-white">
       {/* Navigation */}
       <nav className="fixed top-0 w-full bg-white/95 backdrop-blur-sm shadow-sm z-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -903,7 +903,32 @@ export default function Home() {
         </div>
       </section>
 
-
+      {/* Testimonials */}
+      <section className="py-20 bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h2 className="text-4xl font-bold text-center text-gray-900 mb-16">
+            {t.testimonials}
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {[t.testimonial1, t.testimonial2, t.testimonial3].map((testimonial, index) => (
+              <Card key={index} className="border-none shadow-lg">
+                <CardContent className="p-8">
+                  <div className="flex mb-4">
+                    {[...Array(5)].map((_, i) => (
+                      <Star key={i} className="w-5 h-5 text-yellow-400 fill-current" />
+                    ))}
+                  </div>
+                  <p className="text-gray-700 mb-6 italic">"{testimonial.text}"</p>
+                  <div>
+                    <p className="font-bold text-gray-900">{testimonial.author}</p>
+                    <p className="text-sm text-gray-500">{testimonial.role}</p>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
+      </section>
 
       {/* CTA Section */}
       <section className="py-20 bg-gradient-to-br from-blue-500 via-cyan-500 to-purple-500">
@@ -967,15 +992,18 @@ export default function Home() {
             </div>
             <div>
               <h4 className="font-bold mb-4">Contact</h4>
-
+              <p className="text-gray-400 mb-2">
+                <Phone className="w-4 h-4 inline mr-2" />
+                +225 XX XX XX XX XX
+              </p>
               <p className="text-gray-400">
-                Infos@e-medicare.co
+                contact@monespritsain.com
               </p>
             </div>
           </div>
           <div className="border-t border-gray-800 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
             <p className="text-gray-400 text-sm">
-              © 2026 {t.footer.copyright}
+              {t.footer.copyright}
             </p>
             <div className="flex gap-6 text-sm">
               <Link to={createPageUrl("Legal")} className="text-gray-400 hover:text-white">

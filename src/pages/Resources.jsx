@@ -30,7 +30,6 @@ import {
 import { PageTransition, ScaleIn, ListItemTransition, PressableCard } from "../components/ui/page-transition";
 import { SkeletonCard } from "../components/ui/skeleton";
 import { PullToRefresh } from "../components/ui/pull-to-refresh";
-import { BackButton } from "../components/ui/back-button";
 import ResourceRecommendations from "../components/resources/ResourceRecommendations";
 import ResourceContributor from "../components/resources/ResourceContributor";
 
@@ -334,9 +333,6 @@ export default function Resources() {
       <div className="w-full max-w-full overflow-x-hidden min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 p-3 md:p-8 pb-24 md:pb-8 safe-bottom">
         <PullToRefresh onRefresh={refetchResources}>
           <div className="max-w-7xl mx-auto">
-            <div className="mb-2">
-              <BackButton />
-            </div>
             <ScaleIn>
               <div className="mb-6 flex items-start justify-between">
                 <div>
