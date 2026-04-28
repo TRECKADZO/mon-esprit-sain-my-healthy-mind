@@ -831,14 +831,14 @@ function LayoutContent({ children, currentPageName }) {
                   </header>
                   )}
 
-          <div className="flex-1 bg-gray-50 main-content-with-bottom-nav w-full overflow-y-auto overflow-x-hidden" style={{ WebkitOverflowScrolling: 'touch' }}>
+          <div className="flex-1 bg-gray-50 main-content-with-bottom-nav w-full overflow-y-auto overflow-x-hidden" style={{ WebkitOverflowScrolling: 'touch', overscrollBehavior: 'contain' }}>
             {children}
           </div>
 
           {/* Mobile Bottom Navigation - Compact */}
           {showNavigation && (
-            <nav className="mobile-bottom-nav md:hidden z-40">
-            <div className="mobile-nav-scroll relative no-scrollbar">
+            <nav className="mobile-bottom-nav md:hidden z-40" role="navigation" aria-label={language === 'fr' ? 'Navigation principale' : 'Main navigation'}>
+            <div className="mobile-nav-scroll relative no-scrollbar" role="tablist" aria-label={language === 'fr' ? 'Onglets principaux' : 'Main tabs'}>
               {mobileNavigationItems.map((item) => {
                 const isActive = location.pathname === item.url;
                 const Icon = item.icon;
@@ -857,6 +857,9 @@ function LayoutContent({ children, currentPageName }) {
                     key={item.title}
                     to={item.url}
                     onClick={handleClick}
+                    role="tab"
+                    aria-selected={isActive}
+                    aria-label={item.title}
                     className={`mobile-nav-item ${isActive ? 'mobile-nav-item-active' : ''}`}
                   >
                     <div className="mobile-nav-icon-wrap">

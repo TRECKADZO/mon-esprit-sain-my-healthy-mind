@@ -457,35 +457,32 @@ export default function Profile() {
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="flex items-center justify-between p-4 bg-gray-50 rounded-xl">
-                <div>
-                  <p className="font-medium text-gray-900">{t.moodReminders}</p>
-                </div>
+              <label className="flex items-center justify-between p-4 bg-gray-50 rounded-xl cursor-pointer">
+                <span className="font-medium text-gray-900">{t.moodReminders}</span>
                 <Switch
                   checked={formData.mood_reminders}
                   onCheckedChange={(checked) => handleChange('mood_reminders', checked)}
+                  aria-label={t.moodReminders}
                 />
-              </div>
+              </label>
 
-              <div className="flex items-center justify-between p-4 bg-gray-50 rounded-xl">
-                <div>
-                  <p className="font-medium text-gray-900">{t.wellnessTips}</p>
-                </div>
+              <label className="flex items-center justify-between p-4 bg-gray-50 rounded-xl cursor-pointer">
+                <span className="font-medium text-gray-900">{t.wellnessTips}</span>
                 <Switch
                   checked={formData.wellness_tips}
                   onCheckedChange={(checked) => handleChange('wellness_tips', checked)}
+                  aria-label={t.wellnessTips}
                 />
-              </div>
+              </label>
 
-              <div className="flex items-center justify-between p-4 bg-gray-50 rounded-xl">
-                <div>
-                  <p className="font-medium text-gray-900">{t.assessmentReminders}</p>
-                </div>
+              <label className="flex items-center justify-between p-4 bg-gray-50 rounded-xl cursor-pointer">
+                <span className="font-medium text-gray-900">{t.assessmentReminders}</span>
                 <Switch
                   checked={formData.assessment_reminders}
                   onCheckedChange={(checked) => handleChange('assessment_reminders', checked)}
+                  aria-label={t.assessmentReminders}
                 />
-              </div>
+              </label>
             </CardContent>
           </Card>
 

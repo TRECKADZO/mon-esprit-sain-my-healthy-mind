@@ -583,22 +583,34 @@ export default function Assessments() {
         {/* Tabs sticky */}
         <div className="sticky top-[72px] md:top-[88px] z-10 bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50 px-4 pb-3 md:px-8">
           <div className="max-w-7xl mx-auto">
-            <div className="grid w-full grid-cols-3 h-12 p-1 bg-white/80 backdrop-blur-sm shadow-sm rounded-lg">
+            <div className="grid w-full grid-cols-3 h-12 p-1 bg-white/80 backdrop-blur-sm shadow-sm rounded-lg" role="tablist" aria-label={t.title}>
               <button 
+                role="tab"
+                aria-selected={activeTab === "dashboard"}
+                aria-controls="tabpanel-dashboard"
+                id="tab-dashboard"
                 onClick={() => setActiveTab("dashboard")}
-                className={`text-xs md:text-sm font-medium rounded-lg transition-all ${activeTab === "dashboard" ? "bg-gradient-to-r from-indigo-500 to-purple-500 text-white" : "text-gray-600"}`}
+                className={`text-xs md:text-sm font-medium rounded-lg transition-all ${activeTab === "dashboard" ? "bg-gradient-to-r from-indigo-500 to-purple-500 text-white" : "text-gray-700 hover:text-gray-900"}`}
               >
                 {t.dashboard}
               </button>
               <button 
+                role="tab"
+                aria-selected={activeTab === "tests"}
+                aria-controls="tabpanel-tests"
+                id="tab-tests"
                 onClick={() => setActiveTab("tests")}
-                className={`text-xs md:text-sm font-medium rounded-lg transition-all ${activeTab === "tests" ? "bg-gradient-to-r from-indigo-500 to-purple-500 text-white" : "text-gray-600"}`}
+                className={`text-xs md:text-sm font-medium rounded-lg transition-all ${activeTab === "tests" ? "bg-gradient-to-r from-indigo-500 to-purple-500 text-white" : "text-gray-700 hover:text-gray-900"}`}
               >
                 {t.tests}
               </button>
               <button 
+                role="tab"
+                aria-selected={activeTab === "reports"}
+                aria-controls="tabpanel-reports"
+                id="tab-reports"
                 onClick={() => setActiveTab("reports")}
-                className={`text-xs md:text-sm font-medium rounded-lg transition-all ${activeTab === "reports" ? "bg-gradient-to-r from-indigo-500 to-purple-500 text-white" : "text-gray-600"}`}
+                className={`text-xs md:text-sm font-medium rounded-lg transition-all ${activeTab === "reports" ? "bg-gradient-to-r from-indigo-500 to-purple-500 text-white" : "text-gray-700 hover:text-gray-900"}`}
               >
                 {t.reports}
               </button>
@@ -607,18 +619,21 @@ export default function Assessments() {
         </div>
 
         {/* Content avec PullToRefresh */}
-        <div className="px-4 pb-24 md:px-8">
+        <div className="px-4 pb-24 md:px-8 tab-content" style={{ overscrollBehavior: 'contain' }}>
           <PullToRefresh onRefresh={refetchAssessments}>
             <div className="max-w-7xl mx-auto">
               {activeTab === "dashboard" && (
+                <div id="tabpanel-dashboard" role="tabpanel" aria-labelledby="tab-dashboard">
                 <AssessmentDashboard 
                   assessments={assessments} 
                   language={language}
                   onStartAssessment={() => setActiveTab("tests")}
                 />
+                </div>
               )}
 
               {activeTab === "tests" && (
+                <div id="tabpanel-tests" role="tabpanel" aria-labelledby="tab-tests">
                 <>
                   <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-6">
                     <div className="lg:col-span-2 space-y-3">
@@ -680,13 +695,16 @@ export default function Assessments() {
                     <AssessmentHistory assessments={assessments} language={language} />
                   </div>
                 </>
+                </div>
               )}
 
               {activeTab === "reports" && (
+                <div id="tabpanel-reports" role="tabpanel" aria-labelledby="tab-reports">
                 <AssessmentReportGenerator 
                   assessments={assessments} 
                   language={language} 
                 />
+                </div>
               )}
             </div>
           </PullToRefresh>
