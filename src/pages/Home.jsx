@@ -975,7 +975,7 @@ export default function Home() {
           </div>
           <div className="border-t border-gray-800 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
             <p className="text-gray-400 text-sm">
-              {t.footer.copyright}
+              © 2026 {t.footer.copyright}
             </p>
             <div className="flex gap-6 text-sm">
               <Link to={createPageUrl("Legal")} className="text-gray-400 hover:text-white">
