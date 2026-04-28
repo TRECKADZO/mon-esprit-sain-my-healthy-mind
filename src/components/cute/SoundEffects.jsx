@@ -1,4 +1,5 @@
 import { useState, useEffect, createContext, useContext } from "react";
+import React, { createContext, useContext, useState, useEffect } from "react";
 
 const SoundContext = createContext();
 
