@@ -12,6 +12,7 @@ import AssessmentDashboard from "../components/assessment/AssessmentDashboard";
 import AssessmentReportGenerator from "../components/assessment/AssessmentReportGenerator";
 import { PageTransition, ScaleIn, ListItemTransition } from "../components/ui/page-transition";
 import { PullToRefresh } from "../components/ui/pull-to-refresh";
+import { BackButton } from "../components/ui/back-button";
 
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 
@@ -571,6 +572,7 @@ export default function Assessments() {
         {/* Header sticky natif */}
         <div className="sticky top-0 z-20 bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50 px-4 pt-4 pb-2 md:px-8 md:pt-6">
           <div className="max-w-7xl mx-auto">
+            <BackButton className="mb-2" />
             <h1 className="text-2xl md:text-4xl font-bold text-gray-900">
               {t.title}
             </h1>

@@ -2,6 +2,24 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ===================== DISABLE TEXT SELECTION ON UI ===================== */
+/* Prevent accidental text selection on interactive elements */
+button, a, label, nav, header, [role="tab"], [role="button"],
+.mobile-nav-item, .mobile-bottom-nav, .card-pressable,
+.card-native, .list-item-native, .mobile-nav-label {
+  -webkit-user-select: none;
+  user-select: none;
+}
+/* Keep text selectable in content areas */
+p, h1, h2, h3, h4, h5, h6, span, li, td, th {
+  -webkit-user-select: text;
+  user-select: text;
+}
+input, textarea {
+  -webkit-user-select: auto;
+  user-select: auto;
+}
+
 
 /* :root {
   font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;

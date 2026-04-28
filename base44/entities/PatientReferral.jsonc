@@ -1,0 +1,134 @@
+{
+  "name": "PatientReferral",
+  "type": "object",
+  "properties": {
+    "patient_email": {
+      "type": "string",
+      "format": "email",
+      "description": "Email du patient r\u00e9f\u00e9r\u00e9"
+    },
+    "patient_name": {
+      "type": "string",
+      "description": "Nom du patient"
+    },
+    "referring_specialist_email": {
+      "type": "string",
+      "format": "email",
+      "description": "Email du sp\u00e9cialiste r\u00e9f\u00e9rent"
+    },
+    "referring_specialist_name": {
+      "type": "string",
+      "description": "Nom du sp\u00e9cialiste r\u00e9f\u00e9rent"
+    },
+    "referred_to_email": {
+      "type": "string",
+      "format": "email",
+      "description": "Email du sp\u00e9cialiste destinataire"
+    },
+    "referred_to_name": {
+      "type": "string",
+      "description": "Nom du sp\u00e9cialiste destinataire"
+    },
+    "referral_reason": {
+      "type": "string",
+      "description": "Raison du r\u00e9f\u00e9rencement"
+    },
+    "specialty_needed": {
+      "type": "string",
+      "description": "Sp\u00e9cialit\u00e9 requise"
+    },
+    "urgency": {
+      "type": "string",
+      "enum": [
+        "low",
+        "medium",
+        "high",
+        "urgent"
+      ],
+      "default": "medium",
+      "description": "Niveau d'urgence"
+    },
+    "clinical_summary": {
+      "type": "string",
+      "description": "R\u00e9sum\u00e9 clinique (confidentiel)"
+    },
+    "current_treatment": {
+      "type": "string",
+      "description": "Traitement actuel"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "accepted",
+        "declined",
+        "completed"
+      ],
+      "default": "pending",
+      "description": "Statut du r\u00e9f\u00e9rencement"
+    },
+    "response_notes": {
+      "type": "string",
+      "description": "Notes de r\u00e9ponse du sp\u00e9cialiste destinataire"
+    },
+    "accepted_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Date d'acceptation"
+    },
+    "first_appointment_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Date du premier RDV"
+    },
+    "attachments": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Documents joints (s\u00e9curis\u00e9s)"
+    },
+    "patient_consent_given": {
+      "type": "boolean",
+      "default": false,
+      "description": "Consentement patient pour partage infos"
+    }
+  },
+  "required": [
+    "patient_email",
+    "referring_specialist_email",
+    "referred_to_email",
+    "referral_reason",
+    "specialty_needed"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "profile_type": "specialist"
+      }
+    },
+    "read": {
+      "$or": [
+        {
+          "data.referring_specialist_email": "{{user.email}}"
+        },
+        {
+          "data.referred_to_email": "{{user.email}}"
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "data.referring_specialist_email": "{{user.email}}"
+        },
+        {
+          "data.referred_to_email": "{{user.email}}"
+        }
+      ]
+    },
+    "delete": {
+      "data.referring_specialist_email": "{{user.email}}"
+    }
+  }
+}

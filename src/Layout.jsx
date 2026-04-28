@@ -527,7 +527,7 @@ function LayoutContent({ children, currentPageName }) {
           -webkit-backdrop-filter: blur(20px);
         }
 
-        /* Mobile Bottom Navigation - IMPROVED */
+        /* Mobile Bottom Navigation - Android Material You style */
         .mobile-bottom-nav {
           position: fixed;
           bottom: 0;
@@ -537,11 +537,9 @@ function LayoutContent({ children, currentPageName }) {
           background: rgba(255, 255, 255, 0.98);
           backdrop-filter: blur(20px);
           -webkit-backdrop-filter: blur(20px);
-          border-top: 1px solid rgba(226, 232, 240, 0.8);
-          box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.08);
-          /* Safe area for iPhone home indicator */
-          padding-bottom: max(env(safe-area-inset-bottom, 0px), 8px);
-          /* Safe area for side notches (landscape) */
+          border-top: 1px solid rgba(226, 232, 240, 0.6);
+          box-shadow: 0 -2px 16px rgba(0, 0, 0, 0.06);
+          padding-bottom: max(env(safe-area-inset-bottom, 0px), 4px);
           padding-left: env(safe-area-inset-left, 0px);
           padding-right: env(safe-area-inset-right, 0px);
         }
@@ -562,6 +560,7 @@ function LayoutContent({ children, currentPageName }) {
           display: none;
         }
 
+        /* Android Material You — pill indicator nav item */
         .mobile-nav-item {
           flex: 0 0 auto;
           scroll-snap-align: center;
@@ -569,64 +568,69 @@ function LayoutContent({ children, currentPageName }) {
           flex-direction: column;
           align-items: center;
           justify-content: center;
-          min-width: 64px;
-          padding: 8px;
-          border-radius: 12px;
-          transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+          min-width: 56px;
+          padding: 6px 8px 4px;
+          border-radius: 0;
+          transition: none;
           text-decoration: none;
           position: relative;
           -webkit-tap-highlight-color: transparent;
           cursor: pointer;
           transform: translateZ(0);
           backface-visibility: hidden;
-          will-change: transform;
         }
 
         .mobile-nav-item:active {
-          transform: scale(0.92) translateZ(0);
-          opacity: 0.7;
+          opacity: 0.6;
         }
 
-        .mobile-nav-item-active {
-          background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-          box-shadow: 0 4px 16px rgba(102, 126, 234, 0.4);
-          transform: translateY(-3px) scale(1.05) translateZ(0);
+        /* Android nav: pill indicator behind icon */
+        .mobile-nav-icon-wrap {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          width: 48px;
+          height: 28px;
+          border-radius: 14px;
+          transition: background 0.2s ease, transform 0.15s ease;
+          margin-bottom: 2px;
         }
 
-        .mobile-nav-item-active:active {
-          transform: translateY(-2px) scale(0.98) translateZ(0);
+        .mobile-nav-item-active .mobile-nav-icon-wrap {
+          background: #e8eaff;
+        }
+
+        .mobile-nav-item:active .mobile-nav-icon-wrap {
+          transform: scale(0.92);
         }
 
         .mobile-nav-icon {
           width: 20px;
           height: 20px;
-          margin-bottom: 2px;
-          transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+          color: #64748B;
+          transition: color 0.15s ease, transform 0.15s ease;
         }
 
         .mobile-nav-item-active .mobile-nav-icon {
-          color: white;
-          transform: scale(1.15);
-          filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1));
-        }
-
-        .mobile-nav-item:active .mobile-nav-icon {
-          transform: scale(0.85);
+          color: #4f46e5;
+          transform: scale(1.1);
         }
 
         .mobile-nav-label {
-          font-size: 9px;
-          font-weight: 600;
+          font-size: 10px;
+          font-weight: 500;
           text-align: center;
           white-space: nowrap;
           color: #64748B;
-          max-width: 60px;
+          max-width: 64px;
           overflow: hidden;
           text-overflow: ellipsis;
+          letter-spacing: 0.01em;
         }
 
         .mobile-nav-item-active .mobile-nav-label {
-          color: white;
+          color: #4f46e5;
+          font-weight: 600;
         }
 
         .mobile-nav-badge {
@@ -855,21 +859,21 @@ function LayoutContent({ children, currentPageName }) {
                     onClick={handleClick}
                     className={`mobile-nav-item ${isActive ? 'mobile-nav-item-active' : ''}`}
                   >
-                    <div className="relative">
-                      <Icon className={`mobile-nav-icon ${item.highlight && !isActive ? 'text-orange-500' : ''}`} />
-                      {typeof item.badge === 'number' && item.badge > 0 && (
-                        <span className="mobile-nav-badge">
-                          {item.badge > 99 ? '99' : item.badge}
-                        </span>
-                      )}
-                      {item.badge === "NEW" && (
-                        <span className="mobile-nav-new-badge">
-                          NEW
-                        </span>
-                      )}
-                      {item.highlight && !isActive && (
-                        <span className="absolute -top-0.5 -right-0.5 w-2 h-2 bg-orange-500 rounded-full animate-pulse" />
-                      )}
+                    <div className="mobile-nav-icon-wrap">
+                      <div className="relative">
+                        <Icon className={`mobile-nav-icon ${item.highlight && !isActive ? '!text-orange-500' : ''}`} />
+                        {typeof item.badge === 'number' && item.badge > 0 && (
+                          <span className="mobile-nav-badge">
+                            {item.badge > 99 ? '99' : item.badge}
+                          </span>
+                        )}
+                        {item.badge === "NEW" && (
+                          <span className="mobile-nav-new-badge">NEW</span>
+                        )}
+                        {item.highlight && !isActive && (
+                          <span className="absolute -top-0.5 -right-0.5 w-2 h-2 bg-orange-500 rounded-full animate-pulse" />
+                        )}
+                      </div>
                     </div>
                     <span className="mobile-nav-label">{item.title}</span>
                   </Link>
