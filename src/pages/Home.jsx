@@ -972,7 +972,7 @@ export default function Home() {
                 +225 XX XX XX XX XX
               </p>
               <p className="text-gray-400">
-                contact@monespritsain.com
+                Infos@e-medicare.co
               </p>
             </div>
           </div>
