@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -107,10 +106,6 @@ export default function ModerationDashboard({ language = "fr", userRole }) {
   const t = translations[language];
   const locale = language === "fr" ? fr : enUS;
 
-  if (userRole !== 'admin') {
-    return null;
-  }
-
   const { data: reports } = useQuery({
     queryKey: ['forumReports'],
     queryFn: () => base44.entities.ForumReport.list('-created_date'),
@@ -197,6 +192,8 @@ export default function ModerationDashboard({ language = "fr", userRole }) {
       }
     }
   };
+
+  if (userRole !== 'admin') return null;
 
   const pendingReports = reports.filter(r => r.status === 'pending' && r.created_by !== 'system_ai_moderator');
   const aiReports = reports.filter(r => r.created_by === 'system_ai_moderator' && r.status === 'pending');

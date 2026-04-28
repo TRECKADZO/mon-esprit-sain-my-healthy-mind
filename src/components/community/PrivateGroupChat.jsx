@@ -53,19 +53,8 @@ export default function PrivateGroupChat({ group, user, language = "fr", onBack 
   const t = translations[language];
   const locale = language === "fr" ? fr : enUS;
 
-  // Handle case where user or group is not loaded yet
-  if (!user || !group) {
-    return (
-      <Card className="border-none shadow-xl h-[600px] flex items-center justify-center">
-        <div className="text-center text-gray-500">
-          {language === "fr" ? "Chargement..." : "Loading..."}
-        </div>
-      </Card>
-    );
-  }
-
-  const isCreator = group.creator_email === user.email;
-  const isModerator = group.moderator_emails?.includes(user.email) || isCreator;
+  const isCreator = group?.creator_email === user?.email;
+  const isModerator = group?.moderator_emails?.includes(user?.email) || isCreator;
 
   const { data: messages = [] } = useQuery({
     queryKey: ['privateGroupMessages', group?.id],
@@ -104,6 +93,17 @@ export default function PrivateGroupChat({ group, user, language = "fr", onBack 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [sortedMessages]);
+
+  // Handle case where user or group is not loaded yet
+  if (!user || !group) {
+    return (
+      <Card className="border-none shadow-xl h-[600px] flex items-center justify-center">
+        <div className="text-center text-gray-500">
+          {language === "fr" ? "Chargement..." : "Loading..."}
+        </div>
+      </Card>
+    );
+  }
 
   const handleSend = (e) => {
     e.preventDefault();

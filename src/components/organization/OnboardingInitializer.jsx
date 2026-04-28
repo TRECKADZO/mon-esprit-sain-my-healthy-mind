@@ -96,7 +96,7 @@ export default function OnboardingInitializer() {
       await base44.integrations.Core.SendEmail({
         to: member.user_email,
         subject: `Bienvenue chez ${organization.company_name} !`,
-        body: `Bonjour ${member.user_name},\n\nBienvenue dans le programme de bien-être mental de ${organization.company_name} !\n\nVotre parcours d'intégration personnalisé vous attend sur la plateforme Mon Esprit Sain.\n\nVous y trouverez :\n- Une checklist personnalisée\n- Des modules de formation adaptés à votre rôle\n- Des ressources pour votre bien-être\n\nCommencez votre parcours : ${Deno.env.get('BASE44_APP_URL') || 'https://app.base44.com'}/EmployeeOnboarding\n\nÀ bientôt,\nL'équipe ${organization.company_name}`
+        body: `Bonjour ${member.user_name},\n\nBienvenue dans le programme de bien-être mental de ${organization.company_name} !\n\nVotre parcours d'intégration personnalisé vous attend sur la plateforme Mon Esprit Sain.\n\nÀ bientôt,\nL'équipe ${organization.company_name}`
       });
 
       return onboarding;
