@@ -474,7 +474,7 @@ function LayoutContent({ children, currentPageName }) {
   const { handleTabPress, getTabForPath } = useTabNavigationStack(tabRoots);
 
   // Define pages where navigation should be hidden
-  const hideNavigationPages = ["Intro", "OrganizationSignup"];
+  const hideNavigationPages = ["Intro", "OrganizationSignup", "Home"];
   const showNavigation = !hideNavigationPages.includes(currentPageName) && !!user;
 
   return (
@@ -686,7 +686,7 @@ function LayoutContent({ children, currentPageName }) {
         }
       `}</style>
 
-      <div className="flex w-full bg-gray-50 overflow-x-hidden max-w-full" style={{ height: '100dvh', minHeight: '100dvh' }}>
+      <div className="flex w-full bg-gray-50 overflow-x-hidden max-w-full" style={{ height: showNavigation ? '100dvh' : 'auto', minHeight: showNavigation ? '100dvh' : 'auto' }}>
         {/* Desktop Sidebar */}
         {showNavigation && (
         <Sidebar className="border-r border-gray-200 hidden md:block">
@@ -772,7 +772,7 @@ function LayoutContent({ children, currentPageName }) {
         </Sidebar>
         )}
 
-        <main className="flex-1 flex flex-col w-full overflow-hidden relative" style={{ minHeight: 0 }}>
+        <main className="flex-1 flex flex-col w-full overflow-y-auto relative" style={{ minHeight: showNavigation ? 0 : 'auto' }}>
           {/* Mobile Header - Ultra compact, accounts for status bar safe area */}
           {showNavigation && (
             <header
