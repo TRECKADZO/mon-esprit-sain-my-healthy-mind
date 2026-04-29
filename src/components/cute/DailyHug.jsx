@@ -18,7 +18,29 @@ const translations = {
       "Tu es plus fort que tu ne le penses 💪",
       "Respire... Tu gères à merveille ! 🌸",
       "Ta présence illumine le monde 🌟",
-      "Continue comme ça, tu es sur la bonne voie ! 🎯"
+      "Continue comme ça, tu es sur la bonne voie ! 🎯",
+      "Tu as le droit d'être fier de chaque effort 🦋",
+      "Aujourd'hui est une nouvelle opportunité de briller ☀️",
+      "Ton sourire peut changer la journée de quelqu'un 😊",
+      "Tu es exactement là où tu dois être 🌿",
+      "Prends soin de toi, tu le mérites ! 🫶",
+      "Tu es une source d'inspiration pour les autres 🌺",
+      "Chaque journée avec toi est un cadeau 🎁",
+      "Ta bienveillance est une force immense 💫",
+      "Crois en toi, tu es capable de grandes choses 🚀",
+      "Tu fais une différence dans le monde, même sans t'en rendre compte 🌍",
+      "Ta gentillesse est contagieuse, continue ! 🤗",
+      "Aujourd'hui, célèbre tes petites victoires 🏆",
+      "Tu es aimé(e) et apprécié(e) 💗",
+      "Chaque respiration est une nouvelle chance 🍃",
+      "Tu es unique et c'est ta plus grande force 🦄",
+      "Ton courage inspire ceux qui t'entourent 🌠",
+      "Même les petits pas mènent loin 👣",
+      "Tu rayonnes de l'intérieur 🌟",
+      "La vie est plus belle avec toi dedans 🌸",
+      "Tu mérites toute la douceur du monde 🍯",
+      "Aujourd'hui, tu es exactement assez 💝",
+      "Ton potentiel est illimité ✨"
     ]
   },
   en: {
@@ -32,10 +54,42 @@ const translations = {
       "You're stronger than you think 💪",
       "Breathe... You're handling this beautifully! 🌸",
       "Your presence lights up the world 🌟",
-      "Keep going, you're on the right path! 🎯"
+      "Keep going, you're on the right path! 🎯",
+      "You have every right to be proud of your efforts 🦋",
+      "Today is a new opportunity to shine ☀️",
+      "Your smile can change someone's day 😊",
+      "You are exactly where you need to be 🌿",
+      "Take care of yourself, you deserve it! 🫶",
+      "You are an inspiration to others 🌺",
+      "Every day with you is a gift 🎁",
+      "Your kindness is an immense strength 💫",
+      "Believe in yourself, you are capable of great things 🚀",
+      "You make a difference in the world, even without realizing it 🌍",
+      "Your kindness is contagious, keep it up! 🤗",
+      "Today, celebrate your small victories 🏆",
+      "You are loved and appreciated 💗",
+      "Every breath is a new chance 🍃",
+      "You are unique and that's your greatest strength 🦄",
+      "Your courage inspires those around you 🌠",
+      "Even small steps lead far 👣",
+      "You radiate from within 🌟",
+      "Life is more beautiful with you in it 🌸",
+      "You deserve all the gentleness in the world 🍯",
+      "Today, you are exactly enough 💝",
+      "Your potential is unlimited ✨"
     ]
   }
 };
+
+// Get a deterministic message index based on the day of the year
+function getDailyMessageIndex(messagesCount) {
+  const now = new Date();
+  const start = new Date(now.getFullYear(), 0, 0);
+  const diff = now - start;
+  const oneDay = 1000 * 60 * 60 * 24;
+  const dayOfYear = Math.floor(diff / oneDay);
+  return dayOfYear % messagesCount;
+}
 
 export default function DailyHug({ language = "fr" }) {
   const [isVisible, setIsVisible] = useState(false);
@@ -50,7 +104,7 @@ export default function DailyHug({ language = "fr" }) {
     if (lastHug !== today) {
       setTimeout(() => {
         setIsVisible(true);
-        const randomMessage = t.messages[Math.floor(Math.random() * t.messages.length)];
+        const randomMessage = t.messages[getDailyMessageIndex(t.messages.length)];
         setMessage(randomMessage);
       }, 2000);
     }
