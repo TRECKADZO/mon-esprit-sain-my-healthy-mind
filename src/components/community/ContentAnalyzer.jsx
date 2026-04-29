@@ -220,18 +220,21 @@ export async function createAutoModerationReport(contentId, contentType, analysi
  * Get status for content based on analysis
  */
 export function getContentStatus(analysis) {
+  // High severity with high confidence → auto-hide immediately
   if (analysis.severity === "high" && analysis.confidence > SEVERITY_THRESHOLDS.high) {
-    return "under_review"; // Auto-hide high severity content
+    return "hidden";
   }
-  
+
+  // Rejected by AI → put under review (visible to mods only)
   if (analysis.recommendation === "rejected") {
     return "under_review";
   }
-  
+
+  // Medium severity flagged → publish but queue for review
   if (analysis.requiresReview) {
-    return "published"; // Publish but flag for review
+    return "published";
   }
-  
+
   return "published";
 }
 

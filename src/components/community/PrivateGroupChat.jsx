@@ -24,6 +24,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 import GroupModeration from "./GroupModeration";
 import ReportMemberDialog from "./ReportMemberDialog";
+import { analyzeContent } from "./ContentAnalyzer";
+import toast from "react-hot-toast";
 import { motion } from "framer-motion";
 import { format } from "date-fns";
 import { fr, enUS } from "date-fns/locale";
@@ -72,12 +74,24 @@ export default function PrivateGroupChat({ group, user, language = "fr", onBack 
       if (!user?.email || !group?.id) {
         throw new Error("User or group not available");
       }
+
+      // AI moderation before sending
+      const analysis = await analyzeContent(content, language, "message");
+
+      if (analysis.recommendation === "rejected" && analysis.confidence > 0.8) {
+        throw new Error(language === 'fr'
+          ? 'Ce message viole les règles du groupe et ne peut pas être envoyé.'
+          : 'This message violates group rules and cannot be sent.');
+      }
+
       return base44.entities.PrivateGroupMessage.create({
         group_id: group.id,
         sender_email: user.email,
         sender_display_name: user.full_name || 'Membre',
         content,
-        reply_to_id: replyTo?.id || null
+        reply_to_id: replyTo?.id || null,
+        is_flagged: analysis.requiresReview || false,
+        moderation_status: analysis.recommendation
       });
     },
     onSuccess: () => {
@@ -87,6 +101,7 @@ export default function PrivateGroupChat({ group, user, language = "fr", onBack 
     },
     onError: (error) => {
       console.error("Error sending message:", error);
+      toast.error(error.message || (language === 'fr' ? 'Erreur lors de l\'envoi' : 'Error sending message'));
     }
   });
 

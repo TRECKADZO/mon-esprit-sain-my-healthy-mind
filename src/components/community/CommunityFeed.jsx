@@ -15,7 +15,8 @@ import {
   Sparkles,
   Pin,
   MoreVertical,
-  Lock
+  Lock,
+  Loader2
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -25,6 +26,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import toast from "react-hot-toast";
+import { analyzeContent, createAutoModerationReport, getContentStatus } from "./ContentAnalyzer";
 
 const translations = {
   fr: {
@@ -114,44 +116,87 @@ export default function CommunityFeed({ user, language = "fr" }) {
   });
 
   const createPostMutation = useMutation({
-    mutationFn: (data) => base44.entities.ForumPost.create({
-      ...data,
-      author_display_name: data.is_anonymous 
-        ? `Anonyme${Math.floor(Math.random() * 10000)}`
-        : user?.full_name || "Utilisateur",
-      likes: 0,
-      comment_count: 0,
-      status: "published"
-    }),
+    mutationFn: async (data) => {
+      const fullText = `${data.title} ${data.content}`;
+      const analysis = await analyzeContent(fullText, language, "post");
+      const status = getContentStatus(analysis);
+
+      // Auto-reject if high severity
+      if (analysis.recommendation === "rejected" && analysis.confidence > 0.8) {
+        throw new Error(language === 'fr'
+          ? 'Ce contenu viole nos règles communautaires et ne peut pas être publié.'
+          : 'This content violates our community guidelines and cannot be published.');
+      }
+
+      const post = await base44.entities.ForumPost.create({
+        ...data,
+        author_display_name: data.is_anonymous
+          ? `Anonyme${Math.floor(Math.random() * 10000)}`
+          : user?.full_name || "Utilisateur",
+        likes: 0,
+        comment_count: 0,
+        status
+      });
+
+      // Create auto-moderation report if flagged
+      if (analysis.requiresReview) {
+        await createAutoModerationReport(post.id, 'post', analysis, user?.email);
+      }
+
+      return post;
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['forumPosts'] });
       setNewPost({ title: "", content: "", category: "general", is_anonymous: true });
       setShowNewPost(false);
       toast.success(language === 'fr' ? 'Post publié !' : 'Post published!');
+    },
+    onError: (error) => {
+      toast.error(error.message || (language === 'fr' ? 'Erreur lors de la publication' : 'Error publishing post'));
     }
   });
 
   const createCommentMutation = useMutation({
-    mutationFn: ({ postId, content }) => base44.entities.ForumComment.create({
-      post_id: postId,
-      content,
-      author_display_name: newPost.is_anonymous 
-        ? `Anonyme${Math.floor(Math.random() * 10000)}`
-        : user?.full_name || "Utilisateur",
-      is_anonymous: true,
-      likes: 0,
-      status: "published"
-    }),
-    onSuccess: (data, variables) => {
+    mutationFn: async ({ postId, content }) => {
+      const analysis = await analyzeContent(content, language, "comment");
+
+      // Auto-reject if high severity
+      if (analysis.recommendation === "rejected" && analysis.confidence > 0.8) {
+        throw new Error(language === 'fr'
+          ? 'Ce commentaire viole nos règles communautaires.'
+          : 'This comment violates our community guidelines.');
+      }
+
+      const status = getContentStatus(analysis);
+      const comment = await base44.entities.ForumComment.create({
+        post_id: postId,
+        content,
+        author_display_name: user?.full_name || "Utilisateur",
+        is_anonymous: true,
+        likes: 0,
+        status
+      });
+
+      // Create auto-moderation report if flagged
+      if (analysis.requiresReview) {
+        await createAutoModerationReport(comment.id, 'comment', analysis, user?.email);
+      }
+
+      return { comment, postId };
+    },
+    onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['forumComments'] });
-      const post = posts.find(p => p.id === variables.postId);
+      const post = posts.find(p => p.id === data.postId);
       if (post) {
         base44.entities.ForumPost.update(post.id, {
           comment_count: (post.comment_count || 0) + 1
         });
       }
-      setCommentInputs(prev => ({ ...prev, [variables.postId]: "" }));
+      setCommentInputs(prev => ({ ...prev, [data.postId]: "" }));
       toast.success(language === 'fr' ? 'Commentaire ajouté' : 'Comment added');
+    },
+    onError: (error) => {
+      toast.error(error.message || (language === 'fr' ? 'Erreur lors de l\'envoi' : 'Error sending comment'));
     }
   });
 
@@ -258,7 +303,7 @@ export default function CommunityFeed({ user, language = "fr" }) {
 
           {showComments && (
             <div className="border-t pt-4 space-y-3">
-              {postComments.map((comment) => (
+              {postComments.filter(c => c.status !== "hidden" && c.status !== "under_review" && c.status !== "deleted").map((comment) => (
                 <div key={comment.id} className="flex gap-3 bg-gray-50 p-3 rounded-lg">
                   <Avatar className="w-8 h-8">
                     <AvatarFallback className="bg-gradient-to-br from-purple-400 to-pink-500 text-white text-xs">
@@ -356,7 +401,9 @@ export default function CommunityFeed({ user, language = "fr" }) {
                 disabled={createPostMutation.isPending}
                 className="flex-1 bg-gradient-to-r from-blue-500 to-purple-500"
               >
-                {t.publish}
+                {createPostMutation.isPending ? (
+                  <><Loader2 className="w-4 h-4 mr-2 animate-spin" />{language === 'fr' ? 'Analyse IA...' : 'AI analyzing...'}</>
+                ) : t.publish}
               </Button>
             </div>
           </CardContent>
@@ -377,7 +424,7 @@ export default function CommunityFeed({ user, language = "fr" }) {
             </CardContent>
           </Card>
         ) : (
-          posts.map(post => <PostCard key={post.id} post={post} />)
+          posts.filter(post => post.status !== "under_review" && post.status !== "hidden" && post.status !== "deleted").map(post => <PostCard key={post.id} post={post} />)
         )}
       </div>
     </div>
