@@ -3,7 +3,8 @@ import { base44 } from '@/api/base44Client';
 import { Bell, BellOff, BellRing } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
-const VAPID_PUBLIC_KEY = 'BD8XruMDfZIAfpZ0Wnqh6bl6t5WkjRNTEox3-9caIXUP6Snu1Q3WXue4xqPpK4Kg-qwsdl4JMZXtdeSbi-YS7JY';
+const VAPID_PUBLIC_KEY = 'BKVI2Ac4t2RD5olr-CYzk0jWm3wricOvtEHgeDbEXmC7QfPpP77o74pAviIlQFoQOCR6RhKLd-wf66hVmaVe4EU';
+const FCM_SENDER_ID = '888572984701';
 
 function urlBase64ToUint8Array(base64String) {
   const padding = '='.repeat((4 - base64String.length % 4) % 4);
@@ -16,13 +17,13 @@ function urlBase64ToUint8Array(base64String) {
   return outputArray;
 }
 
-// Register service worker and subscribe to push
+// Register Firebase SW and subscribe to push
 async function subscribeToPush() {
   if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
     throw new Error('Push non supporté sur ce navigateur');
   }
 
-  // Register SW
+  // Register Firebase SW
   const reg = await navigator.serviceWorker.register('/sw.js');
   await navigator.serviceWorker.ready;
 
@@ -30,7 +31,7 @@ async function subscribeToPush() {
   const permission = await Notification.requestPermission();
   if (permission !== 'granted') throw new Error('Permission refusée');
 
-  // Subscribe
+  // Subscribe with Firebase VAPID key
   const subscription = await reg.pushManager.subscribe({
     userVisibleOnly: true,
     applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
