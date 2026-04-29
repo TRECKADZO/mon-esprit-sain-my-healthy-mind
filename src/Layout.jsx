@@ -684,7 +684,7 @@ function LayoutContent({ children, currentPageName }) {
         }
       `}</style>
 
-      <div className="min-h-screen flex w-full bg-gray-50 overflow-x-hidden max-w-full">
+      <div className="h-full flex w-full bg-gray-50 overflow-hidden max-w-full">
         {/* Desktop Sidebar */}
         {showNavigation && (
         <Sidebar className="border-r border-gray-200 hidden md:block">
@@ -770,7 +770,7 @@ function LayoutContent({ children, currentPageName }) {
         </Sidebar>
         )}
 
-        <main className="flex-1 flex flex-col w-full overflow-hidden relative">
+        <main className="flex-1 flex flex-col w-full overflow-hidden relative min-h-0">
           {/* Mobile Header - Ultra compact */}
           {showNavigation && (
             <header className="bg-white border-b border-gray-200 px-3 py-2 md:hidden glass-effect sticky top-0 z-30 flex-shrink-0 safe-top" style={{ paddingTop: 'max(env(safe-area-inset-top), 0.5rem)' }}>

@@ -96,8 +96,12 @@
     @apply bg-background text-foreground;
     overflow: hidden;
     width: 100%;
-    height: 100dvh;
+    height: 100svh;
     position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
   }
   
   #root {
@@ -106,28 +110,6 @@
     overflow: hidden;
     display: flex;
     flex-direction: column;
-  }
-
-  /* Support grands écrans et tablettes */
-  @media (min-width: 768px) {
-    body {
-      max-width: none;
-    }
-  }
-
-  /* Support orientation paysage */
-  @media (orientation: landscape) {
-    body {
-      height: 100vh;
-    }
-  }
-
-  /* Support écrans pliables et grands écrans */
-  @media (min-width: 600px) and (min-height: 600px) {
-    body, #root {
-      max-width: 100%;
-      width: 100%;
-    }
   }
 
   /* Mobile optimizations */
