@@ -130,9 +130,9 @@ export default function OrganizationDashboard() {
     enabled: !!user && organizations.length > 0,
   });
 
-  // Simple organization selection - first org where user is creator or admin
+  // Find org where user is creator or admin, fallback to first available org
   const organization = organizations.length > 0 
-    ? organizations.find(org => org.created_by === user?.email || org.admin_email === user?.email) 
+    ? (organizations.find(org => org.created_by === user?.email || org.admin_email === user?.email) || organizations[0])
     : null;
 
   console.log('🎯 Organization found:', organization?.company_name || 'NONE', {
@@ -170,7 +170,7 @@ export default function OrganizationDashboard() {
     );
   }
 
-  // No organization found
+  // No organization found - truly no org exists, redirect to signup
   if (!organization) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-blue-50 to-purple-50 p-4 pb-24">
@@ -179,13 +179,17 @@ export default function OrganizationDashboard() {
             <CardContent>
               <Building2 className="w-20 h-20 text-gray-400 mx-auto mb-6" />
               <h2 className="text-3xl font-bold text-gray-900 mb-3">{t.noOrganization}</h2>
-              <p className="text-gray-600 mb-6">Créez votre organisation pour commencer</p>
+              <p className="text-gray-600 mb-6">
+                {language === 'fr' 
+                  ? 'Aucune organisation trouvée pour votre compte. Créez-en une pour commencer.'
+                  : 'No organization found for your account. Create one to get started.'}
+              </p>
               <Button
                 onClick={() => window.location.href = createPageUrl('OrganizationSignup')}
                 className="bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-600 hover:to-purple-600"
                 size="lg"
               >
-                {t.setupOrganization}
+                {language === 'fr' ? 'Créer mon organisation' : 'Create my organization'}
               </Button>
             </CardContent>
           </Card>
