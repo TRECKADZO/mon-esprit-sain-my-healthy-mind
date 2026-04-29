@@ -108,11 +108,10 @@ export default function OrganizationDashboard() {
   }, [settings]);
 
   // Load all data in parallel
-  const { data: organizations = [], isLoading: orgsLoading } = useQuery({
+  const { data: organizations, isLoading: orgsLoading } = useQuery({
     queryKey: ['organizations'],
     queryFn: async () => {
       const orgs = await base44.entities.Organization.list();
-      console.log('🏢 Organizations loaded:', orgs.length, orgs);
       return orgs;
     },
     enabled: !!user,
@@ -127,39 +126,23 @@ export default function OrganizationDashboard() {
   const { data: assessments = [] } = useQuery({
     queryKey: ['allAssessments'],
     queryFn: () => base44.entities.WellnessAssessment.list('-date', 1000),
-    enabled: !!user && organizations.length > 0,
+    enabled: !!user && (organizations?.length ?? 0) > 0,
   });
 
   // Find org where user is creator or admin, fallback to first available org
-  const organization = organizations.length > 0 
+  const organization = organizations && organizations.length > 0
     ? (organizations.find(org => org.created_by === user?.email || org.admin_email === user?.email) || organizations[0])
     : null;
-
-  console.log('🎯 Organization found:', organization?.company_name || 'NONE', {
-    totalOrgs: organizations.length,
-    userEmail: user?.email,
-    organizationMatch: organization ? 'YES' : 'NO'
-  });
 
   // Auto-trigger onboarding once
   useEffect(() => {
     if (organization?.id && organization.onboarding_completed === false) {
-      console.log('🚀 Triggering onboarding for:', organization.company_name);
       setShowB2BOnboarding(true);
     }
   }, [organization?.id]);
 
-  // Debug render
-  console.log('🎨 Rendering OrganizationDashboard', {
-    userLoading,
-    orgsLoading,
-    hasUser: !!user,
-    hasOrganization: !!organization,
-    orgCount: organizations.length
-  });
-
-  // Loading state
-  if (userLoading || orgsLoading) {
+  // Loading state — wait until orgs query has actually resolved
+  if (userLoading || orgsLoading || (!!user && organizations === undefined)) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-blue-50 to-purple-50 flex items-center justify-center">
         <div className="text-center">
