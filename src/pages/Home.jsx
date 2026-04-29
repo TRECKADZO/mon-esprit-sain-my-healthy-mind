@@ -326,7 +326,7 @@ export default function Home() {
   };
 
   const handleDashboard = () => {
-    window.location.href = createPageUrl("Dashboard");
+    window.location.href = "/Dashboard";
   };
 
   const handleLogout = () => {
