@@ -147,7 +147,7 @@ export default function OrganizationSignup() {
         // Check if organization already exists for this user
         const existingOrgs = await base44.entities.Organization.list();
         const myOrgs = existingOrgs.filter(o => o.admin_email === currentUser.email || o.created_by === currentUser.email);
-        if (myOrgs.length > 0 && currentUser.profile_completed) {
+        if (myOrgs.length > 0) {
           navigate("/OrganizationDashboard");
           return;
         }
