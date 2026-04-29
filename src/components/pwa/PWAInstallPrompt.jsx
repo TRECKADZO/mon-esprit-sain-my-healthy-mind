@@ -58,30 +58,30 @@ export default function PWAInstallPrompt({ language = "fr" }) {
     const isIOSDevice = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
     setIsIOS(isIOSDevice);
 
-    // Check if user dismissed before (wait 3 days before showing again)
+    // Check if user dismissed before (wait 1 day before showing again)
     const dismissed = localStorage.getItem('pwa-prompt-dismissed');
     const dismissedDate = dismissed ? new Date(dismissed) : null;
-    const daysSinceDismissed = dismissedDate 
-      ? (Date.now() - dismissedDate.getTime()) / (1000 * 60 * 60 * 24) 
-      : 999;
+    const hoursSinceDismissed = dismissedDate 
+      ? (Date.now() - dismissedDate.getTime()) / (1000 * 60 * 60) 
+      : 9999;
 
-    if (daysSinceDismissed <= 3) return;
+    if (hoursSinceDismissed <= 24) return;
 
-    // Listen for beforeinstallprompt FIRST (before any timers)
+    let fallbackTimer;
+
+    // Listen for beforeinstallprompt (Android/Desktop Chrome)
     const handleBeforeInstallPrompt = (e) => {
       e.preventDefault();
       setDeferredPrompt(e);
-      // Show popup after a short delay when the browser is ready
-      setTimeout(() => setShowPrompt(true), 3000);
+      clearTimeout(fallbackTimer);
+      setTimeout(() => setShowPrompt(true), 2000);
     };
 
     window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
 
-    // For iOS: show prompt after delay (no beforeinstallprompt event on iOS)
-    let iosTimer;
-    if (isIOSDevice) {
-      iosTimer = setTimeout(() => setShowPrompt(true), 5000);
-    }
+    // Fallback: show our custom prompt after 4s regardless
+    // (covers iOS, Firefox, and cases where browser doesn't fire the event)
+    fallbackTimer = setTimeout(() => setShowPrompt(true), 4000);
 
     // Listen for app installed event
     const handleAppInstalled = () => {
@@ -94,7 +94,7 @@ export default function PWAInstallPrompt({ language = "fr" }) {
     return () => {
       window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
       window.removeEventListener('appinstalled', handleAppInstalled);
-      if (iosTimer) clearTimeout(iosTimer);
+      clearTimeout(fallbackTimer);
     };
   }, []);
 
