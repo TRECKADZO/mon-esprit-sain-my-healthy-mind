@@ -23,6 +23,7 @@ import DailyInspiration from "../components/mindfulness/DailyInspiration";
 import EnhancedOnboardingTour from "../components/onboarding/EnhancedOnboardingTour";
 import PersonalizedWelcome from "../components/onboarding/PersonalizedWelcome";
 import InitialSetupFlow from "../components/onboarding/InitialSetupFlow";
+import ProfileTypeSelector from "../components/onboarding/ProfileTypeSelector";
 import { PageTransition, FadeIn, ScaleIn } from "../components/ui/page-transition";
 import { Skeleton, SkeletonCard } from "../components/ui/skeleton";
 import { PullToRefresh } from "../components/ui/pull-to-refresh";
@@ -121,14 +122,14 @@ export default function Dashboard() {
         setUser(currentUser);
 
         // Redirect based on profile type if profile not completed
-        if (!currentUser.profile_completed && currentUser.profile_type) {
+        if (currentUser.profile_type && !currentUser.profile_completed) {
           if (currentUser.profile_type === 'specialist') {
             window.location.href = window.location.origin + '/#/SpecialistProfileSetup';
             return;
           } else if (currentUser.profile_type === 'organization') {
             window.location.href = window.location.origin + '/#/OrganizationSignup';
             return;
-          } else if (currentUser.profile_type === 'patient' && !currentUser.onboarding_completed) {
+          } else if (currentUser.profile_type === 'patient') {
             window.location.href = window.location.origin + '/#/PatientProfileSetup';
             return;
           }
@@ -187,6 +188,9 @@ export default function Dashboard() {
   const isPatient = user?.profile_type === 'patient';
   const currentProgress = userProgress[0];
   
+  // Show profile type selector for new users who haven't chosen a profile type
+  const needsProfileType = user && !user.profile_type;
+  
   // Find user's organization if they're a member
   const userOrganization = organizations.find(org => 
     org.invitation_code && user?.organization_code === org.invitation_code
@@ -200,6 +204,7 @@ export default function Dashboard() {
 
   return (
     <PageTransition variant="fade">
+      {needsProfileType && <ProfileTypeSelector open={true} language={language} />}
       <EnhancedOnboardingTour language={language} />
       <PersonalizedWelcome language={language} />
       <div className="w-full max-w-full overflow-x-hidden min-h-screen bg-gradient-to-br from-blue-50 via-teal-50 to-purple-50 safe-bottom relative">

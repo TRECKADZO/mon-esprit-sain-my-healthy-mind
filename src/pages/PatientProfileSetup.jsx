@@ -141,23 +141,29 @@ export default function PatientProfileSetup() {
         }
       }
 
-      // Create initial UserPersonalization
-      await base44.entities.UserPersonalization.create({
-        selected_goals: interests,
-        notification_preferences: {
-          daily_reminders: dailyReminders,
-          wellness_tips: weeklyTips
-        },
-        completed_at: new Date().toISOString()
-      });
+      // Create initial UserPersonalization (check if exists)
+      const existingPersonalization = await base44.entities.UserPersonalization.list();
+      if (existingPersonalization.length === 0) {
+        await base44.entities.UserPersonalization.create({
+          selected_goals: interests,
+          notification_preferences: {
+            daily_reminders: dailyReminders,
+            wellness_tips: weeklyTips
+          },
+          completed_at: new Date().toISOString()
+        });
+      }
 
-      // Initialize UserProgress
-      await base44.entities.UserProgress.create({
-        total_points: 0,
-        level: 1,
-        current_streak: 0,
-        longest_streak: 0
-      });
+      // Initialize UserProgress (check if exists)
+      const existingProgress = await base44.entities.UserProgress.list();
+      if (existingProgress.length === 0) {
+        await base44.entities.UserProgress.create({
+          total_points: 0,
+          level: 1,
+          current_streak: 0,
+          longest_streak: 0
+        });
+      }
     },
     onSuccess: () => {
       window.location.href = '/#/Dashboard';
@@ -199,19 +205,25 @@ export default function PatientProfileSetup() {
         });
       }
 
-      // Create empty personalization
-      await base44.entities.UserPersonalization.create({
-        selected_goals: [],
-        completed_at: new Date().toISOString()
-      });
+      // Create empty personalization (check if exists)
+      const existingPersonalization = await base44.entities.UserPersonalization.list();
+      if (existingPersonalization.length === 0) {
+        await base44.entities.UserPersonalization.create({
+          selected_goals: [],
+          completed_at: new Date().toISOString()
+        });
+      }
 
-      // Initialize UserProgress
-      await base44.entities.UserProgress.create({
-        total_points: 0,
-        level: 1,
-        current_streak: 0,
-        longest_streak: 0
-      });
+      // Initialize UserProgress (check if exists)
+      const existingProgress = await base44.entities.UserProgress.list();
+      if (existingProgress.length === 0) {
+        await base44.entities.UserProgress.create({
+          total_points: 0,
+          level: 1,
+          current_streak: 0,
+          longest_streak: 0
+        });
+      }
 
       window.location.href = '/#/Dashboard';
     } catch (error) {

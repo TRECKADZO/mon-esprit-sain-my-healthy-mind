@@ -124,11 +124,18 @@ export default function SpecialistProfileSetup() {
         is_verified: false
       });
 
-      // 3. Create user settings
-      await base44.entities.UserSettings.create({
-        language: 'fr',
-        onboarding_completed: true
-      });
+      // 3. Create user settings (check if exists first)
+      const existingSettings = await base44.entities.UserSettings.list();
+      if (existingSettings.length === 0) {
+        await base44.entities.UserSettings.create({
+          language: 'fr',
+          onboarding_completed: true
+        });
+      } else {
+        await base44.entities.UserSettings.update(existingSettings[0].id, {
+          onboarding_completed: true
+        });
+      }
 
       // 4. Create invitation token for patients (secure)
       const tokenResponse = await base44.functions.invoke('generateSecureToken', {
@@ -149,7 +156,7 @@ export default function SpecialistProfileSetup() {
     },
     onSuccess: () => {
       setIsProcessing(false);
-      window.location.href = '/SpecialistDashboard';
+      window.location.href = '/#/SpecialistDashboard';
     },
     onError: (error) => {
       console.error('Error setting up profile:', error);
