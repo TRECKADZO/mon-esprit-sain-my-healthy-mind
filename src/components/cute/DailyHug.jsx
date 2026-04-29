@@ -102,6 +102,8 @@ export default function DailyHug({ language = "fr" }) {
     const today = new Date().toDateString();
     
     if (lastHug !== today) {
+      // Mark as shown immediately so it doesn't reappear on reload
+      localStorage.setItem('last-hug-date', today);
       setTimeout(() => {
         setIsVisible(true);
         const randomMessage = t.messages[getDailyMessageIndex(t.messages.length)];
@@ -122,7 +124,6 @@ export default function DailyHug({ language = "fr" }) {
     });
 
     setTimeout(() => {
-      localStorage.setItem('last-hug-date', new Date().toDateString());
       setIsVisible(false);
       setHasAccepted(false);
     }, 3000);
