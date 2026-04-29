@@ -8,6 +8,7 @@ import OfflineManager from "@/components/offline/OfflineManager";
 import PWAManager from "@/components/pwa/PWAManager";
 import PWAInstallButton from "@/components/pwa/PWAInstallButton";
 import PWAInstallPrompt from "@/components/pwa/PWAInstallPrompt";
+import PushPermissionPrompt from "@/components/pwa/PushPermissionPrompt";
 import PushNotificationManager, { PushNotificationToggle } from "@/components/pwa/PushNotificationManager";
 import { LiteModeProvider, useLiteMode, LiteModeToggle } from "@/components/lite/LiteMode";
 import DailyHug from "@/components/cute/DailyHug";
@@ -899,6 +900,7 @@ function LayoutContent({ children, currentPageName }) {
         </>
       )}
       <PWAInstallPrompt language={language} />
+      {user && <PushPermissionPrompt language={language} />}
       </SidebarProvider>
       );
       }
