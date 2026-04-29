@@ -180,6 +180,30 @@ export default function SpecialistDashboard() {
           window.location.href = '/Dashboard';
           return;
         }
+
+        // Auto-create therapist profile if missing (like organizations do)
+        const existing = await base44.entities.Therapist.filter({ user_email: currentUser.email });
+        if (existing.length === 0) {
+          await base44.entities.Therapist.create({
+            user_email: currentUser.email,
+            full_name: currentUser.full_name || currentUser.email.split('@')[0],
+            profession_type: currentUser.profession_type || 'Psychologue',
+            country: currentUser.country || 'CI',
+            city: currentUser.city || '',
+            title_fr: currentUser.profession_type || 'Spécialiste en santé mentale',
+            title_en: currentUser.profession_type || 'Mental Health Specialist',
+            bio_fr: '',
+            bio_en: '',
+            specialties: [],
+            session_types: ['video', 'phone'],
+            is_available: true,
+            rating: 0,
+            total_reviews: 0,
+            years_experience: 0,
+            total_patients: 0,
+            is_verified: false
+          });
+        }
       } catch (error) {
         console.error("Error loading user:", error);
         window.location.href = '/Home';
@@ -211,19 +235,6 @@ export default function SpecialistDashboard() {
     ]);
   };
 
-  // Check if specialist profile is complete
-  const needsProfileSetup = user && isSpecialist && (!therapistProfile || therapistProfile.length === 0);
-  
-  // Debug log
-  if (user && isSpecialist) {
-    console.log('SpecialistDashboard - Profile check:', { 
-      hasUser: !!user, 
-      isSpecialist, 
-      therapistProfile: therapistProfile?.length,
-      needsProfileSetup 
-    });
-  }
-
   // Loading state
   if (!user || loadingAppointments) {
     return (
@@ -236,37 +247,6 @@ export default function SpecialistDashboard() {
             <p className="text-gray-600">{t.loading}</p>
           </CardContent>
         </Card>
-      </div>
-    );
-  }
-
-  if (needsProfileSetup) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 p-4 md:p-8 flex items-center justify-center">
-        <div className="max-w-2xl mx-auto">
-          <Card className="border-none shadow-2xl">
-            <CardContent className="p-12 text-center">
-              <div className="w-20 h-20 bg-gradient-to-br from-blue-100 to-purple-100 rounded-full flex items-center justify-center mx-auto mb-6">
-                <Settings className="w-10 h-10 text-blue-600" />
-              </div>
-              <h2 className="text-3xl font-bold text-gray-900 mb-4">
-                {language === 'fr' ? 'Complétez votre profil' : 'Complete your profile'}
-              </h2>
-              <p className="text-gray-600 text-lg mb-8">
-                {language === 'fr' 
-                  ? 'Vous devez compléter votre profil professionnel pour accéder à votre cabinet.'
-                  : 'You must complete your professional profile to access your practice dashboard.'
-                }
-              </p>
-              <Button
-                onClick={() => window.location.href = createPageUrl('SpecialistProfileSetup')}
-                className="bg-gradient-to-r from-blue-500 to-purple-500 text-white px-8 py-6 text-lg"
-              >
-                {language === 'fr' ? 'Compléter mon profil' : 'Complete my profile'}
-              </Button>
-            </CardContent>
-          </Card>
-        </div>
       </div>
     );
   }
