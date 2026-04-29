@@ -52,55 +52,49 @@ export default function PWAInstallPrompt({ language = "fr" }) {
     const isInStandalone = window.matchMedia('(display-mode: standalone)').matches || 
                           window.navigator.standalone === true;
     setIsStandalone(isInStandalone);
+    if (isInStandalone) return;
 
     // Detect iOS
     const isIOSDevice = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
     setIsIOS(isIOSDevice);
 
-    // Check if user dismissed before
+    // Check if user dismissed before (wait 3 days before showing again)
     const dismissed = localStorage.getItem('pwa-prompt-dismissed');
     const dismissedDate = dismissed ? new Date(dismissed) : null;
     const daysSinceDismissed = dismissedDate 
       ? (Date.now() - dismissedDate.getTime()) / (1000 * 60 * 60 * 24) 
       : 999;
 
-    console.log('[PWA] Install prompt check:', {
-      isStandalone: isInStandalone,
-      daysSinceDismissed,
-      isIOS: isIOSDevice,
-      dismissed: dismissed
-    });
+    if (daysSinceDismissed <= 3) return;
 
-    // Show prompt after 5 seconds if not installed and not dismissed in last day
-    if (!isInStandalone && daysSinceDismissed > 1) {
-      const timer = setTimeout(() => {
-        console.log('[PWA] Showing install prompt');
-        setShowPrompt(true);
-      }, 5000);
-      return () => clearTimeout(timer);
-    } else {
-      console.log('[PWA] Not showing prompt:', { isInStandalone, daysSinceDismissed });
-    }
-
-    // Listen for beforeinstallprompt event
+    // Listen for beforeinstallprompt FIRST (before any timers)
     const handleBeforeInstallPrompt = (e) => {
-      console.log('[PWA] beforeinstallprompt event fired');
       e.preventDefault();
       setDeferredPrompt(e);
+      // Show popup after a short delay when the browser is ready
+      setTimeout(() => setShowPrompt(true), 3000);
     };
 
     window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
 
+    // For iOS: show prompt after delay (no beforeinstallprompt event on iOS)
+    let iosTimer;
+    if (isIOSDevice) {
+      iosTimer = setTimeout(() => setShowPrompt(true), 5000);
+    }
+
     // Listen for app installed event
-    window.addEventListener('appinstalled', () => {
-      console.log('[PWA] PWA installed successfully');
+    const handleAppInstalled = () => {
       setShowPrompt(false);
       setDeferredPrompt(null);
       localStorage.removeItem('pwa-prompt-dismissed');
-    });
+    };
+    window.addEventListener('appinstalled', handleAppInstalled);
 
     return () => {
       window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+      window.removeEventListener('appinstalled', handleAppInstalled);
+      if (iosTimer) clearTimeout(iosTimer);
     };
   }, []);
 

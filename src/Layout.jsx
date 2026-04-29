@@ -7,6 +7,7 @@ import PWAUpdateNotification from "@/components/pwa/PWAUpdateNotification";
 import OfflineManager from "@/components/offline/OfflineManager";
 import PWAManager from "@/components/pwa/PWAManager";
 import PWAInstallButton from "@/components/pwa/PWAInstallButton";
+import PWAInstallPrompt from "@/components/pwa/PWAInstallPrompt";
 import PushNotificationManager, { PushNotificationToggle } from "@/components/pwa/PushNotificationManager";
 import { LiteModeProvider, useLiteMode, LiteModeToggle } from "@/components/lite/LiteMode";
 import DailyHug from "@/components/cute/DailyHug";
@@ -897,7 +898,7 @@ function LayoutContent({ children, currentPageName }) {
           <PWAUpdateNotification language={language} />
         </>
       )}
-      {/* PWA Install Prompt removed - users can install via browser menu */}
+      <PWAInstallPrompt language={language} />
       </SidebarProvider>
       );
       }
