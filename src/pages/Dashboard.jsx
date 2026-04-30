@@ -24,9 +24,8 @@ import EnhancedOnboardingTour from "../components/onboarding/EnhancedOnboardingT
 import PersonalizedWelcome from "../components/onboarding/PersonalizedWelcome";
 import InitialSetupFlow from "../components/onboarding/InitialSetupFlow";
 import ProfileTypeSelector from "../components/onboarding/ProfileTypeSelector";
-import { PageTransition, FadeIn, ScaleIn } from "../components/ui/page-transition";
+import { FadeIn, ScaleIn } from "../components/ui/page-transition";
 import { Skeleton, SkeletonCard } from "../components/ui/skeleton";
-import { PullToRefresh } from "../components/ui/pull-to-refresh";
 
 const translations = {
   fr: {
@@ -213,13 +212,12 @@ export default function Dashboard() {
   }
 
   return (
-    <PageTransition variant="fade">
+    <>
       {needsProfileType && <ProfileTypeSelector open={true} language={language} />}
       <EnhancedOnboardingTour language={language} />
       <PersonalizedWelcome language={language} />
-      <div className="w-full max-w-full overflow-x-hidden min-h-screen bg-gradient-to-br from-blue-50 via-teal-50 to-purple-50 safe-bottom relative">
+      <div className="w-full max-w-full overflow-x-hidden bg-gradient-to-br from-blue-50 via-teal-50 to-purple-50 safe-bottom relative">
         <FloatingParticles type="joy" count={8} intensity={0.2} />
-        <PullToRefresh onRefresh={handleRefresh} onBeforeLift={() => play('gentle')}>
           <div className="w-full max-w-7xl mx-auto px-4 pt-2 pb-28">
             <FadeIn>
               <div className="mb-6 mt-2">
@@ -378,8 +376,7 @@ export default function Dashboard() {
               )}
             </div>
           </div>
-        </PullToRefresh>
       </div>
-    </PageTransition>
+    </>
   );
 }

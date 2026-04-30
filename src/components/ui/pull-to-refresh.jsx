@@ -63,11 +63,6 @@ export function PullToRefresh({ onRefresh, children, className = "" }) {
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
-      style={{ 
-        overflowY: 'auto',
-        WebkitOverflowScrolling: 'touch',
-        height: '100%'
-      }}
     >
       {(pullDistance > 0 || isRefreshing) && (
         <div 

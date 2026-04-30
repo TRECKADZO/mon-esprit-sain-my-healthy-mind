@@ -43,7 +43,7 @@ export function PageTransition({ children, variant = "slide", className = "" }) 
       animate={animation.animate}
       exit={animation.exit}
       transition={animation.transition}
-      className={className}
+      className={`contents ${className}`}
     >
       {children}
     </motion.div>

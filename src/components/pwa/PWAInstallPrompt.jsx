@@ -59,10 +59,8 @@ export default function PWAInstallPrompt({ language = "fr" }) {
 
     window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
 
-    // For iOS: show after delay
-    if (isIOSDevice) {
-      fallbackTimer = setTimeout(() => setShowPrompt(true), 4000);
-    }
+    // Fallback: show for all platforms after delay (iOS always, Android/Chrome if no event after 5s)
+    fallbackTimer = setTimeout(() => setShowPrompt(true), isIOSDevice ? 4000 : 5000);
 
     const handleAppInstalled = () => {
       setShowPrompt(false);
