@@ -48,6 +48,7 @@ const translations = {
 export default function Dashboard() {
   const [language, setLanguage] = useState("fr");
   const [user, setUser] = useState(null);
+  const [userLoading, setUserLoading] = useState(true);
   const { play } = useSoundEffects();
   const t = translations[language];
 
@@ -116,7 +117,7 @@ export default function Dashboard() {
       try {
         const currentUser = await base44.auth.me();
         if (!currentUser) {
-          window.location.href = '#/Home';
+          setUserLoading(false);
           return;
         }
         setUser(currentUser);
@@ -136,7 +137,8 @@ export default function Dashboard() {
         }
       } catch (error) {
         console.error("Error loading user:", error);
-        window.location.href = '#/Home';
+      } finally {
+        setUserLoading(false);
       }
     };
     loadUser();
@@ -197,6 +199,14 @@ export default function Dashboard() {
   );
 
   const isLoading = loadingSettings || loadingMood || loadingAssessments;
+
+  if (userLoading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-teal-50 to-purple-50 flex items-center justify-center">
+        <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-blue-600"></div>
+      </div>
+    );
+  }
 
   if (!user) {
     return null;
