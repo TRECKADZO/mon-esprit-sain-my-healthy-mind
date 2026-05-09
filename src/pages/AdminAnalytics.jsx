@@ -27,6 +27,7 @@ import {
 import { motion } from "framer-motion";
 import { format, subDays, startOfMonth, endOfMonth, eachDayOfInterval, differenceInDays } from "date-fns";
 import { fr, enUS } from "date-fns/locale";
+import SecurityAuditLog from "../components/security/SecurityAuditLog";
 import ResearchMetrics from "../components/admin/ResearchMetrics";
 import InsuranceMetrics from "../components/admin/InsuranceMetrics";
 import EpidemiologyMetrics from "../components/admin/EpidemiologyMetrics";
@@ -1209,6 +1210,11 @@ export default function AdminAnalytics() {
               </DropdownMenuContent>
             </DropdownMenu>
           </div>
+        </div>
+
+        {/* RGSSI B10.9 — Journal de sécurité */}
+        <div className="mb-6">
+          <SecurityAuditLog user={user} />
         </div>
 
         {/* Data Protection Notice */}

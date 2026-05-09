@@ -1,5 +1,8 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { Link, useLocation } from "react-router-dom";
+import ConsentBanner from "@/components/security/ConsentBanner";
+import SessionTimeoutWarning from "@/components/security/SessionTimeoutWarning";
+import { useDataLeakPrevention, useEndpointProtection, SecurityLogger } from "@/lib/SecurityManager";
 import { createPageUrl } from "@/utils";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
@@ -146,6 +149,10 @@ function LayoutContent({ children, currentPageName }) {
   });
   const t = translations[language];
   const { isDark, toggleDark } = useTheme();
+
+  // ─── RGSSI 2025 : Mesures de sécurité actives ───────────────────────────
+  useDataLeakPrevention();       // B10.6 : DLP
+  useEndpointProtection();       // B3.5  : Protection terminaux
 
   const { data: organizations } = useQuery({
     queryKey: ['organizations', user?.email],
@@ -970,6 +977,10 @@ function LayoutContent({ children, currentPageName }) {
       {user && <PushNotificationManager user={user} language={language} />}
       {user && currentPageName !== "AIAssistant" && <ChatBotEnhanced language={language} />}
       {user && <DailyHug language={language} />}
+
+      {/* ─── RGSSI 2025 : Composants de sécurité ─── */}
+      <ConsentBanner language={language} />
+      <SessionTimeoutWarning isAuthenticated={!!user} language={language} />
 
       {!isStandaloneMode && (
         <>
