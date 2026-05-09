@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -134,6 +134,7 @@ export default function OrganizationSignup() {
   const navigate = useNavigate();
 
   const t = translations[language];
+  const queryClient = useQueryClient();
 
   useEffect(() => {
     const loadUserAndLanguage = async () => {
@@ -205,7 +206,10 @@ export default function OrganizationSignup() {
     },
     onSuccess: () => {
       setSuccess(true);
-      setTimeout(() => navigate("/OrganizationDashboard"), 1500);
+      // Invalider tous les caches liés avant de naviguer
+      queryClient.invalidateQueries({ queryKey: ['organizations'] });
+      queryClient.invalidateQueries({ queryKey: ['currentUser'] });
+      setTimeout(() => navigate("/OrganizationDashboard"), 2000);
     },
     onError: (error) => {
       setErrorMsg(error.message || "Une erreur est survenue. Veuillez réessayer.");

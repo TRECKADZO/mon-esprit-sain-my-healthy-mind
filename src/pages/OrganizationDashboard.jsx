@@ -115,6 +115,8 @@ export default function OrganizationDashboard() {
       return orgs;
     },
     enabled: !!user,
+    staleTime: 0,
+    refetchOnMount: true,
   });
 
   const { data: members = [] } = useQuery({
