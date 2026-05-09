@@ -884,8 +884,8 @@ function LayoutContent({ children, currentPageName }) {
 
           <div
             ref={scrollContainerRef}
-            className="flex-1 bg-gray-50 main-content-with-bottom-nav w-full overflow-y-auto overflow-x-hidden"
-            style={{ WebkitOverflowScrolling: 'touch', overscrollBehavior: 'contain', minHeight: 0, overflowY: 'auto' }}
+            className="flex-1 bg-gray-50 main-content-with-bottom-nav w-full overflow-x-hidden"
+            style={{ WebkitOverflowScrolling: 'touch', overscrollBehavior: 'contain', minHeight: 0, overflowY: 'auto', height: 0 }}
             onTouchStart={handlePullStart}
             onTouchMove={handlePullMove}
             onTouchEnd={handlePullEnd}

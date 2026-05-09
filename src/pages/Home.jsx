@@ -38,7 +38,7 @@ export default function Home() {
   const toggleLanguage = () => setLanguage(l => l === "fr" ? "en" : "fr");
 
   return (
-    <div className="min-h-screen bg-[#0B0F1A] overflow-y-auto" style={{ height: '100%' }}>
+    <div className="bg-[#0B0F1A]">
       <HomeNavbar
         language={language}
         onToggleLanguage={toggleLanguage}
