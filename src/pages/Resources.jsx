@@ -289,7 +289,7 @@ export default function Resources() {
             </div>
           </CardHeader>
           <CardContent className="flex-1 flex flex-col px-4 pb-4">
-            <p className="text-xs text-gray-600 mb-3 flex-1 line-clamp-3">
+            <p className="text-xs text-gray-600 mb-3 flex-1 line-clamp-3" style={{ userSelect: 'auto', WebkitUserSelect: 'auto' }}>
               {description}
             </p>
             

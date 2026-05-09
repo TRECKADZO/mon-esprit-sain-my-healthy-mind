@@ -12,6 +12,7 @@ import PushPermissionPrompt from "@/components/pwa/PushPermissionPrompt";
 import PushNotificationManager, { PushNotificationToggle } from "@/components/pwa/PushNotificationManager";
 import { useQueryClient } from "@tanstack/react-query";
 import { LiteModeProvider, useLiteMode, LiteModeToggle } from "@/components/lite/LiteMode";
+import { useTheme } from "@/lib/ThemeContext";
 import DailyHug from "@/components/cute/DailyHug";
 import { CozyThemeProvider, CozyToggle } from "@/components/cute/CozyTheme";
 import { SoundEffectsProvider, SoundToggle } from "@/components/cute/SoundEffects";
@@ -39,7 +40,9 @@ import {
   Brain,
   Settings,
   Database,
-  ChevronLeft
+  ChevronLeft,
+  Moon,
+  Sun
 } from "lucide-react";
 import {
   Sidebar,
@@ -142,6 +145,7 @@ function LayoutContent({ children, currentPageName }) {
     SpecialistDashboard: []
   });
   const t = translations[language];
+  const { isDark, toggleDark } = useTheme();
 
   const { data: organizations } = useQuery({
     queryKey: ['organizations', user?.email],
@@ -779,6 +783,15 @@ function LayoutContent({ children, currentPageName }) {
           <SidebarFooter className="border-t border-gray-200 p-3 lg:p-4 space-y-2 lg:space-y-3">
             {!isStandaloneMode && <PWAInstallButton language={language} />}
             <PushNotificationToggle language={language} />
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={toggleDark}
+              className="w-full justify-start gap-2 text-sm"
+            >
+              {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+              {isDark ? (language === 'fr' ? 'Mode clair' : 'Light mode') : (language === 'fr' ? 'Mode sombre' : 'Dark mode')}
+            </Button>
             <LiteModeToggle language={language} />
             <CozyToggle language={language} />
             <SoundToggle language={language} />
@@ -853,6 +866,14 @@ function LayoutContent({ children, currentPageName }) {
 
               {/* Settings row */}
               <div className="flex items-center gap-2 flex-wrap">
+                <button
+                  type="button"
+                  onClick={toggleDark}
+                  className="flex items-center gap-1 h-7 px-2 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 rounded-full text-xs font-medium"
+                  style={{ WebkitTapHighlightColor: 'transparent' }}
+                >
+                  {isDark ? <Sun className="w-3 h-3" /> : <Moon className="w-3 h-3" />}
+                </button>
                 <LiteModeToggle language={language} />
                 <CozyToggle language={language} />
                 <SoundToggle language={language} />

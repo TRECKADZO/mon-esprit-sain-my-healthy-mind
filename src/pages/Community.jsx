@@ -33,6 +33,13 @@ import { analyzeContent, createAutoModerationReport, getContentStatus } from "..
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PageTransition, ScaleIn, ListItemTransition, PressableCard, SlideInBottom } from "../components/ui/page-transition";
 import { PullToRefresh } from "../components/ui/pull-to-refresh";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 const translations = {
   fr: {
@@ -402,7 +409,7 @@ export default function Community() {
                   )}
                   
                   {(!selectedPost.has_audio || selectedPost.audio_transcription) && (
-                    <p className="text-gray-700 whitespace-pre-wrap mb-6">{selectedPost.content}</p>
+                    <p className="text-gray-700 whitespace-pre-wrap mb-6" style={{ userSelect: 'auto', WebkitUserSelect: 'auto' }}>{selectedPost.content}</p>
                   )}
                   
                   <div className="flex items-center gap-4 pt-4 border-t">
@@ -514,7 +521,7 @@ export default function Community() {
                           </div>
                         ) : null}
                         
-                        <p className="text-gray-700">{comment.content}</p>
+                        <p className="text-gray-700" style={{ userSelect: 'auto', WebkitUserSelect: 'auto' }}>{comment.content}</p>
                         {user?.role === 'admin' && (
                           <div className="mt-2 pt-2 border-t flex gap-2">
                             <ReportDialog
@@ -753,16 +760,20 @@ export default function Community() {
                         required
                         disabled={isAnalyzing || createPostMutation.isPending}
                       />
-                      <select
+                      <Select
                         value={newPost.category}
-                        onChange={(e) => setNewPost({ ...newPost, category: e.target.value })}
-                        className="w-full p-2 border rounded-lg"
+                        onValueChange={(val) => setNewPost({ ...newPost, category: val })}
                         disabled={isAnalyzing || createPostMutation.isPending}
                       >
-                        {Object.entries(t.categories).map(([key, value]) => (
-                          <option key={key} value={key}>{value}</option>
-                        ))}
-                      </select>
+                        <SelectTrigger className="w-full">
+                          <SelectValue placeholder={t.category} />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {Object.entries(t.categories).map(([key, value]) => (
+                            <SelectItem key={key} value={key}>{value}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
                       <div className="flex items-center gap-2">
                         <input
                           type="checkbox"
@@ -815,16 +826,20 @@ export default function Community() {
                         </ul>
                       </div>
 
-                      <select
+                      <Select
                         value={newPost.category}
-                        onChange={(e) => setNewPost({ ...newPost, category: e.target.value })}
-                        className="w-full p-2 border rounded-lg"
+                        onValueChange={(val) => setNewPost({ ...newPost, category: val })}
                         disabled={isAnalyzing || createPostMutation.isPending}
                       >
-                        {Object.entries(t.categories).map(([key, value]) => (
-                          <option key={key} value={key}>{value}</option>
-                        ))}
-                      </select>
+                        <SelectTrigger className="w-full">
+                          <SelectValue placeholder={t.category} />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {Object.entries(t.categories).map(([key, value]) => (
+                            <SelectItem key={key} value={key}>{value}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
 
                       <div className="flex items-center gap-2 mb-4">
                         <input
