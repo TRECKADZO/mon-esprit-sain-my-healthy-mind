@@ -1,23 +1,20 @@
 import React, { useState, useEffect } from "react";
-import { Button } from "@/components/ui/button";
-import { X, ArrowDownToLine, Share } from "lucide-react";
+import { X, Share } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
 const translations = {
   fr: {
-    title: "Mon Esprit Sain",
-    subtitle: "Ajouter à l'écran d'accueil",
-    description: "Accédez rapidement à votre espace bien-être, même hors connexion.",
-    install: "Ajouter",
+    title: "Ajouter l'application",
+    description: "Installez Mon Esprit Sain pour un accès rapide.",
+    install: "Installer",
     later: "Pas maintenant",
     iosStep1: "Appuyez sur",
     iosStep2: "puis « Sur l'écran d'accueil »",
   },
   en: {
-    title: "My Healthy Mind",
-    subtitle: "Add to Home Screen",
-    description: "Quick access to your wellness space, even offline.",
-    install: "Add",
+    title: "Add to Home Screen",
+    description: "Install Healthy Mind for quick access.",
+    install: "Install",
     later: "Not now",
     iosStep1: "Tap",
     iosStep2: "then \"Add to Home Screen\"",
@@ -59,7 +56,6 @@ export default function PWAInstallPrompt({ language = "fr" }) {
 
     window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
 
-    // Fallback: show for all platforms after delay (iOS always, Android/Chrome if no event after 5s)
     fallbackTimer = setTimeout(() => setShowPrompt(true), isIOSDevice ? 4000 : 5000);
 
     const handleAppInstalled = () => {
@@ -76,18 +72,14 @@ export default function PWAInstallPrompt({ language = "fr" }) {
   }, []);
 
   const handleInstall = async () => {
-    if (isIOS) return; // iOS shows instructions inline
-
+    if (isIOS) return;
     if (!deferredPrompt) return;
-
     try {
       await deferredPrompt.prompt();
-      const { outcome } = await deferredPrompt.userChoice;
+      await deferredPrompt.userChoice;
       setDeferredPrompt(null);
       setShowPrompt(false);
-    } catch (error) {
-      console.error('[PWA] Install error:', error);
-    }
+    } catch (e) {}
   };
 
   const handleDismiss = () => {
@@ -100,71 +92,99 @@ export default function PWAInstallPrompt({ language = "fr" }) {
   return (
     <AnimatePresence>
       <motion.div
-        initial={{ opacity: 0, y: 80 }}
-        animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, y: 80 }}
-        transition={{ type: "spring", stiffness: 300, damping: 30 }}
-        className="fixed bottom-20 md:bottom-6 left-3 right-3 md:left-auto md:right-6 md:max-w-sm z-50"
+        key="pwa-prompt"
+        initial={{ y: "100%" }}
+        animate={{ y: 0 }}
+        exit={{ y: "100%" }}
+        transition={{ type: "tween", duration: 0.28, ease: [0.25, 0.1, 0.25, 1] }}
+        className="fixed bottom-0 left-0 right-0 z-[9999]"
+        style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
       >
-        <div className="bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden">
-          {/* Top accent line */}
-          <div className="h-0.5 bg-gradient-to-r from-blue-500 to-teal-400" />
+        {/* Thin top border accent */}
+        <div style={{ height: 2, background: '#005eb8' }} />
 
-          <div className="p-4">
-            {/* Header */}
-            <div className="flex items-center justify-between mb-3">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-teal-400 rounded-xl flex items-center justify-center shadow-sm">
-                  <ArrowDownToLine className="w-5 h-5 text-white" />
-                </div>
-                <div>
-                  <p className="text-sm font-semibold text-gray-900 leading-tight">{t.title}</p>
-                  <p className="text-xs text-blue-600 font-medium">{t.subtitle}</p>
-                </div>
-              </div>
-              <button
-                onClick={handleDismiss}
-                className="w-7 h-7 flex items-center justify-center rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
+        <div
+          style={{
+            background: '#fff',
+            borderTop: '1px solid #e5e7eb',
+            padding: '14px 16px',
+            display: 'flex',
+            alignItems: 'center',
+            gap: 14,
+            boxShadow: '0 -4px 20px rgba(0,0,0,0.06)',
+          }}
+        >
+          {/* App icon */}
+          <div style={{
+            width: 40,
+            height: 40,
+            borderRadius: 10,
+            background: '#005eb8',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            flexShrink: 0,
+          }}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" fill="white"/>
+            </svg>
+          </div>
 
-            <p className="text-xs text-gray-500 mb-4 leading-relaxed">{t.description}</p>
-
-            {/* iOS instructions */}
+          {/* Text */}
+          <div style={{ flex: 1, minWidth: 0 }}>
             {isIOS ? (
-              <div className="bg-blue-50 rounded-lg p-3 mb-3 flex items-center gap-2">
-                <Share className="w-4 h-4 text-blue-500 flex-shrink-0" />
-                <p className="text-xs text-blue-700">
-                  {t.iosStep1} <span className="font-semibold">⬆</span> {t.iosStep2}
+              <>
+                <p style={{ fontSize: 13, fontWeight: 600, color: '#111', margin: 0, lineHeight: 1.3 }}>{t.title}</p>
+                <p style={{ fontSize: 11.5, color: '#6b7280', margin: '2px 0 0', lineHeight: 1.4 }}>
+                  <Share style={{ display: 'inline', width: 11, height: 11, marginRight: 3, verticalAlign: 'middle' }} />
+                  {t.iosStep1} <strong>⬆</strong> {t.iosStep2}
                 </p>
-              </div>
+              </>
             ) : (
-              <div className="flex gap-2">
-                <button
-                  onClick={handleDismiss}
-                  className="flex-1 py-2 px-3 text-sm font-medium text-gray-500 hover:text-gray-700 transition-colors rounded-lg hover:bg-gray-50 border border-gray-200"
-                >
-                  {t.later}
-                </button>
-                <button
-                  onClick={handleInstall}
-                  className="flex-1 py-2 px-3 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 transition-colors rounded-lg shadow-sm"
-                >
-                  {t.install}
-                </button>
-              </div>
+              <>
+                <p style={{ fontSize: 13, fontWeight: 600, color: '#111', margin: 0, lineHeight: 1.3 }}>{t.title}</p>
+                <p style={{ fontSize: 11.5, color: '#6b7280', margin: '2px 0 0', lineHeight: 1.4 }}>{t.description}</p>
+              </>
             )}
+          </div>
 
-            {isIOS && (
+          {/* Actions */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
+            {!isIOS && (
               <button
-                onClick={handleDismiss}
-                className="w-full text-center text-xs text-gray-400 hover:text-gray-600 mt-2 py-1 transition-colors"
+                onClick={handleInstall}
+                style={{
+                  background: '#005eb8',
+                  color: '#fff',
+                  border: 'none',
+                  borderRadius: 6,
+                  padding: '7px 14px',
+                  fontSize: 12.5,
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                  letterSpacing: 0.1,
+                  whiteSpace: 'nowrap',
+                }}
               >
-                {t.later}
+                {t.install}
               </button>
             )}
+            <button
+              onClick={handleDismiss}
+              style={{
+                background: 'none',
+                border: 'none',
+                cursor: 'pointer',
+                padding: 4,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: '#9ca3af',
+              }}
+              aria-label="Fermer"
+            >
+              <X style={{ width: 16, height: 16 }} />
+            </button>
           </div>
         </div>
       </motion.div>
