@@ -184,13 +184,15 @@ export default function PWAInstallButton({ language = "fr" }) {
 
     // Listen for beforeinstallprompt
     const handleBeforeInstallPrompt = (e) => {
-      console.log('[PWA Button] beforeinstallprompt fired');
+      console.log('[PWA Button] beforeinstallprompt event fired!');
       e.preventDefault();
       setDeferredPrompt(e);
       setIsInstallable(true);
+      console.log('[PWA Button] Deferred prompt saved and installable set to true');
     };
 
     window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+    console.log('[PWA Button] beforeinstallprompt listener registered');
 
     // Listen for successful installation
     window.addEventListener('appinstalled', () => {
@@ -207,15 +209,16 @@ export default function PWAInstallButton({ language = "fr" }) {
 
   const handleInstall = async () => {
     console.log('[PWA Button] Install clicked');
-    console.log('[PWA Button] Deferred prompt:', deferredPrompt);
+    console.log('[PWA Button] Deferred prompt:', !!deferredPrompt);
     console.log('[PWA Button] Is iOS:', isIOS);
     console.log('[PWA Button] Browser:', browser);
+    console.log('[PWA Button] Installable:', isInstallable);
 
     setInstalling(true);
 
     // iOS or no deferred prompt - show instructions
     if (isIOS || !deferredPrompt) {
-      console.log('[PWA Button] Showing manual instructions');
+      console.log('[PWA Button] Showing manual instructions (iOS or no prompt)');
       setShowDialog(true);
       setInstalling(false);
       return;
@@ -223,21 +226,22 @@ export default function PWAInstallButton({ language = "fr" }) {
 
     // Try automatic installation
     try {
-      console.log('[PWA Button] Showing install prompt');
-      await deferredPrompt.prompt();
-      const { outcome } = await deferredPrompt.userChoice;
+      console.log('[PWA Button] Showing install prompt...');
+      const promptResult = await deferredPrompt.prompt();
+      console.log('[PWA Button] Prompt result:', promptResult);
       
-      console.log('[PWA Button] User choice:', outcome);
+      const userChoice = await deferredPrompt.userChoice;
+      console.log('[PWA Button] User choice:', userChoice);
       
-      if (outcome === 'accepted') {
+      if (userChoice?.outcome === 'accepted') {
         console.log('[PWA Button] User accepted installation');
+        setDeferredPrompt(null);
       } else {
         console.log('[PWA Button] User dismissed installation');
       }
-      
-      setDeferredPrompt(null);
     } catch (error) {
       console.error('[PWA Button] Installation error:', error);
+      console.error('[PWA Button] Error stack:', error?.stack);
       // Show instructions as fallback
       setShowDialog(true);
     } finally {
