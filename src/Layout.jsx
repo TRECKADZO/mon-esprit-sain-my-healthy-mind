@@ -244,7 +244,10 @@ function LayoutContent({ children, currentPageName }) {
     const el = scrollContainerRef.current;
     if (!el || el.scrollTop > 0 || pullStartY.current === 0) return;
     const dy = Math.min(e.touches[0].clientY - pullStartY.current, 80);
-    if (dy > 0) setPullY(dy);
+    if (dy > 0) {
+      e.preventDefault(); // only prevent default when actually pulling down
+      setPullY(dy);
+    }
   }, []);
 
   const handlePullEnd = useCallback(async () => {
@@ -885,7 +888,7 @@ function LayoutContent({ children, currentPageName }) {
           <div
             ref={scrollContainerRef}
             className="flex-1 bg-gray-50 main-content-with-bottom-nav w-full overflow-x-hidden"
-            style={{ WebkitOverflowScrolling: 'touch', overscrollBehavior: 'none', minHeight: 0, overflowY: 'auto', height: 0, flex: '1 1 0%' }}
+            style={{ WebkitOverflowScrolling: 'touch', minHeight: 0, overflowY: 'auto', height: 0, flex: '1 1 0%' }}
             onTouchStart={handlePullStart}
             onTouchMove={handlePullMove}
             onTouchEnd={handlePullEnd}
