@@ -130,6 +130,7 @@ export default function Profile() {
   const [isResettingPassword, setIsResettingPassword] = useState(false);
   const [isDeletingAccount, setIsDeletingAccount] = useState(false);
   const [deleteError, setDeleteError] = useState(null);
+  const [deleteConfirmText, setDeleteConfirmText] = useState("");
   const navigate = useNavigate();
   const [formData, setFormData] = useState({
     display_name: "",
@@ -532,7 +533,7 @@ export default function Profile() {
                   <p className="text-sm text-red-700 mt-1">{t.deleteAccountDesc}</p>
                   <p className="text-xs text-red-500 mt-1">{t.deleteWarning}</p>
                   
-                  <AlertDialog>
+                  <AlertDialog onOpenChange={(open) => { if (!open) setDeleteConfirmText(""); }}>
                     <AlertDialogTrigger asChild>
                       <Button 
                         variant="destructive" 
@@ -562,30 +563,49 @@ export default function Profile() {
                           {t.deleteConfirmDesc}
                         </AlertDialogDescription>
                       </AlertDialogHeader>
+
                       {deleteError && (
                         <div className="p-3 bg-red-50 rounded-lg border border-red-200">
                           <p className="text-sm text-red-700">{deleteError}</p>
                         </div>
                       )}
-                      <div className="my-4 p-4 bg-amber-50 rounded-lg border border-amber-200">
-                        <p className="text-sm font-medium text-gray-900 mb-2">
-                          {language === 'fr' ? 'Méthode recommandée' : 'Recommended method'}
+
+                      {/* Type DELETE to confirm — store requirement */}
+                      <div className="my-2 p-4 bg-red-50 rounded-lg border border-red-200 space-y-2">
+                        <p className="text-sm font-medium text-red-800">
+                          {language === 'fr'
+                            ? 'Tapez « SUPPRIMER » pour confirmer :'
+                            : 'Type "DELETE" to confirm:'}
                         </p>
-                        <p className="text-sm text-gray-600 mb-3">{t.deleteViaEmailDesc}</p>
+                        <input
+                          type="text"
+                          value={deleteConfirmText}
+                          onChange={(e) => setDeleteConfirmText(e.target.value)}
+                          placeholder={language === 'fr' ? 'SUPPRIMER' : 'DELETE'}
+                          className="w-full border border-red-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-400 bg-white"
+                        />
+                      </div>
+
+                      <div className="p-3 bg-amber-50 rounded-lg border border-amber-200">
+                        <p className="text-xs text-gray-600 mb-2">{t.deleteViaEmailDesc}</p>
                         <a 
                           href={`mailto:infos@e-medicare.co?subject=${encodeURIComponent(language === 'fr' ? 'Demande de suppression de compte' : 'Account deletion request')}&body=${encodeURIComponent(language === 'fr' ? `Bonjour,\n\nJe souhaite supprimer mon compte Mon Esprit Sain.\n\nMon adresse email de connexion : ${user?.email || ''}\n\nCordialement` : `Hello,\n\nI would like to delete my Mon Esprit Sain account.\n\nMy login email address: ${user?.email || ''}\n\nBest regards`)}`}
-                          className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 text-white rounded-lg text-xs font-medium"
                         >
-                          <Mail className="w-4 h-4" />
-                          {language === 'fr' ? 'Envoyer par email' : 'Send via email'}
+                          <Mail className="w-3.5 h-3.5" />
+                          {language === 'fr' ? 'Contacter par email' : 'Contact via email'}
                         </a>
                       </div>
+
                       <AlertDialogFooter>
                         <AlertDialogCancel disabled={isDeletingAccount}>{t.cancel}</AlertDialogCancel>
                         <AlertDialogAction
                           onClick={handleDeleteAccount}
-                          disabled={isDeletingAccount}
-                          className="bg-red-600 hover:bg-red-700"
+                          disabled={
+                            isDeletingAccount ||
+                            deleteConfirmText.toUpperCase() !== (language === 'fr' ? 'SUPPRIMER' : 'DELETE')
+                          }
+                          className="bg-red-600 hover:bg-red-700 disabled:opacity-40"
                         >
                           {isDeletingAccount ? (
                             <>

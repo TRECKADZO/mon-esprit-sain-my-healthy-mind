@@ -112,10 +112,19 @@ export default function GoalTracker({ language = "fr" }) {
   };
 
   const handleStatusChange = (goalId, newStatus) => {
-    updateGoalMutation.mutate({
-      id: goalId,
-      data: { status: newStatus }
-    });
+    // Optimistic update
+    queryClient.setQueryData(['goals'], (old) =>
+      (old || []).map(g => g.id === goalId ? { ...g, status: newStatus } : g)
+    );
+    updateGoalMutation.mutate(
+      { id: goalId, data: { status: newStatus } },
+      {
+        onError: () => {
+          // Rollback on error
+          queryClient.invalidateQueries({ queryKey: ['goals'] });
+        }
+      }
+    );
   };
 
   const filteredGoals = goals.filter(goal => {

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import { base44 } from "@/api/base44Client";
@@ -10,6 +10,7 @@ import PWAInstallButton from "@/components/pwa/PWAInstallButton";
 import PWAInstallPrompt from "@/components/pwa/PWAInstallPrompt";
 import PushPermissionPrompt from "@/components/pwa/PushPermissionPrompt";
 import PushNotificationManager, { PushNotificationToggle } from "@/components/pwa/PushNotificationManager";
+import { useQueryClient } from "@tanstack/react-query";
 import { LiteModeProvider, useLiteMode, LiteModeToggle } from "@/components/lite/LiteMode";
 import DailyHug from "@/components/cute/DailyHug";
 import { CozyThemeProvider, CozyToggle } from "@/components/cute/CozyTheme";
@@ -128,6 +129,11 @@ function LayoutContent({ children, currentPageName }) {
   const [unreadCount, setUnreadCount] = useState(0);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isStandaloneMode, setIsStandaloneMode] = useState(false);
+  const [isPullingToRefresh, setIsPullingToRefresh] = useState(false);
+  const [pullY, setPullY] = useState(0);
+  const pullStartY = useRef(0);
+  const scrollContainerRef = useRef(null);
+  const queryClient = useQueryClient();
   const [navigationStacks, setNavigationStacks] = useState({
     Dashboard: [],
     Messages: [],
@@ -222,6 +228,34 @@ function LayoutContent({ children, currentPageName }) {
       console.error("Error saving language:", error);
     }
   };
+
+  const handlePullStart = useCallback((e) => {
+    const el = scrollContainerRef.current;
+    if (el && el.scrollTop === 0) {
+      pullStartY.current = e.touches[0].clientY;
+    }
+  }, []);
+
+  const handlePullMove = useCallback((e) => {
+    const el = scrollContainerRef.current;
+    if (!el || el.scrollTop > 0 || pullStartY.current === 0) return;
+    const dy = Math.min(e.touches[0].clientY - pullStartY.current, 80);
+    if (dy > 0) setPullY(dy);
+  }, []);
+
+  const handlePullEnd = useCallback(async () => {
+    if (pullY >= 60 && !isPullingToRefresh) {
+      setIsPullingToRefresh(true);
+      await queryClient.invalidateQueries();
+      setTimeout(() => {
+        setIsPullingToRefresh(false);
+        setPullY(0);
+      }, 600);
+    } else {
+      setPullY(0);
+    }
+    pullStartY.current = 0;
+  }, [pullY, isPullingToRefresh, queryClient]);
 
   const isPatient = user?.profile_type === 'patient';
   const isSpecialist = user?.profile_type === 'specialist';
@@ -827,7 +861,29 @@ function LayoutContent({ children, currentPageName }) {
                   </header>
                   )}
 
-          <div className="flex-1 bg-gray-50 main-content-with-bottom-nav w-full overflow-y-auto overflow-x-hidden" style={{ WebkitOverflowScrolling: 'touch', overscrollBehavior: 'contain', minHeight: 0, overflowY: 'auto' }}>
+          <div
+            ref={scrollContainerRef}
+            className="flex-1 bg-gray-50 main-content-with-bottom-nav w-full overflow-y-auto overflow-x-hidden"
+            style={{ WebkitOverflowScrolling: 'touch', overscrollBehavior: 'contain', minHeight: 0, overflowY: 'auto' }}
+            onTouchStart={handlePullStart}
+            onTouchMove={handlePullMove}
+            onTouchEnd={handlePullEnd}
+          >
+            {/* Pull-to-refresh indicator */}
+            {(pullY > 0 || isPullingToRefresh) && (
+              <div
+                className="flex items-center justify-center overflow-hidden transition-all duration-200"
+                style={{ height: isPullingToRefresh ? 48 : pullY * 0.6 }}
+              >
+                <div className={`w-8 h-8 rounded-full bg-white shadow-md flex items-center justify-center ${isPullingToRefresh ? 'animate-spin' : ''}`}
+                  style={{ transform: isPullingToRefresh ? 'none' : `rotate(${pullY * 3}deg)` }}
+                >
+                  <svg className="w-4 h-4 text-blue-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                    <path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                  </svg>
+                </div>
+              </div>
+            )}
             {children}
           </div>
 
@@ -841,17 +897,15 @@ function LayoutContent({ children, currentPageName }) {
 
                 const handleClick = (e) => {
                   if (isActive) {
+                    // Scroll to top of main content
                     e.preventDefault();
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                  } else {
-                    // Track navigation in stack for this tab
-                    const tabName = item.title;
-                    if (navigationStacks[tabName]) {
-                      setNavigationStacks(prev => ({
-                        ...prev,
-                        [tabName]: [...prev[tabName], location.pathname]
-                      }));
+                    if (scrollContainerRef.current) {
+                      scrollContainerRef.current.scrollTo({ top: 0, behavior: 'smooth' });
                     }
+                  } else {
+                    // Save current path under current tab for back-restore
+                    const tabName = item.title;
+                    sessionStorage.setItem(`tab_prev_${tabName}`, location.pathname);
                   }
                 };
 

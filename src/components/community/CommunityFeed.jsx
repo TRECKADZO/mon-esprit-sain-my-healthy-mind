@@ -207,7 +207,18 @@ export default function CommunityFeed({ user, language = "fr" }) {
         likes: (post.likes || 0) + 1
       });
     },
-    onSuccess: () => {
+    onMutate: async (postId) => {
+      await queryClient.cancelQueries({ queryKey: ['forumPosts'] });
+      const previous = queryClient.getQueryData(['forumPosts']);
+      queryClient.setQueryData(['forumPosts'], (old) =>
+        (old || []).map(p => p.id === postId ? { ...p, likes: (p.likes || 0) + 1 } : p)
+      );
+      return { previous };
+    },
+    onError: (_err, _postId, context) => {
+      if (context?.previous) queryClient.setQueryData(['forumPosts'], context.previous);
+    },
+    onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ['forumPosts'] });
     }
   });
