@@ -17,6 +17,7 @@ import {
   BookOpen
 } from "lucide-react";
 import { motion } from "framer-motion";
+import { MobileSelect } from "@/components/ui/mobile-select";
 
 const translations = {
   fr: {
@@ -273,15 +274,12 @@ export default function GoalForm({ goal, onSubmit, onCancel, resources = [], lan
 
             <div>
               <Label>{t.category}</Label>
-              <select
+              <MobileSelect
                 value={formData.category}
-                onChange={(e) => handleChange('category', e.target.value)}
-                className="w-full p-2 border rounded-md"
-              >
-                {Object.keys(t.categories).map(cat => (
-                  <option key={cat} value={cat}>{t.categories[cat]}</option>
-                ))}
-              </select>
+                onValueChange={(val) => handleChange('category', val)}
+                options={Object.keys(t.categories).map(cat => ({ value: cat, label: t.categories[cat] }))}
+                placeholder={t.category}
+              />
             </div>
           </CardContent>
         </Card>
@@ -359,15 +357,12 @@ export default function GoalForm({ goal, onSubmit, onCancel, resources = [], lan
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <Label>{t.targetType}</Label>
-                <select
+                <MobileSelect
                   value={formData.target_type}
-                  onChange={(e) => handleChange('target_type', e.target.value)}
-                  className="w-full p-2 border rounded-md"
-                >
-                  {Object.keys(t.targetTypes).map(type => (
-                    <option key={type} value={type}>{t.targetTypes[type]}</option>
-                  ))}
-                </select>
+                  onValueChange={(val) => handleChange('target_type', val)}
+                  options={Object.keys(t.targetTypes).map(type => ({ value: type, label: t.targetTypes[type] }))}
+                  placeholder={t.targetType}
+                />
               </div>
 
               <div>
@@ -475,18 +470,18 @@ export default function GoalForm({ goal, onSubmit, onCancel, resources = [], lan
               >
                 <div className="flex items-start gap-3">
                   <div className="flex-1 space-y-2">
-                    <select
+                    <MobileSelect
                       value={resource.resource_id}
-                      onChange={(e) => updateResource(index, 'resource_id', e.target.value)}
-                      className="w-full p-2 border rounded-md"
-                    >
-                      <option value="">{t.selectResource}</option>
-                      {resources.map(res => (
-                        <option key={res.id} value={res.id}>
-                          {language === "fr" ? res.title_fr : res.title_en}
-                        </option>
-                      ))}
-                    </select>
+                      onValueChange={(val) => updateResource(index, 'resource_id', val)}
+                      options={[
+                        { value: "", label: t.selectResource },
+                        ...resources.map(res => ({
+                          value: res.id,
+                          label: language === "fr" ? res.title_fr : res.title_en
+                        }))
+                      ]}
+                      placeholder={t.selectResource}
+                    />
                     {resource.resource_id && (
                       <Textarea
                         placeholder={t.resourceNotes}

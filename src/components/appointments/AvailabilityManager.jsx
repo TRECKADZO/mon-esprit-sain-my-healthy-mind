@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { MobileSelect } from "@/components/ui/mobile-select";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { 
@@ -459,17 +460,12 @@ export default function AvailabilityManager({ specialistEmail, language = "fr" }
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                       <Label>{t.day} *</Label>
-                      <select
+                      <MobileSelect
                         value={formData.day_of_week}
-                        onChange={(e) => setFormData({...formData, day_of_week: e.target.value})}
-                        className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                      >
-                        {dayOrder.map(day => (
-                          <option key={day} value={day}>
-                            {t.days[day]}
-                          </option>
-                        ))}
-                      </select>
+                        onValueChange={(val) => setFormData({...formData, day_of_week: val})}
+                        options={dayOrder.map(day => ({ value: day, label: t.days[day] }))}
+                        placeholder={t.day}
+                      />
                     </div>
 
                     <div className="flex items-center gap-2">
@@ -505,32 +501,34 @@ export default function AvailabilityManager({ specialistEmail, language = "fr" }
 
                     <div>
                       <Label>{t.duration} *</Label>
-                      <select
+                      <MobileSelect
                         value={formData.session_duration_minutes.toString()}
-                        onChange={(e) => setFormData({...formData, session_duration_minutes: parseInt(e.target.value)})}
-                        className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                      >
-                        <option value="30">30 min</option>
-                        <option value="45">45 min</option>
-                        <option value="60">60 min</option>
-                        <option value="90">90 min</option>
-                      </select>
+                        onValueChange={(val) => setFormData({...formData, session_duration_minutes: parseInt(val)})}
+                        options={[
+                          { value: "30", label: "30 min" },
+                          { value: "45", label: "45 min" },
+                          { value: "60", label: "60 min" },
+                          { value: "90", label: "90 min" },
+                        ]}
+                        placeholder={t.duration}
+                      />
                     </div>
                   </div>
 
                   <div>
                     <Label>{t.buffer}</Label>
-                    <select
+                    <MobileSelect
                       value={formData.buffer_time_minutes.toString()}
-                      onChange={(e) => setFormData({...formData, buffer_time_minutes: parseInt(e.target.value)})}
-                      className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                    >
-                      <option value="0">0 min</option>
-                      <option value="5">5 min</option>
-                      <option value="10">10 min</option>
-                      <option value="15">15 min</option>
-                      <option value="30">30 min</option>
-                    </select>
+                      onValueChange={(val) => setFormData({...formData, buffer_time_minutes: parseInt(val)})}
+                      options={[
+                        { value: "0", label: "0 min" },
+                        { value: "5", label: "5 min" },
+                        { value: "10", label: "10 min" },
+                        { value: "15", label: "15 min" },
+                        { value: "30", label: "30 min" },
+                      ]}
+                      placeholder={t.buffer}
+                    />
                   </div>
 
                   <div>
