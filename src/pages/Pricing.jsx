@@ -120,7 +120,7 @@ const translations = {
     seats: "À partir de 10 employés",
     monthlyPrice: "1 200",
     annualPrice: "11 520",
-    unit: "/ employé / mois (FCFA)",
+    unit: "/ employé / an (FCFA)",
       profile: "PME, grandes entreprises et institutions africaines",
       features: [
         "Accès complet à la plateforme pour chaque employé",
@@ -257,7 +257,7 @@ const translations = {
     seats: "From 10 employees",
     monthlyPrice: "1,200",
     annualPrice: "11,520",
-    unit: "/ employee / month (FCFA)",
+    unit: "/ employee / year (FCFA)",
       profile: "SMEs, large companies and African institutions",
       features: [
         "Full platform access for each employee",

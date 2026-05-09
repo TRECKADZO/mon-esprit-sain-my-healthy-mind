@@ -353,7 +353,7 @@ export default function EnterpriseSubscriptionForm({ open, onClose, language = "
                       <div>
                         <div className="font-bold text-gray-900">Forfait Entreprise</div>
                         <div className="text-sm text-gray-600">
-                          {form.billing === "annual" ? "11 520 FCFA / employé / an" : "1 200 FCFA / employé / mois"}
+                          {form.billing === "annual" ? "11 520 FCFA / employé / an (soit 960 FCFA/mois)" : "1 200 FCFA / employé / mois"}
                         </div>
                         {form.billing === "annual" && <Badge className="bg-green-100 text-green-700 text-xs mt-1">Économie de 20%</Badge>}
                       </div>
