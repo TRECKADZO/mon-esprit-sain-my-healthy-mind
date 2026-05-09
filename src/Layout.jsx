@@ -722,7 +722,7 @@ function LayoutContent({ children, currentPageName }) {
         }
       `}</style>
 
-      <div className="h-full flex w-full bg-gray-50 overflow-hidden max-w-full">
+      <div style={{ height: '100dvh', display: 'flex', width: '100%', overflow: 'hidden', maxWidth: '100%', backgroundColor: '#F9FAFB' }}>
         {/* Desktop Sidebar */}
         {showNavigation && (
         <Sidebar className="border-r border-gray-200 hidden md:block">
@@ -817,7 +817,7 @@ function LayoutContent({ children, currentPageName }) {
         </Sidebar>
         )}
 
-        <main className="flex-1 flex flex-col w-full overflow-hidden relative min-h-0">
+        <main className="flex-1 flex flex-col w-full overflow-hidden relative" style={{ minHeight: 0, height: '100%' }}>
           {/* Mobile Header - Ultra compact */}
           {showNavigation && (
             <header className="bg-white border-b border-gray-200 px-3 py-2 md:hidden glass-effect sticky top-0 z-30 flex-shrink-0 safe-top" style={{ paddingTop: 'max(env(safe-area-inset-top), 0.5rem)' }}>
@@ -885,7 +885,7 @@ function LayoutContent({ children, currentPageName }) {
           <div
             ref={scrollContainerRef}
             className="flex-1 bg-gray-50 main-content-with-bottom-nav w-full overflow-x-hidden"
-            style={{ WebkitOverflowScrolling: 'touch', overscrollBehavior: 'contain', minHeight: 0, overflowY: 'auto', height: 0 }}
+            style={{ WebkitOverflowScrolling: 'touch', overscrollBehavior: 'none', minHeight: 0, overflowY: 'auto', height: 0, flex: '1 1 0%' }}
             onTouchStart={handlePullStart}
             onTouchMove={handlePullMove}
             onTouchEnd={handlePullEnd}
