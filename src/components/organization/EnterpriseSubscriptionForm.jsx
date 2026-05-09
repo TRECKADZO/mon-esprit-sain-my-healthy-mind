@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Check, Building2, Users, Phone, Mail, Globe, ChevronRight, Smartphone, MapPin, X, Briefcase } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import Paydunya from "@/components/payment/Paydunya";
 
 const AFRICAN_COUNTRIES = [
   "Côte d'Ivoire", "Sénégal", "Cameroun", "Mali", "Burkina Faso",
@@ -100,6 +101,8 @@ export default function EnterpriseSubscriptionForm({ open, onClose, language = "
   const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
+  const [organizationId, setOrganizationId] = useState(null);
+  const [showPayment, setShowPayment] = useState(false);
   const [accessMethod, setAccessMethod] = useState("inviteCode");
   const [form, setForm] = useState({
     companyName: "",
@@ -122,32 +125,45 @@ export default function EnterpriseSubscriptionForm({ open, onClose, language = "
     // Generate a unique invitation code
     const code = `ENT-${form.companyName.slice(0, 3).toUpperCase()}-${Math.random().toString(36).slice(2, 7).toUpperCase()}`;
 
-    await base44.entities.Organization.create({
-      company_name: form.companyName,
-      company_email: form.contactEmail,
-      country: form.country,
-      headquarters_location: `${form.city}, ${form.country}`,
-      employee_count_range: form.employeeCount,
-      invitation_code: code,
-      plan_type: "starter",
-      status: "trial",
-      features: ["wellness_dashboard", "hr_reports", "challenges", accessMethod, form.departments ? "departments" : null].filter(Boolean),
-    });
+    try {
+      const org = await base44.entities.Organization.create({
+        company_name: form.companyName,
+        company_email: form.contactEmail,
+        country: form.country,
+        headquarters_location: `${form.city}, ${form.country}`,
+        employee_count_range: form.employeeCount,
+        invitation_code: code,
+        plan_type: "starter",
+        status: "pending_payment",
+        features: ["wellness_dashboard", "hr_reports", "challenges", accessMethod, form.departments ? "departments" : null].filter(Boolean),
+      });
 
-    // Send email notification
-    await base44.integrations.Core.SendEmail({
-      to: form.contactEmail,
-      subject: `Bienvenue sur Mon Esprit Sain Entreprise — ${form.companyName}`,
-      body: `Bonjour ${form.contactName},\n\nVotre demande de souscription au Forfait Entreprise a bien été reçue.\n\nCode d'invitation employés : ${code}\n\nNotre équipe vous contactera sous 24h.\n\nMon Esprit Sain`
-    });
+      setOrganizationId(org.id);
+      setLoading(false);
+      setShowPayment(true);
+    } catch (error) {
+      console.error("Error creating organization:", error);
+      setLoading(false);
+    }
+  };
 
-    setLoading(false);
-    setSuccess(true);
+  const calculateAmount = () => {
+    const employeeRanges = {
+      "10–50": 25,
+      "51–100": 75,
+      "101–250": 200,
+      "251–500": 400,
+      "500+": 800
+    };
+    const baseAmount = employeeRanges[form.employeeCount] || 0;
+    const annualMultiplier = form.billing === "annual" ? 12 * 1200 : 1200;
+    return baseAmount * annualMultiplier;
   };
 
   const steps = [t.step1, t.step2, t.step3];
 
   return (
+    <>
     <Dialog open={open} onOpenChange={onClose}>
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto p-0">
         <DialogHeader className="p-6 pb-0">
@@ -396,5 +412,20 @@ export default function EnterpriseSubscriptionForm({ open, onClose, language = "
         </div>
       </DialogContent>
     </Dialog>
+    
+    <Paydunya
+      open={showPayment}
+      onClose={() => {
+        setShowPayment(false);
+        setSuccess(true);
+      }}
+      planType="enterprise"
+      amount={calculateAmount()}
+      isAnnual={form.billing === "annual"}
+      organizationName={form.companyName}
+      organizationId={organizationId}
+      language={language}
+    />
+    </>
   );
 }

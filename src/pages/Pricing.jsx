@@ -10,6 +10,7 @@ import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import EnterpriseSubscriptionForm from "@/components/organization/EnterpriseSubscriptionForm";
+import Paydunya from "@/components/payment/Paydunya";
 
 const translations = {
   fr: {
@@ -299,7 +300,7 @@ const PlanIcon = ({ type }) => {
   return <Icon className="w-8 h-8" />;
 };
 
-const SpecialistPlanCard = ({ planKey, plan, index, isPopular, isBestValue, language, isAnnual }) => {
+const SpecialistPlanCard = ({ planKey, plan, index, isPopular, isBestValue, language, isAnnual, onSelectPlan }) => {
   const t = translations[language];
   const price = isAnnual ? plan.annualPrice : plan.monthlyPrice;
   const period = isAnnual ? t.annual : t.monthly;
@@ -372,7 +373,10 @@ const SpecialistPlanCard = ({ planKey, plan, index, isPopular, isBestValue, lang
               </div>
             ))}
           </div>
-          <Button className={`w-full bg-gradient-to-r ${gradients[planKey]} hover:opacity-90 text-white`}>
+          <Button 
+            onClick={() => onSelectPlan(planKey, plan, isAnnual)}
+            className={`w-full bg-gradient-to-r ${gradients[planKey]} hover:opacity-90 text-white`}
+          >
             {t.cta}
             <ArrowRight className="w-4 h-4 ml-2" />
           </Button>
@@ -387,6 +391,8 @@ export default function Pricing() {
   const [isAnnual, setIsAnnual] = useState(true);
   const [user, setUser] = useState(null);
   const [showEnterpriseForm, setShowEnterpriseForm] = useState(false);
+  const [showPayment, setShowPayment] = useState(false);
+  const [selectedPlan, setSelectedPlan] = useState(null);
 
   const { data: settings } = useQuery({
     queryKey: ['userSettings'],
@@ -517,6 +523,10 @@ export default function Pricing() {
               index={0}
               language={language}
               isAnnual={isAnnual}
+              onSelectPlan={(key, plan, isAnnual) => {
+                setSelectedPlan({ key, plan, isAnnual });
+                setShowPayment(true);
+              }}
             />
             <SpecialistPlanCard
               planKey="solo_standard"
@@ -525,6 +535,10 @@ export default function Pricing() {
               isPopular={true}
               language={language}
               isAnnual={isAnnual}
+              onSelectPlan={(key, plan, isAnnual) => {
+                setSelectedPlan({ key, plan, isAnnual });
+                setShowPayment(true);
+              }}
             />
             <SpecialistPlanCard
               planKey="cabinet"
@@ -532,6 +546,10 @@ export default function Pricing() {
               index={2}
               language={language}
               isAnnual={isAnnual}
+              onSelectPlan={(key, plan, isAnnual) => {
+                setSelectedPlan({ key, plan, isAnnual });
+                setShowPayment(true);
+              }}
             />
             <SpecialistPlanCard
               planKey="clinique"
@@ -540,6 +558,10 @@ export default function Pricing() {
               isBestValue={true}
               language={language}
               isAnnual={isAnnual}
+              onSelectPlan={(key, plan, isAnnual) => {
+                setSelectedPlan({ key, plan, isAnnual });
+                setShowPayment(true);
+              }}
             />
           </div>
         </div>
@@ -628,6 +650,21 @@ export default function Pricing() {
           language={language}
           isAnnual={isAnnual}
         />
+
+        {selectedPlan && (
+          <Paydunya
+            open={showPayment}
+            onClose={() => {
+              setShowPayment(false);
+              setSelectedPlan(null);
+            }}
+            planType={selectedPlan.key}
+            amount={parseInt(selectedPlan.plan[selectedPlan.isAnnual ? "annualPrice" : "monthlyPrice"].replace(/\s/g, '').replace(',', '')) || 0}
+            isAnnual={selectedPlan.isAnnual}
+            organizationName={selectedPlan.plan.name}
+            language={language}
+          />
+        )}
 
         {/* FAQ */}
         <div className="max-w-4xl mx-auto">
