@@ -56,7 +56,7 @@ export default function PWAInstallPrompt({ language = "fr" }) {
 
     window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
 
-    fallbackTimer = setTimeout(() => setShowPrompt(true), isIOSDevice ? 4000 : 5000);
+    fallbackTimer = setTimeout(() => setShowPrompt(true), isIOSDevice ? 2500 : 3000);
 
     const handleAppInstalled = () => {
       setShowPrompt(false);
