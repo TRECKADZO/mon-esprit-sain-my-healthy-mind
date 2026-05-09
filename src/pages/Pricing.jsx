@@ -113,59 +113,26 @@ const translations = {
     htNote: "Prix HT",
     annualSaving: "Économie annuelle",
     b2bTitle: "Pour les Entreprises",
-    b2bSubtitle: "Programme de bien-être mental pour vos employés",
-    b2bPlans: {
-      starter: {
-        name: "Starter Entreprise",
-        seats: "10 à 50 employés",
-        monthlyPrice: "5",
-        annualPrice: "4",
-        unit: "/ employé / mois",
-        profile: "PME souhaitant démarrer",
-        features: [
-          "Accès complet pour chaque employé",
-          "Tableau de bord RH anonymisé",
-          "Rapports de bien-être agrégés",
-          "Code d'invitation entreprise",
-          "Support par email",
-          "Onboarding guidé"
-        ]
-      },
-      business: {
-        name: "Business",
-        seats: "51 à 200 employés",
-        monthlyPrice: "4",
-        annualPrice: "3.20",
-        unit: "/ employé / mois",
-        profile: "ETI en croissance",
-        features: [
-          "Tout de Starter",
-          "Départements & rôles personnalisés",
-          "Défis bien-être d'équipe",
-          "Intégration SIRH (API)",
-          "Gestionnaire de compte dédié",
-          "Rapports mensuels détaillés",
-          "Support prioritaire"
-        ]
-      },
-      enterprise: {
-        name: "Entreprise",
-        seats: "200+ employés",
-        monthlyPrice: "Sur devis",
-        annualPrice: "Sur devis",
-        unit: "",
-        profile: "Grande entreprise & groupe",
-        features: [
-          "Tout de Business",
-          "SSO & intégration annuaire (LDAP/AD)",
-          "Contrat de service SLA 99.9%",
-          "Audit de sécurité dédié",
-          "Formations managers incluses",
-          "Personnalisation marque blanche",
-          "Account manager senior dédié",
-          "Facturation centralisée"
-        ]
-      }
+    b2bSubtitle: "Programme de bien-être mental pour vos employés — conçu pour l'Afrique",
+    b2bPlan: {
+      name: "Forfait Entreprise",
+      seats: "À partir de 10 employés",
+      monthlyPrice: "2 500",
+      annualPrice: "24 000",
+      unit: "/ employé / mois (FCFA)",
+      profile: "PME, grandes entreprises et institutions africaines",
+      features: [
+        "Accès complet à la plateforme pour chaque employé",
+        "Tableau de bord RH anonymisé et sécurisé",
+        "Rapports de bien-être agrégés par département",
+        "Défis bien-être & gamification d'équipe",
+        "Code d'invitation entreprise personnalisé",
+        "Intégration SIRH (API)",
+        "Gestionnaire de compte dédié",
+        "Support en français par téléphone & email",
+        "Onboarding guidé & formation des managers",
+        "Paiement via Mobile Money (Orange, MTN, Wave...)"
+      ]
     },
     enterpriseTitle: "Besoin d'une solution sur mesure ?",
     enterpriseDesc: "Institutions, hôpitaux, ONG — contactez-nous pour une offre personnalisée",
@@ -283,59 +250,26 @@ const translations = {
     htNote: "Excl. tax",
     annualSaving: "Annual savings",
     b2bTitle: "For Companies",
-    b2bSubtitle: "Employee mental wellness program",
-    b2bPlans: {
-      starter: {
-        name: "Company Starter",
-        seats: "10 to 50 employees",
-        monthlyPrice: "5",
-        annualPrice: "4",
-        unit: "/ employee / month",
-        profile: "SMBs getting started",
-        features: [
-          "Full access for each employee",
-          "Anonymized HR dashboard",
-          "Aggregated wellness reports",
-          "Company invitation code",
-          "Email support",
-          "Guided onboarding"
-        ]
-      },
-      business: {
-        name: "Business",
-        seats: "51 to 200 employees",
-        monthlyPrice: "4",
-        annualPrice: "3.20",
-        unit: "/ employee / month",
-        profile: "Growing mid-size companies",
-        features: [
-          "Everything in Starter",
-          "Custom departments & roles",
-          "Team wellness challenges",
-          "HRIS integration (API)",
-          "Dedicated account manager",
-          "Detailed monthly reports",
-          "Priority support"
-        ]
-      },
-      enterprise: {
-        name: "Enterprise",
-        seats: "200+ employees",
-        monthlyPrice: "Custom",
-        annualPrice: "Custom",
-        unit: "",
-        profile: "Large companies & groups",
-        features: [
-          "Everything in Business",
-          "SSO & directory integration (LDAP/AD)",
-          "99.9% SLA service contract",
-          "Dedicated security audit",
-          "Manager training included",
-          "White-label customization",
-          "Senior dedicated account manager",
-          "Centralized billing"
-        ]
-      }
+    b2bSubtitle: "Employee mental wellness program — built for Africa",
+    b2bPlan: {
+      name: "Company Plan",
+      seats: "From 10 employees",
+      monthlyPrice: "2,500",
+      annualPrice: "24,000",
+      unit: "/ employee / month (FCFA)",
+      profile: "SMEs, large companies and African institutions",
+      features: [
+        "Full platform access for each employee",
+        "Anonymized & secure HR dashboard",
+        "Aggregated wellness reports by department",
+        "Team wellness challenges & gamification",
+        "Custom company invitation code",
+        "HRIS integration (API)",
+        "Dedicated account manager",
+        "French-language phone & email support",
+        "Guided onboarding & manager training",
+        "Mobile Money payment (Orange, MTN, Wave...)"
+      ]
     },
     enterpriseTitle: "Need a custom solution?",
     enterpriseDesc: "Institutions, hospitals, NGOs — contact us for a personalized offer",
@@ -610,113 +544,46 @@ export default function Pricing() {
           </h2>
           <p className="text-center text-gray-600 mb-10">{t.b2bSubtitle}</p>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {/* Starter */}
+          <div className="max-w-2xl mx-auto">
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
-              <Card className="border-none shadow-xl hover:shadow-2xl transition-all h-full flex flex-col">
-                <CardHeader className="pb-4">
-                  <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-400 to-indigo-500 flex items-center justify-center text-white mb-4 shadow-lg">
-                    <Users className="w-8 h-8" />
-                  </div>
-                  <CardTitle className="text-xl font-bold text-gray-900">{t.b2bPlans.starter.name}</CardTitle>
-                  <p className="text-sm text-gray-500">{t.b2bPlans.starter.profile}</p>
-                  <Badge variant="outline" className="w-fit mt-2">
-                    <Users className="w-3 h-3 mr-1" />{t.b2bPlans.starter.seats}
-                  </Badge>
-                  <div className="mt-4">
-                    <div className="flex items-baseline gap-1">
-                      <span className="text-4xl font-bold text-gray-900">{isAnnual ? t.b2bPlans.starter.annualPrice : t.b2bPlans.starter.monthlyPrice}€</span>
-                    </div>
-                    <span className="text-sm text-gray-500">{t.b2bPlans.starter.unit}</span>
-                  </div>
-                </CardHeader>
-                <CardContent className="flex-1 flex flex-col">
-                  <div className="space-y-3 mb-6 flex-1">
-                    {t.b2bPlans.starter.features.map((f, i) => (
-                      <div key={i} className="flex items-start gap-2">
-                        <Check className="w-4 h-4 text-green-500 flex-shrink-0 mt-0.5" />
-                        <span className="text-sm text-gray-700">{f}</span>
+              <Card className="border-none shadow-2xl hover:shadow-3xl transition-all ring-2 ring-indigo-400">
+                <CardContent className="p-8 md:p-12">
+                  <div className="flex flex-col md:flex-row gap-8">
+                    {/* Left: icon + price */}
+                    <div className="flex flex-col items-center md:items-start gap-4 md:w-56 flex-shrink-0">
+                      <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white shadow-xl">
+                        <Briefcase className="w-10 h-10" />
                       </div>
-                    ))}
-                  </div>
-                  <Button className="w-full bg-gradient-to-r from-blue-400 to-indigo-500 hover:opacity-90 text-white">
-                    {t.cta} <ArrowRight className="w-4 h-4 ml-2" />
-                  </Button>
-                </CardContent>
-              </Card>
-            </motion.div>
-
-            {/* Business */}
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="relative">
-              <Badge className="absolute -top-3 left-1/2 transform -translate-x-1/2 bg-gradient-to-r from-indigo-500 to-purple-500 text-white z-10 px-4 py-1">
-                ⭐ {t.popular}
-              </Badge>
-              <Card className="border-none shadow-xl hover:shadow-2xl transition-all h-full flex flex-col ring-2 ring-indigo-500 scale-105">
-                <CardHeader className="pb-4">
-                  <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white mb-4 shadow-lg">
-                    <TrendingUp className="w-8 h-8" />
-                  </div>
-                  <CardTitle className="text-xl font-bold text-gray-900">{t.b2bPlans.business.name}</CardTitle>
-                  <p className="text-sm text-gray-500">{t.b2bPlans.business.profile}</p>
-                  <Badge variant="outline" className="w-fit mt-2">
-                    <Users className="w-3 h-3 mr-1" />{t.b2bPlans.business.seats}
-                  </Badge>
-                  <div className="mt-4">
-                    <div className="flex items-baseline gap-1">
-                      <span className="text-4xl font-bold text-gray-900">{isAnnual ? t.b2bPlans.business.annualPrice : t.b2bPlans.business.monthlyPrice}€</span>
-                    </div>
-                    <span className="text-sm text-gray-500">{t.b2bPlans.business.unit}</span>
-                  </div>
-                  {isAnnual && (
-                    <div className="mt-2 text-sm text-green-600 font-medium">{t.save}</div>
-                  )}
-                </CardHeader>
-                <CardContent className="flex-1 flex flex-col">
-                  <div className="space-y-3 mb-6 flex-1">
-                    {t.b2bPlans.business.features.map((f, i) => (
-                      <div key={i} className="flex items-start gap-2">
-                        <Check className="w-4 h-4 text-green-500 flex-shrink-0 mt-0.5" />
-                        <span className="text-sm text-gray-700">{f}</span>
+                      <div>
+                        <h3 className="text-2xl font-bold text-gray-900">{t.b2bPlan.name}</h3>
+                        <p className="text-sm text-gray-500 mt-1">{t.b2bPlan.profile}</p>
+                        <Badge variant="outline" className="mt-2">
+                          <Users className="w-3 h-3 mr-1" />{t.b2bPlan.seats}
+                        </Badge>
                       </div>
-                    ))}
-                  </div>
-                  <Button className="w-full bg-gradient-to-r from-indigo-500 to-purple-600 hover:opacity-90 text-white">
-                    {t.cta} <ArrowRight className="w-4 h-4 ml-2" />
-                  </Button>
-                </CardContent>
-              </Card>
-            </motion.div>
-
-            {/* Enterprise */}
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
-              <Card className="border-none shadow-xl hover:shadow-2xl transition-all h-full flex flex-col">
-                <CardHeader className="pb-4">
-                  <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-slate-600 to-slate-800 flex items-center justify-center text-white mb-4 shadow-lg">
-                    <Shield className="w-8 h-8" />
-                  </div>
-                  <CardTitle className="text-xl font-bold text-gray-900">{t.b2bPlans.enterprise.name}</CardTitle>
-                  <p className="text-sm text-gray-500">{t.b2bPlans.enterprise.profile}</p>
-                  <Badge variant="outline" className="w-fit mt-2">
-                    <Users className="w-3 h-3 mr-1" />{t.b2bPlans.enterprise.seats}
-                  </Badge>
-                  <div className="mt-4">
-                    <div className="flex items-baseline gap-1">
-                      <span className="text-3xl font-bold text-gray-900">{isAnnual ? t.b2bPlans.enterprise.annualPrice : t.b2bPlans.enterprise.monthlyPrice}</span>
+                      <div className="bg-indigo-50 rounded-2xl p-4 w-full text-center">
+                        <div className="text-3xl font-bold text-indigo-700">
+                          {isAnnual ? t.b2bPlan.annualPrice : t.b2bPlan.monthlyPrice} FCFA
+                        </div>
+                        <div className="text-xs text-indigo-500 mt-1">{t.b2bPlan.unit}</div>
+                        {isAnnual && (
+                          <div className="text-xs text-green-600 font-semibold mt-2">{t.save}</div>
+                        )}
+                      </div>
+                      <Button className="w-full bg-gradient-to-r from-indigo-500 to-purple-600 hover:opacity-90 text-white">
+                        {t.contact} <ArrowRight className="w-4 h-4 ml-2" />
+                      </Button>
+                    </div>
+                    {/* Right: features */}
+                    <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {t.b2bPlan.features.map((f, i) => (
+                        <div key={i} className="flex items-start gap-2">
+                          <Check className="w-4 h-4 text-green-500 flex-shrink-0 mt-0.5" />
+                          <span className="text-sm text-gray-700">{f}</span>
+                        </div>
+                      ))}
                     </div>
                   </div>
-                </CardHeader>
-                <CardContent className="flex-1 flex flex-col">
-                  <div className="space-y-3 mb-6 flex-1">
-                    {t.b2bPlans.enterprise.features.map((f, i) => (
-                      <div key={i} className="flex items-start gap-2">
-                        <Check className="w-4 h-4 text-green-500 flex-shrink-0 mt-0.5" />
-                        <span className="text-sm text-gray-700">{f}</span>
-                      </div>
-                    ))}
-                  </div>
-                  <Button variant="outline" className="w-full border-slate-700 text-slate-700 hover:bg-slate-50">
-                    <Headphones className="w-4 h-4 mr-2" />{t.contact}
-                  </Button>
                 </CardContent>
               </Card>
             </motion.div>
