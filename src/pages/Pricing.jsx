@@ -9,6 +9,7 @@ import { Check, Heart, Brain, Users, Building2, Hospital, Sparkles, ArrowRight, 
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
+import EnterpriseSubscriptionForm from "@/components/organization/EnterpriseSubscriptionForm";
 
 const translations = {
   fr: {
@@ -379,6 +380,7 @@ export default function Pricing() {
   const [language, setLanguage] = useState("fr");
   const [isAnnual, setIsAnnual] = useState(true);
   const [user, setUser] = useState(null);
+  const [showEnterpriseForm, setShowEnterpriseForm] = useState(false);
 
   const { data: settings } = useQuery({
     queryKey: ['userSettings'],
@@ -570,8 +572,11 @@ export default function Pricing() {
                           <div className="text-xs text-green-600 font-semibold mt-2">{t.save}</div>
                         )}
                       </div>
-                      <Button className="w-full bg-gradient-to-r from-indigo-500 to-purple-600 hover:opacity-90 text-white">
-                        {t.contact} <ArrowRight className="w-4 h-4 ml-2" />
+                      <Button
+                        onClick={() => setShowEnterpriseForm(true)}
+                        className="w-full bg-gradient-to-r from-indigo-500 to-purple-600 hover:opacity-90 text-white"
+                      >
+                        {language === "fr" ? "Souscrire maintenant" : "Subscribe now"} <ArrowRight className="w-4 h-4 ml-2" />
                       </Button>
                     </div>
                     {/* Right: features */}
@@ -608,6 +613,13 @@ export default function Pricing() {
             </CardContent>
           </Card>
         </motion.div>
+
+        <EnterpriseSubscriptionForm
+          open={showEnterpriseForm}
+          onClose={() => setShowEnterpriseForm(false)}
+          language={language}
+          isAnnual={isAnnual}
+        />
 
         {/* FAQ */}
         <div className="max-w-4xl mx-auto">
