@@ -573,9 +573,11 @@ export default function Pricing() {
                         <div className="text-3xl font-bold text-indigo-700">
                           {isAnnual ? t.b2bPlan.annualPrice : t.b2bPlan.monthlyPrice} FCFA
                         </div>
-                        <div className="text-xs text-indigo-500 mt-1">{t.b2bPlan.unit}</div>
+                        <div className="text-xs text-indigo-500 mt-1">
+                          {isAnnual ? (language === "fr" ? "/ employé / an (FCFA)" : "/ employee / year (FCFA)") : (language === "fr" ? "/ employé / mois (FCFA)" : "/ employee / month (FCFA)")}
+                        </div>
                         {isAnnual && (
-                          <div className="text-xs text-green-600 font-semibold mt-2">{t.save}</div>
+                          <div className="text-xs text-indigo-400 mt-1">= {language === "fr" ? "960 FCFA/mois" : "960 FCFA/month"}</div>
                         )}
                       </div>
                       <Button
