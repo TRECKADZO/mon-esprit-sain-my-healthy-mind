@@ -47,8 +47,8 @@ const translations = {
       solo_starter: {
         name: "Psy Solo – Starter",
         patients: "Jusqu'à 30 patients",
-        monthlyPrice: "8 900",
-        annualPrice: "85 440",
+        monthlyPrice: "4 900",
+        annualPrice: "47 040",
         profile: "Psychologue débutant ou pratique légère",
         features: [
           "Profil professionnel vérifié",
@@ -63,8 +63,8 @@ const translations = {
       solo_standard: {
         name: "Psy Solo – Standard",
         patients: "Jusqu'à 80 patients",
-        monthlyPrice: "14 900",
-        annualPrice: "143 040",
+        monthlyPrice: "9 900",
+        annualPrice: "95 040",
         profile: "Psychologue en cabinet privé",
         features: [
           "Tout de Starter",
@@ -79,8 +79,8 @@ const translations = {
       cabinet: {
         name: "Cabinet",
         patients: "3 à 6 psychologues",
-        monthlyPrice: "49 000",
-        annualPrice: "470 400",
+        monthlyPrice: "29 000",
+        annualPrice: "278 400",
         profile: "Cabinet de groupe",
         features: [
           "Tout de Standard",
@@ -96,8 +96,8 @@ const translations = {
       clinique: {
         name: "Clinique",
         patients: "7 à 15 psychologues",
-        monthlyPrice: "89 000",
-        annualPrice: "854 400",
+        monthlyPrice: "Sur devis",
+        annualPrice: "Sur devis",
         profile: "Clinique ou institution",
         features: [
           "Tout de Cabinet",
@@ -116,11 +116,11 @@ const translations = {
     b2bTitle: "Pour les Entreprises",
     b2bSubtitle: "Programme de bien-être mental pour vos employés — conçu pour l'Afrique",
     b2bPlan: {
-      name: "Forfait Entreprise",
-      seats: "À partir de 10 employés",
-      monthlyPrice: "2 500",
-      annualPrice: "24 000",
-      unit: "/ employé / mois (FCFA)",
+    name: "Forfait Entreprise",
+    seats: "À partir de 10 employés",
+    monthlyPrice: "1 200",
+    annualPrice: "11 520",
+    unit: "/ employé / mois (FCFA)",
       profile: "PME, grandes entreprises et institutions africaines",
       features: [
         "Accès complet à la plateforme pour chaque employé",
@@ -184,8 +184,8 @@ const translations = {
       solo_starter: {
         name: "Psy Solo – Starter",
         patients: "Up to 30 patients",
-        monthlyPrice: "8,900",
-        annualPrice: "85,440",
+        monthlyPrice: "4,900",
+        annualPrice: "47,040",
         profile: "Beginning psychologist or light practice",
         features: [
           "Verified professional profile",
@@ -200,8 +200,8 @@ const translations = {
       solo_standard: {
         name: "Psy Solo – Standard",
         patients: "Up to 80 patients",
-        monthlyPrice: "14,900",
-        annualPrice: "143,040",
+        monthlyPrice: "9,900",
+        annualPrice: "95,040",
         profile: "Private practice psychologist",
         features: [
           "Everything in Starter",
@@ -216,8 +216,8 @@ const translations = {
       cabinet: {
         name: "Practice",
         patients: "3 to 6 psychologists",
-        monthlyPrice: "49,000",
-        annualPrice: "470,400",
+        monthlyPrice: "29,000",
+        annualPrice: "278,400",
         profile: "Group practice",
         features: [
           "Everything in Standard",
@@ -233,8 +233,8 @@ const translations = {
       clinique: {
         name: "Clinic",
         patients: "7 to 15 psychologists",
-        monthlyPrice: "89,000",
-        annualPrice: "854,400",
+        monthlyPrice: "Custom",
+        annualPrice: "Custom",
         profile: "Clinic or institution",
         features: [
           "Everything in Practice",
@@ -253,11 +253,11 @@ const translations = {
     b2bTitle: "For Companies",
     b2bSubtitle: "Employee mental wellness program — built for Africa",
     b2bPlan: {
-      name: "Company Plan",
-      seats: "From 10 employees",
-      monthlyPrice: "2,500",
-      annualPrice: "24,000",
-      unit: "/ employee / month (FCFA)",
+    name: "Company Plan",
+    seats: "From 10 employees",
+    monthlyPrice: "1,200",
+    annualPrice: "11,520",
+    unit: "/ employee / month (FCFA)",
       profile: "SMEs, large companies and African institutions",
       features: [
         "Full platform access for each employee",
@@ -344,13 +344,19 @@ const SpecialistPlanCard = ({ planKey, plan, index, isPopular, isBestValue, lang
             {plan.patients}
           </Badge>
           <div className="mt-4">
-            <div className="flex items-baseline gap-1">
-              <span className="text-4xl font-bold text-gray-900">{price}</span>
-              <span className="text-lg text-gray-500">FCFA</span>
-            </div>
-            <span className="text-sm text-gray-500">{period} ({t.htNote})</span>
+            {price === "Sur devis" || price === "Custom" ? (
+              <div className="text-2xl font-bold text-gray-900">{price === "Custom" ? "Custom" : "Sur devis"}</div>
+            ) : (
+              <>
+                <div className="flex items-baseline gap-1">
+                  <span className="text-4xl font-bold text-gray-900">{price}</span>
+                  <span className="text-lg text-gray-500">FCFA</span>
+                </div>
+                <span className="text-sm text-gray-500">{period} ({t.htNote})</span>
+              </>
+            )}
           </div>
-          {isAnnual && (
+          {isAnnual && price !== "Sur devis" && price !== "Custom" && (
             <div className="mt-2 text-sm text-green-600 font-medium">
               {t.annualSaving}: {Math.round(parseInt(plan.monthlyPrice.replace(/\s/g, '').replace(',', '')) * 12 * 0.2).toLocaleString()} FCFA
             </div>
