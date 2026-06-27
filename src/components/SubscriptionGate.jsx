@@ -29,6 +29,14 @@ const PUBLIC_ROUTES = new Set([
   "/Profile",
   "/Personalization",
   "/RGSSICompliance",
+  "/PatientPortal",
+  "/Dashboard",
+  "/EmployeeDashboard",
+  "/AIAssistant",
+  "/Messages",
+  "/Appointments",
+  "/CommunityHub",
+  "/Community",
 ]);
 
 const ROUTE_REQUIREMENTS = {
