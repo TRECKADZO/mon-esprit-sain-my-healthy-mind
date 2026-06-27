@@ -40,34 +40,14 @@ const PUBLIC_ROUTES = new Set([
 ]);
 
 const ROUTE_REQUIREMENTS = {
-  // Patient routes
-  "/MoodJournal": { type: "patient", minPlan: "free" },
-  "/Assessments": { type: "patient", minPlan: "free" },
-  "/Dashboard": { type: "patient", minPlan: "free" },
-  "/Resources": { type: "patient", minPlan: "free" },
-  "/Therapy": { type: "patient", minPlan: "free" },
-  "/Goals": { type: "patient", minPlan: "free" },
-  "/TreatmentPlans": { type: "patient", minPlan: "free" },
-  "/Messages": { type: "patient", minPlan: "free" },
-  "/Appointments": { type: "patient", minPlan: "free" },
-  "/MoodInsights": { type: "patient", minPlan: "free" },
-  "/MoodAnalytics": { type: "patient", minPlan: "free" },
-  "/TherapeuticPathways": { type: "patient", minPlan: "free" },
-  "/Emergency": { type: "patient", minPlan: "free" },
-  "/Community": { type: "patient", minPlan: "free" },
-  "/CommunityHub": { type: "patient", minPlan: "free" },
-  "/Support": { type: "patient", minPlan: "free" },
-  "/PatientPortal": { type: "patient", minPlan: "free" },
-
-  // Specialist routes
+  // Specialist-only routes
   "/SpecialistDashboard": { type: "specialist", minPlan: "free" },
   "/PracticeManagement": { type: "specialist", minPlan: "free" },
   "/Agenda": { type: "specialist", minPlan: "free" },
   "/Collaboration": { type: "specialist", minPlan: "free" },
 
-  // Organization routes
+  // Organization routes (plan check only)
   "/OrganizationDashboard": { type: "organization", minPlan: "starter" },
-  "/EmployeeDashboard": { type: "employee", minPlan: "starter" },
   "/EmployeeOnboarding": { type: "employee", minPlan: "starter" },
 
   // Admin routes
