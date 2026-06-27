@@ -1,0 +1,66 @@
+{
+  "name": "CommunityMessage",
+  "type": "object",
+  "properties": {
+    "sender_email": {
+      "type": "string",
+      "format": "email",
+      "description": "Email de l'exp\u00e9diteur"
+    },
+    "receiver_email": {
+      "type": "string",
+      "format": "email",
+      "description": "Email du destinataire"
+    },
+    "sender_display_name": {
+      "type": "string",
+      "description": "Nom d'affichage de l'exp\u00e9diteur"
+    },
+    "content": {
+      "type": "string",
+      "description": "Contenu du message"
+    },
+    "is_read": {
+      "type": "boolean",
+      "default": false,
+      "description": "Message lu"
+    },
+    "conversation_id": {
+      "type": "string",
+      "description": "ID de la conversation (combinaison des emails tri\u00e9s)"
+    }
+  },
+  "required": [
+    "sender_email",
+    "receiver_email",
+    "content"
+  ],
+  "rls": {
+    "create": {
+      "data.sender_email": "{{user.email}}"
+    },
+    "read": {
+      "$or": [
+        {
+          "data.sender_email": "{{user.email}}"
+        },
+        {
+          "data.receiver_email": "{{user.email}}"
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "data.sender_email": "{{user.email}}"
+        },
+        {
+          "data.receiver_email": "{{user.email}}"
+        }
+      ]
+    },
+    "delete": {
+      "data.sender_email": "{{user.email}}"
+    }
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "name": "PatientInvitation",
+  "type": "object",
+  "properties": {
+    "therapist_email": {
+      "type": "string",
+      "format": "email",
+      "description": "Email of the therapist"
+    },
+    "therapist_name": {
+      "type": "string",
+      "description": "Name of the therapist"
+    },
+    "invitation_token": {
+      "type": "string",
+      "description": "Unique permanent token for this therapist"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Creation date for audit purposes"
+    }
+  },
+  "required": [
+    "therapist_email",
+    "therapist_name",
+    "invitation_token"
+  ],
+  "rls": {
+    "create": {
+      "created_by": "{{user.email}}"
+    },
+    "read": {
+      "created_by": "{{user.email}}"
+    },
+    "update": {
+      "data.therapist_email": "{{user.email}}"
+    },
+    "delete": {
+      "data.therapist_email": "{{user.email}}"
+    }
+  }
+}

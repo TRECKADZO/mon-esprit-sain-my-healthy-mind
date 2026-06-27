@@ -1,0 +1,91 @@
+{
+  "name": "Badge",
+  "type": "object",
+  "properties": {
+    "badge_id": {
+      "type": "string",
+      "description": "Unique badge identifier"
+    },
+    "title_fr": {
+      "type": "string",
+      "description": "Badge title in French"
+    },
+    "title_en": {
+      "type": "string",
+      "description": "Badge title in English"
+    },
+    "description_fr": {
+      "type": "string",
+      "description": "Badge description in French"
+    },
+    "description_en": {
+      "type": "string",
+      "description": "Badge description in English"
+    },
+    "icon": {
+      "type": "string",
+      "description": "Icon name from lucide-react"
+    },
+    "color": {
+      "type": "string",
+      "description": "Badge color theme"
+    },
+    "points": {
+      "type": "number",
+      "description": "Points awarded for earning this badge"
+    },
+    "requirement_type": {
+      "type": "string",
+      "enum": [
+        "mood_entries",
+        "assessments",
+        "sessions",
+        "goals",
+        "streak",
+        "plans"
+      ],
+      "description": "Type of requirement"
+    },
+    "requirement_count": {
+      "type": "number",
+      "description": "Number required to earn badge"
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "engagement",
+        "progress",
+        "milestone",
+        "special"
+      ],
+      "description": "Badge category"
+    }
+  },
+  "required": [
+    "badge_id",
+    "title_fr",
+    "title_en",
+    "icon",
+    "points",
+    "requirement_type",
+    "requirement_count"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {},
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

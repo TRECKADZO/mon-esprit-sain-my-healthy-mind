@@ -1,0 +1,78 @@
+{
+  "name": "EmergencyContact",
+  "type": "object",
+  "properties": {
+    "country": {
+      "type": "string",
+      "description": "Country for this emergency contact"
+    },
+    "service_name_fr": {
+      "type": "string",
+      "description": "Service name in French"
+    },
+    "service_name_en": {
+      "type": "string",
+      "description": "Service name in English"
+    },
+    "phone_number": {
+      "type": "string",
+      "description": "Emergency phone number"
+    },
+    "website": {
+      "type": "string",
+      "description": "Website URL"
+    },
+    "chat_url": {
+      "type": "string",
+      "description": "Online chat URL if available"
+    },
+    "description_fr": {
+      "type": "string",
+      "description": "Service description in French"
+    },
+    "description_en": {
+      "type": "string",
+      "description": "Service description in English"
+    },
+    "availability": {
+      "type": "string",
+      "description": "Availability hours (e.g., 24/7)"
+    },
+    "service_type": {
+      "type": "string",
+      "enum": [
+        "crisis_hotline",
+        "suicide_prevention",
+        "mental_health_support",
+        "domestic_violence",
+        "substance_abuse"
+      ],
+      "description": "Type of emergency service"
+    }
+  },
+  "required": [
+    "country",
+    "service_name_fr",
+    "service_name_en",
+    "phone_number",
+    "service_type"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {},
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

@@ -1,0 +1,107 @@
+{
+  "name": "PeerReview",
+  "type": "object",
+  "properties": {
+    "anonymous_id": {
+      "type": "string",
+      "description": "Anonymous identifier for submitter"
+    },
+    "case_title": {
+      "type": "string",
+      "description": "Title of the case"
+    },
+    "case_summary": {
+      "type": "string",
+      "description": "Anonymized case summary (encrypted)"
+    },
+    "case_summary_encrypted": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether case summary is encrypted"
+    },
+    "specialty_area": {
+      "type": "string",
+      "enum": [
+        "psychology",
+        "psychiatry",
+        "therapy",
+        "counseling",
+        "other"
+      ],
+      "description": "Specialty area"
+    },
+    "review_type": {
+      "type": "string",
+      "enum": [
+        "diagnostic",
+        "treatment",
+        "ethical",
+        "general"
+      ],
+      "description": "Type of review requested"
+    },
+    "specific_questions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Specific questions for reviewers"
+    },
+    "attachments": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Anonymized attachments URLs"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "under_review",
+        "reviewed",
+        "archived"
+      ],
+      "default": "pending",
+      "description": "Review status"
+    },
+    "reviewer_count": {
+      "type": "number",
+      "default": 0,
+      "description": "Number of reviewers"
+    },
+    "average_rating": {
+      "type": "number",
+      "description": "Average rating from reviewers"
+    },
+    "is_featured": {
+      "type": "boolean",
+      "default": false,
+      "description": "Featured case for learning"
+    }
+  },
+  "required": [
+    "case_title",
+    "case_summary",
+    "specialty_area",
+    "review_type"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "profile_type": "specialist"
+      }
+    },
+    "read": {
+      "user_condition": {
+        "profile_type": "specialist"
+      }
+    },
+    "update": {
+      "created_by": "{{user.email}}"
+    },
+    "delete": {
+      "created_by": "{{user.email}}"
+    }
+  }
+}

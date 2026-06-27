@@ -1,0 +1,123 @@
+{
+  "name": "AppointmentReminder",
+  "type": "object",
+  "properties": {
+    "appointment_id": {
+      "type": "string",
+      "description": "ID du rendez-vous"
+    },
+    "patient_email": {
+      "type": "string",
+      "format": "email",
+      "description": "Email du patient"
+    },
+    "specialist_email": {
+      "type": "string",
+      "format": "email",
+      "description": "Email du sp\u00e9cialiste"
+    },
+    "reminder_type": {
+      "type": "string",
+      "enum": [
+        "24h_before",
+        "1h_before",
+        "15min_before"
+      ],
+      "description": "Type de rappel"
+    },
+    "scheduled_send_time": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Heure d'envoi programm\u00e9e"
+    },
+    "sent_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Date d'envoi effectif"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "scheduled",
+        "sent",
+        "failed",
+        "cancelled"
+      ],
+      "default": "scheduled",
+      "description": "Statut du rappel"
+    },
+    "delivery_method": {
+      "type": "string",
+      "enum": [
+        "email",
+        "sms",
+        "both"
+      ],
+      "default": "email",
+      "description": "M\u00e9thode d'envoi"
+    }
+  },
+  "required": [
+    "appointment_id",
+    "patient_email",
+    "specialist_email",
+    "reminder_type",
+    "scheduled_send_time"
+  ],
+  "rls": {
+    "create": {
+      "$or": [
+        {
+          "data.specialist_email": "{{user.email}}"
+        },
+        {
+          "data.patient_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "read": {
+      "$or": [
+        {
+          "data.patient_email": "{{user.email}}"
+        },
+        {
+          "data.specialist_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "data.specialist_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "data.specialist_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

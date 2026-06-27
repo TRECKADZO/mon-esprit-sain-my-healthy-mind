@@ -1,0 +1,103 @@
+{
+  "name": "HRISSyncLog",
+  "type": "object",
+  "properties": {
+    "organization_id": {
+      "type": "string",
+      "description": "ID de l'organisation"
+    },
+    "integration_id": {
+      "type": "string",
+      "description": "ID de l'int\u00e9gration HRIS"
+    },
+    "sync_type": {
+      "type": "string",
+      "enum": [
+        "full",
+        "incremental",
+        "webhook"
+      ],
+      "description": "Type de synchronisation"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "success",
+        "error",
+        "partial"
+      ],
+      "description": "Statut"
+    },
+    "employees_synced": {
+      "type": "number",
+      "default": 0,
+      "description": "Nombre d'employ\u00e9s synchronis\u00e9s"
+    },
+    "new_employees": {
+      "type": "number",
+      "default": 0,
+      "description": "Nouveaux employ\u00e9s"
+    },
+    "updated_employees": {
+      "type": "number",
+      "default": 0,
+      "description": "Employ\u00e9s mis \u00e0 jour"
+    },
+    "terminated_employees": {
+      "type": "number",
+      "default": 0,
+      "description": "Employ\u00e9s termin\u00e9s"
+    },
+    "error_message": {
+      "type": "string",
+      "description": "Message d'erreur si applicable"
+    },
+    "duration_ms": {
+      "type": "number",
+      "description": "Dur\u00e9e de la synchro en millisecondes"
+    },
+    "details": {
+      "type": "object",
+      "description": "D\u00e9tails de la synchronisation"
+    }
+  },
+  "required": [
+    "organization_id",
+    "integration_id",
+    "sync_type",
+    "status"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "$or": [
+        {
+          "data.organization_id": {
+            "$in": [
+              "{{user.data.owned_organization_ids}}"
+            ]
+          }
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

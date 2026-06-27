@@ -1,0 +1,116 @@
+{
+  "name": "EmployeeInvitation",
+  "type": "object",
+  "properties": {
+    "organization_id": {
+      "type": "string",
+      "description": "ID de l'organisation"
+    },
+    "organization_name": {
+      "type": "string",
+      "description": "Nom de l'organisation"
+    },
+    "employee_email": {
+      "type": "string",
+      "format": "email",
+      "description": "Email de l'employ\u00e9 invit\u00e9"
+    },
+    "department": {
+      "type": "string",
+      "description": "D\u00e9partement"
+    },
+    "job_title": {
+      "type": "string",
+      "description": "Poste"
+    },
+    "invitation_code": {
+      "type": "string",
+      "description": "Code unique d'invitation"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "accepted",
+        "expired"
+      ],
+      "default": "pending",
+      "description": "Statut de l'invitation"
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Date d'expiration"
+    },
+    "accepted_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Date d'acceptation"
+    }
+  },
+  "required": [
+    "organization_id",
+    "employee_email",
+    "invitation_code"
+  ],
+  "rls": {
+    "create": {
+      "$or": [
+        {
+          "created_by": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "read": {
+      "$or": [
+        {
+          "data.employee_email": "{{user.email}}"
+        },
+        {
+          "created_by": "{{user.email}}"
+        },
+        {
+          "data.organization_id": {
+            "$in": [
+              "{{user.data.organization_id}}"
+            ]
+          }
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

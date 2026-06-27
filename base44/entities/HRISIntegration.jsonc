@@ -1,0 +1,161 @@
+{
+  "name": "HRISIntegration",
+  "type": "object",
+  "properties": {
+    "organization_id": {
+      "type": "string",
+      "description": "ID de l'organisation"
+    },
+    "provider": {
+      "type": "string",
+      "enum": [
+        "workday",
+        "bamboohr",
+        "adp",
+        "gusto",
+        "rippling",
+        "namely",
+        "custom"
+      ],
+      "description": "Fournisseur HRIS"
+    },
+    "api_endpoint": {
+      "type": "string",
+      "description": "URL de l'API HRIS"
+    },
+    "webhook_url": {
+      "type": "string",
+      "description": "URL du webhook g\u00e9n\u00e9r\u00e9"
+    },
+    "webhook_secret": {
+      "type": "string",
+      "description": "Secret pour valider les webhooks"
+    },
+    "sync_enabled": {
+      "type": "boolean",
+      "default": true,
+      "description": "Synchronisation activ\u00e9e"
+    },
+    "sync_frequency": {
+      "type": "string",
+      "enum": [
+        "realtime",
+        "hourly",
+        "daily"
+      ],
+      "default": "realtime",
+      "description": "Fr\u00e9quence de synchronisation"
+    },
+    "sync_fields": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": [
+        "name",
+        "email",
+        "department",
+        "job_title",
+        "start_date",
+        "status"
+      ],
+      "description": "Champs \u00e0 synchroniser"
+    },
+    "last_sync_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Date de derni\u00e8re synchronisation"
+    },
+    "last_sync_status": {
+      "type": "string",
+      "enum": [
+        "success",
+        "error",
+        "pending"
+      ],
+      "description": "Statut de derni\u00e8re synchro"
+    },
+    "sync_stats": {
+      "type": "object",
+      "properties": {
+        "total_synced": {
+          "type": "number"
+        },
+        "new_employees": {
+          "type": "number"
+        },
+        "updated_employees": {
+          "type": "number"
+        },
+        "terminated_employees": {
+          "type": "number"
+        }
+      },
+      "description": "Statistiques de synchronisation"
+    },
+    "is_active": {
+      "type": "boolean",
+      "default": true,
+      "description": "Int\u00e9gration active"
+    }
+  },
+  "required": [
+    "organization_id",
+    "provider"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "$or": [
+        {
+          "data.organization_id": {
+            "$in": [
+              "{{user.data.owned_organization_ids}}"
+            ]
+          }
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "data.organization_id": {
+            "$in": [
+              "{{user.data.owned_organization_ids}}"
+            ]
+          }
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "data.organization_id": {
+            "$in": [
+              "{{user.data.owned_organization_ids}}"
+            ]
+          }
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

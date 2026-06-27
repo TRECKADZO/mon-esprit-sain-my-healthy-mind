@@ -1,0 +1,226 @@
+{
+  "name": "TreatmentPlan",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "Title of the treatment plan"
+    },
+    "duration": {
+      "type": "string",
+      "enum": [
+        "weekly",
+        "monthly"
+      ],
+      "default": "weekly",
+      "description": "Duration of the plan"
+    },
+    "start_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Start date of the plan"
+    },
+    "end_date": {
+      "type": "string",
+      "format": "date",
+      "description": "End date of the plan"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "completed",
+        "paused",
+        "cancelled"
+      ],
+      "default": "active",
+      "description": "Status of the plan"
+    },
+    "primary_focus": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Main areas of focus (anxiety, depression, stress, etc.)"
+    },
+    "wellness_baseline": {
+      "type": "number",
+      "description": "Initial wellness score"
+    },
+    "current_wellness": {
+      "type": "number",
+      "description": "Current wellness score"
+    },
+    "daily_exercises": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": "string"
+          },
+          "exercises": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "duration_minutes": {
+                  "type": "number"
+                },
+                "type": {
+                  "type": "string"
+                },
+                "completed": {
+                  "type": "boolean",
+                  "default": false
+                }
+              }
+            }
+          }
+        }
+      },
+      "description": "Daily exercises and activities"
+    },
+    "recommended_resources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "resource_id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "why_recommended": {
+            "type": "string"
+          },
+          "accessed": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "description": "Recommended resources with reasons"
+    },
+    "therapist_recommendations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "therapist_id": {
+            "type": "string"
+          },
+          "therapist_name": {
+            "type": "string"
+          },
+          "specialties": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "match_score": {
+            "type": "number"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "contacted": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "description": "Recommended therapists with match reasoning"
+    },
+    "weekly_goals": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "goal": {
+            "type": "string"
+          },
+          "completed": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "description": "Weekly goals to achieve"
+    },
+    "progress_notes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "note": {
+            "type": "string"
+          },
+          "mood_score": {
+            "type": "number"
+          }
+        }
+      },
+      "description": "User's progress notes"
+    },
+    "completion_percentage": {
+      "type": "number",
+      "default": 0,
+      "description": "Overall completion percentage"
+    },
+    "ai_insights": {
+      "type": "string",
+      "description": "AI-generated insights and recommendations"
+    },
+    "generation_context": {
+      "type": "object",
+      "description": "Context used to generate the plan",
+      "properties": {
+        "assessment_scores": {
+          "type": "object"
+        },
+        "mood_average": {
+          "type": "number"
+        },
+        "active_goals": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "required": [
+    "title",
+    "duration",
+    "start_date",
+    "end_date"
+  ],
+  "rls": {
+    "create": {
+      "created_by": "{{user.email}}"
+    },
+    "read": {
+      "created_by": "{{user.email}}"
+    },
+    "update": {
+      "created_by": "{{user.email}}"
+    },
+    "delete": {
+      "created_by": "{{user.email}}"
+    }
+  }
+}

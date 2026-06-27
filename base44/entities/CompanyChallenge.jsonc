@@ -1,0 +1,306 @@
+{
+  "name": "CompanyChallenge",
+  "type": "object",
+  "properties": {
+    "organization_id": {
+      "type": "string",
+      "description": "ID de l'organisation"
+    },
+    "title_fr": {
+      "type": "string",
+      "description": "Titre du d\u00e9fi en fran\u00e7ais"
+    },
+    "title_en": {
+      "type": "string",
+      "description": "Titre du d\u00e9fi en anglais"
+    },
+    "description_fr": {
+      "type": "string",
+      "description": "Description en fran\u00e7ais"
+    },
+    "description_en": {
+      "type": "string",
+      "description": "Description en anglais"
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "weekly",
+        "monthly",
+        "ongoing"
+      ],
+      "description": "Type de d\u00e9fi"
+    },
+    "is_recurring": {
+      "type": "boolean",
+      "default": false,
+      "description": "D\u00e9fi r\u00e9current (se recr\u00e9e automatiquement)"
+    },
+    "recurrence_frequency": {
+      "type": "string",
+      "enum": [
+        "weekly",
+        "monthly",
+        "quarterly"
+      ],
+      "description": "Fr\u00e9quence de r\u00e9currence"
+    },
+    "next_occurrence_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Date de la prochaine occurrence"
+    },
+    "is_team_challenge": {
+      "type": "boolean",
+      "default": false,
+      "description": "D\u00e9fi par \u00e9quipe"
+    },
+    "team_size": {
+      "type": "number",
+      "description": "Taille des \u00e9quipes (si d\u00e9fi par \u00e9quipe)"
+    },
+    "teams": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "team_name": {
+            "type": "string"
+          },
+          "team_members": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "team_progress": {
+            "type": "number"
+          },
+          "team_rank": {
+            "type": "number"
+          }
+        }
+      },
+      "description": "\u00c9quipes participantes"
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "physical",
+        "mental",
+        "nutrition",
+        "sleep",
+        "social",
+        "mindfulness"
+      ],
+      "description": "Cat\u00e9gorie du d\u00e9fi"
+    },
+    "difficulty": {
+      "type": "string",
+      "enum": [
+        "easy",
+        "medium",
+        "hard"
+      ],
+      "default": "medium",
+      "description": "Niveau de difficult\u00e9"
+    },
+    "icon": {
+      "type": "string",
+      "description": "Nom de l'ic\u00f4ne Lucide"
+    },
+    "color": {
+      "type": "string",
+      "description": "Gradient de couleur"
+    },
+    "points_reward": {
+      "type": "number",
+      "description": "Points gagn\u00e9s \u00e0 la compl\u00e9tion"
+    },
+    "bonus_points": {
+      "type": "number",
+      "default": 0,
+      "description": "Points bonus (pour performances exceptionnelles)"
+    },
+    "target_value": {
+      "type": "number",
+      "description": "Valeur cible (ex: 10000 pas)"
+    },
+    "target_unit": {
+      "type": "string",
+      "description": "Unit\u00e9 de mesure (pas, minutes, jours, etc.)"
+    },
+    "milestones": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "number"
+          },
+          "label": {
+            "type": "string"
+          },
+          "reward_points": {
+            "type": "number"
+          },
+          "badge_id": {
+            "type": "string"
+          }
+        }
+      },
+      "description": "Jalons interm\u00e9diaires avec r\u00e9compenses"
+    },
+    "start_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Date de d\u00e9but"
+    },
+    "end_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Date de fin"
+    },
+    "participants_count": {
+      "type": "number",
+      "default": 0,
+      "description": "Nombre de participants"
+    },
+    "completions_count": {
+      "type": "number",
+      "default": 0,
+      "description": "Nombre de compl\u00e9tions"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "upcoming",
+        "completed",
+        "archived"
+      ],
+      "default": "active",
+      "description": "Statut du d\u00e9fi"
+    },
+    "badge_reward": {
+      "type": "object",
+      "properties": {
+        "badge_id": {
+          "type": "string"
+        },
+        "badge_name_fr": {
+          "type": "string"
+        },
+        "badge_name_en": {
+          "type": "string"
+        },
+        "badge_icon": {
+          "type": "string"
+        },
+        "badge_color": {
+          "type": "string"
+        }
+      },
+      "description": "Badge \u00e0 gagner"
+    },
+    "public_recognition": {
+      "type": "boolean",
+      "default": true,
+      "description": "Reconnaissance publique des compl\u00e9teurs"
+    },
+    "leaderboard_enabled": {
+      "type": "boolean",
+      "default": true,
+      "description": "Activer le classement"
+    },
+    "is_featured": {
+      "type": "boolean",
+      "default": false,
+      "description": "D\u00e9fi mis en avant"
+    },
+    "ai_generated": {
+      "type": "boolean",
+      "default": false,
+      "description": "G\u00e9n\u00e9r\u00e9 par IA"
+    },
+    "ai_personalization_data": {
+      "type": "object",
+      "description": "Donn\u00e9es de personnalisation IA",
+      "additionalProperties": true
+    }
+  },
+  "required": [
+    "organization_id",
+    "title_fr",
+    "title_en",
+    "type",
+    "category",
+    "points_reward"
+  ],
+  "rls": {
+    "create": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "data.organization_id": {
+            "$in": [
+              "{{user.data.owned_organization_ids}}"
+            ]
+          }
+        }
+      ]
+    },
+    "read": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "data.organization_id": {
+            "$in": [
+              "{{user.data.organization_ids}}"
+            ]
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "data.organization_id": {
+            "$in": [
+              "{{user.data.owned_organization_ids}}"
+            ]
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "data.organization_id": {
+            "$in": [
+              "{{user.data.owned_organization_ids}}"
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

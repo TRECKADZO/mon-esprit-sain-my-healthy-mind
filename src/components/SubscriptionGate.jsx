@@ -6,6 +6,31 @@ import { Lock, Heart } from "lucide-react";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 
+// Routes toujours accessibles (onboarding, profil, etc.)
+const PUBLIC_ROUTES = new Set([
+  "/Home",
+  "/PatientProfileSetup",
+  "/SpecialistProfileSetup",
+  "/PatientSignup",
+  "/EmployeeSignup",
+  "/OrganizationSignup",
+  "/InviteSignup",
+  "/AcceptInvitation",
+  "/AcceptEmployeeInvitation",
+  "/JoinOrganization",
+  "/Pricing",
+  "/Privacy",
+  "/Terms",
+  "/Legal",
+  "/Support",
+  "/Emergency",
+  "/ForgotPassword",
+  "/ResetPassword",
+  "/Profile",
+  "/Personalization",
+  "/RGSSICompliance",
+]);
+
 const ROUTE_REQUIREMENTS = {
   // Patient routes
   "/MoodJournal": { type: "patient", minPlan: "free" },
@@ -60,15 +85,32 @@ export default function SubscriptionGate({ children, pathname }) {
         const currentUser = await base44.auth.me();
         setUser(currentUser);
 
+        // Always allow public/onboarding routes
+        if (PUBLIC_ROUTES.has(pathname)) {
+          setIsAuthorized(true);
+          return;
+        }
+
+        // New users without profile_type yet — let them through to choose their profile
+        if (!currentUser.profile_type) {
+          setIsAuthorized(true);
+          return;
+        }
+
         const requirement = ROUTE_REQUIREMENTS[pathname];
 
-        // Public routes - always allow
+        // No specific requirement — always allow
         if (!requirement) {
           setIsAuthorized(true);
           return;
         }
 
-        // Check user type
+        // Check user type — admins bypass all type restrictions
+        if (currentUser.role === "admin") {
+          setIsAuthorized(true);
+          return;
+        }
+
         if (requirement.type === "patient" && currentUser.profile_type !== "patient") {
           setIsAuthorized(false);
           return;

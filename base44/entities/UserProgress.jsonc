@@ -1,0 +1,91 @@
+{
+  "name": "UserProgress",
+  "type": "object",
+  "properties": {
+    "total_points": {
+      "type": "number",
+      "default": 0,
+      "description": "Total gamification points earned"
+    },
+    "level": {
+      "type": "number",
+      "default": 1,
+      "description": "Current level based on points"
+    },
+    "badges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "icon": {
+            "type": "string"
+          },
+          "earned_date": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "description": "Earned badges"
+    },
+    "current_streak": {
+      "type": "number",
+      "default": 0,
+      "description": "Current daily engagement streak"
+    },
+    "longest_streak": {
+      "type": "number",
+      "default": 0,
+      "description": "Longest streak achieved"
+    },
+    "last_activity_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Last date of activity"
+    },
+    "assessments_completed": {
+      "type": "number",
+      "default": 0,
+      "description": "Total assessments completed"
+    },
+    "sessions_attended": {
+      "type": "number",
+      "default": 0,
+      "description": "Total therapy sessions attended"
+    },
+    "goals_achieved": {
+      "type": "number",
+      "default": 0,
+      "description": "Total goals achieved"
+    },
+    "show_on_leaderboard": {
+      "type": "boolean",
+      "default": false,
+      "description": "Privacy setting for leaderboard visibility"
+    }
+  },
+  "required": [],
+  "rls": {
+    "create": {
+      "created_by": "{{user.email}}"
+    },
+    "read": {
+      "created_by": "{{user.email}}"
+    },
+    "update": {
+      "created_by": "{{user.email}}"
+    },
+    "delete": {
+      "created_by": "{{user.email}}"
+    }
+  }
+}

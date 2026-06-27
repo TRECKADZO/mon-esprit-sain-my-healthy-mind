@@ -1,0 +1,61 @@
+{
+  "name": "DiscussionReply",
+  "type": "object",
+  "properties": {
+    "discussion_id": {
+      "type": "string",
+      "description": "ID de la discussion"
+    },
+    "content": {
+      "type": "string",
+      "description": "Contenu de la r\u00e9ponse"
+    },
+    "author_name": {
+      "type": "string",
+      "description": "Nom de l'auteur"
+    },
+    "author_profession": {
+      "type": "string",
+      "description": "Profession de l'auteur"
+    },
+    "helpful_votes": {
+      "type": "number",
+      "default": 0,
+      "description": "Votes utiles"
+    },
+    "is_solution": {
+      "type": "boolean",
+      "default": false,
+      "description": "Marqu\u00e9 comme solution par l'auteur"
+    },
+    "attachments": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "URLs des pi\u00e8ces jointes"
+    }
+  },
+  "required": [
+    "discussion_id",
+    "content"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "profile_type": "specialist"
+      }
+    },
+    "read": {
+      "user_condition": {
+        "profile_type": "specialist"
+      }
+    },
+    "update": {
+      "created_by": "{{user.email}}"
+    },
+    "delete": {
+      "created_by": "{{user.email}}"
+    }
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "name": "WellnessAssessment",
+  "type": "object",
+  "properties": {
+    "assessment_type": {
+      "type": "string",
+      "enum": [
+        "PHQ-9",
+        "GAD-7",
+        "PSS"
+      ],
+      "description": "Type of assessment (PHQ-9 for depression, GAD-7 for anxiety, PSS for stress)"
+    },
+    "date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Date and time of assessment"
+    },
+    "responses": {
+      "type": "object",
+      "description": "Answers to assessment questions (encrypted)",
+      "additionalProperties": true
+    },
+    "responses_encrypted": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether responses are encrypted"
+    },
+    "total_score": {
+      "type": "number",
+      "description": "Total score calculated from responses"
+    },
+    "severity_level": {
+      "type": "string",
+      "enum": [
+        "minimal",
+        "mild",
+        "moderate",
+        "moderately_severe",
+        "severe"
+      ],
+      "description": "Severity level based on score"
+    },
+    "recommendations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Personalized recommendations based on results"
+    },
+    "notes": {
+      "type": "string",
+      "description": "Additional notes or observations (encrypted)"
+    },
+    "notes_encrypted": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether notes are encrypted"
+    }
+  },
+  "required": [
+    "assessment_type",
+    "date",
+    "responses",
+    "total_score",
+    "severity_level"
+  ],
+  "rls": {
+    "create": {
+      "created_by": "{{user.email}}"
+    },
+    "delete": {
+      "created_by": "{{user.email}}"
+    },
+    "read": {
+      "created_by": "{{user.email}}"
+    },
+    "update": {
+      "created_by": "{{user.email}}"
+    }
+  }
+}

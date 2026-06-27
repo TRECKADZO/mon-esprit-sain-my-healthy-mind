@@ -1,0 +1,135 @@
+{
+  "name": "MoodPattern",
+  "type": "object",
+  "properties": {
+    "user_email": {
+      "type": "string",
+      "format": "email",
+      "description": "Email de l'utilisateur"
+    },
+    "pattern_type": {
+      "type": "string",
+      "enum": [
+        "daily_cycle",
+        "weekly_pattern",
+        "monthly_cycle",
+        "seasonal",
+        "trigger_based",
+        "activity_correlation"
+      ],
+      "description": "Type de pattern d\u00e9tect\u00e9"
+    },
+    "period_analyzed": {
+      "type": "object",
+      "properties": {
+        "start_date": {
+          "type": "string",
+          "format": "date"
+        },
+        "end_date": {
+          "type": "string",
+          "format": "date"
+        },
+        "duration_days": {
+          "type": "number"
+        }
+      },
+      "description": "P\u00e9riode analys\u00e9e"
+    },
+    "pattern_data": {
+      "type": "object",
+      "description": "Donn\u00e9es du pattern d\u00e9tect\u00e9",
+      "additionalProperties": true
+    },
+    "confidence_score": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "Score de confiance du pattern (0-1)"
+    },
+    "key_insights": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Insights cl\u00e9s identifi\u00e9s"
+    },
+    "triggers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "frequency": {
+            "type": "number"
+          },
+          "impact_score": {
+            "type": "number"
+          }
+        }
+      },
+      "description": "D\u00e9clencheurs identifi\u00e9s"
+    },
+    "positive_correlations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "activity": {
+            "type": "string"
+          },
+          "correlation_score": {
+            "type": "number"
+          },
+          "improvement_percentage": {
+            "type": "number"
+          }
+        }
+      },
+      "description": "Activit\u00e9s corr\u00e9l\u00e9es positivement"
+    },
+    "recommendations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Recommandations personnalis\u00e9es"
+    },
+    "trend": {
+      "type": "string",
+      "enum": [
+        "improving",
+        "stable",
+        "declining",
+        "variable"
+      ],
+      "description": "Tendance g\u00e9n\u00e9rale"
+    },
+    "next_analysis_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Date de la prochaine analyse"
+    }
+  },
+  "required": [
+    "user_email",
+    "pattern_type",
+    "period_analyzed"
+  ],
+  "rls": {
+    "create": {
+      "created_by": "{{user.email}}"
+    },
+    "read": {
+      "data.user_email": "{{user.email}}"
+    },
+    "update": {
+      "data.user_email": "{{user.email}}"
+    },
+    "delete": {
+      "data.user_email": "{{user.email}}"
+    }
+  }
+}

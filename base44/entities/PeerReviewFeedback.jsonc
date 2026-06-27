@@ -1,0 +1,85 @@
+{
+  "name": "PeerReviewFeedback",
+  "type": "object",
+  "properties": {
+    "review_id": {
+      "type": "string",
+      "description": "ID of peer review"
+    },
+    "anonymous_reviewer_id": {
+      "type": "string",
+      "description": "Anonymous reviewer identifier"
+    },
+    "feedback_type": {
+      "type": "string",
+      "enum": [
+        "diagnostic_opinion",
+        "treatment_suggestion",
+        "alternative_approach",
+        "support",
+        "question"
+      ],
+      "description": "Type of feedback"
+    },
+    "content": {
+      "type": "string",
+      "description": "Feedback content (encrypted)"
+    },
+    "content_encrypted": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether content is encrypted"
+    },
+    "rating": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 5,
+      "description": "Rating of the case presentation"
+    },
+    "references": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "References or citations"
+    },
+    "is_helpful": {
+      "type": "number",
+      "default": 0,
+      "description": "Helpful votes from others"
+    },
+    "experience_level": {
+      "type": "string",
+      "enum": [
+        "early_career",
+        "mid_career",
+        "senior",
+        "expert"
+      ],
+      "description": "Reviewer's experience level"
+    }
+  },
+  "required": [
+    "review_id",
+    "feedback_type",
+    "content"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "profile_type": "specialist"
+      }
+    },
+    "read": {
+      "user_condition": {
+        "profile_type": "specialist"
+      }
+    },
+    "update": {
+      "created_by": "{{user.email}}"
+    },
+    "delete": {
+      "created_by": "{{user.email}}"
+    }
+  }
+}

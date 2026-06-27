@@ -1,0 +1,71 @@
+{
+  "name": "TherapySession",
+  "type": "object",
+  "properties": {
+    "session_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Date and time of the session"
+    },
+    "therapist_name": {
+      "type": "string",
+      "description": "Name of the therapist"
+    },
+    "session_type": {
+      "type": "string",
+      "enum": [
+        "video",
+        "phone",
+        "chat",
+        "in_person"
+      ],
+      "description": "Type of therapy session"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "scheduled",
+        "completed",
+        "cancelled",
+        "rescheduled"
+      ],
+      "description": "Status of the session"
+    },
+    "duration_minutes": {
+      "type": "number",
+      "description": "Duration in minutes"
+    },
+    "notes": {
+      "type": "string",
+      "description": "Session notes or summary"
+    },
+    "next_session_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Date of next scheduled session"
+    },
+    "meeting_link": {
+      "type": "string",
+      "description": "Link for video/online sessions"
+    }
+  },
+  "required": [
+    "session_date",
+    "session_type",
+    "status"
+  ],
+  "rls": {
+    "create": {
+      "created_by": "{{user.email}}"
+    },
+    "read": {
+      "created_by": "{{user.email}}"
+    },
+    "update": {
+      "created_by": "{{user.email}}"
+    },
+    "delete": {
+      "created_by": "{{user.email}}"
+    }
+  }
+}

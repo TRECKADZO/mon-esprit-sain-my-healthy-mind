@@ -1,0 +1,98 @@
+{
+  "name": "TherapeuticPathway",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "Pathway title"
+    },
+    "description": {
+      "type": "string",
+      "description": "Pathway description"
+    },
+    "target_goals": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Mental health goals addressed"
+    },
+    "difficulty_level": {
+      "type": "string",
+      "enum": [
+        "beginner",
+        "intermediate",
+        "advanced"
+      ],
+      "description": "Difficulty level"
+    },
+    "estimated_duration_weeks": {
+      "type": "number",
+      "description": "Estimated duration in weeks"
+    },
+    "total_steps": {
+      "type": "number",
+      "description": "Total number of steps"
+    },
+    "current_step": {
+      "type": "number",
+      "default": 0,
+      "description": "Current step number"
+    },
+    "completion_percentage": {
+      "type": "number",
+      "default": 0,
+      "description": "Completion percentage"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "not_started",
+        "in_progress",
+        "completed",
+        "paused"
+      ],
+      "default": "not_started",
+      "description": "Pathway status"
+    },
+    "ai_adjustments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "adjustment": {
+            "type": "string"
+          }
+        }
+      },
+      "description": "AI-made adjustments"
+    }
+  },
+  "required": [
+    "title",
+    "description",
+    "target_goals",
+    "total_steps"
+  ],
+  "rls": {
+    "create": {
+      "created_by": "{{user.email}}"
+    },
+    "read": {
+      "created_by": "{{user.email}}"
+    },
+    "update": {
+      "created_by": "{{user.email}}"
+    },
+    "delete": {
+      "created_by": "{{user.email}}"
+    }
+  }
+}

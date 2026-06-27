@@ -1,0 +1,85 @@
+{
+  "name": "User",
+  "type": "object",
+  "properties": {
+    "country": {
+      "type": "string",
+      "enum": [
+        "CI",
+        "BJ",
+        "BF",
+        "GN",
+        "ML",
+        "NE",
+        "SN",
+        "TG",
+        "CM",
+        "GA",
+        "CG",
+        "CD",
+        "FR",
+        "CA"
+      ],
+      "description": "Pays de r\u00e9sidence de l'utilisateur (ISO code)"
+    },
+    "profile_type": {
+      "type": "string",
+      "enum": [
+        "patient",
+        "specialist"
+      ],
+      "description": "Type de profil utilisateur"
+    },
+    "profile_completed": {
+      "type": "boolean",
+      "default": false,
+      "description": "Indique si le profil a \u00e9t\u00e9 compl\u00e9t\u00e9"
+    },
+    "onboarding_completed": {
+      "type": "boolean",
+      "default": false,
+      "description": "Indique si l'utilisateur a compl\u00e9t\u00e9 l'onboarding"
+    },
+    "phone_number": {
+      "type": "string",
+      "description": "Num\u00e9ro de t\u00e9l\u00e9phone"
+    },
+    "date_of_birth": {
+      "type": "string",
+      "format": "date",
+      "description": "Date de naissance"
+    },
+    "gender": {
+      "type": "string",
+      "enum": [
+        "male",
+        "female",
+        "other",
+        "prefer_not_to_say"
+      ],
+      "description": "Genre"
+    },
+    "city": {
+      "type": "string",
+      "description": "Ville de r\u00e9sidence"
+    },
+    "emergency_contact_name": {
+      "type": "string",
+      "description": "Nom du contact d'urgence"
+    },
+    "emergency_contact_phone": {
+      "type": "string",
+      "description": "T\u00e9l\u00e9phone du contact d'urgence"
+    },
+    "preferred_language": {
+      "type": "string",
+      "enum": [
+        "fr",
+        "en"
+      ],
+      "default": "fr",
+      "description": "Langue pr\u00e9f\u00e9r\u00e9e"
+    }
+  },
+  "required": []
+}

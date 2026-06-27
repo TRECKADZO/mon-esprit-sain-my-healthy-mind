@@ -1,0 +1,108 @@
+{
+  "name": "ModerationAction",
+  "type": "object",
+  "properties": {
+    "target_type": {
+      "type": "string",
+      "enum": [
+        "post",
+        "comment",
+        "group_message",
+        "user"
+      ],
+      "description": "Type de contenu cibl\u00e9"
+    },
+    "target_id": {
+      "type": "string",
+      "description": "ID du contenu cibl\u00e9"
+    },
+    "action_type": {
+      "type": "string",
+      "enum": [
+        "warning",
+        "content_hidden",
+        "content_deleted",
+        "user_suspended",
+        "user_banned",
+        "post_locked",
+        "report_dismissed"
+      ],
+      "description": "Type d'action prise"
+    },
+    "moderator_email": {
+      "type": "string",
+      "format": "email",
+      "description": "Email du mod\u00e9rateur"
+    },
+    "reason": {
+      "type": "string",
+      "description": "Raison de l'action"
+    },
+    "details": {
+      "type": "string",
+      "description": "D\u00e9tails suppl\u00e9mentaires"
+    },
+    "duration_days": {
+      "type": "number",
+      "description": "Dur\u00e9e de la sanction en jours (si applicable)"
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Date d'expiration de la sanction"
+    },
+    "original_content": {
+      "type": "string",
+      "description": "Contenu original avant modification"
+    },
+    "related_reports": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "IDs des rapports li\u00e9s"
+    },
+    "is_reversed": {
+      "type": "boolean",
+      "default": false,
+      "description": "Action annul\u00e9e"
+    },
+    "reversed_by": {
+      "type": "string",
+      "description": "Email de qui a annul\u00e9"
+    },
+    "reversed_reason": {
+      "type": "string",
+      "description": "Raison de l'annulation"
+    }
+  },
+  "required": [
+    "target_type",
+    "target_id",
+    "action_type",
+    "moderator_email",
+    "reason"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

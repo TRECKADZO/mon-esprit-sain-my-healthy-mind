@@ -1,0 +1,96 @@
+{
+  "name": "SpecialistDiscussion",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "Titre de la discussion"
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "best_practices",
+        "case_consultation",
+        "research",
+        "ethics",
+        "technology",
+        "professional_development",
+        "regulations",
+        "general"
+      ],
+      "description": "Cat\u00e9gorie de discussion"
+    },
+    "content": {
+      "type": "string",
+      "description": "Contenu de la discussion"
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Tags pour recherche"
+    },
+    "author_name": {
+      "type": "string",
+      "description": "Nom de l'auteur"
+    },
+    "author_profession": {
+      "type": "string",
+      "description": "Profession de l'auteur"
+    },
+    "is_pinned": {
+      "type": "boolean",
+      "default": false,
+      "description": "Discussion \u00e9pingl\u00e9e"
+    },
+    "is_locked": {
+      "type": "boolean",
+      "default": false,
+      "description": "Discussion verrouill\u00e9e"
+    },
+    "reply_count": {
+      "type": "number",
+      "default": 0,
+      "description": "Nombre de r\u00e9ponses"
+    },
+    "view_count": {
+      "type": "number",
+      "default": 0,
+      "description": "Nombre de vues"
+    },
+    "last_activity": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Derni\u00e8re activit\u00e9"
+    },
+    "helpful_votes": {
+      "type": "number",
+      "default": 0,
+      "description": "Votes utiles"
+    }
+  },
+  "required": [
+    "title",
+    "category",
+    "content"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "profile_type": "specialist"
+      }
+    },
+    "read": {
+      "user_condition": {
+        "profile_type": "specialist"
+      }
+    },
+    "update": {
+      "created_by": "{{user.email}}"
+    },
+    "delete": {
+      "created_by": "{{user.email}}"
+    }
+  }
+}

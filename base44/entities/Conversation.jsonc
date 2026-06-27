@@ -1,0 +1,98 @@
+{
+  "name": "Conversation",
+  "type": "object",
+  "properties": {
+    "patient_email": {
+      "type": "string",
+      "format": "email",
+      "description": "Patient's email"
+    },
+    "patient_name": {
+      "type": "string",
+      "description": "Patient's name"
+    },
+    "specialist_email": {
+      "type": "string",
+      "format": "email",
+      "description": "Specialist's email"
+    },
+    "specialist_name": {
+      "type": "string",
+      "description": "Specialist's name"
+    },
+    "last_message": {
+      "type": "string",
+      "description": "Preview of last message"
+    },
+    "last_message_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Date of last message"
+    },
+    "unread_count_patient": {
+      "type": "number",
+      "default": 0,
+      "description": "Unread messages for patient"
+    },
+    "unread_count_specialist": {
+      "type": "number",
+      "default": 0,
+      "description": "Unread messages for specialist"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "archived"
+      ],
+      "default": "active",
+      "description": "Conversation status"
+    }
+  },
+  "required": [
+    "patient_email",
+    "specialist_email"
+  ],
+  "rls": {
+    "create": {
+      "$or": [
+        {
+          "data.patient_email": "{{user.email}}"
+        },
+        {
+          "data.specialist_email": "{{user.email}}"
+        }
+      ]
+    },
+    "read": {
+      "$or": [
+        {
+          "data.patient_email": "{{user.email}}"
+        },
+        {
+          "data.specialist_email": "{{user.email}}"
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "data.patient_email": "{{user.email}}"
+        },
+        {
+          "data.specialist_email": "{{user.email}}"
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "data.patient_email": "{{user.email}}"
+        },
+        {
+          "data.specialist_email": "{{user.email}}"
+        }
+      ]
+    }
+  }
+}

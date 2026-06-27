@@ -1,0 +1,101 @@
+{
+  "name": "ChallengeParticipation",
+  "type": "object",
+  "properties": {
+    "challenge_id": {
+      "type": "string",
+      "description": "ID du d\u00e9fi"
+    },
+    "user_email": {
+      "type": "string",
+      "format": "email",
+      "description": "Email du participant"
+    },
+    "organization_id": {
+      "type": "string",
+      "description": "ID de l'organisation"
+    },
+    "current_progress": {
+      "type": "number",
+      "default": 0,
+      "description": "Progression actuelle"
+    },
+    "target_value": {
+      "type": "number",
+      "description": "Valeur cible"
+    },
+    "is_completed": {
+      "type": "boolean",
+      "default": false,
+      "description": "D\u00e9fi compl\u00e9t\u00e9"
+    },
+    "completed_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Date de compl\u00e9tion"
+    },
+    "points_earned": {
+      "type": "number",
+      "default": 0,
+      "description": "Points gagn\u00e9s"
+    },
+    "badge_earned": {
+      "type": "string",
+      "description": "Badge gagn\u00e9"
+    },
+    "daily_logs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "value": {
+            "type": "number"
+          },
+          "note": {
+            "type": "string"
+          }
+        }
+      },
+      "description": "Logs quotidiens"
+    },
+    "shared_publicly": {
+      "type": "boolean",
+      "default": false,
+      "description": "Partage public du succ\u00e8s"
+    },
+    "shared_message": {
+      "type": "string",
+      "description": "Message de partage personnalis\u00e9"
+    }
+  },
+  "required": [
+    "challenge_id",
+    "user_email",
+    "organization_id"
+  ],
+  "rls": {
+    "create": {
+      "created_by": "{{user.email}}"
+    },
+    "read": {
+      "$or": [
+        {
+          "data.user_email": "{{user.email}}"
+        },
+        {
+          "data.shared_publicly": true
+        }
+      ]
+    },
+    "update": {
+      "data.user_email": "{{user.email}}"
+    },
+    "delete": {
+      "data.user_email": "{{user.email}}"
+    }
+  }
+}

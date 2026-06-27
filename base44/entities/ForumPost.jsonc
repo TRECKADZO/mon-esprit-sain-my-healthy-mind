@@ -1,0 +1,149 @@
+{
+  "name": "ForumPost",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "Post title"
+    },
+    "content": {
+      "type": "string",
+      "description": "Post content"
+    },
+    "audio_url": {
+      "type": "string",
+      "description": "URL du fichier audio du post"
+    },
+    "audio_duration": {
+      "type": "number",
+      "description": "Dur\u00e9e de l'audio en secondes"
+    },
+    "has_audio": {
+      "type": "boolean",
+      "default": false,
+      "description": "Indique si le post contient un audio"
+    },
+    "audio_transcription": {
+      "type": "string",
+      "description": "Transcription automatique de l'audio"
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "anxiety",
+        "depression",
+        "stress",
+        "relationships",
+        "work",
+        "trauma",
+        "self_care",
+        "success_stories",
+        "questions",
+        "general"
+      ],
+      "description": "Post category"
+    },
+    "author_display_name": {
+      "type": "string",
+      "description": "Anonymous display name"
+    },
+    "is_anonymous": {
+      "type": "boolean",
+      "default": true,
+      "description": "Whether post is anonymous"
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Post tags"
+    },
+    "likes": {
+      "type": "number",
+      "default": 0,
+      "description": "Number of likes"
+    },
+    "comment_count": {
+      "type": "number",
+      "default": 0,
+      "description": "Number of comments"
+    },
+    "is_pinned": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether post is pinned"
+    },
+    "is_locked": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether comments are locked"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "published",
+        "under_review",
+        "hidden",
+        "deleted"
+      ],
+      "default": "published",
+      "description": "Post status"
+    },
+    "moderation_notes": {
+      "type": "string",
+      "description": "Notes from moderators"
+    },
+    "ai_analysis": {
+      "type": "object",
+      "description": "Analyse IA du contenu pour mod\u00e9ration",
+      "additionalProperties": true
+    }
+  },
+  "required": [
+    "title",
+    "content",
+    "category"
+  ],
+  "rls": {
+    "create": {
+      "created_by": "{{user.email}}"
+    },
+    "read": {
+      "$or": [
+        {
+          "status": "published"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

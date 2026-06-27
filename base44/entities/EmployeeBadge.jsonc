@@ -1,0 +1,110 @@
+{
+  "name": "EmployeeBadge",
+  "type": "object",
+  "properties": {
+    "organization_id": {
+      "type": "string",
+      "description": "ID de l'organisation"
+    },
+    "user_email": {
+      "type": "string",
+      "format": "email",
+      "description": "Email de l'employ\u00e9"
+    },
+    "badge_id": {
+      "type": "string",
+      "description": "ID du badge (ex: first_challenge, streak_7, wellness_warrior)"
+    },
+    "badge_name_fr": {
+      "type": "string",
+      "description": "Nom du badge en fran\u00e7ais"
+    },
+    "badge_name_en": {
+      "type": "string",
+      "description": "Nom du badge en anglais"
+    },
+    "badge_description_fr": {
+      "type": "string",
+      "description": "Description en fran\u00e7ais"
+    },
+    "badge_description_en": {
+      "type": "string",
+      "description": "Description en anglais"
+    },
+    "icon": {
+      "type": "string",
+      "description": "Ic\u00f4ne du badge"
+    },
+    "color": {
+      "type": "string",
+      "description": "Couleur du badge"
+    },
+    "earned_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Date d'obtention"
+    },
+    "points_value": {
+      "type": "number",
+      "description": "Points associ\u00e9s au badge"
+    },
+    "rarity": {
+      "type": "string",
+      "enum": [
+        "common",
+        "rare",
+        "epic",
+        "legendary"
+      ],
+      "default": "common",
+      "description": "Raret\u00e9 du badge"
+    },
+    "challenge_id": {
+      "type": "string",
+      "description": "ID du d\u00e9fi associ\u00e9 (optionnel)"
+    }
+  },
+  "required": [
+    "organization_id",
+    "user_email",
+    "badge_id",
+    "badge_name_fr",
+    "badge_name_en"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "$or": [
+        {
+          "data.user_email": "{{user.email}}"
+        },
+        {
+          "data.organization_id": {
+            "$in": [
+              "{{user.data.organization_ids}}"
+            ]
+          }
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

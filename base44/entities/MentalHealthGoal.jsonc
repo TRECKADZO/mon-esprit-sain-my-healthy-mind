@@ -1,0 +1,209 @@
+{
+  "name": "MentalHealthGoal",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "Goal title (Sp\u00e9cifique)"
+    },
+    "description": {
+      "type": "string",
+      "description": "Detailed description of the goal"
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "anxiety",
+        "depression",
+        "stress",
+        "sleep",
+        "therapy",
+        "meditation",
+        "exercise",
+        "social",
+        "other"
+      ],
+      "description": "Goal category"
+    },
+    "is_smart": {
+      "type": "boolean",
+      "default": true,
+      "description": "Is this a SMART goal"
+    },
+    "specific": {
+      "type": "string",
+      "description": "Sp\u00e9cifique: What exactly do you want to accomplish?"
+    },
+    "measurable": {
+      "type": "string",
+      "description": "Mesurable: How will you measure progress?"
+    },
+    "achievable": {
+      "type": "string",
+      "description": "Atteignable: Is this goal realistic?"
+    },
+    "relevant": {
+      "type": "string",
+      "description": "R\u00e9aliste: Why is this goal important?"
+    },
+    "time_bound": {
+      "type": "string",
+      "description": "Temporellement d\u00e9fini: What's your deadline?"
+    },
+    "target_type": {
+      "type": "string",
+      "enum": [
+        "score_reduction",
+        "score_increase",
+        "frequency",
+        "streak",
+        "custom"
+      ],
+      "description": "Type of target measurement"
+    },
+    "target_value": {
+      "type": "number",
+      "description": "Target value to achieve"
+    },
+    "current_value": {
+      "type": "number",
+      "default": 0,
+      "description": "Current progress value"
+    },
+    "start_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Goal start date"
+    },
+    "target_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Goal target completion date"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "completed",
+        "paused",
+        "cancelled"
+      ],
+      "default": "active",
+      "description": "Goal status"
+    },
+    "progress_percentage": {
+      "type": "number",
+      "default": 0,
+      "description": "Progress as percentage"
+    },
+    "milestones": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "number"
+          },
+          "reached": {
+            "type": "boolean"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      },
+      "description": "Progress milestones"
+    },
+    "subtasks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "completed": {
+            "type": "boolean",
+            "default": false
+          },
+          "completed_date": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "order": {
+            "type": "number"
+          }
+        }
+      },
+      "description": "Sous-t\u00e2ches pour atteindre l'objectif"
+    },
+    "linked_resources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "resource_id": {
+            "type": "string"
+          },
+          "resource_title": {
+            "type": "string"
+          },
+          "resource_type": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          }
+        }
+      },
+      "description": "Ressources li\u00e9es \u00e0 cet objectif"
+    },
+    "reminders": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "default": false
+        },
+        "frequency": {
+          "type": "string",
+          "enum": [
+            "daily",
+            "weekly",
+            "biweekly"
+          ],
+          "default": "weekly"
+        },
+        "last_reminder_date": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "description": "Param\u00e8tres de rappel"
+    }
+  },
+  "required": [
+    "title",
+    "category",
+    "target_type",
+    "target_value"
+  ],
+  "rls": {
+    "create": {
+      "created_by": "{{user.email}}"
+    },
+    "read": {
+      "created_by": "{{user.email}}"
+    },
+    "update": {
+      "created_by": "{{user.email}}"
+    },
+    "delete": {
+      "created_by": "{{user.email}}"
+    }
+  }
+}

@@ -1,0 +1,104 @@
+{
+  "name": "SpecialistAvailability",
+  "type": "object",
+  "properties": {
+    "specialist_email": {
+      "type": "string",
+      "format": "email",
+      "description": "Email du sp\u00e9cialiste"
+    },
+    "day_of_week": {
+      "type": "string",
+      "enum": [
+        "monday",
+        "tuesday",
+        "wednesday",
+        "thursday",
+        "friday",
+        "saturday",
+        "sunday"
+      ],
+      "description": "Jour de la semaine"
+    },
+    "start_time": {
+      "type": "string",
+      "description": "Heure de d\u00e9but (HH:MM)"
+    },
+    "end_time": {
+      "type": "string",
+      "description": "Heure de fin (HH:MM)"
+    },
+    "session_duration_minutes": {
+      "type": "number",
+      "default": 60,
+      "description": "Dur\u00e9e d'une session en minutes"
+    },
+    "session_types_allowed": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "video",
+          "phone",
+          "chat",
+          "in_person"
+        ]
+      },
+      "description": "Types de sessions autoris\u00e9s pour ce cr\u00e9neau"
+    },
+    "is_active": {
+      "type": "boolean",
+      "default": true,
+      "description": "Cr\u00e9neau actif"
+    },
+    "max_appointments_per_slot": {
+      "type": "number",
+      "default": 1,
+      "description": "Nombre max de RDV simultan\u00e9s"
+    },
+    "buffer_time_minutes": {
+      "type": "number",
+      "default": 0,
+      "description": "Temps de pause apr\u00e8s chaque RDV"
+    }
+  },
+  "required": [
+    "specialist_email",
+    "day_of_week",
+    "start_time",
+    "end_time"
+  ],
+  "rls": {
+    "create": {
+      "$or": [
+        {
+          "specialist_email": "{{user.email}}"
+        },
+        {
+          "created_by": "{{user.email}}"
+        }
+      ]
+    },
+    "read": {},
+    "update": {
+      "$or": [
+        {
+          "specialist_email": "{{user.email}}"
+        },
+        {
+          "created_by": "{{user.email}}"
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "specialist_email": "{{user.email}}"
+        },
+        {
+          "created_by": "{{user.email}}"
+        }
+      ]
+    }
+  }
+}

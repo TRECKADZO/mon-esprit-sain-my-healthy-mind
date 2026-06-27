@@ -1,0 +1,126 @@
+{
+  "name": "PrivateGroupReport",
+  "type": "object",
+  "properties": {
+    "group_id": {
+      "type": "string",
+      "description": "ID du groupe"
+    },
+    "reporter_email": {
+      "type": "string",
+      "format": "email",
+      "description": "Email du signalant"
+    },
+    "reported_type": {
+      "type": "string",
+      "enum": [
+        "message",
+        "member"
+      ],
+      "description": "Type de signalement"
+    },
+    "reported_message_id": {
+      "type": "string",
+      "description": "ID du message signal\u00e9 (si applicable)"
+    },
+    "reported_user_email": {
+      "type": "string",
+      "format": "email",
+      "description": "Email du membre signal\u00e9 (si applicable)"
+    },
+    "reason": {
+      "type": "string",
+      "enum": [
+        "inappropriate",
+        "harassment",
+        "spam",
+        "violence",
+        "other"
+      ],
+      "description": "Raison du signalement"
+    },
+    "details": {
+      "type": "string",
+      "description": "D\u00e9tails suppl\u00e9mentaires"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "reviewed",
+        "resolved",
+        "dismissed"
+      ],
+      "default": "pending",
+      "description": "Statut du signalement"
+    },
+    "reviewed_by": {
+      "type": "string",
+      "format": "email",
+      "description": "Email du mod\u00e9rateur qui a trait\u00e9"
+    },
+    "action_taken": {
+      "type": "string",
+      "description": "Action prise par le mod\u00e9rateur"
+    }
+  },
+  "required": [
+    "group_id",
+    "reporter_email",
+    "reported_type",
+    "reason"
+  ],
+  "rls": {
+    "create": {
+      "reporter_email": "{{user.email}}"
+    },
+    "read": {
+      "$or": [
+        {
+          "data.group_id": {
+            "$in": [
+              "{{user.data.owned_or_moderated_group_ids}}"
+            ]
+          }
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "data.group_id": {
+            "$in": [
+              "{{user.data.owned_or_moderated_group_ids}}"
+            ]
+          }
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "data.group_id": {
+            "$in": [
+              "{{user.data.owned_or_moderated_group_ids}}"
+            ]
+          }
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

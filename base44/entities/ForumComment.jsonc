@@ -1,0 +1,110 @@
+{
+  "name": "ForumComment",
+  "type": "object",
+  "properties": {
+    "post_id": {
+      "type": "string",
+      "description": "ID of the parent post"
+    },
+    "content": {
+      "type": "string",
+      "description": "Comment content"
+    },
+    "audio_url": {
+      "type": "string",
+      "description": "URL to voice comment audio file"
+    },
+    "audio_duration": {
+      "type": "number",
+      "description": "Duration of audio comment in seconds"
+    },
+    "has_audio": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether comment has audio"
+    },
+    "audio_transcription": {
+      "type": "string",
+      "description": "Transcription automatique de l'audio"
+    },
+    "author_display_name": {
+      "type": "string",
+      "description": "Anonymous display name"
+    },
+    "is_anonymous": {
+      "type": "boolean",
+      "default": true,
+      "description": "Whether comment is anonymous"
+    },
+    "likes": {
+      "type": "number",
+      "default": 0,
+      "description": "Number of likes"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "published",
+        "under_review",
+        "hidden",
+        "deleted"
+      ],
+      "default": "published",
+      "description": "Comment status"
+    },
+    "parent_comment_id": {
+      "type": "string",
+      "description": "ID of parent comment for nested replies"
+    },
+    "ai_analysis": {
+      "type": "object",
+      "description": "Analyse IA du contenu pour mod\u00e9ration",
+      "additionalProperties": true
+    }
+  },
+  "required": [
+    "post_id",
+    "content"
+  ],
+  "rls": {
+    "create": {
+      "created_by": "{{user.email}}"
+    },
+    "read": {
+      "$or": [
+        {
+          "status": "published"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,112 @@
+{
+  "name": "Department",
+  "type": "object",
+  "properties": {
+    "organization_id": {
+      "type": "string",
+      "description": "ID de l'organisation"
+    },
+    "name": {
+      "type": "string",
+      "description": "Nom du d\u00e9partement"
+    },
+    "description": {
+      "type": "string",
+      "description": "Description du d\u00e9partement"
+    },
+    "manager_email": {
+      "type": "string",
+      "format": "email",
+      "description": "Email du responsable du d\u00e9partement"
+    },
+    "manager_name": {
+      "type": "string",
+      "description": "Nom du responsable"
+    },
+    "employee_count": {
+      "type": "number",
+      "default": 0,
+      "description": "Nombre d'employ\u00e9s"
+    },
+    "color": {
+      "type": "string",
+      "default": "#3b82f6",
+      "description": "Couleur du d\u00e9partement pour les graphiques"
+    },
+    "is_active": {
+      "type": "boolean",
+      "default": true,
+      "description": "D\u00e9partement actif"
+    }
+  },
+  "required": [
+    "organization_id",
+    "name"
+  ],
+  "rls": {
+    "create": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "data.organization_id": {
+            "$in": [
+              "{{user.data.owned_organization_ids}}"
+            ]
+          }
+        }
+      ]
+    },
+    "read": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "data.organization_id": {
+            "$in": [
+              "{{user.data.organization_ids}}"
+            ]
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "data.organization_id": {
+            "$in": [
+              "{{user.data.owned_organization_ids}}"
+            ]
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "data.organization_id": {
+            "$in": [
+              "{{user.data.owned_organization_ids}}"
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

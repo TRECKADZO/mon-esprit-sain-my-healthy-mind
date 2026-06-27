@@ -1,0 +1,57 @@
+{
+  "name": "UserEncryptionKey",
+  "type": "object",
+  "properties": {
+    "user_email": {
+      "type": "string",
+      "format": "email",
+      "description": "User email"
+    },
+    "public_key": {
+      "type": "string",
+      "description": "RSA public key for encrypting data for this user"
+    },
+    "key_version": {
+      "type": "number",
+      "default": 1,
+      "description": "Version of the key for rotation"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the key was generated"
+    },
+    "last_used": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Last time key was used"
+    }
+  },
+  "required": [
+    "user_email",
+    "public_key"
+  ],
+  "rls": {
+    "create": {
+      "data.user_email": "{{user.email}}"
+    },
+    "read": {
+      "$or": [
+        {
+          "data.user_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "data.user_email": "{{user.email}}"
+    },
+    "delete": {
+      "data.user_email": "{{user.email}}"
+    }
+  }
+}

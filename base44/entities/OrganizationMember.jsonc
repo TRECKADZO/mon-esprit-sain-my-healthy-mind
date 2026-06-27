@@ -1,0 +1,134 @@
+{
+  "name": "OrganizationMember",
+  "type": "object",
+  "properties": {
+    "organization_id": {
+      "type": "string",
+      "description": "ID de l'organisation"
+    },
+    "user_email": {
+      "type": "string",
+      "format": "email",
+      "description": "Email de l'employ\u00e9"
+    },
+    "user_name": {
+      "type": "string",
+      "description": "Nom de l'employ\u00e9"
+    },
+    "department": {
+      "type": "string",
+      "description": "D\u00e9partement"
+    },
+    "job_title": {
+      "type": "string",
+      "description": "Poste"
+    },
+    "joined_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Date d'adh\u00e9sion"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "inactive",
+        "left"
+      ],
+      "default": "active",
+      "description": "Statut"
+    },
+    "last_assessment_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Date derni\u00e8re \u00e9valuation"
+    },
+    "assessments_completed": {
+      "type": "number",
+      "default": 0,
+      "description": "Nombre d'\u00e9valuations compl\u00e9t\u00e9es"
+    },
+    "consent_data_sharing": {
+      "type": "boolean",
+      "default": false,
+      "description": "Consentement partage donn\u00e9es agr\u00e9g\u00e9es"
+    },
+    "role_id": {
+      "type": "string",
+      "description": "ID du r\u00f4le assign\u00e9"
+    }
+  },
+  "required": [
+    "organization_id",
+    "user_email"
+  ],
+  "rls": {
+    "create": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "data.organization_id": {
+            "$in": [
+              "{{user.data.owned_organization_ids}}"
+            ]
+          }
+        }
+      ]
+    },
+    "read": {
+      "$or": [
+        {
+          "data.user_email": "{{user.email}}"
+        },
+        {
+          "data.organization_id": {
+            "$in": [
+              "{{user.data.organization_ids}}"
+            ]
+          }
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "data.organization_id": {
+            "$in": [
+              "{{user.data.owned_organization_ids}}"
+            ]
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "data.organization_id": {
+            "$in": [
+              "{{user.data.owned_organization_ids}}"
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

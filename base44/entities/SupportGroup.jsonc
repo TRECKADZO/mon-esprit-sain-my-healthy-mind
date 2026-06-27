@@ -1,0 +1,135 @@
+{
+  "name": "SupportGroup",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Nom du groupe de soutien"
+    },
+    "description": {
+      "type": "string",
+      "description": "Description du groupe"
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "anxiety",
+        "depression",
+        "stress",
+        "trauma",
+        "addiction",
+        "grief",
+        "relationships",
+        "parenting",
+        "lgbtq",
+        "veterans",
+        "students",
+        "general"
+      ],
+      "description": "Cat\u00e9gorie du groupe"
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "open",
+        "closed",
+        "private"
+      ],
+      "default": "open",
+      "description": "Type d'acc\u00e8s au groupe"
+    },
+    "moderator_emails": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Emails des mod\u00e9rateurs"
+    },
+    "member_count": {
+      "type": "number",
+      "default": 0,
+      "description": "Nombre de membres"
+    },
+    "max_members": {
+      "type": "number",
+      "description": "Nombre maximum de membres (optionnel)"
+    },
+    "meeting_schedule": {
+      "type": "object",
+      "properties": {
+        "frequency": {
+          "type": "string",
+          "enum": [
+            "daily",
+            "weekly",
+            "biweekly",
+            "monthly"
+          ]
+        },
+        "day": {
+          "type": "string"
+        },
+        "time": {
+          "type": "string"
+        }
+      },
+      "description": "Horaire des r\u00e9unions"
+    },
+    "rules": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "R\u00e8gles du groupe"
+    },
+    "is_active": {
+      "type": "boolean",
+      "default": true,
+      "description": "Groupe actif"
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Tags pour recherche"
+    }
+  },
+  "required": [
+    "name",
+    "description",
+    "category"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {},
+    "update": {
+      "$or": [
+        {
+          "created_by": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

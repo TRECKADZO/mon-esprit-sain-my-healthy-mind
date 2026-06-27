@@ -1,0 +1,118 @@
+{
+  "name": "Payment",
+  "type": "object",
+  "properties": {
+    "appointment_id": {
+      "type": "string",
+      "description": "ID du rendez-vous associ\u00e9"
+    },
+    "specialist_email": {
+      "type": "string",
+      "format": "email",
+      "description": "Email du sp\u00e9cialiste"
+    },
+    "patient_email": {
+      "type": "string",
+      "format": "email",
+      "description": "Email du patient"
+    },
+    "patient_name": {
+      "type": "string",
+      "description": "Nom du patient"
+    },
+    "amount": {
+      "type": "number",
+      "description": "Montant en FCFA"
+    },
+    "session_type": {
+      "type": "string",
+      "enum": [
+        "video",
+        "phone",
+        "chat",
+        "in_person"
+      ],
+      "description": "Type de consultation"
+    },
+    "payment_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Date du paiement"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "paid",
+        "pending",
+        "cancelled",
+        "refunded"
+      ],
+      "default": "pending",
+      "description": "Statut du paiement"
+    },
+    "payment_method": {
+      "type": "string",
+      "enum": [
+        "cash",
+        "mobile_money",
+        "bank_transfer",
+        "card",
+        "other"
+      ],
+      "description": "M\u00e9thode de paiement"
+    },
+    "reference": {
+      "type": "string",
+      "description": "R\u00e9f\u00e9rence de transaction"
+    },
+    "notes": {
+      "type": "string",
+      "description": "Notes sur le paiement"
+    },
+    "invoice_number": {
+      "type": "string",
+      "description": "Num\u00e9ro de facture"
+    }
+  },
+  "required": [
+    "specialist_email",
+    "patient_email",
+    "amount",
+    "payment_date"
+  ],
+  "rls": {
+    "create": {
+      "$or": [
+        {
+          "data.specialist_email": "{{user.email}}"
+        },
+        {
+          "data.patient_email": "{{user.email}}"
+        }
+      ]
+    },
+    "read": {
+      "$or": [
+        {
+          "data.specialist_email": "{{user.email}}"
+        },
+        {
+          "data.patient_email": "{{user.email}}"
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "data.specialist_email": "{{user.email}}"
+        },
+        {
+          "data.patient_email": "{{user.email}}"
+        }
+      ]
+    },
+    "delete": {
+      "data.specialist_email": "{{user.email}}"
+    }
+  }
+}

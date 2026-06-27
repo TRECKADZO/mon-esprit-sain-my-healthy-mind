@@ -1,0 +1,138 @@
+{
+  "name": "PrivateGroup",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Nom du groupe"
+    },
+    "description": {
+      "type": "string",
+      "description": "Description du groupe"
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "support",
+        "experiences",
+        "exercises",
+        "wellness",
+        "recovery",
+        "general"
+      ],
+      "default": "general",
+      "description": "Cat\u00e9gorie du groupe"
+    },
+    "creator_email": {
+      "type": "string",
+      "format": "email",
+      "description": "Email du cr\u00e9ateur"
+    },
+    "moderator_emails": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Liste des emails des mod\u00e9rateurs"
+    },
+    "member_emails": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Liste des emails des membres"
+    },
+    "max_members": {
+      "type": "number",
+      "default": 20,
+      "description": "Nombre max de membres"
+    },
+    "is_invite_only": {
+      "type": "boolean",
+      "default": true,
+      "description": "Groupe sur invitation uniquement"
+    },
+    "join_requests": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "display_name": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "requested_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "description": "Demandes d'adh\u00e9sion en attente"
+    },
+    "rules": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "R\u00e8gles du groupe"
+    },
+    "is_active": {
+      "type": "boolean",
+      "default": true,
+      "description": "Groupe actif"
+    }
+  },
+  "required": [
+    "name",
+    "description",
+    "creator_email"
+  ],
+  "rls": {
+    "create": {
+      "data.creator_email": "{{user.email}}"
+    },
+    "read": {
+      "$or": [
+        {
+          "data.creator_email": "{{user.email}}"
+        },
+        {
+          "data.moderator_emails": {
+            "$in": [
+              "{{user.email}}"
+            ]
+          }
+        },
+        {
+          "data.member_emails": {
+            "$in": [
+              "{{user.email}}"
+            ]
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "data.creator_email": "{{user.email}}"
+        },
+        {
+          "data.moderator_emails": {
+            "$in": [
+              "{{user.email}}"
+            ]
+          }
+        }
+      ]
+    },
+    "delete": {
+      "data.creator_email": "{{user.email}}"
+    }
+  }
+}

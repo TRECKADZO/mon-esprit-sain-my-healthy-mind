@@ -1,0 +1,111 @@
+{
+  "name": "OrganizationRole",
+  "type": "object",
+  "properties": {
+    "organization_id": {
+      "type": "string",
+      "description": "ID de l'organisation"
+    },
+    "name": {
+      "type": "string",
+      "description": "Nom du r\u00f4le"
+    },
+    "description": {
+      "type": "string",
+      "description": "Description du r\u00f4le"
+    },
+    "permissions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Liste des permissions (view_employees, manage_employees, view_analytics, export_analytics, view_departments, manage_departments, manage_settings, invite_employees, view_reports, export_reports)"
+    },
+    "is_system_role": {
+      "type": "boolean",
+      "default": false,
+      "description": "R\u00f4le syst\u00e8me (Administrateur, Employ\u00e9) - non modifiable"
+    },
+    "color": {
+      "type": "string",
+      "default": "#6366f1",
+      "description": "Couleur pour l'affichage"
+    },
+    "member_count": {
+      "type": "number",
+      "default": 0,
+      "description": "Nombre de membres avec ce r\u00f4le"
+    }
+  },
+  "required": [
+    "organization_id",
+    "name",
+    "permissions"
+  ],
+  "rls": {
+    "create": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "data.organization_id": {
+            "$in": [
+              "{{user.data.owned_organization_ids}}"
+            ]
+          }
+        }
+      ]
+    },
+    "read": {
+      "$or": [
+        {
+          "data.organization_id": {
+            "$in": [
+              "{{user.data.organization_ids}}"
+            ]
+          }
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "data.organization_id": {
+            "$in": [
+              "{{user.data.owned_organization_ids}}"
+            ]
+          }
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "data.organization_id": {
+            "$in": [
+              "{{user.data.owned_organization_ids}}"
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

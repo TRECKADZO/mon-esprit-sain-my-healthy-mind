@@ -1,0 +1,126 @@
+{
+  "name": "GroupMembership",
+  "type": "object",
+  "properties": {
+    "group_id": {
+      "type": "string",
+      "description": "ID du groupe"
+    },
+    "user_email": {
+      "type": "string",
+      "format": "email",
+      "description": "Email du membre"
+    },
+    "display_name": {
+      "type": "string",
+      "description": "Nom d'affichage (peut \u00eatre anonyme)"
+    },
+    "role": {
+      "type": "string",
+      "enum": [
+        "member",
+        "moderator",
+        "admin"
+      ],
+      "default": "member",
+      "description": "R\u00f4le dans le groupe"
+    },
+    "joined_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Date d'adh\u00e9sion"
+    },
+    "last_activity": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Derni\u00e8re activit\u00e9"
+    },
+    "participation_level": {
+      "type": "string",
+      "enum": [
+        "active",
+        "moderate",
+        "inactive"
+      ],
+      "default": "active",
+      "description": "Niveau de participation"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "suspended",
+        "banned"
+      ],
+      "default": "active",
+      "description": "Statut du membre"
+    }
+  },
+  "required": [
+    "group_id",
+    "user_email"
+  ],
+  "unique": [
+    [
+      "group_id",
+      "user_email"
+    ]
+  ],
+  "rls": {
+    "create": {
+      "$or": [
+        {
+          "data.user_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "read": {
+      "$or": [
+        {
+          "data.user_email": "{{user.email}}"
+        },
+        {
+          "data.group_id": {
+            "$in": [
+              "{{user.data.owned_or_moderated_group_ids}}"
+            ]
+          }
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "data.user_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "data.user_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

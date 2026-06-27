@@ -1,0 +1,73 @@
+{
+  "name": "CaseComment",
+  "type": "object",
+  "properties": {
+    "case_id": {
+      "type": "string",
+      "description": "ID du cas clinique"
+    },
+    "content": {
+      "type": "string",
+      "description": "Contenu du commentaire"
+    },
+    "comment_type": {
+      "type": "string",
+      "enum": [
+        "insight",
+        "alternative_approach",
+        "question",
+        "support",
+        "resource_suggestion"
+      ],
+      "description": "Type de commentaire"
+    },
+    "specialist_title": {
+      "type": "string",
+      "description": "Titre du sp\u00e9cialiste (ex: Psychologue)"
+    },
+    "years_experience": {
+      "type": "number",
+      "description": "Ann\u00e9es d'exp\u00e9rience"
+    },
+    "references": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "R\u00e9f\u00e9rences scientifiques ou articles"
+    },
+    "helpful_votes": {
+      "type": "number",
+      "default": 0,
+      "description": "Votes utiles re\u00e7us"
+    },
+    "is_anonymous": {
+      "type": "boolean",
+      "default": false,
+      "description": "Commentaire anonyme"
+    }
+  },
+  "required": [
+    "case_id",
+    "content",
+    "comment_type"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "profile_type": "specialist"
+      }
+    },
+    "read": {
+      "user_condition": {
+        "profile_type": "specialist"
+      }
+    },
+    "update": {
+      "created_by": "{{user.email}}"
+    },
+    "delete": {
+      "created_by": "{{user.email}}"
+    }
+  }
+}

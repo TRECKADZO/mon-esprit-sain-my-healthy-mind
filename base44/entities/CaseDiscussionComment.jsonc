@@ -1,0 +1,56 @@
+{
+  "name": "CaseDiscussionComment",
+  "type": "object",
+  "properties": {
+    "discussion_id": {
+      "type": "string",
+      "description": "ID of parent discussion"
+    },
+    "content": {
+      "type": "string",
+      "description": "Comment content"
+    },
+    "author_name": {
+      "type": "string",
+      "description": "Author's name"
+    },
+    "author_specialty": {
+      "type": "string",
+      "description": "Author's specialty"
+    },
+    "is_helpful": {
+      "type": "number",
+      "default": 0,
+      "description": "Number of helpful votes"
+    },
+    "references": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "References or citations"
+    }
+  },
+  "required": [
+    "discussion_id",
+    "content"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "profile_type": "specialist"
+      }
+    },
+    "read": {
+      "user_condition": {
+        "profile_type": "specialist"
+      }
+    },
+    "update": {
+      "created_by": "{{user.email}}"
+    },
+    "delete": {
+      "created_by": "{{user.email}}"
+    }
+  }
+}

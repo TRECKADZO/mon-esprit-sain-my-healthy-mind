@@ -1,0 +1,145 @@
+{
+  "name": "CaseStudy",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "Titre du cas clinique"
+    },
+    "case_id": {
+      "type": "string",
+      "description": "ID anonymis\u00e9 du cas"
+    },
+    "specialty_area": {
+      "type": "string",
+      "enum": [
+        "anxiety",
+        "depression",
+        "trauma",
+        "addiction",
+        "eating_disorders",
+        "personality_disorders",
+        "bipolar",
+        "schizophrenia",
+        "ocd",
+        "phobias",
+        "stress",
+        "other"
+      ],
+      "description": "Domaine de sp\u00e9cialit\u00e9"
+    },
+    "patient_age_range": {
+      "type": "string",
+      "enum": [
+        "child",
+        "adolescent",
+        "young_adult",
+        "adult",
+        "senior"
+      ],
+      "description": "Tranche d'\u00e2ge patient (anonymis\u00e9)"
+    },
+    "case_summary": {
+      "type": "string",
+      "description": "R\u00e9sum\u00e9 anonymis\u00e9 du cas"
+    },
+    "symptoms": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Sympt\u00f4mes observ\u00e9s"
+    },
+    "treatment_approach": {
+      "type": "string",
+      "description": "Approche th\u00e9rapeutique utilis\u00e9e"
+    },
+    "challenges": {
+      "type": "string",
+      "description": "D\u00e9fis rencontr\u00e9s"
+    },
+    "questions_for_peers": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Questions sp\u00e9cifiques pour les pairs"
+    },
+    "duration_weeks": {
+      "type": "number",
+      "description": "Dur\u00e9e du traitement en semaines"
+    },
+    "outcome": {
+      "type": "string",
+      "enum": [
+        "ongoing",
+        "improved",
+        "resolved",
+        "referred",
+        "terminated"
+      ],
+      "description": "R\u00e9sultat du traitement"
+    },
+    "consent_type": {
+      "type": "string",
+      "enum": [
+        "explicit",
+        "implicit",
+        "anonymized"
+      ],
+      "default": "anonymized",
+      "description": "Type de consentement patient"
+    },
+    "is_published": {
+      "type": "boolean",
+      "default": false,
+      "description": "Publi\u00e9 pour r\u00e9vision par pairs"
+    },
+    "view_count": {
+      "type": "number",
+      "default": 0,
+      "description": "Nombre de vues"
+    },
+    "comment_count": {
+      "type": "number",
+      "default": 0,
+      "description": "Nombre de commentaires"
+    },
+    "helpful_count": {
+      "type": "number",
+      "default": 0,
+      "description": "Votes utiles"
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Tags pour recherche"
+    }
+  },
+  "required": [
+    "title",
+    "specialty_area",
+    "case_summary",
+    "consent_type"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "profile_type": "specialist"
+      }
+    },
+    "read": {
+      "user_condition": {
+        "profile_type": "specialist"
+      }
+    },
+    "update": {
+      "created_by": "{{user.email}}"
+    },
+    "delete": {
+      "created_by": "{{user.email}}"
+    }
+  }
+}

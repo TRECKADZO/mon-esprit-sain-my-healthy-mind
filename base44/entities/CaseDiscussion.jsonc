@@ -1,0 +1,93 @@
+{
+  "name": "CaseDiscussion",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "Discussion title"
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "diagnosis",
+        "treatment",
+        "ethics",
+        "referral",
+        "complex_case",
+        "research",
+        "general"
+      ],
+      "description": "Discussion category"
+    },
+    "case_summary": {
+      "type": "string",
+      "description": "Anonymized case summary"
+    },
+    "question_or_challenge": {
+      "type": "string",
+      "description": "Specific question or challenge"
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Tags for categorization"
+    },
+    "author_name": {
+      "type": "string",
+      "description": "Author's name"
+    },
+    "specialties_involved": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Relevant specialties"
+    },
+    "is_resolved": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether discussion is resolved"
+    },
+    "comment_count": {
+      "type": "number",
+      "default": 0,
+      "description": "Number of comments"
+    },
+    "upvotes": {
+      "type": "number",
+      "default": 0,
+      "description": "Number of upvotes"
+    },
+    "is_pinned": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether pinned by admin"
+    }
+  },
+  "required": [
+    "title",
+    "category",
+    "case_summary",
+    "question_or_challenge"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "profile_type": "specialist"
+      }
+    },
+    "read": {
+      "user_condition": {
+        "profile_type": "specialist"
+      }
+    },
+    "update": {
+      "created_by": "{{user.email}}"
+    },
+    "delete": {
+      "created_by": "{{user.email}}"
+    }
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "name": "EmployeeInvitationLink",
+  "type": "object",
+  "properties": {
+    "token": {
+      "type": "string",
+      "description": "Token unique pour l'invitation"
+    },
+    "organization_id": {
+      "type": "string",
+      "description": "ID de l'organisation"
+    },
+    "organization_name": {
+      "type": "string",
+      "description": "Nom de l'organisation"
+    },
+    "role": {
+      "type": "string",
+      "enum": [
+        "RH",
+        "Manager",
+        "Employ\u00e9",
+        "Admin"
+      ],
+      "default": "Employ\u00e9",
+      "description": "R\u00f4le de l'employ\u00e9 invit\u00e9"
+    },
+    "department_id": {
+      "type": "string",
+      "description": "ID du d\u00e9partement (optionnel)"
+    },
+    "invited_name": {
+      "type": "string",
+      "description": "Nom de la personne invit\u00e9e (optionnel)"
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Date d'expiration du lien"
+    },
+    "used": {
+      "type": "boolean",
+      "default": false,
+      "description": "Le lien a \u00e9t\u00e9 utilis\u00e9"
+    },
+    "used_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Date d'utilisation du lien"
+    },
+    "used_by_email": {
+      "type": "string",
+      "format": "email",
+      "description": "Email de l'utilisateur qui a utilis\u00e9 le lien"
+    }
+  },
+  "required": [
+    "token",
+    "organization_id",
+    "organization_name",
+    "expires_at"
+  ],
+  "rls": {
+    "create": {
+      "created_by": "{{user.email}}"
+    },
+    "read": {
+      "$or": [
+        {
+          "created_by": "{{user.email}}"
+        },
+        {
+          "data.invited_name": "{{user.full_name}}"
+        },
+        {
+          "data.used_by_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "created_by": "{{user.email}}"
+    },
+    "delete": {
+      "created_by": "{{user.email}}"
+    }
+  }
+}

@@ -1,0 +1,141 @@
+{
+  "name": "OptimalSlot",
+  "type": "object",
+  "properties": {
+    "specialist_email": {
+      "type": "string",
+      "format": "email",
+      "description": "Specialist email"
+    },
+    "patient_email": {
+      "type": "string",
+      "format": "email",
+      "description": "Patient email"
+    },
+    "recommended_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "AI-recommended date/time"
+    },
+    "recommended_duration": {
+      "type": "number",
+      "description": "AI-recommended duration in minutes (30, 45, 60, 90)"
+    },
+    "recommendation_score": {
+      "type": "number",
+      "description": "AI confidence score 0-100"
+    },
+    "reasoning": {
+      "type": "object",
+      "description": "AI reasoning for recommendation",
+      "properties": {
+        "specialist_factors": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "patient_factors": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "historical_factors": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "predictive_factors": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "is_booked": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether slot was booked"
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When recommendation expires"
+    },
+    "allows_alternatives": {
+      "type": "boolean",
+      "default": true,
+      "description": "Whether patient can propose alternative times"
+    },
+    "custom_time_proposed": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Alternative time proposed by patient"
+    },
+    "predictive_analysis": {
+      "type": "object",
+      "description": "Predictive analysis results",
+      "properties": {
+        "follow_up_needed": {
+          "type": "boolean"
+        },
+        "days_until_follow_up": {
+          "type": "number"
+        },
+        "urgency_level": {
+          "type": "string"
+        },
+        "reasoning": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "required": [
+    "specialist_email",
+    "patient_email",
+    "recommended_date",
+    "recommendation_score"
+  ],
+  "rls": {
+    "create": {
+      "$or": [
+        {
+          "patient_email": "{{user.email}}"
+        },
+        {
+          "specialist_email": "{{user.email}}"
+        }
+      ]
+    },
+    "read": {
+      "$or": [
+        {
+          "patient_email": "{{user.email}}"
+        },
+        {
+          "specialist_email": "{{user.email}}"
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "patient_email": "{{user.email}}"
+        },
+        {
+          "specialist_email": "{{user.email}}"
+        }
+      ]
+    },
+    "delete": {
+      "specialist_email": "{{user.email}}"
+    }
+  }
+}

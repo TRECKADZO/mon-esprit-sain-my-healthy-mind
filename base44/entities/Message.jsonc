@@ -1,0 +1,115 @@
+{
+  "name": "Message",
+  "type": "object",
+  "properties": {
+    "conversation_id": {
+      "type": "string",
+      "description": "ID of the conversation thread"
+    },
+    "sender_email": {
+      "type": "string",
+      "format": "email",
+      "description": "Email of the sender"
+    },
+    "sender_name": {
+      "type": "string",
+      "description": "Name of the sender"
+    },
+    "sender_type": {
+      "type": "string",
+      "enum": [
+        "patient",
+        "specialist"
+      ],
+      "description": "Type of sender"
+    },
+    "recipient_email": {
+      "type": "string",
+      "format": "email",
+      "description": "Email of the recipient"
+    },
+    "recipient_name": {
+      "type": "string",
+      "description": "Name of the recipient"
+    },
+    "recipient_type": {
+      "type": "string",
+      "enum": [
+        "patient",
+        "specialist"
+      ],
+      "description": "Type of recipient"
+    },
+    "content": {
+      "type": "string",
+      "description": "Message content (encrypted if is_encrypted is true)"
+    },
+    "is_encrypted": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether the message is end-to-end encrypted"
+    },
+    "is_read": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether the message has been read"
+    },
+    "read_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the message was read"
+    },
+    "attachment_url": {
+      "type": "string",
+      "description": "URL to attachment if any (can be JSON array of files)"
+    },
+    "attachment_type": {
+      "type": "string",
+      "description": "Type of attachment (file, image, document, etc.)"
+    },
+    "is_system_message": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether this is an automated system message"
+    },
+    "priority": {
+      "type": "string",
+      "enum": [
+        "normal",
+        "high",
+        "urgent"
+      ],
+      "default": "normal",
+      "description": "Message priority level"
+    }
+  },
+  "required": [
+    "conversation_id",
+    "sender_email",
+    "recipient_email",
+    "content",
+    "sender_type",
+    "recipient_type"
+  ],
+  "rls": {
+    "create": {
+      "created_by": "{{user.email}}"
+    },
+    "delete": {
+      "created_by": "{{user.email}}"
+    },
+    "read": {
+      "$or": [
+        {
+          "sender_email": "{{user.email}}"
+        },
+        {
+          "recipient_email": "{{user.email}}"
+        }
+      ]
+    },
+    "update": {
+      "recipient_email": "{{user.email}}"
+    }
+  }
+}

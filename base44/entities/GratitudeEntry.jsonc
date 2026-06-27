@@ -1,0 +1,55 @@
+{
+  "name": "GratitudeEntry",
+  "type": "object",
+  "properties": {
+    "date": {
+      "type": "string",
+      "format": "date",
+      "description": "Date de l'entr\u00e9e"
+    },
+    "gratitude_items": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 500
+      },
+      "maxItems": 20,
+      "description": "Liste des choses pour lesquelles on est reconnaissant (max 20 items)"
+    },
+    "mood_after": {
+      "type": "string",
+      "enum": [
+        "joyful",
+        "peaceful",
+        "grateful",
+        "hopeful",
+        "calm"
+      ],
+      "description": "Humeur apr\u00e8s l'exercice"
+    }
+  },
+  "required": [
+    "date",
+    "gratitude_items"
+  ],
+  "unique": [
+    [
+      "created_by",
+      "date"
+    ]
+  ],
+  "rls": {
+    "create": {
+      "created_by": "{{user.email}}"
+    },
+    "read": {
+      "created_by": "{{user.email}}"
+    },
+    "update": {
+      "created_by": "{{user.email}}"
+    },
+    "delete": {
+      "created_by": "{{user.email}}"
+    }
+  }
+}

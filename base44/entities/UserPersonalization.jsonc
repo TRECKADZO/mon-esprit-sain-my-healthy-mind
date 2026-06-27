@@ -1,0 +1,74 @@
+{
+  "name": "UserPersonalization",
+  "type": "object",
+  "properties": {
+    "selected_goals": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Objectifs s\u00e9lectionn\u00e9s par l'utilisateur"
+    },
+    "custom_goals": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "maxItems": 10,
+      "description": "Objectifs personnalis\u00e9s ajout\u00e9s par l'utilisateur (max 10)"
+    },
+    "completed_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Date de compl\u00e9tion de la personnalisation"
+    },
+    "preferred_session_time": {
+      "type": "string",
+      "enum": [
+        "morning",
+        "afternoon",
+        "evening",
+        "night"
+      ],
+      "description": "Moment pr\u00e9f\u00e9r\u00e9 de la journ\u00e9e"
+    },
+    "notification_preferences": {
+      "type": "object",
+      "properties": {
+        "daily_reminders": {
+          "type": "boolean"
+        },
+        "wellness_tips": {
+          "type": "boolean"
+        },
+        "achievement_alerts": {
+          "type": "boolean"
+        }
+      },
+      "description": "Pr\u00e9f\u00e9rences de notifications"
+    }
+  },
+  "required": [
+    "selected_goals"
+  ],
+  "unique": [
+    [
+      "created_by"
+    ]
+  ],
+  "rls": {
+    "create": {
+      "created_by": "{{user.email}}"
+    },
+    "read": {
+      "created_by": "{{user.email}}"
+    },
+    "update": {
+      "created_by": "{{user.email}}"
+    },
+    "delete": {
+      "created_by": "{{user.email}}"
+    }
+  }
+}

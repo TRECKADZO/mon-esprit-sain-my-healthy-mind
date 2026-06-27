@@ -1,0 +1,157 @@
+{
+  "name": "GroupMeeting",
+  "type": "object",
+  "properties": {
+    "group_id": {
+      "type": "string",
+      "description": "ID du groupe de soutien"
+    },
+    "title": {
+      "type": "string",
+      "description": "Titre de la r\u00e9union"
+    },
+    "description": {
+      "type": "string",
+      "description": "Description et agenda"
+    },
+    "meeting_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Date et heure de la r\u00e9union"
+    },
+    "duration_minutes": {
+      "type": "number",
+      "default": 60,
+      "description": "Dur\u00e9e en minutes"
+    },
+    "meeting_type": {
+      "type": "string",
+      "enum": [
+        "virtual",
+        "in_person",
+        "hybrid"
+      ],
+      "description": "Type de r\u00e9union"
+    },
+    "meeting_link": {
+      "type": "string",
+      "description": "Lien pour r\u00e9unions virtuelles"
+    },
+    "location": {
+      "type": "object",
+      "properties": {
+        "address": {
+          "type": "string"
+        },
+        "city": {
+          "type": "string"
+        },
+        "instructions": {
+          "type": "string"
+        }
+      },
+      "description": "Lieu pour r\u00e9unions pr\u00e9sentielles"
+    },
+    "facilitator_email": {
+      "type": "string",
+      "format": "email",
+      "description": "Email du facilitateur"
+    },
+    "facilitator_name": {
+      "type": "string",
+      "description": "Nom du facilitateur"
+    },
+    "max_participants": {
+      "type": "number",
+      "description": "Nombre maximum de participants"
+    },
+    "registered_count": {
+      "type": "number",
+      "default": 0,
+      "description": "Nombre d'inscrits"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "scheduled",
+        "ongoing",
+        "completed",
+        "cancelled"
+      ],
+      "default": "scheduled",
+      "description": "Statut de la r\u00e9union"
+    },
+    "notes": {
+      "type": "string",
+      "description": "Notes post-r\u00e9union (crypt\u00e9es)"
+    },
+    "notes_encrypted": {
+      "type": "boolean",
+      "default": false,
+      "description": "Notes crypt\u00e9es"
+    },
+    "recording_url": {
+      "type": "string",
+      "description": "Lien vers enregistrement (si autoris\u00e9)"
+    },
+    "attendance": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "user_email": {
+            "type": "string"
+          },
+          "joined_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "left_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "description": "Liste de pr\u00e9sence"
+    }
+  },
+  "required": [
+    "group_id",
+    "title",
+    "meeting_date",
+    "meeting_type"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "$or": [
+        {
+          "data.group_id": {
+            "$in": [
+              "{{user.data.member_group_ids}}"
+            ]
+          }
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

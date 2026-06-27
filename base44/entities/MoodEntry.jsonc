@@ -1,0 +1,171 @@
+{
+  "name": "MoodEntry",
+  "type": "object",
+  "properties": {
+    "date": {
+      "type": "string",
+      "format": "date",
+      "description": "Date of the mood entry"
+    },
+    "primary_mood": {
+      "type": "string",
+      "enum": [
+        "joyful",
+        "happy",
+        "calm",
+        "neutral",
+        "anxious",
+        "sad",
+        "stressed",
+        "angry"
+      ],
+      "description": "Primary mood of the day"
+    },
+    "emotions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "emotion": {
+            "type": "string"
+          },
+          "intensity": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 10
+          }
+        }
+      },
+      "description": "Multiple emotions with individual intensities"
+    },
+    "overall_intensity": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 10,
+      "description": "Overall intensity level from 1 to 10"
+    },
+    "activities": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Activities done during the day"
+    },
+    "custom_activity_tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Custom user-defined activity tags"
+    },
+    "triggers": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Identified triggers or stressors"
+    },
+    "custom_trigger_tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Custom user-defined trigger tags"
+    },
+    "notes": {
+      "type": "string",
+      "description": "Personal notes and reflections (encrypted)"
+    },
+    "notes_encrypted": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether notes are encrypted"
+    },
+    "sleep_hours": {
+      "type": "number",
+      "description": "Hours of sleep the night before"
+    },
+    "sleep_quality": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 10,
+      "description": "Quality of sleep from 1 to 10"
+    },
+    "energy_level": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 10,
+      "description": "Energy level from 1 to 10"
+    },
+    "images": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "URLs of attached images"
+    },
+    "voice_notes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          },
+          "duration": {
+            "type": "number"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "description": "Voice notes with metadata"
+    },
+    "weather": {
+      "type": "string",
+      "description": "Weather conditions"
+    },
+    "location": {
+      "type": "string",
+      "description": "General location (city/country)"
+    },
+    "daily_summary": {
+      "type": "object",
+      "properties": {
+        "highlight": {
+          "type": "string"
+        },
+        "lowlight": {
+          "type": "string"
+        },
+        "gratitude": {
+          "type": "string"
+        },
+        "tomorrow_intention": {
+          "type": "string"
+        }
+      },
+      "description": "Daily summary with key reflections"
+    }
+  },
+  "required": [
+    "date",
+    "primary_mood"
+  ],
+  "rls": {
+    "create": {
+      "created_by": "{{user.email}}"
+    },
+    "delete": {
+      "created_by": "{{user.email}}"
+    },
+    "read": {
+      "created_by": "{{user.email}}"
+    },
+    "update": {
+      "created_by": "{{user.email}}"
+    }
+  }
+}

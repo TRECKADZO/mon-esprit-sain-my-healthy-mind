@@ -1,0 +1,89 @@
+{
+  "name": "UserSettings",
+  "type": "object",
+  "properties": {
+    "display_name": {
+      "type": "string",
+      "description": "Nom d'affichage personnalis\u00e9"
+    },
+    "language": {
+      "type": "string",
+      "enum": [
+        "fr",
+        "en"
+      ],
+      "default": "fr",
+      "description": "Preferred language"
+    },
+    "mood_reminders": {
+      "type": "boolean",
+      "default": true,
+      "description": "Enable daily mood reminders"
+    },
+    "reminder_time": {
+      "type": "string",
+      "description": "Preferred time for reminders (HH:MM format)"
+    },
+    "wellness_tips": {
+      "type": "boolean",
+      "default": true,
+      "description": "Receive daily wellness tips"
+    },
+    "assessment_reminders": {
+      "type": "boolean",
+      "default": true,
+      "description": "Monthly assessment reminders"
+    },
+    "emergency_contact_country": {
+      "type": "string",
+      "description": "User's country for emergency contacts"
+    },
+    "onboarding_completed": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether initial onboarding is completed"
+    },
+    "initial_wellness_score": {
+      "type": "number",
+      "description": "Initial wellness assessment score"
+    },
+    "dashboard_layout": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "visible": {
+            "type": "boolean"
+          },
+          "order": {
+            "type": "number"
+          }
+        }
+      },
+      "description": "Dashboard widget layout configuration for specialists"
+    }
+  },
+  "required": [],
+  "unique": [
+    [
+      "created_by"
+    ]
+  ],
+  "rls": {
+    "create": {
+      "created_by": "{{user.email}}"
+    },
+    "read": {
+      "created_by": "{{user.email}}"
+    },
+    "update": {
+      "created_by": "{{user.email}}"
+    },
+    "delete": {
+      "created_by": "{{user.email}}"
+    }
+  }
+}

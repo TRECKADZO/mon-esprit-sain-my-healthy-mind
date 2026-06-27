@@ -1,0 +1,112 @@
+{
+  "name": "Feedback",
+  "type": "object",
+  "properties": {
+    "user_email": {
+      "type": "string",
+      "format": "email",
+      "description": "Email de l'utilisateur"
+    },
+    "user_name": {
+      "type": "string",
+      "description": "Nom de l'utilisateur"
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "bug",
+        "feature",
+        "improvement",
+        "question",
+        "other"
+      ],
+      "description": "Type de feedback"
+    },
+    "priority": {
+      "type": "string",
+      "enum": [
+        "low",
+        "medium",
+        "high",
+        "urgent"
+      ],
+      "default": "medium",
+      "description": "Priorit\u00e9"
+    },
+    "subject": {
+      "type": "string",
+      "description": "Sujet"
+    },
+    "message": {
+      "type": "string",
+      "description": "Message d\u00e9taill\u00e9"
+    },
+    "page_url": {
+      "type": "string",
+      "description": "URL de la page d'o\u00f9 provient le feedback"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "new",
+        "in_progress",
+        "resolved",
+        "closed"
+      ],
+      "default": "new",
+      "description": "Statut"
+    },
+    "admin_notes": {
+      "type": "string",
+      "description": "Notes de l'admin"
+    },
+    "admin_response": {
+      "type": "string",
+      "description": "R\u00e9ponse de l'admin"
+    },
+    "resolved_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Date de r\u00e9solution"
+    },
+    "attachments": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "URLs des pi\u00e8ces jointes"
+    }
+  },
+  "required": [
+    "type",
+    "subject",
+    "message"
+  ],
+  "rls": {
+    "create": {
+      "created_by": "{{user.email}}"
+    },
+    "read": {
+      "$or": [
+        {
+          "created_by": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

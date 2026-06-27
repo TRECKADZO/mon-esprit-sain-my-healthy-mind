@@ -1,0 +1,133 @@
+{
+  "name": "GroupResource",
+  "type": "object",
+  "properties": {
+    "group_id": {
+      "type": "string",
+      "description": "ID du groupe"
+    },
+    "title": {
+      "type": "string",
+      "description": "Titre de la ressource"
+    },
+    "description": {
+      "type": "string",
+      "description": "Description de la ressource"
+    },
+    "resource_type": {
+      "type": "string",
+      "enum": [
+        "article",
+        "video",
+        "audio",
+        "document",
+        "link",
+        "image"
+      ],
+      "description": "Type de ressource"
+    },
+    "url": {
+      "type": "string",
+      "description": "URL de la ressource"
+    },
+    "file_url": {
+      "type": "string",
+      "description": "URL du fichier upload\u00e9"
+    },
+    "thumbnail_url": {
+      "type": "string",
+      "description": "URL de la miniature"
+    },
+    "shared_by": {
+      "type": "string",
+      "format": "email",
+      "description": "Email du partageur"
+    },
+    "shared_by_name": {
+      "type": "string",
+      "description": "Nom du partageur"
+    },
+    "likes": {
+      "type": "number",
+      "default": 0,
+      "description": "Nombre de likes"
+    },
+    "views": {
+      "type": "number",
+      "default": 0,
+      "description": "Nombre de vues"
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Tags pour cat\u00e9gorisation"
+    },
+    "is_approved": {
+      "type": "boolean",
+      "default": false,
+      "description": "Approuv\u00e9 par mod\u00e9rateurs"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "approved",
+        "rejected"
+      ],
+      "default": "pending",
+      "description": "Statut de mod\u00e9ration"
+    }
+  },
+  "required": [
+    "group_id",
+    "title",
+    "resource_type"
+  ],
+  "rls": {
+    "create": {
+      "created_by": "{{user.email}}"
+    },
+    "read": {
+      "$or": [
+        {
+          "data.group_id": {
+            "$in": [
+              "{{user.data.member_group_ids}}"
+            ]
+          }
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

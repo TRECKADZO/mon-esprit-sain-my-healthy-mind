@@ -1,0 +1,59 @@
+{
+  "name": "PrivateGroupMessage",
+  "type": "object",
+  "properties": {
+    "group_id": {
+      "type": "string",
+      "description": "ID du groupe"
+    },
+    "sender_email": {
+      "type": "string",
+      "format": "email",
+      "description": "Email de l'exp\u00e9diteur"
+    },
+    "sender_display_name": {
+      "type": "string",
+      "description": "Nom d'affichage"
+    },
+    "content": {
+      "type": "string",
+      "description": "Contenu du message"
+    },
+    "reply_to_id": {
+      "type": "string",
+      "description": "ID du message auquel on r\u00e9pond"
+    }
+  },
+  "required": [
+    "group_id",
+    "sender_email",
+    "content"
+  ],
+  "rls": {
+    "create": {
+      "data.sender_email": "{{user.email}}"
+    },
+    "read": {
+      "$or": [
+        {
+          "data.group_id": {
+            "$in": [
+              "{{user.data.member_group_ids}}"
+            ]
+          }
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "data.sender_email": "{{user.email}}"
+    },
+    "delete": {
+      "data.sender_email": "{{user.email}}"
+    }
+  }
+}

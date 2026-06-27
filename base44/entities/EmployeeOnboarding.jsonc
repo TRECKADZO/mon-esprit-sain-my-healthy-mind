@@ -1,0 +1,165 @@
+{
+  "name": "EmployeeOnboarding",
+  "type": "object",
+  "properties": {
+    "organization_id": {
+      "type": "string",
+      "description": "ID de l'organisation"
+    },
+    "user_email": {
+      "type": "string",
+      "format": "email",
+      "description": "Email de l'employ\u00e9"
+    },
+    "user_name": {
+      "type": "string",
+      "description": "Nom de l'employ\u00e9"
+    },
+    "role_id": {
+      "type": "string",
+      "description": "ID du r\u00f4le assign\u00e9"
+    },
+    "department": {
+      "type": "string",
+      "description": "D\u00e9partement"
+    },
+    "start_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Date de d\u00e9but"
+    },
+    "checklist_items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "completed": {
+            "type": "boolean"
+          },
+          "completed_date": {
+            "type": "string"
+          }
+        }
+      },
+      "description": "Liste des t\u00e2ches d'onboarding"
+    },
+    "training_modules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "duration": {
+            "type": "number"
+          },
+          "completed": {
+            "type": "boolean"
+          },
+          "completed_date": {
+            "type": "string"
+          },
+          "progress": {
+            "type": "number"
+          }
+        }
+      },
+      "description": "Modules de formation"
+    },
+    "welcome_message_sent": {
+      "type": "boolean",
+      "default": false,
+      "description": "Message de bienvenue envoy\u00e9"
+    },
+    "completion_percentage": {
+      "type": "number",
+      "default": 0,
+      "description": "Pourcentage de compl\u00e9tion"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "in_progress",
+        "completed"
+      ],
+      "default": "pending",
+      "description": "Statut de l'onboarding"
+    },
+    "completed_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Date de compl\u00e9tion"
+    }
+  },
+  "required": [
+    "organization_id",
+    "user_email"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "$or": [
+        {
+          "data.user_email": "{{user.email}}"
+        },
+        {
+          "data.organization_id": {
+            "$in": [
+              "{{user.data.organization_id}}"
+            ]
+          }
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "data.user_email": "{{user.email}}"
+        },
+        {
+          "data.organization_id": {
+            "$in": [
+              "{{user.data.organization_id}}"
+            ]
+          }
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

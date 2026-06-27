@@ -1,0 +1,119 @@
+{
+  "name": "GroupPoll",
+  "type": "object",
+  "properties": {
+    "group_id": {
+      "type": "string",
+      "description": "ID du groupe"
+    },
+    "title": {
+      "type": "string",
+      "description": "Question du sondage"
+    },
+    "description": {
+      "type": "string",
+      "description": "Description optionnelle"
+    },
+    "options": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "votes": {
+            "type": "number",
+            "default": 0
+          },
+          "voters": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "description": "Options de vote"
+    },
+    "poll_type": {
+      "type": "string",
+      "enum": [
+        "single_choice",
+        "multiple_choice"
+      ],
+      "default": "single_choice",
+      "description": "Type de sondage"
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Date d'expiration du sondage"
+    },
+    "is_active": {
+      "type": "boolean",
+      "default": true,
+      "description": "Sondage actif"
+    },
+    "total_votes": {
+      "type": "number",
+      "default": 0,
+      "description": "Nombre total de votes"
+    },
+    "allow_anonymous": {
+      "type": "boolean",
+      "default": false,
+      "description": "Votes anonymes autoris\u00e9s"
+    }
+  },
+  "required": [
+    "group_id",
+    "title",
+    "options"
+  ],
+  "rls": {
+    "create": {
+      "created_by": "{{user.email}}"
+    },
+    "read": {
+      "$or": [
+        {
+          "data.group_id": {
+            "$in": [
+              "{{user.data.member_group_ids}}"
+            ]
+          }
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

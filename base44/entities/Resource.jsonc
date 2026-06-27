@@ -1,0 +1,232 @@
+{
+  "name": "Resource",
+  "type": "object",
+  "properties": {
+    "title_fr": {
+      "type": "string",
+      "description": "Title in French"
+    },
+    "title_en": {
+      "type": "string",
+      "description": "Title in English"
+    },
+    "description_fr": {
+      "type": "string",
+      "description": "Description in French"
+    },
+    "description_en": {
+      "type": "string",
+      "description": "Description in English"
+    },
+    "content_fr": {
+      "type": "string",
+      "description": "Full content in French"
+    },
+    "content_en": {
+      "type": "string",
+      "description": "Full content in English"
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "article",
+        "video",
+        "audio",
+        "exercise",
+        "meditation",
+        "guide",
+        "infographic"
+      ],
+      "description": "Type of resource"
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "stress_management",
+        "anxiety_relief",
+        "depression_support",
+        "mindfulness",
+        "breathing_exercises",
+        "sleep_improvement",
+        "self_care",
+        "crisis_support",
+        "trauma_healing",
+        "emotional_regulation",
+        "cognitive_therapy",
+        "relationships"
+      ],
+      "description": "Resource category"
+    },
+    "duration_minutes": {
+      "type": "number",
+      "description": "Duration in minutes (for videos, audios, exercises)"
+    },
+    "difficulty": {
+      "type": "string",
+      "enum": [
+        "beginner",
+        "intermediate",
+        "advanced"
+      ],
+      "description": "Difficulty level"
+    },
+    "media_url": {
+      "type": "string",
+      "description": "URL to media file (video, audio, image)"
+    },
+    "thumbnail_url": {
+      "type": "string",
+      "description": "URL to thumbnail image"
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Tags for search and filtering"
+    },
+    "scientific_references": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "authors": {
+            "type": "string"
+          },
+          "journal": {
+            "type": "string"
+          },
+          "year": {
+            "type": "number"
+          },
+          "doi": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        }
+      },
+      "description": "Scientific references and citations"
+    },
+    "expert_author": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "organization": {
+          "type": "string"
+        },
+        "credentials": {
+          "type": "string"
+        }
+      },
+      "description": "Expert author information"
+    },
+    "endorsed_by": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Organizations that endorse this resource (WHO, APA, etc.)"
+    },
+    "target_conditions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Target conditions (depression, anxiety, insomnia, etc.)"
+    },
+    "effectiveness_rating": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 5,
+      "description": "Evidence-based effectiveness rating"
+    },
+    "contributor_email": {
+      "type": "string",
+      "format": "email",
+      "description": "Email of the therapist who contributed this resource"
+    },
+    "contributor_name": {
+      "type": "string",
+      "description": "Name of the contributing therapist"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "approved",
+        "rejected"
+      ],
+      "default": "pending",
+      "description": "Approval status for therapist contributions"
+    },
+    "view_count": {
+      "type": "number",
+      "default": 0,
+      "description": "Number of views"
+    },
+    "helpful_count": {
+      "type": "number",
+      "default": 0,
+      "description": "Number of users who found this helpful"
+    },
+    "is_featured": {
+      "type": "boolean",
+      "default": false,
+      "description": "Featured resource"
+    },
+    "external_url": {
+      "type": "string",
+      "description": "External link to resource"
+    }
+  },
+  "required": [
+    "title_fr",
+    "title_en",
+    "type",
+    "category"
+  ],
+  "rls": {
+    "create": {
+      "$or": [
+        {
+          "user_condition": {
+            "profile_type": "specialist"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "read": {},
+    "update": {
+      "$or": [
+        {
+          "data.contributor_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
