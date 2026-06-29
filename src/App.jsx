@@ -12,6 +12,7 @@ import { AuthProvider, useAuth } from '@/lib/AuthContext';
 import UserNotRegisteredError from '@/components/UserNotRegisteredError';
 import SubscriptionGate from '@/components/SubscriptionGate';
 import RGSSICompliance from '@/pages/RGSSICompliance';
+import WHOPrograms from '@/pages/WHOPrograms';
 
 const { Pages, Layout, mainPage } = pagesConfig;
 const mainPageKey = mainPage ?? Object.keys(Pages)[0];
@@ -79,6 +80,11 @@ const AuthenticatedApp = () => {
       <Route path="/RGSSICompliance" element={
         <LayoutWrapper currentPageName="RGSSICompliance">
           <RGSSICompliance />
+        </LayoutWrapper>
+      } />
+      <Route path="/WHOPrograms" element={
+        <LayoutWrapper currentPageName="WHOPrograms">
+          <WHOPrograms />
         </LayoutWrapper>
       } />
       <Route path="*" element={<PageNotFound />} />

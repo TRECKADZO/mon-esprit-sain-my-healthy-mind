@@ -1,0 +1,111 @@
+{
+  "name": "TriageAssessment",
+  "type": "object",
+  "properties": {
+    "user_email": {
+      "type": "string",
+      "format": "email"
+    },
+    "phq4_q1": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 3,
+      "description": "Peu d'int\u00e9r\u00eat ou de plaisir"
+    },
+    "phq4_q2": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 3,
+      "description": "Se sentir d\u00e9prim\u00e9(e)"
+    },
+    "phq4_q3": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 3,
+      "description": "Se sentir nerveux/anxieux"
+    },
+    "phq4_q4": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 3,
+      "description": "Ne pas pouvoir arr\u00eater de s'inqui\u00e9ter"
+    },
+    "total_score": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 12
+    },
+    "depression_subscale": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 6
+    },
+    "anxiety_subscale": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 6
+    },
+    "severity": {
+      "type": "string",
+      "enum": [
+        "minimal",
+        "mild",
+        "moderate",
+        "severe"
+      ]
+    },
+    "recommended_program": {
+      "type": "string",
+      "enum": [
+        "step_by_step",
+        "doing_what_matters",
+        "both",
+        "professional_referral",
+        "none"
+      ]
+    },
+    "risk_flag": {
+      "type": "boolean",
+      "default": false,
+      "description": "Indicateur de risque suicidaire"
+    },
+    "risk_response": {
+      "type": "string",
+      "description": "R\u00e9ponse \u00e0 la question de s\u00e9curit\u00e9"
+    },
+    "assessed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "followed_recommendation": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "required": [
+    "user_email"
+  ],
+  "rls": {
+    "create": {
+      "data.user_email": "{{user.email}}"
+    },
+    "read": {
+      "$or": [
+        {
+          "data.user_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "data.user_email": "{{user.email}}"
+    },
+    "delete": {
+      "data.user_email": "{{user.email}}"
+    }
+  }
+}

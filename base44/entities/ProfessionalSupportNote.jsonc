@@ -1,0 +1,85 @@
+{
+  "name": "ProfessionalSupportNote",
+  "type": "object",
+  "properties": {
+    "enrollment_id": {
+      "type": "string"
+    },
+    "patient_email": {
+      "type": "string",
+      "format": "email"
+    },
+    "professional_email": {
+      "type": "string",
+      "format": "email"
+    },
+    "professional_name": {
+      "type": "string"
+    },
+    "note_type": {
+      "type": "string",
+      "enum": [
+        "check_in",
+        "encouragement",
+        "concern",
+        "escalation",
+        "session_review"
+      ],
+      "default": "check_in"
+    },
+    "content": {
+      "type": "string"
+    },
+    "session_number": {
+      "type": "number"
+    },
+    "is_visible_to_patient": {
+      "type": "boolean",
+      "default": true
+    },
+    "action_required": {
+      "type": "boolean",
+      "default": false
+    },
+    "sent_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "read_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "enrollment_id",
+    "patient_email",
+    "professional_email",
+    "content"
+  ],
+  "rls": {
+    "create": {
+      "data.professional_email": "{{user.email}}"
+    },
+    "read": {
+      "$or": [
+        {
+          "data.patient_email": "{{user.email}}"
+        },
+        {
+          "data.professional_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "data.professional_email": "{{user.email}}"
+    },
+    "delete": {
+      "data.professional_email": "{{user.email}}"
+    }
+  }
+}

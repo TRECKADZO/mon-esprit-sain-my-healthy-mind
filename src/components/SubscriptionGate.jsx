@@ -29,6 +29,7 @@ const PUBLIC_ROUTES = new Set([
   "/Profile",
   "/Personalization",
   "/RGSSICompliance",
+  "/WHOPrograms",
   "/PatientPortal",
   "/Dashboard",
   "/EmployeeDashboard",

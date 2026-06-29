@@ -1,0 +1,381 @@
+import React, { useState, useEffect } from "react";
+import { base44 } from "@/api/base44Client";
+import { useQuery } from "@tanstack/react-query";
+import { motion, AnimatePresence } from "framer-motion";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { ArrowLeft, Shield, BookOpen, ChevronRight, Award } from "lucide-react";
+import { Link } from "react-router-dom";
+import { createPageUrl } from "@/utils";
+import TriageWizard from "@/components/who/TriageWizard";
+import ProgramCard from "@/components/who/ProgramCard";
+import SessionPlayer from "@/components/who/SessionPlayer";
+import ProgressDashboard from "@/components/who/ProgressDashboard";
+import { PatientSupportView } from "@/components/who/ProfessionalSupportPanel";
+import { PROGRAMS_META } from "@/lib/whoPrograms";
+
+export default function WHOPrograms() {
+  const [user, setUser] = useState(null);
+  const [language, setLanguage] = useState("fr");
+
+  // URL params
+  const params = new URLSearchParams(window.location.search);
+  const programKeyParam = params.get("program");
+  const sessionParam = parseInt(params.get("session") || "0");
+
+  const [view, setView] = useState(
+    programKeyParam && sessionParam ? "session" : programKeyParam ? "program" : "home"
+  );
+  const [activeProgram, setActiveProgram] = useState(programKeyParam || null);
+  const [activeSession, setActiveSession] = useState(sessionParam || null);
+  const [showTriage, setShowTriage] = useState(false);
+
+  useEffect(() => {
+    base44.auth.me().then(u => {
+      setUser(u);
+    }).catch(console.error);
+    base44.entities.UserSettings.list().then(s => {
+      if (s?.[0]?.language) setLanguage(s[0].language);
+    }).catch(console.error);
+  }, []);
+
+  const { data: enrollments = [], refetch: refetchEnrollments } = useQuery({
+    queryKey: ["programEnrollments", user?.email],
+    queryFn: () => base44.entities.UserProgramEnrollment.list("-enrolled_date"),
+    enabled: !!user
+  });
+
+  const { data: sessionLogs = [] } = useQuery({
+    queryKey: ["sessionLogs", user?.email],
+    queryFn: () => base44.entities.ProgramSessionLog.list("-completed_at"),
+    enabled: !!user
+  });
+
+  const { data: lastTriage } = useQuery({
+    queryKey: ["lastTriage", user?.email],
+    queryFn: async () => {
+      const all = await base44.entities.TriageAssessment.list("-assessed_at", 1);
+      return all[0] || null;
+    },
+    enabled: !!user
+  });
+
+  const getEnrollment = (key) => enrollments.find(e => e.program_key === key);
+  const getSessionLogs = (key) => sessionLogs.filter(l => l.program_key === key);
+
+  const handleTriageComplete = (result) => {
+    setShowTriage(false);
+    setView("home");
+  };
+
+  const handleStartProgram = async (programKey) => {
+    const existing = getEnrollment(programKey);
+    if (existing) {
+      setActiveProgram(programKey);
+      setActiveSession(existing.current_session);
+      setView("session");
+      return;
+    }
+
+    // Enroll
+    try {
+      const program = PROGRAMS_META[programKey];
+      await base44.entities.UserProgramEnrollment.create({
+        user_email: user.email,
+        program_key: programKey,
+        current_session: 1,
+        total_sessions: program.total_sessions,
+        status: "active",
+        enrolled_date: new Date().toISOString().split("T")[0],
+        triage_score: lastTriage?.total_score,
+        triage_severity: lastTriage?.severity,
+        completion_percentage: 0,
+        streak_days: 0
+      });
+      await refetchEnrollments();
+      setActiveProgram(programKey);
+      setActiveSession(1);
+      setView("session");
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
+  const handleSessionComplete = async (sessionNum) => {
+    await refetchEnrollments();
+    setView("program");
+  };
+
+  // ----- VIEWS -----
+
+  if (showTriage) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-violet-50 to-purple-50">
+        <div className="max-w-lg mx-auto px-4 py-8">
+          <button onClick={() => setShowTriage(false)} className="flex items-center gap-2 text-sm text-gray-500 mb-6 hover:text-gray-700">
+            <ArrowLeft className="w-4 h-4" /> {language === "fr" ? "Retour" : "Back"}
+          </button>
+          <TriageWizard language={language} onComplete={handleTriageComplete} />
+        </div>
+      </div>
+    );
+  }
+
+  if (view === "session" && activeProgram && activeSession) {
+    const program = PROGRAMS_META[activeProgram];
+    const session = program.sessions.find(s => s.number === activeSession);
+    const enrollment = getEnrollment(activeProgram);
+
+    if (!session) {
+      setView("program");
+      return null;
+    }
+
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-violet-50 to-purple-50">
+        <div className="max-w-lg mx-auto px-4 py-6">
+          <div className={`h-2 rounded-full bg-gradient-to-r ${program.color} mb-6`} style={{ width: `${(activeSession / program.total_sessions) * 100}%` }} />
+          <button onClick={() => setView("program")} className="flex items-center gap-2 text-sm text-gray-500 mb-6 hover:text-gray-700">
+            <ArrowLeft className="w-4 h-4" /> {program[`title_${language}`]}
+          </button>
+          <SessionPlayer
+            session={session}
+            programKey={activeProgram}
+            enrollmentId={enrollment?.id}
+            language={language}
+            onSessionComplete={handleSessionComplete}
+          />
+          {enrollment?.id && (
+            <div className="mt-8">
+              <PatientSupportView enrollmentId={enrollment.id} language={language} />
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  if (view === "program" && activeProgram) {
+    const program = PROGRAMS_META[activeProgram];
+    const enrollment = getEnrollment(activeProgram);
+    const logs = getSessionLogs(activeProgram);
+
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-violet-50 to-purple-50">
+        <div className="max-w-lg mx-auto px-4 py-6 space-y-6">
+          <button onClick={() => setView("home")} className="flex items-center gap-2 text-sm text-gray-500 hover:text-gray-700">
+            <ArrowLeft className="w-4 h-4" /> {language === "fr" ? "Tous les programmes" : "All programmes"}
+          </button>
+
+          <div className={`bg-gradient-to-r ${program.color} p-6 rounded-2xl text-white`}>
+            <p className="text-4xl mb-2">{program.icon}</p>
+            <h1 className="text-2xl font-bold">{program[`title_${language}`]}</h1>
+            <p className="text-white/80 text-sm">{program[`subtitle_${language}`]}</p>
+            <Badge className="mt-2 bg-white/20 text-white border-white/30">OMS validé ✓</Badge>
+          </div>
+
+          {enrollment && <ProgressDashboard enrollment={enrollment} sessionLogs={logs} language={language} />}
+
+          <div className="space-y-3">
+            <h2 className="font-bold text-gray-800">{language === "fr" ? "Sessions du programme" : "Programme sessions"}</h2>
+            {program.sessions.map((session) => {
+              const log = logs.find(l => l.session_number === session.number);
+              const currentSess = enrollment?.current_session || 1;
+              const isCompleted = !!log && log.status === "completed";
+              const isCurrent = session.number === currentSess;
+              const isLocked = session.number > currentSess;
+
+              return (
+                <motion.div key={session.number} whileTap={{ scale: 0.98 }}>
+                  <Card
+                    className={`border-2 cursor-pointer transition-all ${
+                      isCompleted ? "border-green-300 bg-green-50"
+                      : isCurrent ? "border-purple-400 bg-purple-50 shadow-md"
+                      : isLocked ? "border-gray-200 bg-gray-50 opacity-60"
+                      : "border-gray-200"
+                    }`}
+                    onClick={() => {
+                      if (!isLocked) {
+                        setActiveSession(session.number);
+                        setView("session");
+                      }
+                    }}
+                  >
+                    <CardContent className="p-4 flex items-center gap-3">
+                      <div className={`w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0 ${
+                        isCompleted ? "bg-green-500 text-white"
+                        : isCurrent ? `bg-gradient-to-br ${program.color} text-white`
+                        : "bg-gray-200 text-gray-500"
+                      }`}>
+                        {isCompleted ? "✓" : session.number}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="font-semibold text-gray-800 text-sm truncate">{session[`title_${language}`] || session.title_fr}</p>
+                        <p className="text-xs text-gray-500">
+                          {session.duration_min} {language === "fr" ? "min" : "min"}
+                          {isCompleted && log?.mood_before && log?.mood_after && ` · ${language === "fr" ? "Humeur" : "Mood"}: ${log.mood_before}→${log.mood_after}`}
+                        </p>
+                      </div>
+                      {!isLocked && <ChevronRight className="w-4 h-4 text-gray-400 flex-shrink-0" />}
+                    </CardContent>
+                  </Card>
+                </motion.div>
+              );
+            })}
+          </div>
+
+          {enrollment?.id && (
+            <PatientSupportView enrollmentId={enrollment.id} language={language} />
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  // HOME view
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-violet-50 via-purple-50 to-blue-50">
+      <div className="max-w-2xl mx-auto px-4 py-6 space-y-6">
+
+        {/* Header */}
+        <div className="flex items-center gap-3 mb-2">
+          <Link to={createPageUrl("Dashboard")}>
+            <button className="w-8 h-8 flex items-center justify-center rounded-lg bg-white shadow-sm hover:shadow-md transition-shadow">
+              <ArrowLeft className="w-4 h-4 text-gray-600" />
+            </button>
+          </Link>
+          <div>
+            <h1 className="text-2xl font-bold text-gray-900">
+              {language === "fr" ? "Programmes OMS" : "WHO Programmes"}
+            </h1>
+            <p className="text-sm text-gray-500">
+              {language === "fr" ? "Interventions psychologiques validées" : "Validated psychological interventions"}
+            </p>
+          </div>
+        </div>
+
+        {/* WHO badge */}
+        <Card className="border-none bg-gradient-to-r from-blue-600 to-indigo-700 text-white">
+          <CardContent className="p-4 flex items-start gap-3">
+            <Shield className="w-8 h-8 flex-shrink-0 mt-0.5" />
+            <div>
+              <p className="font-bold text-sm">
+                {language === "fr" ? "Interventions psychologiques OMS" : "WHO Psychological Interventions"}
+              </p>
+              <p className="text-white/80 text-xs mt-1">
+                {language === "fr"
+                  ? "Ces programmes sont basés sur des données probantes et validés par des essais cliniques randomisés. Ils sont recommandés par l'Organisation Mondiale de la Santé."
+                  : "These programmes are evidence-based and validated by randomized controlled trials. They are recommended by the World Health Organization."}
+              </p>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Triage section */}
+        <Card className="border-2 border-violet-200 bg-white">
+          <CardContent className="p-5 space-y-3">
+            <div className="flex items-center gap-2">
+              <div className="w-8 h-8 bg-violet-100 rounded-lg flex items-center justify-center">
+                <BookOpen className="w-4 h-4 text-violet-600" />
+              </div>
+              <div>
+                <p className="font-semibold text-gray-800 text-sm">
+                  {language === "fr" ? "Triage intelligent" : "Smart Triage"}
+                </p>
+                <p className="text-xs text-gray-500">PHQ-4 · 2 {language === "fr" ? "minutes" : "minutes"}</p>
+              </div>
+              {lastTriage && (
+                <Badge className="ml-auto bg-violet-100 text-violet-700 text-xs">
+                  {language === "fr" ? `Fait le ${new Date(lastTriage.assessed_at).toLocaleDateString("fr-FR")}` : `Done ${new Date(lastTriage.assessed_at).toLocaleDateString("en-CA")}`}
+                </Badge>
+              )}
+            </div>
+
+            {lastTriage && (
+              <div className="p-3 bg-violet-50 rounded-lg">
+                <p className="text-xs text-violet-700 font-medium">
+                  {language === "fr" ? "Dernier résultat : " : "Last result: "}
+                  <span className="font-bold">
+                    {language === "fr"
+                      ? { minimal: "Minimal", mild: "Léger", moderate: "Modéré", severe: "Sévère" }[lastTriage.severity]
+                      : lastTriage.severity.charAt(0).toUpperCase() + lastTriage.severity.slice(1)}
+                  </span>
+                  {" · "}{language === "fr" ? "Score" : "Score"}: {lastTriage.total_score}/12
+                </p>
+                {lastTriage.recommended_program && lastTriage.recommended_program !== "none" && (
+                  <p className="text-xs text-violet-600 mt-1">
+                    {language === "fr" ? "Recommandé : " : "Recommended: "}
+                    {lastTriage.recommended_program === "step_by_step" ? "Step-by-Step"
+                    : lastTriage.recommended_program === "doing_what_matters" ? "Faire ce qui compte"
+                    : lastTriage.recommended_program === "both" ? (language === "fr" ? "Les deux" : "Both")
+                    : language === "fr" ? "Soutien professionnel" : "Professional support"}
+                  </p>
+                )}
+              </div>
+            )}
+
+            <Button
+              onClick={() => setShowTriage(true)}
+              variant="outline"
+              className="w-full border-violet-300 text-violet-700 hover:bg-violet-50"
+            >
+              {lastTriage ? (language === "fr" ? "Refaire l'évaluation" : "Redo assessment") : (language === "fr" ? "Faire l'évaluation rapide" : "Take quick assessment")}
+            </Button>
+          </CardContent>
+        </Card>
+
+        {/* Programs */}
+        <div className="space-y-4">
+          <h2 className="font-bold text-gray-800">
+            {language === "fr" ? "Programmes disponibles" : "Available programmes"}
+          </h2>
+          {Object.values(PROGRAMS_META).map(program => {
+            const enrollment = getEnrollment(program.key);
+            return (
+              <div key={program.key}>
+                <ProgramCard
+                  program={program}
+                  enrollment={enrollment}
+                  language={language}
+                />
+                {enrollment && (
+                  <Button
+                    className={`w-full mt-2 bg-gradient-to-r ${program.color} text-white`}
+                    onClick={() => {
+                      setActiveProgram(program.key);
+                      setView("program");
+                    }}
+                  >
+                    {language === "fr" ? "Voir ma progression" : "View my progress"}
+                  </Button>
+                )}
+                {!enrollment && (
+                  <Button
+                    variant="outline"
+                    className="w-full mt-2"
+                    onClick={() => handleStartProgram(program.key)}
+                  >
+                    {language === "fr" ? "Commencer ce programme" : "Start this programme"}
+                  </Button>
+                )}
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Info footer */}
+        <Card className="border-none bg-gray-50">
+          <CardContent className="p-4 text-center">
+            <Award className="w-6 h-6 text-gray-400 mx-auto mb-2" />
+            <p className="text-xs text-gray-500">
+              {language === "fr"
+                ? "Ces programmes ne remplacent pas un suivi professionnel. En cas de détresse sévère, consultez un spécialiste de santé mentale."
+                : "These programmes do not replace professional care. In case of severe distress, consult a mental health specialist."}
+            </p>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+}

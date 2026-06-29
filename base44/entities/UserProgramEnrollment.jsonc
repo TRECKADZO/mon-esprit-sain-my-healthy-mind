@@ -1,0 +1,117 @@
+{
+  "name": "UserProgramEnrollment",
+  "type": "object",
+  "properties": {
+    "user_email": {
+      "type": "string",
+      "format": "email"
+    },
+    "program_key": {
+      "type": "string",
+      "enum": [
+        "step_by_step",
+        "doing_what_matters"
+      ]
+    },
+    "current_session": {
+      "type": "number",
+      "default": 1
+    },
+    "total_sessions": {
+      "type": "number"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "paused",
+        "completed",
+        "dropped"
+      ],
+      "default": "active"
+    },
+    "enrolled_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "last_session_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "completed_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "triage_score": {
+      "type": "number",
+      "description": "PHQ-4 score at enrollment (0-12)"
+    },
+    "triage_severity": {
+      "type": "string",
+      "enum": [
+        "minimal",
+        "mild",
+        "moderate",
+        "severe"
+      ]
+    },
+    "assigned_professional_email": {
+      "type": "string",
+      "format": "email",
+      "description": "Email du professionnel de soutien l\u00e9ger"
+    },
+    "completion_percentage": {
+      "type": "number",
+      "default": 0
+    },
+    "streak_days": {
+      "type": "number",
+      "default": 0
+    },
+    "notes": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "user_email",
+    "program_key"
+  ],
+  "rls": {
+    "create": {
+      "data.user_email": "{{user.email}}"
+    },
+    "read": {
+      "$or": [
+        {
+          "data.user_email": "{{user.email}}"
+        },
+        {
+          "data.assigned_professional_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "data.user_email": "{{user.email}}"
+        },
+        {
+          "data.assigned_professional_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "data.user_email": "{{user.email}}"
+    }
+  }
+}

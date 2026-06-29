@@ -1,0 +1,66 @@
+{
+  "name": "WHOProgram",
+  "type": "object",
+  "properties": {
+    "program_key": {
+      "type": "string",
+      "enum": [
+        "step_by_step",
+        "doing_what_matters"
+      ],
+      "description": "Identifiant du programme OMS"
+    },
+    "title_fr": {
+      "type": "string"
+    },
+    "title_en": {
+      "type": "string"
+    },
+    "description_fr": {
+      "type": "string"
+    },
+    "description_en": {
+      "type": "string"
+    },
+    "total_sessions": {
+      "type": "number"
+    },
+    "duration_weeks": {
+      "type": "number"
+    },
+    "target_condition": {
+      "type": "string",
+      "enum": [
+        "depression",
+        "stress_anxiety",
+        "both"
+      ]
+    },
+    "is_active": {
+      "type": "boolean",
+      "default": true
+    }
+  },
+  "required": [
+    "program_key",
+    "title_fr"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {},
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

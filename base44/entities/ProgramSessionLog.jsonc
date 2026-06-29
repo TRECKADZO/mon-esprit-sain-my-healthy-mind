@@ -1,0 +1,104 @@
+{
+  "name": "ProgramSessionLog",
+  "type": "object",
+  "properties": {
+    "user_email": {
+      "type": "string",
+      "format": "email"
+    },
+    "enrollment_id": {
+      "type": "string"
+    },
+    "program_key": {
+      "type": "string"
+    },
+    "session_number": {
+      "type": "number"
+    },
+    "session_title": {
+      "type": "string"
+    },
+    "completed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "duration_minutes": {
+      "type": "number"
+    },
+    "exercises_completed": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "IDs des exercices compl\u00e9t\u00e9s dans cette session"
+    },
+    "reflection_text": {
+      "type": "string",
+      "description": "R\u00e9flexion libre apr\u00e8s la session"
+    },
+    "mood_before": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 10
+    },
+    "mood_after": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 10
+    },
+    "phq2_score": {
+      "type": "number",
+      "description": "Score PHQ-2 en fin de session (0-6)"
+    },
+    "professional_notes": {
+      "type": "string",
+      "description": "Notes du professionnel de soutien"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "in_progress",
+        "completed",
+        "skipped"
+      ],
+      "default": "completed"
+    }
+  },
+  "required": [
+    "user_email",
+    "program_key",
+    "session_number"
+  ],
+  "rls": {
+    "create": {
+      "data.user_email": "{{user.email}}"
+    },
+    "read": {
+      "$or": [
+        {
+          "data.user_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "data.user_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "data.user_email": "{{user.email}}"
+    }
+  }
+}

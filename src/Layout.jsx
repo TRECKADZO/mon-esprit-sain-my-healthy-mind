@@ -376,6 +376,15 @@ function LayoutContent({ children, currentPageName }) {
       showInMobile: true
     },
     {
+      title: language === "fr" ? "Programmes OMS" : "WHO Programmes",
+      url: createPageUrl("WHOPrograms"),
+      icon: Sparkles,
+      show: true,
+      badge: "OMS",
+      showInMobile: true,
+      highlight: true
+    },
+    {
       title: t.aiAssistant,
       url: createPageUrl("AIAssistant"),
       icon: Bot,
