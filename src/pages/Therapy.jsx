@@ -101,7 +101,14 @@ export default function Therapy() {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCountry, setSelectedCountry] = useState("all");
   const [selectedSessionType, setSelectedSessionType] = useState("all");
-  const [selectedSpecialty, setSelectedSpecialty] = useState("all");
+
+  // Pré-rempli depuis le moteur de triage (paramètres URL)
+  const urlParams = new URLSearchParams(window.location.search);
+  const fromAssessment = urlParams.get("from_assessment") === "1";
+  const triageSpecialty = urlParams.get("specialty") || "";
+  const triageSeverity  = urlParams.get("severity") || "";
+
+  const [selectedSpecialty, setSelectedSpecialty] = useState(triageSpecialty || "all");
   const t = translations[language];
 
   // Load user language
@@ -195,6 +202,37 @@ export default function Therapy() {
               <p className="text-gray-600">{t.subtitle}</p>
             </div>
           </div>
+
+          {/* Bannière triage — arrivée depuis une évaluation */}
+          {fromAssessment && (
+            <div className={`mt-3 p-4 rounded-2xl border-2 flex items-center gap-3 ${
+              triageSeverity === "severe" || triageSeverity === "moderately_severe"
+                ? "bg-red-50 border-red-200"
+                : triageSeverity === "moderate"
+                ? "bg-amber-50 border-amber-200"
+                : "bg-blue-50 border-blue-200"
+            }`}>
+              <Filter className={`w-5 h-5 flex-shrink-0 ${
+                triageSeverity === "severe" || triageSeverity === "moderately_severe"
+                  ? "text-red-500"
+                  : triageSeverity === "moderate"
+                  ? "text-amber-500"
+                  : "text-blue-500"
+              }`} />
+              <p className="text-sm text-gray-700">
+                {language === "fr"
+                  ? `Résultats filtrés selon votre évaluation${triageSpecialty ? ` · Spécialité : ${triageSpecialty}` : ""}`
+                  : `Results filtered based on your assessment${triageSpecialty ? ` · Specialty: ${triageSpecialty}` : ""}`
+                }
+              </p>
+              <button
+                onClick={() => { setSelectedSpecialty("all"); window.history.replaceState({}, '', '/Therapy'); }}
+                className="ml-auto text-xs text-gray-500 underline hover:text-gray-700"
+              >
+                {language === "fr" ? "Réinitialiser" : "Reset"}
+              </button>
+            </div>
+          )}
         </div>
 
         {/* Search and Filters */}

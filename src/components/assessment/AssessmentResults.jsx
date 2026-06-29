@@ -8,6 +8,7 @@ import { CheckCircle, AlertTriangle, AlertCircle, BookOpen, Phone } from "lucide
 import { motion } from "framer-motion";
 import ICD10Coding from "@/components/interop/ICD10Coding";
 import SmartSuggestions from "@/components/assessment/SmartSuggestions";
+import TriageRedirectBanner from "@/components/assessment/TriageRedirectBanner";
 
 const translations = {
   fr: {
@@ -194,6 +195,14 @@ export default function AssessmentResults({ result, language }) {
           </div>
         </CardContent>
       </Card>
+
+      {/* Triage redirect banner — thérapeutes recommandés selon score */}
+      <TriageRedirectBanner
+        testType={result.assessment_type}
+        severity={result.severity_level}
+        score={result.total_score}
+        language={language}
+      />
 
       {/* Smart suggestions: exercises + articles */}
       <Card className="border border-gray-100 shadow-lg">
