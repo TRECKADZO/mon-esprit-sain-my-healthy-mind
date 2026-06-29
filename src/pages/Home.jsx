@@ -37,9 +37,12 @@ export default function Home() {
   }, []);
 
   const handleLogin = () => base44.auth.redirectToLogin('/Dashboard');
-  const handleDashboard = () => { window.location.href = "/Dashboard"; };
+  const handleDashboard = () => navigate('/Dashboard', { replace: true });
   const handleLogout = () => base44.auth.logout();
   const toggleLanguage = () => setLanguage(l => l === "fr" ? "en" : "fr");
+
+  // Don't render landing page for authenticated users (redirect in progress)
+  if (isAuthenticated) return null;
 
   return (
     <div className="bg-[#0B0F1A]">
