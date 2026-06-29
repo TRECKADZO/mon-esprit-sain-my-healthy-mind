@@ -312,7 +312,7 @@ function LayoutContent({ children, currentPageName }) {
   const navigationItems = [
     {
       title: t.home,
-      url: createPageUrl("Home"),
+      url: createPageUrl("Dashboard"),
       icon: Home,
       show: true,
       showInMobile: true

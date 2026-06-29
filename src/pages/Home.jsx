@@ -25,8 +25,6 @@ export default function Home() {
         if (authenticated) {
           const currentUser = await base44.auth.me();
           setUser(currentUser);
-          // Redirect authenticated users to their dashboard
-          navigate('/Dashboard', { replace: true });
         }
       } catch {
         setIsAuthenticated(false);
@@ -40,9 +38,6 @@ export default function Home() {
   const handleDashboard = () => navigate('/Dashboard', { replace: true });
   const handleLogout = () => base44.auth.logout();
   const toggleLanguage = () => setLanguage(l => l === "fr" ? "en" : "fr");
-
-  // Don't render landing page for authenticated users (redirect in progress)
-  if (isAuthenticated) return null;
 
   return (
     <div className="bg-[#0B0F1A]">
