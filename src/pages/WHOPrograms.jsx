@@ -109,8 +109,9 @@ export default function WHOPrograms() {
 
   // ----- VIEWS -----
 
-  // Restrict to patients and users without profile
-  if (user && user.profile_type && user.profile_type !== "patient") {
+  // Restrict to patients, employees (no profile_type) and users without profile
+  // Specialists and organization admins cannot use these programmes
+  if (user && user.profile_type && user.profile_type !== "patient" && user.profile_type !== "employee") {
     return (
       <div className="min-h-screen bg-gradient-to-br from-violet-50 to-purple-50 flex items-center justify-center p-6">
         <div className="text-center space-y-4 max-w-sm">

@@ -22,7 +22,9 @@ import {
   BookOpen,
   ChevronRight,
   Trophy,
-  Activity
+  Activity,
+  Brain,
+  ArrowRight
 } from "lucide-react";
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from "recharts";
 import { PageTransition, FadeIn, ScaleIn } from "../components/ui/page-transition";
@@ -327,35 +329,11 @@ export default function EmployeeDashboard() {
     setShowChallengeDetail(true);
   };
 
-  const programs = [
-    {
-      id: 1,
-      title: language === 'fr' ? 'Méditation guidée' : 'Guided meditation',
-      description: language === 'fr' ? 'Sessions de 15 min chaque lundi' : '15-min sessions every Monday',
-      enrolled: false,
-      participants: 23,
-      icon: Sparkles,
-      color: 'from-purple-500 to-pink-500'
-    },
-    {
-      id: 2,
-      title: language === 'fr' ? 'Gestion du stress' : 'Stress management',
-      description: language === 'fr' ? 'Atelier mensuel avec spécialiste' : 'Monthly workshop with specialist',
-      enrolled: true,
-      participants: 45,
-      icon: Heart,
-      color: 'from-blue-500 to-cyan-500'
-    },
-    {
-      id: 3,
-      title: language === 'fr' ? 'Sport en équipe' : 'Team sports',
-      description: language === 'fr' ? 'Yoga et fitness le mercredi' : 'Yoga and fitness on Wednesdays',
-      enrolled: false,
-      participants: 18,
-      icon: Activity,
-      color: 'from-green-500 to-emerald-500'
-    }
-  ];
+  const { data: whoEnrollments = [] } = useQuery({
+    queryKey: ['whoEnrollments', user?.email],
+    queryFn: () => base44.entities.UserProgramEnrollment.list('-enrolled_date'),
+    enabled: !!user?.email,
+  });
 
   return (
     <PageTransition variant="fade">
@@ -636,15 +614,40 @@ export default function EmployeeDashboard() {
 
             {/* Programs Tab */}
             <TabsContent value="programs" className="space-y-4">
+              {/* WHO Anti-stress programme CTA */}
               <ScaleIn>
-                <div className="bg-gradient-to-r from-purple-500 to-pink-500 p-6 rounded-2xl shadow-lg text-white mb-4">
-                  <h3 className="text-xl font-bold mb-2">{t.companyInitiatives}</h3>
-                  <p className="text-sm opacity-90">
-                    {language === 'fr' 
-                      ? 'Relevez des défis et gagnez des badges et points !'
-                      : 'Take on challenges and earn badges and points!'}
-                  </p>
-                </div>
+                <Link to={createPageUrl("WHOPrograms")}>
+                  <div className="bg-gradient-to-r from-violet-600 to-purple-700 p-5 rounded-2xl shadow-lg text-white cursor-pointer hover:opacity-95 transition-opacity">
+                    <div className="flex items-center gap-3 mb-3">
+                      <div className="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center">
+                        <Brain className="w-5 h-5 text-white" />
+                      </div>
+                      <div>
+                        <p className="font-bold text-base">
+                          {language === 'fr' ? 'Faire ce qui compte' : 'Doing What Matters'}
+                        </p>
+                        <p className="text-xs text-white/75">
+                          {language === 'fr' ? 'Programme OMS anti-stress · 5 sessions' : 'WHO stress programme · 5 sessions'}
+                        </p>
+                      </div>
+                      <ArrowRight className="w-5 h-5 text-white/70 ml-auto flex-shrink-0" />
+                    </div>
+                    <p className="text-sm text-white/85">
+                      {language === 'fr'
+                        ? 'Techniques validées par l\'OMS pour gérer le stress au travail : pleine conscience, valeurs personnelles, défusion cognitive.'
+                        : 'WHO-validated techniques for managing workplace stress: mindfulness, personal values, cognitive defusion.'}
+                    </p>
+                    {whoEnrollments.find(e => e.program_key === 'doing_what_matters') && (
+                      <div className="mt-3 bg-white/20 rounded-lg px-3 py-1.5 inline-flex items-center gap-2">
+                        <div className="w-2 h-2 bg-green-300 rounded-full animate-pulse" />
+                        <span className="text-xs font-medium">
+                          {language === 'fr' ? 'En cours — Session ' : 'In progress — Session '}
+                          {whoEnrollments.find(e => e.program_key === 'doing_what_matters')?.current_session}/5
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                </Link>
               </ScaleIn>
 
               {/* My badges */}
@@ -674,6 +677,11 @@ export default function EmployeeDashboard() {
                       </ScaleIn>
                     );
                   })}
+                  {companyChallenges.length === 0 && (
+                    <div className="col-span-2 text-center py-8 text-gray-400 text-sm">
+                      {language === 'fr' ? 'Aucun défi actif pour le moment' : 'No active challenges at the moment'}
+                    </div>
+                  )}
                 </div>
               </div>
 
@@ -693,7 +701,7 @@ export default function EmployeeDashboard() {
                             </div>
                             <div className="flex-1">
                               <p className="text-sm font-semibold text-gray-900">
-                                {language === 'fr' ? 'Un collègue' : 'A colleague'} {language === 'fr' ? 'a complété un défi' : 'completed a challenge'}
+                                {language === 'fr' ? 'Un collègue a complété un défi' : 'A colleague completed a challenge'}
                               </p>
                               {success.shared_message && (
                                 <p className="text-sm text-gray-600 mt-1 italic">"{success.shared_message}"</p>
@@ -707,49 +715,6 @@ export default function EmployeeDashboard() {
                         </CardContent>
                       </Card>
                     ))}
-                  </div>
-                </div>
-              )}
-
-              {/* Legacy programs */}
-              {programs.length > 0 && (
-                <div className="mt-6">
-                  <h3 className="text-lg font-bold text-gray-900 mb-4">
-                    {language === 'fr' ? 'Programmes continus' : 'Ongoing programs'}
-                  </h3>
-                  <div className="grid md:grid-cols-2 gap-4">
-                    {programs.map((program, index) => {
-                      const Icon = program.icon;
-                      return (
-                        <ScaleIn key={program.id} delay={index * 0.1}>
-                          <Card className="border-none shadow-lg hover:shadow-xl transition-shadow">
-                            <CardHeader>
-                              <div className="flex items-start justify-between">
-                                <div className={`w-12 h-12 bg-gradient-to-br ${program.color} rounded-xl flex items-center justify-center shadow-md`}>
-                                  <Icon className="w-6 h-6 text-white" />
-                                </div>
-                                {program.enrolled && (
-                                  <Badge className="bg-green-500">{t.enrolled}</Badge>
-                                )}
-                              </div>
-                              <CardTitle className="mt-4">{program.title}</CardTitle>
-                            </CardHeader>
-                            <CardContent>
-                              <p className="text-sm text-gray-600 mb-4">{program.description}</p>
-                              <div className="flex items-center justify-between">
-                                <div className="flex items-center gap-2 text-sm text-gray-500">
-                                  <Users className="w-4 h-4" />
-                                  <span>{program.participants} {t.participants || 'participants'}</span>
-                                </div>
-                                <Button size="sm" variant={program.enrolled ? "outline" : "default"}>
-                                  {program.enrolled ? t.enrolled : t.enroll}
-                                </Button>
-                              </div>
-                            </CardContent>
-                          </Card>
-                        </ScaleIn>
-                      );
-                    })}
                   </div>
                 </div>
               )}

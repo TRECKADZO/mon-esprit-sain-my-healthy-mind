@@ -13,6 +13,7 @@ import {
   BarChart3,
   Shield,
   Building2,
+  Sparkles,
 } from "lucide-react";
 import { createPageUrl } from "@/utils";
 import { BarChart, Bar, LineChart, Line, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts";
@@ -128,6 +129,12 @@ export default function OrganizationDashboard() {
   const { data: assessments = [] } = useQuery({
     queryKey: ['allAssessments'],
     queryFn: () => base44.entities.WellnessAssessment.list('-date', 1000),
+    enabled: !!user && (organizations?.length ?? 0) > 0,
+  });
+
+  const { data: whoEnrollments = [] } = useQuery({
+    queryKey: ['whoEnrollmentsOrg'],
+    queryFn: () => base44.entities.UserProgramEnrollment.list(),
     enabled: !!user && (organizations?.length ?? 0) > 0,
   });
 
@@ -252,6 +259,30 @@ export default function OrganizationDashboard() {
             <span className="break-words">{t.privacyNote}</span>
           </p>
         </div>
+
+        {/* WHO Programmes Aggregated Banner */}
+        {(() => {
+          const memberEmails = members.filter(m => m.organization_id === organization.id).map(m => m.user_email);
+          const activeWHO = whoEnrollments.filter(e => memberEmails.includes(e.user_email) && e.status === 'active').length;
+          const completedWHO = whoEnrollments.filter(e => memberEmails.includes(e.user_email) && e.status === 'completed').length;
+          if (activeWHO === 0 && completedWHO === 0) return null;
+          return (
+            <div className="mb-4 p-4 bg-gradient-to-r from-violet-50 to-purple-50 border border-violet-200 rounded-xl flex items-center gap-3">
+              <div className="w-10 h-10 bg-violet-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                <Sparkles className="w-5 h-5 text-violet-600" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="font-semibold text-violet-800 text-sm">
+                  {language === 'fr' ? 'Programmes OMS anti-stress' : 'WHO Anti-stress Programmes'}
+                </p>
+                <p className="text-xs text-violet-600">
+                  {activeWHO} {language === 'fr' ? 'en cours' : 'active'} · {completedWHO} {language === 'fr' ? 'complétés' : 'completed'} — {language === 'fr' ? 'données anonymisées' : 'anonymized data'}
+                </p>
+              </div>
+              <Shield className="w-4 h-4 text-violet-400 flex-shrink-0" />
+            </div>
+          );
+        })()}
 
         {/* Key Metrics */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
