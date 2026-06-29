@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, Shield, BookOpen, ChevronRight, Award } from "lucide-react";
+import { ArrowLeft, Shield, BookOpen, ChevronRight, Award, Lock } from "lucide-react";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import TriageWizard from "@/components/who/TriageWizard";
@@ -108,6 +108,32 @@ export default function WHOPrograms() {
   };
 
   // ----- VIEWS -----
+
+  // Restrict to patients and users without profile
+  if (user && user.profile_type && user.profile_type !== "patient") {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-violet-50 to-purple-50 flex items-center justify-center p-6">
+        <div className="text-center space-y-4 max-w-sm">
+          <div className="w-16 h-16 bg-violet-100 rounded-2xl flex items-center justify-center mx-auto">
+            <Lock className="w-8 h-8 text-violet-500" />
+          </div>
+          <h2 className="text-xl font-bold text-gray-800">
+            {language === "fr" ? "Réservé aux patients" : "Patients only"}
+          </h2>
+          <p className="text-sm text-gray-500">
+            {language === "fr"
+              ? "Les programmes OMS sont conçus pour les patients. En tant que professionnel, vous pouvez accompagner vos patients depuis votre tableau de bord."
+              : "WHO programmes are designed for patients. As a professional, you can support your patients from your dashboard."}
+          </p>
+          <Link to={createPageUrl("Dashboard")}>
+            <button className="mt-2 px-6 py-2 bg-violet-600 text-white rounded-xl text-sm font-medium hover:bg-violet-700 transition-colors">
+              {language === "fr" ? "Retour au tableau de bord" : "Back to dashboard"}
+            </button>
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   if (showTriage) {
     return (

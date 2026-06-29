@@ -379,7 +379,7 @@ function LayoutContent({ children, currentPageName }) {
       title: language === "fr" ? "Programmes OMS" : "WHO Programmes",
       url: createPageUrl("WHOPrograms"),
       icon: Sparkles,
-      show: true,
+      show: isPatient || !user?.profile_type,
       badge: "OMS",
       showInMobile: true,
       highlight: true

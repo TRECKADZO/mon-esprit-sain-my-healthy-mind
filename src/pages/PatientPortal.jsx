@@ -9,8 +9,12 @@ import {
   MessageCircle, 
   Sparkles, 
   BarChart3,
-  Award
+  Award,
+  Brain,
+  ChevronRight
 } from "lucide-react";
+import { Link } from "react-router-dom";
+import { createPageUrl } from "@/utils";
 import AppointmentCard from "../components/appointments/AppointmentCard";
 import EnhancedBookingModal from "../components/appointments/EnhancedBookingModal";
 import PersonalizedDashboard from "../components/portal/PersonalizedDashboard";
@@ -337,6 +341,23 @@ export default function PatientPortal() {
 
               {/* Progress & Gamification Tab */}
               <TabsContent value="progress" className="space-y-4 mt-0">
+                {/* WHO Programmes Banner */}
+                <Link to={createPageUrl("WHOPrograms")}>
+                  <div className="bg-gradient-to-r from-violet-600 to-purple-700 rounded-2xl p-4 flex items-center gap-3 cursor-pointer hover:opacity-90 transition-opacity active:scale-98">
+                    <div className="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center flex-shrink-0">
+                      <Brain className="w-5 h-5 text-white" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="font-bold text-white text-sm">
+                        {language === "fr" ? "Programmes OMS" : "WHO Programmes"}
+                      </p>
+                      <p className="text-white/75 text-xs truncate">
+                        {language === "fr" ? "Step-by-Step · Faire ce qui compte" : "Step-by-Step · Doing What Matters"}
+                      </p>
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-white/70 flex-shrink-0" />
+                  </div>
+                </Link>
                 <ScaleIn delay={0.1}>
                   <GamificationWidget language={language} />
                 </ScaleIn>
