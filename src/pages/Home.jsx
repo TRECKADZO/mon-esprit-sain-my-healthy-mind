@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import HomeNavbar from "@/components/home/HomeNavbar";
 import HeroSection from "@/components/home/HeroSection";
@@ -14,6 +15,7 @@ export default function Home() {
   const [language, setLanguage] = useState("fr");
   const [user, setUser] = useState(null);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const navigate = useNavigate();
 
   useEffect(() => {
     const checkAuth = async () => {
@@ -23,6 +25,8 @@ export default function Home() {
         if (authenticated) {
           const currentUser = await base44.auth.me();
           setUser(currentUser);
+          // Redirect authenticated users to their dashboard
+          navigate('/Dashboard', { replace: true });
         }
       } catch {
         setIsAuthenticated(false);
