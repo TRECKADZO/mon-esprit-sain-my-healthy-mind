@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, Shield, BookOpen, ChevronRight, Award, Lock } from "lucide-react";
+import { ArrowLeft, Shield, BookOpen, ChevronRight, Award, Lock, PlayCircle, Bell } from "lucide-react";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import TriageWizard from "@/components/who/TriageWizard";
@@ -40,6 +40,8 @@ export default function WHOPrograms() {
     }).catch(console.error);
   }, []);
 
+  // ── All hooks must be at the top level, before any early returns ──
+
   const { data: enrollments = [], refetch: refetchEnrollments } = useQuery({
     queryKey: ["programEnrollments", user?.email],
     queryFn: () => base44.entities.UserProgramEnrollment.list("-enrolled_date"),
@@ -61,10 +63,20 @@ export default function WHOPrograms() {
     enabled: !!user
   });
 
+  const { data: unreadNotes = [] } = useQuery({
+    queryKey: ["unreadNotes", user?.email],
+    queryFn: () => base44.entities.ProfessionalSupportNote.filter({ patient_email: user.email }),
+    enabled: !!user?.email,
+    select: (notes) => notes.filter(n => !n.read_at && n.is_visible_to_patient)
+  });
+
+  // Derived values — computed after all hooks
   const getEnrollment = (key) => enrollments.find(e => e.program_key === key);
   const getSessionLogs = (key) => sessionLogs.filter(l => l.program_key === key);
+  const activeEnrollment = enrollments.find(e => e.status === "active");
+  const activeEnrollmentProgram = activeEnrollment ? PROGRAMS_META[activeEnrollment.program_key] : null;
 
-  const handleTriageComplete = (result) => {
+  const handleTriageComplete = () => {
     setShowTriage(false);
     setView("home");
   };
@@ -77,8 +89,6 @@ export default function WHOPrograms() {
       setView("session");
       return;
     }
-
-    // Enroll
     try {
       const program = PROGRAMS_META[programKey];
       await base44.entities.UserProgramEnrollment.create({
@@ -102,15 +112,14 @@ export default function WHOPrograms() {
     }
   };
 
-  const handleSessionComplete = async (sessionNum) => {
+  const handleSessionComplete = async () => {
     await refetchEnrollments();
     setView("program");
   };
 
-  // ----- VIEWS -----
+  // ----- VIEWS (early returns after all hooks) -----
 
-  // Restrict to patients, employees (no profile_type) and users without profile
-  // Specialists and organization admins cannot use these programmes
+  // Restrict to patients & employees only
   if (user && user.profile_type && user.profile_type !== "patient" && user.profile_type !== "employee") {
     return (
       <div className="min-h-screen bg-gradient-to-br from-violet-50 to-purple-50 flex items-center justify-center p-6">
@@ -281,6 +290,78 @@ export default function WHOPrograms() {
             </p>
           </div>
         </div>
+
+        {/* ── RESUME BANNER ── */}
+        {activeEnrollment && activeEnrollmentProgram && (
+          <motion.div
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            className={`bg-gradient-to-r ${activeEnrollmentProgram.color} rounded-2xl p-5 text-white shadow-lg`}
+          >
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex-1 min-w-0">
+                <p className="text-white/70 text-xs font-medium uppercase tracking-wide mb-1">
+                  {language === "fr" ? "En cours" : "In progress"}
+                </p>
+                <p className="font-bold text-lg leading-tight truncate">
+                  {activeEnrollmentProgram[`title_${language}`]}
+                </p>
+                <p className="text-white/80 text-sm mt-1">
+                  {language === "fr" ? "Session" : "Session"} {activeEnrollment.current_session} / {activeEnrollment.total_sessions}
+                  {" · "}{Math.round(activeEnrollment.completion_percentage || 0)}% {language === "fr" ? "complété" : "completed"}
+                </p>
+                <div className="mt-2 h-1.5 bg-white/30 rounded-full overflow-hidden">
+                  <div
+                    className="h-full bg-white rounded-full"
+                    style={{ width: `${activeEnrollment.completion_percentage || 0}%` }}
+                  />
+                </div>
+              </div>
+              <button
+                onClick={() => {
+                  setActiveProgram(activeEnrollment.program_key);
+                  setActiveSession(activeEnrollment.current_session);
+                  setView("session");
+                }}
+                className="flex-shrink-0 flex items-center gap-2 bg-white/20 hover:bg-white/30 transition-colors px-4 py-2.5 rounded-xl font-semibold text-sm"
+              >
+                <PlayCircle className="w-5 h-5" />
+                {language === "fr" ? "Reprendre" : "Resume"}
+              </button>
+            </div>
+          </motion.div>
+        )}
+
+        {/* ── UNREAD NOTES BANNER ── */}
+        {unreadNotes.length > 0 && (
+          <motion.div
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="bg-amber-50 border border-amber-200 rounded-xl p-4 flex items-start gap-3"
+          >
+            <Bell className="w-5 h-5 text-amber-500 flex-shrink-0 mt-0.5" />
+            <div>
+              <p className="font-semibold text-amber-800 text-sm">
+                {unreadNotes.length === 1
+                  ? (language === "fr" ? "1 message de votre professionnel de soutien" : "1 message from your support professional")
+                  : (language === "fr" ? `${unreadNotes.length} messages de votre professionnel de soutien` : `${unreadNotes.length} messages from your support professional`)}
+              </p>
+              <p className="text-amber-700 text-xs mt-0.5 line-clamp-1">{unreadNotes[0].content}</p>
+              <button
+                onClick={() => {
+                  const rel = enrollments.find(e => e.id === unreadNotes[0].enrollment_id);
+                  if (rel) {
+                    setActiveProgram(rel.program_key);
+                    setView("program");
+                  }
+                }}
+                className="mt-2 text-xs font-medium text-amber-800 underline"
+              >
+                {language === "fr" ? "Voir les messages" : "View messages"}
+              </button>
+            </div>
+          </motion.div>
+        )}
 
         {/* WHO badge */}
         <Card className="border-none bg-gradient-to-r from-blue-600 to-indigo-700 text-white">
