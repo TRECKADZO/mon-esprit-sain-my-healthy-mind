@@ -39,6 +39,7 @@ import {
 import { motion, AnimatePresence } from "framer-motion";
 import { Switch } from "@/components/ui/switch";
 import { createPageUrl } from "@/utils";
+import WellnessDashboard from "@/components/profile/WellnessDashboard";
 
 const translations = {
   fr: {
@@ -494,6 +495,13 @@ export default function Profile() {
             )}
           </Button>
         </form>
+
+        {/* Wellness Dashboard */}
+        <Card className="border-none shadow-xl mt-6">
+          <CardContent className="p-6">
+            <WellnessDashboard language={language} user={user} />
+          </CardContent>
+        </Card>
 
         {/* Data Management Section */}
         <Card className="border-none shadow-xl mt-6 border-red-100">
