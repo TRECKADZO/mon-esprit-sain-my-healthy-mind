@@ -7,6 +7,7 @@ import { createPageUrl } from "@/utils";
 import { CheckCircle, AlertTriangle, AlertCircle, BookOpen, Phone } from "lucide-react";
 import { motion } from "framer-motion";
 import ICD10Coding from "@/components/interop/ICD10Coding";
+import SmartSuggestions from "@/components/assessment/SmartSuggestions";
 
 const translations = {
   fr: {
@@ -191,6 +192,13 @@ export default function AssessmentResults({ result, language }) {
               </Button>
             </Link>
           </div>
+        </CardContent>
+      </Card>
+
+      {/* Smart suggestions: exercises + articles */}
+      <Card className="border border-gray-100 shadow-lg">
+        <CardContent className="p-6">
+          <SmartSuggestions result={result} language={language} />
         </CardContent>
       </Card>
     </motion.div>
