@@ -1,8 +1,6 @@
 import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Stethoscope, ChevronRight, X, AlertTriangle, Sparkles, Star } from "lucide-react";
 import {
   getPriorityLevel,
@@ -17,7 +15,6 @@ import {
  */
 export default function TriageRedirectBanner({ testType, severity, score, language }) {
   const [dismissed, setDismissed] = useState(false);
-  const navigate = useNavigate();
 
   const priority = getPriorityLevel(testType, severity);
   const labels = TRIAGE_REDIRECT_LABELS[priority];
@@ -111,7 +108,7 @@ export default function TriageRedirectBanner({ testType, severity, score, langua
 
             {/* CTA */}
             <Button
-              onClick={() => navigate(therapyUrl)}
+              onClick={() => { window.location.href = therapyUrl; }}
               className={`bg-gradient-to-r ${ctaStyle} text-white border-0 gap-2 text-sm font-semibold shadow-md hover:opacity-90`}
             >
               <Stethoscope className="w-4 h-4" />
