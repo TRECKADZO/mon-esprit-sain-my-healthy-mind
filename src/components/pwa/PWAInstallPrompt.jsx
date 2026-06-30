@@ -37,37 +37,38 @@ export default function PWAInstallPrompt({ language = "fr" }) {
     const isIOSDevice = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
     setIsIOS(isIOSDevice);
 
+    // Vérifier si déjà dismissé dans les dernières 72h
     const dismissed = localStorage.getItem('pwa-prompt-dismissed');
-    const dismissedDate = dismissed ? new Date(dismissed) : null;
-    const hoursSinceDismissed = dismissedDate
-      ? (Date.now() - dismissedDate.getTime()) / (1000 * 60 * 60)
-      : 9999;
+    if (dismissed) {
+      const hoursSince = (Date.now() - new Date(dismissed).getTime()) / (1000 * 60 * 60);
+      if (hoursSince <= 72) return;
+    }
 
-    if (hoursSinceDismissed <= 24) return;
-
-    let fallbackTimer;
+    let showTimer;
 
     const handleBeforeInstallPrompt = (e) => {
       e.preventDefault();
       setDeferredPrompt(e);
-      clearTimeout(fallbackTimer);
-      setTimeout(() => setShowPrompt(true), 3000);
+      clearTimeout(showTimer);
+      showTimer = setTimeout(() => setShowPrompt(true), 2000);
     };
 
     window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
 
-    fallbackTimer = setTimeout(() => setShowPrompt(true), isIOSDevice ? 2500 : 3000);
+    // Toujours afficher après 2.5s (pour iOS et navigateurs qui ne déclenchent pas beforeinstallprompt)
+    showTimer = setTimeout(() => setShowPrompt(true), 2500);
 
     const handleAppInstalled = () => {
       setShowPrompt(false);
       setDeferredPrompt(null);
+      localStorage.setItem('pwa-prompt-dismissed', new Date().toISOString());
     };
     window.addEventListener('appinstalled', handleAppInstalled);
 
     return () => {
       window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
       window.removeEventListener('appinstalled', handleAppInstalled);
-      clearTimeout(fallbackTimer);
+      clearTimeout(showTimer);
     };
   }, []);
 
