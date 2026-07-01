@@ -182,22 +182,19 @@ export default function CommunityHub() {
     initialData: [],
   });
 
-  const { data: groups, isLoading: loadingGroups, refetch: refetchGroups } = useQuery({
+  const { data: groups, isPending: loadingGroups, isError: groupsError, refetch: refetchGroups } = useQuery({
     queryKey: ['supportGroups'],
     queryFn: () => base44.entities.SupportGroup.list('-created_date'),
-    initialData: [],
   });
 
-  const { data: memberships, refetch: refetchMemberships, isLoading: loadingMemberships } = useQuery({
+  const { data: memberships, refetch: refetchMemberships, isPending: loadingMemberships } = useQuery({
     queryKey: ['groupMemberships', user?.email],
     queryFn: async () => {
       if (!user?.email) return [];
-      // Les RLS filtrent déjà par user_email, donc on récupère directement les adhésions de l'utilisateur
       const userMemberships = await base44.entities.GroupMembership.list();
       return userMemberships.filter(m => m.status !== 'banned');
     },
     enabled: !!user?.email,
-    initialData: [],
   });
 
   const { data: meetings } = useQuery({
@@ -253,7 +250,8 @@ export default function CommunityHub() {
     }
   });
 
-  const filteredGroups = groups.filter(group => {
+  const safeGroups = groups || [];
+  const filteredGroups = safeGroups.filter(group => {
     const matchesSearch = searchQuery === "" || 
       group.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
       group.description?.toLowerCase().includes(searchQuery.toLowerCase());
@@ -263,7 +261,7 @@ export default function CommunityHub() {
     }
     
     if (selectedFilter === "myGroups") {
-      const isMember = memberships.some(m => m.group_id === group.id);
+      const isMember = (memberships || []).some(m => m.group_id === group.id);
       return matchesSearch && isMember && group.is_active;
     }
     
@@ -276,7 +274,7 @@ export default function CommunityHub() {
     return matchesSearch && group.is_active;
   });
 
-  const myGroupIds = memberships.map(m => m.group_id);
+  const myGroupIds = (memberships || []).map(m => m.group_id);
   const upcomingMeetings = meetings.filter(m => 
     new Date(m.meeting_date) > new Date() && 
     myGroupIds.includes(m.group_id)
@@ -285,7 +283,7 @@ export default function CommunityHub() {
   const GroupCard = ({ group }) => {
     const Icon = categoryIcons[group.category] || MessageCircle;
     const colorGradient = categoryColors[group.category] || categoryColors.general;
-    const isMember = memberships.some(m => m.group_id === group.id && m.status !== 'banned');
+    const isMember = (memberships || []).some(m => m.group_id === group.id && m.status !== 'banned');
     const nextMeeting = meetings.find(m => 
       m.group_id === group.id && 
       new Date(m.meeting_date) > new Date()
@@ -537,7 +535,7 @@ export default function CommunityHub() {
                           <div className="min-w-0 flex-1">
                             <p className="text-[10px] md:text-sm text-gray-600 mb-0.5 truncate">{t.activeMembers}</p>
                             <p className="text-xl md:text-3xl font-bold text-gray-900">
-                              {groups.reduce((sum, g) => sum + (g.member_count || 0), 0)}
+                              {safeGroups.reduce((sum, g) => sum + (g.member_count || 0), 0)}
                             </p>
                           </div>
                           <Users className="w-8 h-8 md:w-12 md:h-12 text-blue-500 flex-shrink-0" />
@@ -552,7 +550,7 @@ export default function CommunityHub() {
                         <div className="flex items-center justify-between gap-2">
                           <div className="min-w-0 flex-1">
                             <p className="text-[10px] md:text-sm text-gray-600 mb-0.5 truncate">{t.benefits.community}</p>
-                            <p className="text-xl md:text-3xl font-bold text-gray-900">{groups.length}</p>
+                            <p className="text-xl md:text-3xl font-bold text-gray-900">{safeGroups.length}</p>
                           </div>
                           <Heart className="w-8 h-8 md:w-12 md:h-12 text-purple-500 flex-shrink-0" />
                         </div>
@@ -566,7 +564,7 @@ export default function CommunityHub() {
                         <div className="flex items-center justify-between gap-2">
                           <div className="min-w-0 flex-1">
                             <p className="text-[10px] md:text-sm text-gray-600 mb-0.5 truncate">{t.myGroups}</p>
-                            <p className="text-xl md:text-3xl font-bold text-gray-900">{memberships.length}</p>
+                            <p className="text-xl md:text-3xl font-bold text-gray-900">{(memberships || []).length}</p>
                           </div>
                           <CheckCircle className="w-8 h-8 md:w-12 md:h-12 text-green-500 flex-shrink-0" />
                         </div>
@@ -657,6 +655,23 @@ export default function CommunityHub() {
                     <SkeletonGroup />
                     <SkeletonGroup />
                   </div>
+                ) : groupsError ? (
+                  <ScaleIn>
+                    <Card className="border-none shadow-lg overflow-hidden">
+                      <CardContent className="p-8 md:p-12 text-center empty-state">
+                        <p className="text-red-400 text-sm md:text-lg mb-4">
+                          {language === 'fr' ? 'Erreur de chargement des groupes' : 'Error loading groups'}
+                        </p>
+                        <Button
+                          onClick={() => refetchGroups()}
+                          variant="outline"
+                          className="active:scale-95"
+                        >
+                          {language === 'fr' ? 'Réessayer' : 'Retry'}
+                        </Button>
+                      </CardContent>
+                    </Card>
+                  </ScaleIn>
                 ) : filteredGroups.length > 0 ? (
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
                     {filteredGroups.map((group, index) => (
