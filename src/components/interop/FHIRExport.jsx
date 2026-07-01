@@ -5,6 +5,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Download, FileJson, Loader2, CheckCircle, FileText } from "lucide-react";
 import { motion } from "framer-motion";
 import jsPDF from "jspdf";
+import { getSnomedCTCode } from "@/components/interop/SnomedCTCoding";
 
 const translations = {
   fr: {
@@ -144,6 +145,7 @@ export default function FHIRExport({ language = "fr" }) {
       // Assessment Observations
       assessments.forEach(assessment => {
         const icdCode = getICD10Code(assessment.assessment_type, assessment.severity_level);
+        const snomedCode = getSnomedCTCode(assessment.assessment_type, assessment.severity_level);
         
         bundle.entry.push({
           fullUrl: `urn:uuid:observation-${assessment.id}`,
@@ -177,9 +179,10 @@ export default function FHIRExport({ language = "fr" }) {
                 display: assessment.severity_level
               }]
             }],
-            note: icdCode ? [{
-              text: `ICD-10: ${icdCode}`
-            }] : []
+            note: [
+              ...(icdCode ? [{ text: `ICD-10: ${icdCode}` }] : []),
+              ...(snomedCode ? [{ text: `SNOMED CT: ${snomedCode}` }] : [])
+            ]
           }
         });
       });
@@ -408,7 +411,7 @@ export default function FHIRExport({ language = "fr" }) {
               <li>✓ {t.include.observations}</li>
               <li>✓ {t.include.assessments}</li>
               <li>✓ {t.include.encounters}</li>
-              <li>✓ Codes ICD-10, LOINC</li>
+              <li>✓ Codes ICD-10, LOINC, SNOMED CT</li>
             </ul>
           </div>
 
