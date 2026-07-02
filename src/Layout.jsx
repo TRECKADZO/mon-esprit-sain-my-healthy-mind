@@ -45,7 +45,8 @@ import {
   Database,
   ChevronLeft,
   Moon,
-  Sun
+  Sun,
+  Plug
 } from "lucide-react";
 import {
   Sidebar,
@@ -517,6 +518,14 @@ function LayoutContent({ children, currentPageName }) {
       title: t.adminAnalytics,
       url: createPageUrl("AdminAnalytics"),
       icon: Database,
+      show: isAdmin,
+      showInMobile: false,
+      badge: "ADMIN"
+    },
+    {
+      title: language === 'fr' ? 'Intégrations' : 'Integrations',
+      url: createPageUrl("IntegrationsConfig"),
+      icon: Plug,
       show: isAdmin,
       showInMobile: false,
       badge: "ADMIN"

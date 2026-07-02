@@ -1,0 +1,106 @@
+{
+  "name": "HealthSystemIntegration",
+  "type": "object",
+  "properties": {
+    "system_key": {
+      "type": "string",
+      "enum": [
+        "openelis",
+        "msupply",
+        "pacs",
+        "sih_national",
+        "dpi_national",
+        "cnam_cmu",
+        "sante_civ"
+      ],
+      "description": "Identifiant du syst\u00e8me int\u00e9gr\u00e9"
+    },
+    "system_name": {
+      "type": "string",
+      "description": "Nom d'affichage du syst\u00e8me"
+    },
+    "base_url": {
+      "type": "string",
+      "description": "URL de base de l'API"
+    },
+    "api_key": {
+      "type": "string",
+      "description": "Cl\u00e9 API / token"
+    },
+    "username": {
+      "type": "string",
+      "description": "Nom d'utilisateur (auth basique)"
+    },
+    "password": {
+      "type": "string",
+      "description": "Mot de passe (auth basique)"
+    },
+    "auth_type": {
+      "type": "string",
+      "enum": [
+        "bearer",
+        "basic",
+        "api_key_header",
+        "api_key_query",
+        "none"
+      ],
+      "default": "bearer",
+      "description": "Type d'authentification"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "connected",
+        "error",
+        "disabled"
+      ],
+      "default": "pending",
+      "description": "Statut de la connexion"
+    },
+    "enabled": {
+      "type": "boolean",
+      "default": false,
+      "description": "Int\u00e9gration activ\u00e9e"
+    },
+    "last_tested_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "last_error": {
+      "type": "string",
+      "description": "Derni\u00e8re erreur rencontr\u00e9e"
+    },
+    "extra_config": {
+      "type": "object",
+      "properties": {},
+      "description": "Configuration suppl\u00e9mentaire"
+    }
+  },
+  "required": [
+    "system_key",
+    "system_name"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

@@ -13,6 +13,7 @@ import UserNotRegisteredError from '@/components/UserNotRegisteredError';
 import SubscriptionGate from '@/components/SubscriptionGate';
 import RGSSICompliance from '@/pages/RGSSICompliance';
 import WHOPrograms from '@/pages/WHOPrograms';
+import IntegrationsConfig from '@/pages/IntegrationsConfig';
 import Home from '@/pages/Home';
 
 const { Pages, Layout, mainPage } = pagesConfig;
@@ -87,6 +88,11 @@ const AuthenticatedApp = () => {
       <Route path="/WHOPrograms" element={
         <LayoutWrapper currentPageName="WHOPrograms">
           <WHOPrograms />
+        </LayoutWrapper>
+      } />
+      <Route path="/IntegrationsConfig" element={
+        <LayoutWrapper currentPageName="IntegrationsConfig">
+          <IntegrationsConfig />
         </LayoutWrapper>
       } />
       <Route path="*" element={<PageNotFound />} />
