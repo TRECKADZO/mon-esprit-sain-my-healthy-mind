@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { PageTransition } from "@/components/ui/page-transition";
-import { SuperAdminBanner } from "@/components/admin/SuperAdminBanner";
+import SuperAdminBanner from "@/components/admin/SuperAdminBanner";
 import {
   Shield,
   Users,

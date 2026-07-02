@@ -858,6 +858,43 @@ export default function AdminAnalytics() {
     ? Math.round(allAssessments.reduce((sum, a) => sum + (100 - (a.total_score || 0)), 0) / allAssessments.length)
     : 0;
 
+  // ============ RESEARCH DATA ============
+  // Treatment efficacy - improvement over time
+  const assessmentsByUser = allAssessments.reduce((acc, a) => {
+    const user = a.created_by || 'anonymous';
+    if (!acc[user]) acc[user] = [];
+    acc[user].push(a);
+    return acc;
+  }, {});
+
+  const usersWithImprovement = Object.values(assessmentsByUser).filter(userAssessments => {
+    if (userAssessments.length < 2) return false;
+    const sorted = userAssessments.sort((a, b) => new Date(a.date) - new Date(b.date));
+    const first = sorted[0].total_score || 0;
+    const last = sorted[sorted.length - 1].total_score || 0;
+    return last < first; // Lower score = improvement
+  }).length;
+
+  const treatmentEfficacyRate = Object.keys(assessmentsByUser).length > 0
+    ? Math.round((usersWithImprovement / Object.keys(assessmentsByUser).length) * 100)
+    : 0;
+
+  // Session completion rate
+  const completedAppointments = allAppointments.filter(a => a.status === 'completed').length;
+  const sessionCompletionRate = allAppointments.length > 0
+    ? Math.round((completedAppointments / allAppointments.length) * 100)
+    : 0;
+
+  // Average sessions per patient
+  const appointmentsByPatient = allAppointments.reduce((acc, a) => {
+    const patient = a.patient_email || 'anonymous';
+    acc[patient] = (acc[patient] || 0) + 1;
+    return acc;
+  }, {});
+  const avgSessionsPerPatient = Object.keys(appointmentsByPatient).length > 0
+    ? (allAppointments.length / Object.keys(appointmentsByPatient).length).toFixed(1)
+    : 0;
+
   // ============ PREMIUM METRICS ============
   // Early detection rate - users identified before crisis
   const earlyDetectionCount = allAssessments.filter(a => {
@@ -916,43 +953,6 @@ export default function AdminAnalytics() {
     (earlyDetectionRate * 0.25) +
     (relapsePreventionRate * 0.25)
   );
-
-  // ============ RESEARCH DATA ============
-  // Treatment efficacy - improvement over time
-  const assessmentsByUser = allAssessments.reduce((acc, a) => {
-    const user = a.created_by || 'anonymous';
-    if (!acc[user]) acc[user] = [];
-    acc[user].push(a);
-    return acc;
-  }, {});
-
-  const usersWithImprovement = Object.values(assessmentsByUser).filter(userAssessments => {
-    if (userAssessments.length < 2) return false;
-    const sorted = userAssessments.sort((a, b) => new Date(a.date) - new Date(b.date));
-    const first = sorted[0].total_score || 0;
-    const last = sorted[sorted.length - 1].total_score || 0;
-    return last < first; // Lower score = improvement
-  }).length;
-
-  const treatmentEfficacyRate = Object.keys(assessmentsByUser).length > 0
-    ? Math.round((usersWithImprovement / Object.keys(assessmentsByUser).length) * 100)
-    : 0;
-
-  // Session completion rate
-  const completedAppointments = allAppointments.filter(a => a.status === 'completed').length;
-  const sessionCompletionRate = allAppointments.length > 0
-    ? Math.round((completedAppointments / allAppointments.length) * 100)
-    : 0;
-
-  // Average sessions per patient
-  const appointmentsByPatient = allAppointments.reduce((acc, a) => {
-    const patient = a.patient_email || 'anonymous';
-    acc[patient] = (acc[patient] || 0) + 1;
-    return acc;
-  }, {});
-  const avgSessionsPerPatient = Object.keys(appointmentsByPatient).length > 0
-    ? (allAppointments.length / Object.keys(appointmentsByPatient).length).toFixed(1)
-    : 0;
 
   // ============ INSURANCE METRICS ============
   // Risk stratification based on severity levels
