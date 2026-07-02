@@ -92,14 +92,14 @@ const AuthenticatedApp = () => {
         </LayoutWrapper>
       } />
       <Route path="/IntegrationsConfig" element={
-        <LayoutWrapper currentPageName="IntegrationsConfig">
+        <ProtectedRoute currentPageName="IntegrationsConfig">
           <IntegrationsConfig />
-        </LayoutWrapper>
+        </ProtectedRoute>
       } />
       <Route path="/SuperAdminMetrics" element={
-        <LayoutWrapper currentPageName="SuperAdminMetrics">
+        <ProtectedRoute currentPageName="SuperAdminMetrics">
           <SuperAdminMetrics />
-        </LayoutWrapper>
+        </ProtectedRoute>
       } />
       <Route path="*" element={<PageNotFound />} />
     </Routes>

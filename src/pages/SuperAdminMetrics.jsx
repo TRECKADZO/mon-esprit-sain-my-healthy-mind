@@ -5,7 +5,6 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { PageTransition } from "@/components/ui/page-transition";
-import SuperAdminBanner from "@/components/admin/SuperAdminBanner";
 import {
   Shield,
   Users,
@@ -246,8 +245,6 @@ export default function SuperAdminMetrics() {
   return (
     <PageTransition>
       <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50">
-        <SuperAdminBanner language={language} />
-
         <div className="max-w-7xl mx-auto p-4 md:p-8">
           {/* Header */}
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
