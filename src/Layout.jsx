@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { Link, useLocation } from "react-router-dom";
 import ConsentBanner from "@/components/security/ConsentBanner";
+import SuperAdminBanner from "@/components/admin/SuperAdminBanner";
 import SessionTimeoutWarning from "@/components/security/SessionTimeoutWarning";
 import { useDataLeakPrevention, useEndpointProtection, SecurityLogger } from "@/lib/SecurityManager";
 import { createPageUrl } from "@/utils";
@@ -46,7 +47,8 @@ import {
   ChevronLeft,
   Moon,
   Sun,
-  Plug
+  Plug,
+  Shield
 } from "lucide-react";
 import {
   Sidebar,
@@ -529,6 +531,14 @@ function LayoutContent({ children, currentPageName }) {
       show: isAdmin,
       showInMobile: false,
       badge: "ADMIN"
+    },
+    {
+      title: language === 'fr' ? 'Super Admin' : 'Super Admin',
+      url: createPageUrl("SuperAdminMetrics"),
+      icon: Shield,
+      show: isAdmin,
+      showInMobile: false,
+      badge: "SUPER"
     }
   ].filter(item => item.show);
 
@@ -750,7 +760,8 @@ function LayoutContent({ children, currentPageName }) {
         }
       `}</style>
 
-      <div style={{ height: '100dvh', display: 'flex', width: '100%', overflow: 'hidden', maxWidth: '100%', backgroundColor: '#F9FAFB' }}>
+      <div style={{ height: '100dvh', display: 'flex', flexDirection: 'column', width: '100%', overflow: 'hidden', maxWidth: '100%', backgroundColor: '#F9FAFB' }}>
+        <SuperAdminBanner language={language} />
         {/* Desktop Sidebar */}
         {showNavigation && (
         <Sidebar className="border-r border-gray-200 hidden md:block">

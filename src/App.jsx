@@ -14,6 +14,7 @@ import SubscriptionGate from '@/components/SubscriptionGate';
 import RGSSICompliance from '@/pages/RGSSICompliance';
 import WHOPrograms from '@/pages/WHOPrograms';
 import IntegrationsConfig from '@/pages/IntegrationsConfig';
+import SuperAdminMetrics from '@/pages/SuperAdminMetrics';
 import Home from '@/pages/Home';
 
 const { Pages, Layout, mainPage } = pagesConfig;
@@ -93,6 +94,11 @@ const AuthenticatedApp = () => {
       <Route path="/IntegrationsConfig" element={
         <LayoutWrapper currentPageName="IntegrationsConfig">
           <IntegrationsConfig />
+        </LayoutWrapper>
+      } />
+      <Route path="/SuperAdminMetrics" element={
+        <LayoutWrapper currentPageName="SuperAdminMetrics">
+          <SuperAdminMetrics />
         </LayoutWrapper>
       } />
       <Route path="*" element={<PageNotFound />} />
