@@ -7,6 +7,7 @@ import { createPageUrl } from "@/utils";
 import { CheckCircle, AlertTriangle, AlertCircle, BookOpen, Phone } from "lucide-react";
 import { motion } from "framer-motion";
 import ICD10Coding from "@/components/interop/ICD10Coding";
+import SnomedCTCoding from "@/components/interop/SnomedCTCoding";
 import SmartSuggestions from "@/components/assessment/SmartSuggestions";
 import TriageRedirectBanner from "@/components/assessment/TriageRedirectBanner";
 
@@ -144,11 +145,18 @@ export default function AssessmentResults({ result, language }) {
                 <Badge className={`${interpretation.color} text-lg px-4 py-2`}>
                   {interpretation.title}
                 </Badge>
-                <ICD10Coding 
-                  assessmentType={result.assessment_type}
-                  severity={result.severity_level}
-                  language={language}
-                />
+                <div className="flex gap-2">
+                  <ICD10Coding 
+                    assessmentType={result.assessment_type}
+                    severity={result.severity_level}
+                    language={language}
+                  />
+                  <SnomedCTCoding 
+                    assessmentType={result.assessment_type}
+                    severity={result.severity_level}
+                    language={language}
+                  />
+                </div>
               </div>
             </div>
           </div>

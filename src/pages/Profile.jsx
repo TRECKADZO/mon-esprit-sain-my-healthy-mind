@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import FHIRExport from "@/components/interop/FHIRExport";
+import DHIS2Export from "@/components/interop/DHIS2Export";
 import { 
   User, 
   Save, 
@@ -520,7 +521,8 @@ export default function Profile() {
                   <p className="font-medium text-gray-900">{t.exportData}</p>
                   <p className="text-sm text-gray-600 mt-1">{t.exportDataDesc}</p>
                   <div className="flex gap-2 mt-3 flex-wrap">
-                    <FHIRExport language={language} />
+                     <FHIRExport language={language} />
+                     <DHIS2Export language={language} />
                     <Button variant="outline" size="sm" asChild>
                       <a href="mailto:infos@e-medicare.co?subject=Export%20de%20mes%20donn%C3%A9es">
                         <Mail className="w-4 h-4 mr-2" />
