@@ -34,6 +34,12 @@ export default function Home() {
     checkAuth();
   }, []);
 
+  useEffect(() => {
+    if (isAuthenticated && user) {
+      navigate('/Dashboard', { replace: true });
+    }
+  }, [isAuthenticated, user, navigate]);
+
   const handleLogin = () => base44.auth.redirectToLogin('/Dashboard');
   const handleDashboard = () => navigate('/Dashboard', { replace: true });
   const handleLogout = () => base44.auth.logout();
