@@ -16,11 +16,11 @@ export default function PWAManager() {
 
   const registerServiceWorker = async () => {
     try {
-      // Check if service worker file exists first
+      // Check if service worker file exists first (also guards against transient 503s)
       const swCheck = await fetch('/service-worker.js', { method: 'HEAD' }).catch(() => null);
-      
+
       if (!swCheck || !swCheck.ok) {
-        console.log('[PWA] Service Worker file not found - PWA features disabled');
+        console.log('[PWA] Service Worker file not available - PWA features disabled');
         return;
       }
 
@@ -31,13 +31,10 @@ export default function PWAManager() {
 
       console.log('[PWA] Service Worker registered successfully:', registration.scope);
 
-      // Check for updates on page load
-      registration.update();
-
-      // Check for updates periodically (every 1 hour)
-      setInterval(() => {
-        registration.update();
-      }, 60 * 60 * 1000);
+      // Check for updates on page load — wrapped to swallow transient 503s from the host
+      registration.update().catch((e) => {
+        console.log('[PWA] SW update check skipped:', e.message);
+      });
 
       // Listen for new service worker
       registration.addEventListener('updatefound', () => {
