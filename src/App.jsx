@@ -17,6 +17,7 @@ import IntegrationsConfig from '@/pages/IntegrationsConfig';
 import SuperAdminMetrics from '@/pages/SuperAdminMetrics';
 import Home from '@/pages/Home';
 import AdminErrorBoundary from '@/components/admin/AdminErrorBoundary';
+import GlobalErrorBoundary from '@/components/GlobalErrorBoundary';
 
 const { Pages, Layout, mainPage } = pagesConfig;
 const mainPageKey = mainPage ?? Object.keys(Pages)[0];
@@ -117,8 +118,10 @@ function App() {
     <AuthProvider>
       <QueryClientProvider client={queryClientInstance}>
         <Router>
-          <NavigationTracker />
-          <AuthenticatedApp />
+          <GlobalErrorBoundary>
+            <NavigationTracker />
+            <AuthenticatedApp />
+          </GlobalErrorBoundary>
         </Router>
         <Toaster />
         <VisualEditAgent />
