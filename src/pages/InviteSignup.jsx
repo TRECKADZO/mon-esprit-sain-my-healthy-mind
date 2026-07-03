@@ -125,7 +125,7 @@ export default function InviteSignup() {
     onSuccess: () => {
       setSuccess(true);
       setTimeout(() => {
-        window.location.href = '/#/Dashboard';
+        window.location.href = '/Dashboard';
       }, 2000);
     }
   });
@@ -279,30 +279,30 @@ export default function InviteSignup() {
                 {language === 'fr' ? (
                   <>
                     J'accepte les{" "}
-                    <a href="/#/Terms" target="_blank" className="text-blue-600 hover:underline font-medium">
+                    <a href="/Terms" target="_blank" className="text-blue-600 hover:underline font-medium">
                       conditions d'utilisation
                     </a>
                     , la{" "}
-                    <a href="/#/Privacy" target="_blank" className="text-blue-600 hover:underline font-medium">
+                    <a href="/Privacy" target="_blank" className="text-blue-600 hover:underline font-medium">
                       politique de confidentialité
                     </a>
                     {" "}et les{" "}
-                    <a href="/#/Legal" target="_blank" className="text-blue-600 hover:underline font-medium">
+                    <a href="/Legal" target="_blank" className="text-blue-600 hover:underline font-medium">
                       mesures de sécurité
                     </a>
                   </>
                 ) : (
                   <>
                     I accept the{" "}
-                    <a href="/#/Terms" target="_blank" className="text-blue-600 hover:underline font-medium">
+                    <a href="/Terms" target="_blank" className="text-blue-600 hover:underline font-medium">
                       terms of service
                     </a>
                     , the{" "}
-                    <a href="/#/Privacy" target="_blank" className="text-blue-600 hover:underline font-medium">
+                    <a href="/Privacy" target="_blank" className="text-blue-600 hover:underline font-medium">
                       privacy policy
                     </a>
                     {" "}and the{" "}
-                    <a href="/#/Legal" target="_blank" className="text-blue-600 hover:underline font-medium">
+                    <a href="/Legal" target="_blank" className="text-blue-600 hover:underline font-medium">
                       security measures
                     </a>
                   </>

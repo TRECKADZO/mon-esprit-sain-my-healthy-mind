@@ -137,7 +137,7 @@ export default function PatientSignup() {
     onSuccess: () => {
       toast.success('✅ Profil créé et lien établi avec votre thérapeute !');
       setTimeout(() => {
-        window.location.href = '/#/Dashboard';
+        window.location.href = '/Dashboard';
       }, 1000);
     },
     onError: (error) => {
@@ -172,7 +172,7 @@ export default function PatientSignup() {
           <CardContent className="p-12 text-center">
             <p className="text-gray-600">Invitation invalide</p>
             <Button
-              onClick={() => window.location.href = '/#/Dashboard'}
+              onClick={() => window.location.href = '/Dashboard'}
               className="mt-4"
             >
               Retour
@@ -238,15 +238,15 @@ export default function PatientSignup() {
               />
               <label htmlFor="terms" className="text-sm text-gray-700 leading-relaxed cursor-pointer">
                 J'accepte les{" "}
-                <a href="/#/Terms" target="_blank" className="text-blue-600 hover:underline font-medium">
+                <a href="/Terms" target="_blank" className="text-blue-600 hover:underline font-medium">
                   conditions d'utilisation
                 </a>
                 , la{" "}
-                <a href="/#/Privacy" target="_blank" className="text-blue-600 hover:underline font-medium">
+                <a href="/Privacy" target="_blank" className="text-blue-600 hover:underline font-medium">
                   politique de confidentialité
                 </a>
                 {" "}et les{" "}
-                <a href="/#/Legal" target="_blank" className="text-blue-600 hover:underline font-medium">
+                <a href="/Legal" target="_blank" className="text-blue-600 hover:underline font-medium">
                   mesures de sécurité
                 </a>
               </label>

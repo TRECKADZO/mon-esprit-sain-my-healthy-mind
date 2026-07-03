@@ -84,11 +84,11 @@ export default function PersonalizedWelcome({ language, onComplete }) {
       
       // Redirect to appropriate setup page
       if (type === 'organization') {
-        window.location.href = '/#/OrganizationSignup';
+        window.location.href = '/OrganizationSignup';
       } else if (type === 'patient') {
-        window.location.href = '/#/PatientSignup';
+        window.location.href = '/PatientSignup';
       } else if (type === 'specialist') {
-        window.location.href = '/#/SpecialistProfileSetup';
+        window.location.href = '/SpecialistProfileSetup';
       }
     } catch (error) {
       console.error("Error selecting profile:", error);

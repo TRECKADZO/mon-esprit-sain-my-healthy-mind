@@ -65,7 +65,7 @@ export default function SpecialistProfileSetup() {
       try {
         const currentUser = await base44.auth.me();
         if (!currentUser) {
-          window.location.href = '/#/Home';
+          window.location.href = '/Home';
           return;
         }
         
@@ -156,7 +156,7 @@ export default function SpecialistProfileSetup() {
     },
     onSuccess: () => {
       setIsProcessing(false);
-      window.location.href = '/#/SpecialistDashboard';
+      window.location.href = '/SpecialistDashboard';
     },
     onError: (error) => {
       console.error('Error setting up profile:', error);
@@ -371,11 +371,11 @@ export default function SpecialistProfileSetup() {
               />
               <label htmlFor="terms" className="text-sm text-gray-700 leading-relaxed cursor-pointer">
                 J'accepte les{" "}
-                <a href="/#/Terms" target="_blank" className="text-blue-600 hover:underline font-medium">
+                <a href="/Terms" target="_blank" className="text-blue-600 hover:underline font-medium">
                   conditions d'utilisation
                 </a>
                 , la{" "}
-                <a href="/#/Privacy" target="_blank" className="text-blue-600 hover:underline font-medium">
+                <a href="/Privacy" target="_blank" className="text-blue-600 hover:underline font-medium">
                   politique de confidentialité
                 </a>
                 {" "}et confirme être un professionnel de santé mentale qualifié

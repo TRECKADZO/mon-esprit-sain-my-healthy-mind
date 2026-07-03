@@ -327,7 +327,7 @@ Mon Esprit Sain
     if (!success) {
       onClose();
     } else {
-      window.location.href = '/#/Appointments';
+      window.location.href = '/Appointments';
     }
   };
 

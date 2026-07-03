@@ -67,13 +67,13 @@ export default function PatientProfileSetup() {
       try {
         const currentUser = await base44.auth.me();
         if (!currentUser) {
-          window.location.href = '/#/Home';
+          window.location.href = '/Home';
           return;
         }
         
         // Check if already completed
         if (currentUser.profile_completed && currentUser.onboarding_completed) {
-          window.location.href = '/#/Dashboard';
+          window.location.href = '/Dashboard';
           return;
         }
         
@@ -86,7 +86,7 @@ export default function PatientProfileSetup() {
         }
       } catch (error) {
         console.error("Error loading user:", error);
-        window.location.href = '/#/Home';
+        window.location.href = '/Home';
       }
     };
     loadUser();
@@ -166,7 +166,7 @@ export default function PatientProfileSetup() {
       }
     },
     onSuccess: () => {
-      window.location.href = '/#/Dashboard';
+      window.location.href = '/Dashboard';
     },
     onError: (error) => {
       console.error("Error completing profile:", error);
@@ -225,10 +225,10 @@ export default function PatientProfileSetup() {
         });
       }
 
-      window.location.href = '/#/Dashboard';
+      window.location.href = '/Dashboard';
     } catch (error) {
       console.error("Error skipping setup:", error);
-      window.location.href = '/#/Dashboard';
+      window.location.href = '/Dashboard';
     }
   };
 

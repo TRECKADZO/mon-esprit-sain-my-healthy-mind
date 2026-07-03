@@ -153,7 +153,7 @@ export default function AcceptInvitation() {
   if (!user) {
     // Rediriger vers PatientSignup avec le token
     if (invitationCode) {
-      window.location.href = `/#/PatientSignup?token=${invitationCode}`;
+      window.location.href = `/PatientSignup?token=${invitationCode}`;
       return null;
     }
     
@@ -197,7 +197,7 @@ export default function AcceptInvitation() {
             <h2 className="text-2xl font-bold text-gray-900 mb-4">{t.error}</h2>
             <p className="text-gray-600 mb-6">{t.invalidInvitation}</p>
             <Button
-              onClick={() => window.location.href = '/#/Dashboard'}
+              onClick={() => window.location.href = '/Dashboard'}
               variant="outline"
             >
               {t.goToDashboard}
@@ -221,7 +221,7 @@ export default function AcceptInvitation() {
             <h2 className="text-2xl font-bold text-gray-900 mb-4">{t.error}</h2>
             <p className="text-gray-600 mb-6">{errorMessage}</p>
             <Button
-              onClick={() => window.location.href = '/#/Dashboard'}
+              onClick={() => window.location.href = '/Dashboard'}
               className="bg-gradient-to-r from-blue-500 to-cyan-500 hover:opacity-90 text-white"
             >
               {t.goToDashboard}
@@ -256,13 +256,13 @@ export default function AcceptInvitation() {
               
               <div className="space-y-3">
                 <Button
-                  onClick={() => window.location.href = '/#/Dashboard'}
+                  onClick={() => window.location.href = '/Dashboard'}
                   className="w-full bg-gradient-to-r from-blue-500 to-cyan-500 hover:opacity-90 text-white"
                 >
                   {t.goToDashboard}
                 </Button>
                 <Button
-                  onClick={() => window.location.href = '/#/Messages'}
+                  onClick={() => window.location.href = '/Messages'}
                   variant="outline"
                   className="w-full"
                 >
@@ -270,7 +270,7 @@ export default function AcceptInvitation() {
                   {t.sendMessage}
                 </Button>
                 <Button
-                  onClick={() => window.location.href = '/#/Appointments'}
+                  onClick={() => window.location.href = '/Appointments'}
                   variant="outline"
                   className="w-full"
                 >
@@ -302,7 +302,7 @@ export default function AcceptInvitation() {
 
           <div className="flex gap-3">
             <Button
-              onClick={() => window.location.href = '/#/Dashboard'}
+              onClick={() => window.location.href = '/Dashboard'}
               variant="outline"
               className="flex-1"
             >

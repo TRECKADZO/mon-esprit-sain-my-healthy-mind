@@ -361,7 +361,7 @@ export default function OnboardingWizard({ open, language = "fr", user }) {
   const handleNext = () => {
     // Redirect organization to dedicated signup
     if (currentStepName === 'profile' && profileType === 'organization') {
-      window.location.href = '/#/OrganizationSignup';
+      window.location.href = '/OrganizationSignup';
       return;
     }
     
@@ -369,14 +369,14 @@ export default function OnboardingWizard({ open, language = "fr", user }) {
     if (currentStepName === 'profile' && profileType === 'specialist') {
       // Save profile type first
       base44.auth.updateMe({ profile_type: 'specialist' }).then(() => {
-        window.location.href = '/#/SpecialistProfileSetup';
+        window.location.href = '/SpecialistProfileSetup';
       });
       return;
     }
     
     // Redirect patient with invitation token to dedicated signup
     if (currentStepName === 'profile' && profileType === 'patient' && invitationToken) {
-      window.location.href = `/#/PatientSignup?code=${invitationToken}`;
+      window.location.href = `/PatientSignup?code=${invitationToken}`;
       return;
     }
     
