@@ -89,7 +89,6 @@ export default function OrganizationDashboard() {
     queryKey: ['currentUser'],
     queryFn: async () => {
       const u = await base44.auth.me();
-      console.log('🔑 User loaded:', u?.email);
       return u;
     },
     retry: false,

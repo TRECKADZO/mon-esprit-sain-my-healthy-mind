@@ -124,13 +124,13 @@ export default function Dashboard() {
         // Redirect based on profile type if profile not completed
         if (currentUser.profile_type && !currentUser.profile_completed) {
           if (currentUser.profile_type === 'specialist') {
-            window.location.href = window.location.origin + '/#/SpecialistProfileSetup';
+            window.location.href = '/SpecialistProfileSetup';
             return;
           } else if (currentUser.profile_type === 'organization') {
-            window.location.href = window.location.origin + '/#/OrganizationSignup';
+            window.location.href = '/OrganizationSignup';
             return;
           } else if (currentUser.profile_type === 'patient') {
-            window.location.href = window.location.origin + '/#/PatientProfileSetup';
+            window.location.href = '/PatientProfileSetup';
             return;
           }
         }

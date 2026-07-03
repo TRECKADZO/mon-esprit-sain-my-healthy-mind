@@ -130,28 +130,10 @@ export default function SpecialistDashboard() {
     queryKey: ['userInvitation', user?.email],
     queryFn: async () => {
       const invites = await base44.entities.PatientInvitation.filter({ therapist_email: user.email });
-      let invitation = invites[0];
-      
-      // Create invitation if doesn't exist (secure token)
-      if (!invitation && user?.email && user?.full_name) {
-        const tokenResponse = await base44.asServiceRole.functions.invoke('generateSecureToken', {
-          type: 'patient_invitation',
-          length: 12
-        });
-        
-        if (tokenResponse.data?.success) {
-          invitation = await base44.entities.PatientInvitation.create({
-            therapist_email: user.email,
-            therapist_name: user.full_name,
-            invitation_token: tokenResponse.data.token,
-            created_at: new Date().toISOString()
-          });
-        }
-      }
-      
-      return invitation;
+      return invites[0] || null;
     },
-    enabled: !!user?.email && !!user?.full_name,
+    enabled: !!user?.email,
+    retry: false,
   });
 
   const { data: conversations, refetch: refetchConversations } = useQuery({
@@ -179,30 +161,6 @@ export default function SpecialistDashboard() {
         if (currentUser.profile_type !== 'specialist') {
           window.location.href = '/Dashboard';
           return;
-        }
-
-        // Auto-create therapist profile if missing (like organizations do)
-        const existing = await base44.entities.Therapist.filter({ user_email: currentUser.email });
-        if (existing.length === 0) {
-          await base44.entities.Therapist.create({
-            user_email: currentUser.email,
-            full_name: currentUser.full_name || currentUser.email.split('@')[0],
-            profession_type: currentUser.profession_type || 'Psychologue',
-            country: currentUser.country || 'CI',
-            city: currentUser.city || '',
-            title_fr: currentUser.profession_type || 'Spécialiste en santé mentale',
-            title_en: currentUser.profession_type || 'Mental Health Specialist',
-            bio_fr: '',
-            bio_en: '',
-            specialties: [],
-            session_types: ['video', 'phone'],
-            is_available: true,
-            rating: 0,
-            total_reviews: 0,
-            years_experience: 0,
-            total_patients: 0,
-            is_verified: false
-          });
         }
       } catch (error) {
         console.error("Error loading user:", error);
@@ -311,8 +269,6 @@ export default function SpecialistDashboard() {
 
   const renderWidget = (widgetId) => {
     try {
-      console.log('Rendering widget:', widgetId);
-      
       switch(widgetId) {
         case 'quickStats':
           return (

@@ -104,7 +104,7 @@ export default function Messages() {
     },
     enabled: !!user?.email,
     initialData: [],
-    refetchInterval: 5000,
+    refetchInterval: 15000,
   });
 
   const { data: messages, refetch: refetchMessages, isLoading: loadingMessages } = useQuery({
@@ -112,7 +112,7 @@ export default function Messages() {
     queryFn: () => base44.entities.Message.filter({ conversation_id: selectedConversation.id }),
     enabled: !!selectedConversation,
     initialData: [],
-    refetchInterval: 3000,
+    refetchInterval: 10000,
   });
 
   const { data: upcomingAppointment } = useQuery({
@@ -222,11 +222,15 @@ export default function Messages() {
     }
   });
 
+  const markingRef = useRef(false);
   useEffect(() => {
-    if (selectedConversation && messages.length > 0) {
+    if (selectedConversation && messages.length > 0 && !markingRef.current) {
       const hasUnread = messages.some(m => !m.is_read && m.recipient_email === user?.email);
       if (hasUnread) {
-        markAsReadMutation.mutate();
+        markingRef.current = true;
+        markAsReadMutation.mutate(undefined, {
+          onSettled: () => { markingRef.current = false; },
+        });
       }
     }
   }, [selectedConversation, messages, user?.email]);

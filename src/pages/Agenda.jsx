@@ -69,10 +69,11 @@ export default function Agenda() {
     queryKey: ['therapist', user?.email],
     queryFn: async () => {
       if (!user?.email) return null;
-      const therapists = await base44.entities.Therapist.filter({ created_by: user.email });
+      const therapists = await base44.entities.Therapist.filter({ user_email: user.email });
       return therapists[0] || null;
     },
     enabled: !!user?.email,
+    retry: false,
   });
 
   useEffect(() => {
