@@ -29,6 +29,12 @@ export default function IntegrationsConfig({ language: langProp }) {
       .catch(() => {});
   }, []);
 
+  const [user, setUser] = useState(null);
+
+  useEffect(() => {
+    base44.auth.me().then(setUser).catch(() => setUser(null));
+  }, []);
+
   const { data: configs, isLoading } = useQuery({
     queryKey: ["healthIntegrations"],
     queryFn: async () => {
@@ -41,6 +47,7 @@ export default function IntegrationsConfig({ language: langProp }) {
       }
       return records;
     },
+    enabled: user?.role === "admin",
   });
 
   const refresh = () => queryClient.invalidateQueries({ queryKey: ["healthIntegrations"] });

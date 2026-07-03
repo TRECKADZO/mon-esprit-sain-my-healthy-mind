@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Shield, Download, Trash2, AlertTriangle, Info, CheckCircle2 } from "lucide-react";
-import SecurityLogger from "@/lib/SecurityManager";
+import { SecurityLogger } from "@/lib/SecurityManager";
 
 const EVENT_COLORS = {
   SESSION_START: "bg-green-100 text-green-700",

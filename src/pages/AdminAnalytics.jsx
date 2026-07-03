@@ -1511,36 +1511,6 @@ export default function AdminAnalytics() {
             </div>
           </TabsContent>
 
-          {/* Engagement Tab */}
-          <TabsContent value="engagement" className="space-y-6">
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              <StatCard icon={Activity} title={t.dailyActiveUsers} value={activeToday} color="green" />
-              <StatCard icon={Calendar} title={t.appointments} value={allAppointments.length} color="orange" />
-              <StatCard icon={MessageCircle} title={t.messages} value={allMessages.length} color="cyan" />
-              <StatCard icon={Star} title={t.retentionRate} value="78%" color="yellow" />
-            </div>
-
-            <Card className="border-none shadow-lg">
-              <CardHeader>
-                <CardTitle>{t.weeklyActivity}</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <ResponsiveContainer width="100%" height={300}>
-                  <LineChart data={weeklyActivityData}>
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="day" />
-                    <YAxis />
-                    <Tooltip />
-                    <Legend />
-                    <Line type="monotone" dataKey="mood" stroke="#8b5cf6" strokeWidth={2} dot={{ r: 4 }} />
-                    <Line type="monotone" dataKey="assessments" stroke="#06b6d4" strokeWidth={2} dot={{ r: 4 }} />
-                    <Line type="monotone" dataKey="appointments" stroke="#f97316" strokeWidth={2} dot={{ r: 4 }} />
-                  </LineChart>
-                </ResponsiveContainer>
-              </CardContent>
-            </Card>
-          </TabsContent>
-
           {/* Research Tab - For Labs & Research Centers */}
           <TabsContent value="research" className="space-y-6">
             <ResearchMetrics
