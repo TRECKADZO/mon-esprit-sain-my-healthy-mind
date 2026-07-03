@@ -83,7 +83,12 @@ export default function SubscriptionGate({ children, pathname }) {
   useEffect(() => {
     const validateAccess = async () => {
       try {
-        const currentUser = await base44.auth.me();
+        const currentUser = await Promise.race([
+          base44.auth.me(),
+          new Promise((_, reject) =>
+            setTimeout(() => reject(new Error('auth timeout')), 12000)
+          ),
+        ]);
         setUser(currentUser);
 
         // Always allow public/onboarding routes
