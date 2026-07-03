@@ -379,103 +379,122 @@ export default function AdminAnalytics() {
     }
   }, [settings]);
 
+  // Resilient query wrapper — returns [] on error instead of throwing into render
+  const safe = (fn) => async () => {
+    try { return await fn(); } catch (e) { console.warn("[AdminAnalytics] query failed:", e.message); return []; }
+  };
+
   // Fetch aggregated data (anonymized)
   const { data: allUsers, refetch: refetchUsers } = useQuery({
     queryKey: ['adminUsers'],
-    queryFn: () => base44.entities.User.list(),
+    queryFn: safe(() => base44.entities.User.list()),
     enabled: isAdmin,
     initialData: [],
+    retry: false,
   });
 
   const { data: allMoodEntries, refetch: refetchMood } = useQuery({
     queryKey: ['adminMoodEntries'],
-    queryFn: () => base44.entities.MoodEntry.list('-date', 1000),
+    queryFn: safe(() => base44.entities.MoodEntry.list('-date', 1000)),
     enabled: isAdmin,
     initialData: [],
+    retry: false,
   });
 
   const { data: allAssessments, refetch: refetchAssessments } = useQuery({
     queryKey: ['adminAssessments'],
-    queryFn: () => base44.entities.WellnessAssessment.list('-date', 1000),
+    queryFn: safe(() => base44.entities.WellnessAssessment.list('-date', 1000)),
     enabled: isAdmin,
     initialData: [],
+    retry: false,
   });
 
   const { data: allAppointments, refetch: refetchAppointments } = useQuery({
     queryKey: ['adminAppointments'],
-    queryFn: () => base44.entities.Appointment.list('-created_date', 1000),
+    queryFn: safe(() => base44.entities.Appointment.list('-created_date', 1000)),
     enabled: isAdmin,
     initialData: [],
+    retry: false,
   });
 
   const { data: allMessages, refetch: refetchMessages } = useQuery({
     queryKey: ['adminMessages'],
-    queryFn: () => base44.entities.Message.list('-created_date', 1000),
+    queryFn: safe(() => base44.entities.Message.list('-created_date', 1000)),
     enabled: isAdmin,
     initialData: [],
+    retry: false,
   });
 
   const { data: allTherapists } = useQuery({
     queryKey: ['adminTherapists'],
-    queryFn: () => base44.entities.Therapist.list(),
+    queryFn: safe(() => base44.entities.Therapist.list()),
     enabled: isAdmin,
     initialData: [],
+    retry: false,
   });
 
   const { data: allGoals } = useQuery({
     queryKey: ['adminGoals'],
-    queryFn: () => base44.entities.MentalHealthGoal.list('-created_date', 500),
+    queryFn: safe(() => base44.entities.MentalHealthGoal.list('-created_date', 500)),
     enabled: isAdmin,
     initialData: [],
+    retry: false,
   });
 
   const { data: allForumPosts } = useQuery({
     queryKey: ['adminForumPosts'],
-    queryFn: () => base44.entities.ForumPost.list('-created_date', 500),
+    queryFn: safe(() => base44.entities.ForumPost.list('-created_date', 500)),
     enabled: isAdmin,
     initialData: [],
+    retry: false,
   });
 
   const { data: allForumComments } = useQuery({
     queryKey: ['adminForumComments'],
-    queryFn: () => base44.entities.ForumComment.list('-created_date', 500),
+    queryFn: safe(() => base44.entities.ForumComment.list('-created_date', 500)),
     enabled: isAdmin,
     initialData: [],
+    retry: false,
   });
 
   const { data: allOrganizations } = useQuery({
     queryKey: ['adminOrganizations'],
-    queryFn: () => base44.entities.Organization.list(),
+    queryFn: safe(() => base44.entities.Organization.list()),
     enabled: isAdmin,
     initialData: [],
+    retry: false,
   });
 
   const { data: allOrgMembers } = useQuery({
     queryKey: ['adminOrgMembers'],
-    queryFn: () => base44.entities.OrganizationMember.list(),
+    queryFn: safe(() => base44.entities.OrganizationMember.list()),
     enabled: isAdmin,
     initialData: [],
+    retry: false,
   });
 
   const { data: allChallenges } = useQuery({
     queryKey: ['adminChallenges'],
-    queryFn: () => base44.entities.CompanyChallenge.list('-created_date', 500),
+    queryFn: safe(() => base44.entities.CompanyChallenge.list('-created_date', 500)),
     enabled: isAdmin,
     initialData: [],
+    retry: false,
   });
 
   const { data: allParticipations } = useQuery({
     queryKey: ['adminParticipations'],
-    queryFn: () => base44.entities.ChallengeParticipation.list('-created_date', 1000),
+    queryFn: safe(() => base44.entities.ChallengeParticipation.list('-created_date', 1000)),
     enabled: isAdmin,
     initialData: [],
+    retry: false,
   });
 
   const { data: allBadges } = useQuery({
     queryKey: ['adminBadges'],
-    queryFn: () => base44.entities.EmployeeBadge.list('-created_date', 1000),
+    queryFn: safe(() => base44.entities.EmployeeBadge.list('-created_date', 1000)),
     enabled: isAdmin,
     initialData: [],
+    retry: false,
   });
 
   const handleRefresh = async () => {

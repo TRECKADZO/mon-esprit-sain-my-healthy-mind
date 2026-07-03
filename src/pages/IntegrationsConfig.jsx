@@ -38,16 +38,22 @@ export default function IntegrationsConfig({ language: langProp }) {
   const { data: configs, isLoading } = useQuery({
     queryKey: ["healthIntegrations"],
     queryFn: async () => {
-      let records = await base44.entities.HealthSystemIntegration.list();
-      const existingKeys = records.map((r) => r.system_key);
-      const missing = SYSTEM_DEFS.filter((d) => !existingKeys.includes(d.system_key));
-      if (missing.length > 0) {
-        await base44.entities.HealthSystemIntegration.bulkCreate(missing);
-        records = await base44.entities.HealthSystemIntegration.list();
+      try {
+        let records = await base44.entities.HealthSystemIntegration.list();
+        const existingKeys = records.map((r) => r.system_key);
+        const missing = SYSTEM_DEFS.filter((d) => !existingKeys.includes(d.system_key));
+        if (missing.length > 0) {
+          await base44.entities.HealthSystemIntegration.bulkCreate(missing);
+          records = await base44.entities.HealthSystemIntegration.list();
+        }
+        return records;
+      } catch (e) {
+        console.warn("[IntegrationsConfig] query failed:", e.message);
+        return [];
       }
-      return records;
     },
     enabled: user?.role === "admin",
+    retry: false,
   });
 
   const refresh = () => queryClient.invalidateQueries({ queryKey: ["healthIntegrations"] });

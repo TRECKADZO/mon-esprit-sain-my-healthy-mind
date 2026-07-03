@@ -16,6 +16,7 @@ import WHOPrograms from '@/pages/WHOPrograms';
 import IntegrationsConfig from '@/pages/IntegrationsConfig';
 import SuperAdminMetrics from '@/pages/SuperAdminMetrics';
 import Home from '@/pages/Home';
+import AdminErrorBoundary from '@/components/admin/AdminErrorBoundary';
 
 const { Pages, Layout, mainPage } = pagesConfig;
 const mainPageKey = mainPage ?? Object.keys(Pages)[0];
@@ -28,11 +29,13 @@ const LayoutWrapper = ({ children, currentPageName }) => Layout ?
 const ProtectedRoute = ({ children, currentPageName }) => {
   const location = useLocation();
   return (
-    <SubscriptionGate pathname={location.pathname}>
-      <LayoutWrapper currentPageName={currentPageName}>
-        {children}
-      </LayoutWrapper>
-    </SubscriptionGate>
+    <AdminErrorBoundary>
+      <SubscriptionGate pathname={location.pathname}>
+        <LayoutWrapper currentPageName={currentPageName}>
+          {children}
+        </LayoutWrapper>
+      </SubscriptionGate>
+    </AdminErrorBoundary>
   );
 };
 

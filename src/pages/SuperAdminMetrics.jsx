@@ -114,60 +114,72 @@ export default function SuperAdminMetrics() {
     if (settings?.[0]?.language) setLanguage(settings[0].language);
   }, [settings]);
 
+  const safe = (fn) => async () => {
+    try { return await fn(); } catch (e) { console.warn("[SuperAdmin] query failed:", e.message); return []; }
+  };
+
   const { data: allUsers, refetch: refetchUsers } = useQuery({
     queryKey: ["superAdminUsers"],
-    queryFn: () => base44.entities.User.list(),
+    queryFn: safe(() => base44.entities.User.list()),
     enabled: user?.role === "admin",
     initialData: [],
+    retry: false,
   });
 
   const { data: moodEntries, refetch: refetchMood } = useQuery({
     queryKey: ["superAdminMood"],
-    queryFn: () => base44.entities.MoodEntry.list("-date", 500),
+    queryFn: safe(() => base44.entities.MoodEntry.list("-date", 500)),
     enabled: user?.role === "admin",
     initialData: [],
+    retry: false,
   });
 
   const { data: assessments, refetch: refetchAssess } = useQuery({
     queryKey: ["superAdminAssess"],
-    queryFn: () => base44.entities.WellnessAssessment.list("-date", 500),
+    queryFn: safe(() => base44.entities.WellnessAssessment.list("-date", 500)),
     enabled: user?.role === "admin",
     initialData: [],
+    retry: false,
   });
 
   const { data: appointments, refetch: refetchAppt } = useQuery({
     queryKey: ["superAdminAppt"],
-    queryFn: () => base44.entities.Appointment.list("-created_date", 500),
+    queryFn: safe(() => base44.entities.Appointment.list("-created_date", 500)),
     enabled: user?.role === "admin",
     initialData: [],
+    retry: false,
   });
 
   const { data: messages, refetch: refetchMsg } = useQuery({
     queryKey: ["superAdminMsg"],
-    queryFn: () => base44.entities.Message.list("-created_date", 500),
+    queryFn: safe(() => base44.entities.Message.list("-created_date", 500)),
     enabled: user?.role === "admin",
     initialData: [],
+    retry: false,
   });
 
   const { data: organizations, refetch: refetchOrg } = useQuery({
     queryKey: ["superAdminOrg"],
-    queryFn: () => base44.entities.Organization.list(),
+    queryFn: safe(() => base44.entities.Organization.list()),
     enabled: user?.role === "admin",
     initialData: [],
+    retry: false,
   });
 
   const { data: members } = useQuery({
     queryKey: ["superAdminMembers"],
-    queryFn: () => base44.entities.OrganizationMember.list(),
+    queryFn: safe(() => base44.entities.OrganizationMember.list()),
     enabled: user?.role === "admin",
     initialData: [],
+    retry: false,
   });
 
   const { data: integrations, refetch: refetchInteg } = useQuery({
     queryKey: ["superAdminInteg"],
-    queryFn: () => base44.entities.HealthSystemIntegration.list(),
+    queryFn: safe(() => base44.entities.HealthSystemIntegration.list()),
     enabled: user?.role === "admin",
     initialData: [],
+    retry: false,
   });
 
   const handleRefresh = async () => {
