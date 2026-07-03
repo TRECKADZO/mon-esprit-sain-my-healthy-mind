@@ -762,6 +762,7 @@ function LayoutContent({ children, currentPageName }) {
 
       <div style={{ height: '100dvh', display: 'flex', flexDirection: 'column', width: '100%', overflow: 'hidden', maxWidth: '100%', backgroundColor: '#F9FAFB' }}>
         <SuperAdminBanner language={language} />
+        <div style={{ flex: 1, display: 'flex', overflow: 'hidden', minHeight: 0 }}>
         {/* Desktop Sidebar */}
         {showNavigation && (
         <Sidebar className="border-r border-gray-200 hidden md:block">
@@ -1000,6 +1001,7 @@ function LayoutContent({ children, currentPageName }) {
             </nav>
             )}
         </main>
+        </div>
       </div>
 
       <OfflineManager language={language} />
