@@ -30,7 +30,6 @@ const PUBLIC_ROUTES = new Set([
   "/Personalization",
   "/RGSSICompliance",
   "/WHOPrograms",
-  "/PatientPortal",
   "/Dashboard",
   "/EmployeeDashboard",
   "/AIAssistant",
@@ -54,6 +53,19 @@ const ROUTE_REQUIREMENTS = {
   // Admin routes
   "/AdminAnalytics": { type: "admin", minPlan: "free" },
   "/UserManagement": { type: "admin", minPlan: "free" },
+  "/IntegrationsConfig": { type: "admin", minPlan: "free" },
+  "/SuperAdminMetrics": { type: "admin", minPlan: "free" },
+  "/AdminFeedback": { type: "admin", minPlan: "free" },
+
+  // Patient-only data routes (private health data)
+  "/PatientPortal": { type: "patient", minPlan: "free" },
+  "/MoodJournal": { type: "patient", minPlan: "free" },
+  "/MoodInsights": { type: "patient", minPlan: "free" },
+  "/MoodAnalytics": { type: "patient", minPlan: "free" },
+  "/Goals": { type: "patient", minPlan: "free" },
+  "/TreatmentPlans": { type: "patient", minPlan: "free" },
+  "/TherapeuticPathways": { type: "patient", minPlan: "free" },
+  "/ProgressTracking": { type: "patient", minPlan: "free" },
 };
 
 const PLAN_HIERARCHY = {
@@ -187,7 +199,10 @@ export default function SubscriptionGate({ children, pathname }) {
         setIsAuthorized(true);
       } catch (error) {
         console.error("[SubscriptionGate] Error:", error);
-        setIsAuthorized(true); // Allow on error
+        // Fail-closed: if the route has a requirement, deny access on error
+        // (prevents data exposure if auth.me() fails transiently).
+        // Unprotected routes remain accessible to avoid locking users out.
+        setIsAuthorized(!ROUTE_REQUIREMENTS[pathname]);
       }
     };
 
