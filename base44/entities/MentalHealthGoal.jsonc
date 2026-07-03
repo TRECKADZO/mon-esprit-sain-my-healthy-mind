@@ -4,7 +4,7 @@
   "properties": {
     "title": {
       "type": "string",
-      "description": "Goal title (Sp\u00e9cifique)"
+      "description": "Goal title"
     },
     "description": {
       "type": "string",
@@ -32,23 +32,23 @@
     },
     "specific": {
       "type": "string",
-      "description": "Sp\u00e9cifique: What exactly do you want to accomplish?"
+      "description": "Specific goal description"
     },
     "measurable": {
       "type": "string",
-      "description": "Mesurable: How will you measure progress?"
+      "description": "How to measure progress"
     },
     "achievable": {
       "type": "string",
-      "description": "Atteignable: Is this goal realistic?"
+      "description": "Is this goal realistic"
     },
     "relevant": {
       "type": "string",
-      "description": "R\u00e9aliste: Why is this goal important?"
+      "description": "Why is this goal important"
     },
     "time_bound": {
       "type": "string",
-      "description": "Temporellement d\u00e9fini: What's your deadline?"
+      "description": "Deadline"
     },
     "target_type": {
       "type": "string",
@@ -139,7 +139,7 @@
           }
         }
       },
-      "description": "Sous-t\u00e2ches pour atteindre l'objectif"
+      "description": "Subtasks"
     },
     "linked_resources": {
       "type": "array",
@@ -160,7 +160,7 @@
           }
         }
       },
-      "description": "Ressources li\u00e9es \u00e0 cet objectif"
+      "description": "Linked resources"
     },
     "reminders": {
       "type": "object",
@@ -183,7 +183,7 @@
           "format": "date-time"
         }
       },
-      "description": "Param\u00e8tres de rappel"
+      "description": "Reminder settings"
     }
   },
   "required": [
@@ -197,7 +197,16 @@
       "created_by": "{{user.email}}"
     },
     "read": {
-      "created_by": "{{user.email}}"
+      "$or": [
+        {
+          "created_by": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
     },
     "update": {
       "created_by": "{{user.email}}"
