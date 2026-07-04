@@ -1,0 +1,57 @@
+{
+  "name": "TwoFactorCode",
+  "type": "object",
+  "properties": {
+    "user_email": {
+      "type": "string",
+      "format": "email",
+      "description": "Admin email requesting 2FA"
+    },
+    "code": {
+      "type": "string",
+      "description": "6-digit verification code"
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Code expiry timestamp (5 min)"
+    },
+    "is_used": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether this code has been used"
+    },
+    "verified_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the code was verified"
+    }
+  },
+  "required": [
+    "user_email",
+    "code",
+    "expires_at"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

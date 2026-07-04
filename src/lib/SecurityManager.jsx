@@ -12,6 +12,8 @@ import { useEffect, useRef, useCallback } from "react";
 import { base44 } from "@/api/base44Client";
 
 // ─── B10.9 : Journalisation ────────────────────────────────────────────────
+const _lastBackendLog = {};
+
 export const SecurityLogger = {
   log(event, details = {}) {
     const entry = {
@@ -31,6 +33,20 @@ export const SecurityLogger = {
     } catch (_) {}
     if (import.meta.env.DEV) {
       console.info(`[RGSSI B10.9] ${event}`, details);
+    }
+
+    // Journalisation persistante côté serveur (RGSSI B10.9)
+    const _now = Date.now();
+    if (!_lastBackendLog[event] || _now - _lastBackendLog[event] > 5000) {
+      _lastBackendLog[event] = _now;
+      try {
+        base44.functions.invoke('logSecurityEvent', {
+          event_type: event,
+          severity: event.includes('FAILED') || event.includes('ERROR') || event.includes('DETECTED') ? 'warning' : 'info',
+          action: event,
+          details: typeof details === 'string' ? details : JSON.stringify(details)
+        }).catch(() => {});
+      } catch (_) {}
     }
   },
 

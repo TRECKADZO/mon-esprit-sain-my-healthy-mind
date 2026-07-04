@@ -1,0 +1,82 @@
+{
+  "name": "SecurityAuditLog",
+  "type": "object",
+  "properties": {
+    "event_type": {
+      "type": "string",
+      "description": "Type of security event (e.g. LOGIN, DATA_ACCESS, CONFIG_CHANGE, ADMIN_2FA_VERIFIED)"
+    },
+    "severity": {
+      "type": "string",
+      "enum": [
+        "info",
+        "warning",
+        "error",
+        "critical"
+      ],
+      "default": "info",
+      "description": "Severity level of the event"
+    },
+    "user_email": {
+      "type": "string",
+      "description": "Email of the user who triggered the event"
+    },
+    "user_id": {
+      "type": "string",
+      "description": "ID of the user"
+    },
+    "user_role": {
+      "type": "string",
+      "description": "Role of the user (admin, user, etc.)"
+    },
+    "action": {
+      "type": "string",
+      "description": "Description of the action performed"
+    },
+    "resource_type": {
+      "type": "string",
+      "description": "Entity type affected (e.g. Organization, User)"
+    },
+    "resource_id": {
+      "type": "string",
+      "description": "ID of the affected resource"
+    },
+    "details": {
+      "type": "string",
+      "description": "Additional event details (JSON string)"
+    },
+    "ip_address": {
+      "type": "string",
+      "description": "Client IP address"
+    },
+    "user_agent": {
+      "type": "string",
+      "description": "Client user agent"
+    }
+  },
+  "required": [
+    "event_type"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

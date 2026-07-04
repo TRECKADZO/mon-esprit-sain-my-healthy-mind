@@ -16,6 +16,8 @@ import WHOPrograms from '@/pages/WHOPrograms';
 import IntegrationsConfig from '@/pages/IntegrationsConfig';
 import SuperAdminMetrics from '@/pages/SuperAdminMetrics';
 import Home from '@/pages/Home';
+import SecurityAudit from '@/pages/SecurityAudit';
+import AdminGate from '@/components/security/AdminGate';
 import AdminErrorBoundary from '@/components/admin/AdminErrorBoundary';
 import GlobalErrorBoundary from '@/components/GlobalErrorBoundary';
 
@@ -97,12 +99,23 @@ const AuthenticatedApp = () => {
       } />
       <Route path="/IntegrationsConfig" element={
         <ProtectedRoute currentPageName="IntegrationsConfig">
-          <IntegrationsConfig />
+          <AdminGate>
+            <IntegrationsConfig />
+          </AdminGate>
         </ProtectedRoute>
       } />
       <Route path="/SuperAdminMetrics" element={
         <ProtectedRoute currentPageName="SuperAdminMetrics">
-          <SuperAdminMetrics />
+          <AdminGate>
+            <SuperAdminMetrics />
+          </AdminGate>
+        </ProtectedRoute>
+      } />
+      <Route path="/SecurityAudit" element={
+        <ProtectedRoute currentPageName="SecurityAudit">
+          <AdminGate>
+            <SecurityAudit />
+          </AdminGate>
         </ProtectedRoute>
       } />
       <Route path="*" element={<PageNotFound />} />

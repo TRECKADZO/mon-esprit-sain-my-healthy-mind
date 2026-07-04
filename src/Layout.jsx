@@ -48,7 +48,8 @@ import {
   Moon,
   Sun,
   Plug,
-  Shield
+  Shield,
+  ScrollText
 } from "lucide-react";
 import {
   Sidebar,
@@ -539,6 +540,14 @@ function LayoutContent({ children, currentPageName }) {
       show: isAdmin,
       showInMobile: false,
       badge: "SUPER"
+    },
+    {
+      title: language === 'fr' ? 'Journal sécurité' : 'Security Log',
+      url: createPageUrl("SecurityAudit"),
+      icon: ScrollText,
+      show: isAdmin,
+      showInMobile: false,
+      badge: "ADMIN"
     }
   ].filter(item => item.show);
 
