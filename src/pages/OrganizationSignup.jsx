@@ -1,38 +1,35 @@
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "react-router-dom";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useNavigate, Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Building2, CheckCircle, Loader2, Users, Shield, BarChart3, AlertCircle } from "lucide-react";
-import { motion } from "framer-motion";
 import { Checkbox } from "@/components/ui/checkbox";
+import {
+  Building2,
+  Mail,
+  Briefcase,
+  Globe,
+  Users,
+  CheckCircle,
+  Loader2,
+  AlertCircle,
+} from "lucide-react";
+import { motion } from "framer-motion";
 
 const translations = {
   fr: {
     title: "Créez votre compte entreprise",
-    subtitle: "Offrez un programme de bien-être mental à vos employés",
-    stepInfo: "Étape 2 : Vous avez créé un compte administrateur. Complétez maintenant les infos de votre entreprise.",
-    benefits: {
-      title: "Pourquoi Mon Esprit Sain pour votre entreprise ?",
-      items: [
-        "Réduisez l'absentéisme et le turnover",
-        "Améliorez la productivité et l'engagement",
-        "Données agrégées 100% anonymes (RGPD)",
-        "Support dédié et tableaux de bord analytics"
-      ]
-    },
+    subtitle: "Inscrivez-vous pour commencer",
+    google: "Continuer avec Google",
+    or: "OU",
     form: {
       companyName: "Nom de l'entreprise",
       companyEmail: "Email entreprise",
-      adminName: "Votre nom",
-      adminEmail: "Votre email",
       industry: "Secteur d'activité",
       country: "Pays",
       employeeCount: "Nombre d'employés",
-      phone: "Téléphone (optionnel)"
     },
     industries: {
       technology: "Technologie",
@@ -42,38 +39,35 @@ const translations = {
       manufacturing: "Industrie",
       retail: "Commerce",
       services: "Services",
-      other: "Autre"
+      other: "Autre",
     },
     trial: "30 jours d'essai gratuit",
     create: "Créer mon compte",
     creating: "Création en cours...",
     success: "Compte créé avec succès !",
     redirect: "Redirection...",
-    alreadyHaveAccount: "Vous avez déjà un compte ?",
-    login: "Se connecter"
+    alreadyHaveAccount: "Déjà un compte ?",
+    login: "Connectez-vous",
+    termsAccept: "J'accepte les",
+    termsOfService: "conditions d'utilisation",
+    privacyPolicy: "politique de confidentialité",
+    securityMeasures: "mesures de sécurité",
+    andThe: "et les",
+    the: "la",
+    errorAuth: "Vous devez être connecté pour créer un compte entreprise.",
+    errorGeneric: "Une erreur est survenue. Veuillez réessayer.",
   },
   en: {
-    title: "Create Your Organization Account",
-    subtitle: "Provide mental wellness program for your employees",
-    stepInfo: "Step 2: You created an admin account. Now complete your company information.",
-    benefits: {
-      title: "Why Mon Esprit Sain for your company?",
-      items: [
-        "Reduce absenteeism and turnover",
-        "Improve productivity and engagement",
-        "100% anonymous aggregated data (GDPR)",
-        "Dedicated support and analytics dashboards"
-      ]
-    },
+    title: "Create your organization account",
+    subtitle: "Sign up to get started",
+    google: "Continue with Google",
+    or: "OR",
     form: {
       companyName: "Company name",
       companyEmail: "Company email",
-      adminName: "Your name",
-      adminEmail: "Your email",
       industry: "Industry",
       country: "Country",
       employeeCount: "Number of employees",
-      phone: "Phone (optional)"
     },
     industries: {
       technology: "Technology",
@@ -83,16 +77,24 @@ const translations = {
       manufacturing: "Manufacturing",
       retail: "Retail",
       services: "Services",
-      other: "Other"
+      other: "Other",
     },
     trial: "30 days free trial",
-    create: "Create Account",
+    create: "Create my account",
     creating: "Creating...",
     success: "Account created successfully!",
     redirect: "Redirecting...",
     alreadyHaveAccount: "Already have an account?",
-    login: "Sign in"
-  }
+    login: "Sign in",
+    termsAccept: "I accept the",
+    termsOfService: "terms of service",
+    privacyPolicy: "privacy policy",
+    securityMeasures: "security measures",
+    andThe: "and the",
+    the: "the",
+    errorAuth: "You must be logged in to create an organization account.",
+    errorGeneric: "An error occurred. Please try again.",
+  },
 };
 
 const countries = [
@@ -116,8 +118,28 @@ const countries = [
   { code: "CH", name: "Suisse" },
   { code: "MA", name: "Maroc" },
   { code: "DZ", name: "Algérie" },
-  { code: "TN", name: "Tunisie" }
+  { code: "TN", name: "Tunisie" },
 ];
+
+function GoogleIcon({ className = "" }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+      <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.27-4.74 3.27-8.1z"/>
+      <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84A11 11 0 0 0 12 23z"/>
+      <path fill="#FBBC05" d="M5.84 14.1a6.6 6.6 0 0 1 0-4.2V7.06H2.18a11 11 0 0 0 0 9.88l3.66-2.84z"/>
+      <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84C6.71 7.31 9.14 5.38 12 5.38z"/>
+    </svg>
+  );
+}
+
+function FieldWithIcon({ icon: Icon, children }) {
+  return (
+    <div className="relative">
+      <Icon className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none z-10" />
+      {children}
+    </div>
+  );
+}
 
 export default function OrganizationSignup() {
   const [language, setLanguage] = useState("fr");
@@ -127,7 +149,7 @@ export default function OrganizationSignup() {
     company_email: "",
     industry: "technology",
     country: "CI",
-    employee_count: 50
+    employee_count: 50,
   });
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
@@ -144,17 +166,18 @@ export default function OrganizationSignup() {
           navigate("/Home");
           return;
         }
-        
-        // Check if organization already exists for this user
+
         const existingOrgs = await base44.entities.Organization.list();
-        const myOrgs = existingOrgs.filter(o => o.admin_email === currentUser.email || o.created_by === currentUser.email);
+        const myOrgs = existingOrgs.filter(
+          (o) => o.admin_email === currentUser.email || o.created_by === currentUser.email
+        );
         if (myOrgs.length > 0) {
           navigate("/OrganizationDashboard");
           return;
         }
-        
-        setFormData(prev => ({ ...prev, company_email: currentUser.email }));
-        
+
+        setFormData((prev) => ({ ...prev, company_email: currentUser.email }));
+
         const settings = await base44.entities.UserSettings.list();
         if (settings?.[0]?.language) {
           setLanguage(settings[0].language);
@@ -170,10 +193,12 @@ export default function OrganizationSignup() {
     mutationFn: async (data) => {
       setErrorMsg("");
       const currentUser = await base44.auth.me();
-      if (!currentUser) throw new Error("Vous devez être connecté pour créer un compte entreprise.");
+      if (!currentUser) throw new Error(t.errorAuth);
 
-      // Create organization
-      const invitationCode = Math.random().toString(36).substring(2, 10).toUpperCase();
+      const invitationCode = Math.random()
+        .toString(36)
+        .substring(2, 10)
+        .toUpperCase();
       const trialEnds = new Date();
       trialEnds.setDate(trialEnds.getDate() + 30);
 
@@ -185,35 +210,34 @@ export default function OrganizationSignup() {
         country: data.country,
         employee_count: Number(data.employee_count) || 1,
         invitation_code: invitationCode,
-        status: 'trial',
+        status: "trial",
         trial_ends_at: trialEnds.toISOString(),
         max_seats: 50,
         price_per_seat: 5,
-        onboarding_completed: false
+        onboarding_completed: false,
       };
 
       const org = await base44.entities.Organization.create(orgData);
 
       await base44.auth.updateMe({
-        profile_type: 'organization',
+        profile_type: "organization",
         profile_completed: true,
         onboarding_completed: true,
         organization_ids: [org.id],
-        owned_organization_ids: [org.id]
+        owned_organization_ids: [org.id],
       });
 
       return org;
     },
     onSuccess: () => {
       setSuccess(true);
-      // Invalider tous les caches liés avant de naviguer
-      queryClient.invalidateQueries({ queryKey: ['organizations'] });
-      queryClient.invalidateQueries({ queryKey: ['currentUser'] });
+      queryClient.invalidateQueries({ queryKey: ["organizations"] });
+      queryClient.invalidateQueries({ queryKey: ["currentUser"] });
       setTimeout(() => navigate("/OrganizationDashboard"), 2000);
     },
     onError: (error) => {
-      setErrorMsg(error.message || "Une erreur est survenue. Veuillez réessayer.");
-    }
+      setErrorMsg(error.message || t.errorGeneric);
+    },
   });
 
   const handleSubmit = (e) => {
@@ -221,219 +245,236 @@ export default function OrganizationSignup() {
     createMutation.mutate(formData);
   };
 
+  const handleGoogle = () => {
+    base44.auth.redirectToLogin();
+  };
+
   if (success) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 flex items-center justify-center p-4">
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
         <motion.div
-          initial={{ scale: 0.8, opacity: 0 }}
+          initial={{ scale: 0.9, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
+          className="w-full max-w-md bg-white rounded-2xl shadow-xl p-8 text-center"
         >
-          <Card className="max-w-md w-full text-center">
-            <CardContent className="pt-12 pb-12">
-              <CheckCircle className="w-20 h-20 text-green-600 mx-auto mb-4" />
-              <h2 className="text-3xl font-bold text-gray-900 mb-2">{t.success}</h2>
-              <p className="text-gray-600">{t.redirect}</p>
-            </CardContent>
-          </Card>
+          <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-teal-500 rounded-2xl flex items-center justify-center mx-auto mb-5">
+            <CheckCircle className="w-9 h-9 text-white" />
+          </div>
+          <h2 className="text-2xl font-bold text-gray-900 mb-2">{t.success}</h2>
+          <p className="text-gray-500 flex items-center justify-center gap-2">
+            <Loader2 className="w-4 h-4 animate-spin" />
+            {t.redirect}
+          </p>
         </motion.div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 p-3 md:p-4">
-      <div className="max-w-6xl mx-auto">
-        <div className="text-center mb-6 md:mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 md:w-20 md:h-20 bg-gradient-to-br from-blue-500 to-purple-500 rounded-2xl mb-3 md:mb-4">
-            <Building2 className="w-8 h-8 md:w-10 md:h-10 text-white" />
+    <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
+      <div className="w-full max-w-md">
+        {/* Header */}
+        <div className="text-center mb-6">
+          <div className="inline-flex items-center justify-center w-12 h-12 bg-gradient-to-br from-blue-500 to-teal-500 rounded-2xl mb-4 shadow-lg">
+            <Building2 className="w-6 h-6 text-white" />
           </div>
-          <h1 className="text-2xl md:text-4xl font-bold text-gray-900 mb-2 px-2">{t.title}</h1>
-          <p className="text-base md:text-xl text-gray-600 mb-4 px-2">{t.subtitle}</p>
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 md:px-4 md:py-2 bg-blue-100 text-blue-800 rounded-full mb-4">
-            <span className="text-sm md:text-base font-medium">{t.stepInfo}</span>
-          </div>
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 md:px-4 md:py-2 bg-green-100 text-green-800 rounded-full">
-            <CheckCircle className="w-4 h-4 md:w-5 md:h-5" />
-            <span className="font-bold text-sm md:text-base">{t.trial}</span>
-          </div>
+          <h1 className="text-2xl font-bold text-gray-900">{t.title}</h1>
+          <p className="text-sm text-gray-500 mt-1">{t.subtitle}</p>
         </div>
 
-        <div className="grid md:grid-cols-3 gap-4 md:gap-6 mb-6 md:mb-8">
-          {/* Benefits - Hidden on mobile */}
-          <Card className="hidden md:block md:col-span-1 border-none shadow-xl">
-            <CardHeader>
-              <CardTitle className="text-lg">{t.benefits.title}</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <ul className="space-y-3">
-                {t.benefits.items.map((item, index) => (
-                  <li key={index} className="flex items-start gap-2">
-                    <CheckCircle className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" />
-                    <span className="text-sm text-gray-700">{item}</span>
-                  </li>
-                ))}
-              </ul>
+        {/* Card */}
+        <div className="bg-white rounded-2xl shadow-xl p-6 md:p-8">
+          {/* Google */}
+          <Button
+            type="button"
+            variant="outline"
+            onClick={handleGoogle}
+            className="w-full h-11 border-gray-200 bg-white text-gray-700 hover:bg-gray-50"
+          >
+            <GoogleIcon className="mr-2" />
+            {t.google}
+          </Button>
 
-              <div className="grid grid-cols-3 gap-3 mt-6 pt-6 border-t">
-                <div className="text-center">
-                  <Users className="w-6 h-6 text-blue-600 mx-auto mb-1" />
-                  <p className="text-xs text-gray-600">50+ employés</p>
-                </div>
-                <div className="text-center">
-                  <Shield className="w-6 h-6 text-purple-600 mx-auto mb-1" />
-                  <p className="text-xs text-gray-600">100% RGPD</p>
-                </div>
-                <div className="text-center">
-                  <BarChart3 className="w-6 h-6 text-green-600 mx-auto mb-1" />
-                  <p className="text-xs text-gray-600">Analytics</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+          {/* Divider */}
+          <div className="flex items-center gap-3 my-5">
+            <div className="flex-1 h-px bg-gray-200" />
+            <span className="text-xs text-gray-400 font-medium">{t.or}</span>
+            <div className="flex-1 h-px bg-gray-200" />
+          </div>
 
           {/* Form */}
-          <Card className="md:col-span-2 border-none shadow-xl">
-            <CardContent className="p-4 md:p-6">
-              <form onSubmit={handleSubmit} className="space-y-4">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
-                    <Label className="text-sm md:text-base">{t.form.companyName} *</Label>
-                    <Input
-                      value={formData.company_name}
-                      onChange={(e) => setFormData({ ...formData, company_name: e.target.value })}
-                      required
-                      className="h-11"
-                    />
-                  </div>
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div>
+              <Label className="text-sm font-medium text-gray-700 mb-1.5 block">
+                {t.form.companyName}
+              </Label>
+              <FieldWithIcon icon={Building2}>
+                <Input
+                  value={formData.company_name}
+                  onChange={(e) =>
+                    setFormData({ ...formData, company_name: e.target.value })
+                  }
+                  required
+                  className="h-11 pl-10"
+                />
+              </FieldWithIcon>
+            </div>
 
-                  <div>
-                    <Label className="text-sm md:text-base">{t.form.companyEmail} *</Label>
-                    <Input
-                      type="email"
-                      value={formData.company_email}
-                      onChange={(e) => setFormData({ ...formData, company_email: e.target.value })}
-                      required
-                      disabled
-                      className="bg-gray-100 h-11"
-                    />
-                  </div>
+            <div>
+              <Label className="text-sm font-medium text-gray-700 mb-1.5 block">
+                {t.form.companyEmail}
+              </Label>
+              <FieldWithIcon icon={Mail}>
+                <Input
+                  type="email"
+                  value={formData.company_email}
+                  onChange={(e) =>
+                    setFormData({ ...formData, company_email: e.target.value })
+                  }
+                  required
+                  disabled
+                  className="h-11 pl-10 bg-gray-50"
+                />
+              </FieldWithIcon>
+            </div>
 
-                  <div>
-                    <Label className="text-sm md:text-base">{t.form.industry} *</Label>
-                    <select
-                      value={formData.industry}
-                      onChange={(e) => setFormData({ ...formData, industry: e.target.value })}
-                      className="flex h-11 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                      required
-                    >
-                      {Object.entries(t.industries).map(([key, value]) => (
-                        <option key={key} value={key}>{value}</option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div>
-                    <Label className="text-sm md:text-base">{t.form.country} *</Label>
-                    <select
-                      value={formData.country}
-                      onChange={(e) => setFormData({ ...formData, country: e.target.value })}
-                      className="flex h-11 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                      required
-                    >
-                      {countries.map(country => (
-                        <option key={country.code} value={country.code}>
-                          {country.name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div>
-                    <Label className="text-sm md:text-base">{t.form.employeeCount} *</Label>
-                    <Input
-                      type="number"
-                      value={formData.employee_count}
-                      onChange={(e) => setFormData({ ...formData, employee_count: parseInt(e.target.value) })}
-                      required
-                      min="1"
-                      className="h-11"
-                    />
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3 p-4 bg-gray-50 rounded-lg">
-                  <Checkbox
-                    id="terms"
-                    checked={acceptedTerms}
-                    onCheckedChange={setAcceptedTerms}
-                    className="mt-1"
-                  />
-                  <label htmlFor="terms" className="text-sm text-gray-700 leading-relaxed cursor-pointer">
-                    {language === 'fr' ? (
-                      <>
-                        J'accepte les{" "}
-                        <a href="/Terms" target="_blank" className="text-blue-600 hover:underline font-medium">
-                          conditions d'utilisation
-                        </a>
-                        , la{" "}
-                        <a href="/Privacy" target="_blank" className="text-blue-600 hover:underline font-medium">
-                          politique de confidentialité
-                        </a>
-                        {" "}et les{" "}
-                        <a href="/Legal" target="_blank" className="text-blue-600 hover:underline font-medium">
-                          mesures de sécurité
-                        </a>
-                      </>
-                    ) : (
-                      <>
-                        I accept the{" "}
-                        <a href="/Terms" target="_blank" className="text-blue-600 hover:underline font-medium">
-                          terms of service
-                        </a>
-                        , the{" "}
-                        <a href="/Privacy" target="_blank" className="text-blue-600 hover:underline font-medium">
-                          privacy policy
-                        </a>
-                        {" "}and the{" "}
-                        <a href="/Legal" target="_blank" className="text-blue-600 hover:underline font-medium">
-                          security measures
-                        </a>
-                      </>
-                    )}
-                  </label>
-                </div>
-
-                {errorMsg && (
-                  <div className="flex items-center gap-2 p-3 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm">
-                    <AlertCircle className="w-4 h-4 flex-shrink-0" />
-                    {errorMsg}
-                  </div>
-                )}
-
-                <Button
-                  type="submit"
-                  disabled={createMutation.isPending || !acceptedTerms || !formData.company_name}
-                  className="w-full h-12 bg-gradient-to-r from-blue-500 to-purple-500 text-lg"
-                >
-                  {createMutation.isPending ? (
-                    <>
-                      <Loader2 className="w-5 h-5 mr-2 animate-spin" />
-                      {t.creating}
-                    </>
-                  ) : (
-                    t.create
-                  )}
-                </Button>
-              </form>
-
-              <div className="text-center mt-4">
-                <p className="text-sm text-gray-600">
-                  {t.alreadyHaveAccount}{" "}
-                  <a href="/" className="text-blue-600 hover:underline">{t.login}</a>
-                </p>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <Label className="text-sm font-medium text-gray-700 mb-1.5 block">
+                  {t.form.industry}
+                </Label>
+                <FieldWithIcon icon={Briefcase}>
+                  <select
+                    value={formData.industry}
+                    onChange={(e) =>
+                      setFormData({ ...formData, industry: e.target.value })
+                    }
+                    className="flex h-11 w-full rounded-md border border-gray-200 bg-white pl-10 pr-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                    required
+                  >
+                    {Object.entries(t.industries).map(([key, value]) => (
+                      <option key={key} value={key}>
+                        {value}
+                      </option>
+                    ))}
+                  </select>
+                </FieldWithIcon>
               </div>
-            </CardContent>
-          </Card>
+
+              <div>
+                <Label className="text-sm font-medium text-gray-700 mb-1.5 block">
+                  {t.form.country}
+                </Label>
+                <FieldWithIcon icon={Globe}>
+                  <select
+                    value={formData.country}
+                    onChange={(e) =>
+                      setFormData({ ...formData, country: e.target.value })
+                    }
+                    className="flex h-11 w-full rounded-md border border-gray-200 bg-white pl-10 pr-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                    required
+                  >
+                    {countries.map((country) => (
+                      <option key={country.code} value={country.code}>
+                        {country.name}
+                      </option>
+                    ))}
+                  </select>
+                </FieldWithIcon>
+              </div>
+            </div>
+
+            <div>
+              <Label className="text-sm font-medium text-gray-700 mb-1.5 block">
+                {t.form.employeeCount}
+              </Label>
+              <FieldWithIcon icon={Users}>
+                <Input
+                  type="number"
+                  value={formData.employee_count}
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      employee_count: parseInt(e.target.value),
+                    })
+                  }
+                  required
+                  min="1"
+                  className="h-11 pl-10"
+                />
+              </FieldWithIcon>
+            </div>
+
+            {/* Terms */}
+            <div className="flex items-start gap-3 pt-1">
+              <Checkbox
+                id="terms"
+                checked={acceptedTerms}
+                onCheckedChange={setAcceptedTerms}
+                className="mt-0.5"
+              />
+              <label
+                htmlFor="terms"
+                className="text-xs text-gray-600 leading-relaxed cursor-pointer"
+              >
+                {t.termsAccept}{" "}
+                <Link to="/Terms" target="_blank" className="text-blue-600 hover:underline font-medium">
+                  {t.termsOfService}
+                </Link>
+                , {t.the}{" "}
+                <Link to="/Privacy" target="_blank" className="text-blue-600 hover:underline font-medium">
+                  {t.privacyPolicy}
+                </Link>{" "}
+                {t.andThe}{" "}
+                <Link to="/Legal" target="_blank" className="text-blue-600 hover:underline font-medium">
+                  {t.securityMeasures}
+                </Link>
+                .
+              </label>
+            </div>
+
+            {/* Error */}
+            {errorMsg && (
+              <div className="flex items-center gap-2 p-3 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm">
+                <AlertCircle className="w-4 h-4 flex-shrink-0" />
+                {errorMsg}
+              </div>
+            )}
+
+            {/* Trial badge */}
+            <div className="flex items-center justify-center gap-1.5 text-xs text-blue-600 font-medium">
+              <CheckCircle className="w-3.5 h-3.5" />
+              {t.trial}
+            </div>
+
+            {/* Submit */}
+            <Button
+              type="submit"
+              disabled={
+                createMutation.isPending ||
+                !acceptedTerms ||
+                !formData.company_name
+              }
+              className="w-full h-11 bg-gradient-to-r from-blue-500 to-teal-500 hover:from-blue-600 hover:to-teal-600 text-white text-base font-semibold shadow-md"
+            >
+              {createMutation.isPending ? (
+                <>
+                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                  {t.creating}
+                </>
+              ) : (
+                t.create
+              )}
+            </Button>
+          </form>
+
+          {/* Footer */}
+          <p className="text-center text-sm text-gray-600 mt-5">
+            {t.alreadyHaveAccount}{" "}
+            <Link to="/" className="text-blue-600 hover:underline font-medium">
+              {t.login}
+            </Link>
+          </p>
         </div>
       </div>
     </div>
