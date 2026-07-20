@@ -1,64 +1,26 @@
 {
   "name": "Mon Esprit Sain",
   "short_name": "Esprit Sain",
-  "description": "Application de bien-être mental et suivi de santé - Consulter des spécialistes, suivre votre bien-être",
+  "description": "Application de bien-être mental et suivi de santé",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "orientation": "portrait-primary",
-  "background_color": "#ffffff",
+  "orientation": "portrait",
+  "background_color": "#0B0F1A",
   "theme_color": "#6B9BD1",
-  "dir": "ltr",
-  "lang": "fr-CA",
-  "prefer_related_applications": false,
-  "categories": ["health", "wellness", "medical"],
-  "screenshots": [
-    {
-      "src": "https://base44.com/logo_v2.svg",
-      "sizes": "540x720",
-      "type": "image/svg+xml",
-      "form_factor": "narrow"
-    }
-  ],
+  "categories": ["health", "medical", "lifestyle"],
   "icons": [
     {
-      "src": "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTkyIiBoZWlnaHQ9IjE5MiIgdmlld0JveD0iMCAwIDE5MiAxOTIiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIxOTIiIGhlaWdodD0iMTkyIiByeD0iNDUiIGZpbGw9IiM2QjlickQxIi8+CjxwYXRoIGQ9Ik05NiA1MEM4NS4wNzEgNTAgNzYgNTkuMDcxIDc2IDcwQzc2IDkxLjI1IDk2IDExNiA5NiAxMTZDOTYgMTE2IDExNiA5MS4yNSAxMTYgNzBDMTE2IDU5LjA3MSAxMDYuOTI5IDUwIDk2IDUwWk05NiA4OEM4Ny4xNzE4IDg4IDggODAgODAgODJDODAgODIuMiA4MS4xNjA5IDgzLjk1MSA4NC43MzY0IDgzLjk1MUM4OC4zMTEgODMuOTUxIDkyIDgwIDk2IDgwQzEwMCA4MCAxMDMuNjg5IDgzLjk1MSAxMDcuMjY0IDgzLjk1MUMxMTAuODM5IDgzLjk1MSAxMTIgODIuMiAxMTIgODJDMTEyIDgwIDEwNC44MjggODggOTYgODhaIiBmaWxsPSJ3aGl0ZSIvPgo8L3N2Zz4=",
-      "sizes": "192x192",
+      "src": "/icon.svg",
+      "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any"
+      "purpose": "any maskable"
     },
     {
-      "src": "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgdmlld0JveD0iMCAwIDUxMiA1MTIiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiByeD0iMTIwIiBmaWxsPSIjNkI5QkQxIi8+CjxwYXRoIGQ9Ik0yNTYgMTMwQzIyMC4xIDEzMCAyMDAgMTUwLjEgMjAwIDE4NkMyMDAgMjQzLjc1IDI1NiAzMTAgMjU2IDMxMEMyNTYgMzEwIDMxMiAyNDMuNzUgMzEyIDE4NkMzMTIgMTUwLjEgMjkxLjkgMTMwIDI1NiAxMzBaTTI1NiAyMzBDMjMwLjYyNSAyMzAgMjEwIDIwOS4zNzUgMjEwIDE4NEMyMTAgMTU4LjYyNSAyMzAuNjI1IDEzOCAyNTYgMTM4QzI4MS4zNzUgMTM4IDMwMiAxNTguNjI1IDMwMiAxODRDMzAyIDIwOS4zNzUgMjgxLjM3NSAyMzAgMjU2IDIzMFoiIGZpbGw9IndoaXRlIi8+Cjwvc3ZnPg==",
+      "src": "https://media.base44.com/images/public/69111aa5f800dc723a275a26/e6bab924f_generated_image.png",
       "sizes": "512x512",
-      "type": "image/svg+xml",
+      "type": "image/png",
       "purpose": "any"
-    },
-    {
-      "src": "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTkyIiBoZWlnaHQ9IjE5MiIgdmlld0JveD0iMCAwIDE5MiAxOTIiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIxOTIiIGhlaWdodD0iMTkyIiByeD0iNDUiIGZpbGw9IiM2QjlickQxIi8+CjxwYXRoIGQ9Ik05NiA1MEM4NS4wNzEgNTAgNzYgNTkuMDcxIDc2IDcwQzc2IDkxLjI1IDk2IDExNiA5NiAxMTZDOTYgMTE2IDExNiA5MS4yNSAxMTYgNzBDMTE2IDU5LjA3MSAxMDYuOTI5IDUwIDk2IDUwWk05NiA4OEM4Ny4xNzE4IDg4IDgwIDgwIDgwIDgyQzgwIDgyLjIgODEuMTYwOSA4My45NTEgODQuNzM2NCA4My45NTFDODguMzExIDgzLjk1MSA5MiA4MCA5NiA4MEM5NiA4MCAxMDMuNjg5IDgzLjk1MSAxMDcuMjY0IDgzLjk1MUMxMTAuODM5IDgzLjk1MSAxMTIgODIuMiAxMTIgODJDMTEyIDgwIDEwNC44MjggODggOTYgODhaIiBmaWxsPSJ3aGl0ZSIvPgo8L3N2Zz4=",
-      "sizes": "192x192",
-      "type": "image/svg+xml",
-      "purpose": "maskable"
-    },
-    {
-      "src": "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgdmlld0JveD0iMCAwIDUxMiA1MTIiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiByeD0iMTIwIiBmaWxsPSIjNkI5QkQxIi8+CjxwYXRoIGQ9Ik0yNTYgMTMwQzIyMC4xIDEzMCAyMDAgMTUwLjEgMjAwIDE4NkMyMDAgMjQzLjc1IDI1NiAzMTAgMjU2IDMxMEMyNTYgMzEwIDMxMiAyNDMuNzUgMzEyIDE4NkMzMTIgMTUwLjEgMjkxLjkgMTMwIDI1NiAxMzBaTTI1NiAyMzBDMjMwLjYyNSAyMzAgMjEwIDIwOS4zNzUgMjEwIDE4NEMyMTAgMTU4LjYyNSAyMzAuNjI1IDEzOCAyNTYgMTM4QzI4MS4zNzUgMTM4IDMwMiAxNTguNjI1IDMwMiAxODRDMzAyIDIwOS4zNzUgMjgxLjM3NSAyMzAgMjU2IDIzMFoiIGZpbGw9IndoaXRlIi8+Cjwvc3ZnPg==",
-      "sizes": "512x512",
-      "type": "image/svg+xml",
-      "purpose": "maskable"
-    }
-  ],
-  "shortcuts": [
-    {
-      "name": "Tableau de bord",
-      "short_name": "Tableau",
-      "description": "Accéder au tableau de bord",
-      "url": "/Dashboard",
-      "icons": [
-        {
-          "src": "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iOTYiIGhlaWdodD0iOTYiIHZpZXdCb3g9IjAgMCA5NiA5NiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9Ijk2IiBoZWlnaHQ9Ijk2IiByeD0iMjMiIGZpbGw9IiM2QjlickQxIi8+CjxwYXRoIGQ9Ik00OCAyNUM0MC41MzYgMjUgMzggMjcuNTM2IDM4IDM1QzM4IDQ1LjYyNSA0OCA1OCA0OCA1OEM0OCA1OCA1OCA0NS42MjUgNTggMzVDNTggMjcuNTM2IDU1LjQ2NCAyNSA0OCAyNVpNNDggNTdDNDMuNTg5IDU3IDQwIDUzLjQxMSA0MCA1MEM0MCA0Ni41ODkgNDMuNTg5IDQzIDQ4IDQzQzUyLjQxMSA0MyA1NiA0Ni41ODkgNTYgNTBDNTYgNTMuNDExIDUyLjQxMSA1NyA0OCA1N1oiIGZpbGw9IndoaXRlIi8+Cjwvc3ZnPg==",
-          "sizes": "96x96",
-          "type": "image/svg+xml"
-        }
-      ]
     }
   ]
 }
