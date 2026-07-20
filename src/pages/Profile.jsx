@@ -563,7 +563,7 @@ export default function Profile() {
                         )}
                       </Button>
                     </AlertDialogTrigger>
-                    <AlertDialogContent className="max-w-md">
+                    <AlertDialogContent className="max-w-md mobile-sheet">
                       <AlertDialogHeader>
                         <AlertDialogTitle className="flex items-center gap-2 text-red-600">
                           <AlertTriangle className="w-5 h-5" />

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import ConsentBanner from "@/components/security/ConsentBanner";
 import SuperAdminBanner from "@/components/admin/SuperAdminBanner";
 import SessionTimeoutWarning from "@/components/security/SessionTimeoutWarning";
@@ -136,6 +136,7 @@ const translations = {
 
 function LayoutContent({ children, currentPageName }) {
   const location = useLocation();
+  const navigate = useNavigate();
   const [language, setLanguage] = useState("fr");
   const [user, setUser] = useState(null);
   const [unreadCount, setUnreadCount] = useState(0);
@@ -997,9 +998,19 @@ function LayoutContent({ children, currentPageName }) {
                       scrollContainerRef.current.scrollTo({ top: 0, behavior: 'smooth' });
                     }
                   } else {
-                    // Save current path under current tab for back-restore
-                    const tabName = item.title;
-                    sessionStorage.setItem(`tab_prev_${tabName}`, location.pathname);
+                    // Save current path under the currently active tab for back-restore
+                    const currentTab = mobileNavigationItems.find(nav =>
+                      location.pathname === nav.url || location.pathname.startsWith(nav.url + '/')
+                    );
+                    if (currentTab) {
+                      sessionStorage.setItem(`tab_prev_${currentTab.title}`, location.pathname);
+                    }
+                    // Restore to saved sub-route if one exists for this tab
+                    const savedPath = sessionStorage.getItem(`tab_prev_${item.title}`);
+                    if (savedPath && savedPath !== item.url && savedPath !== location.pathname) {
+                      e.preventDefault();
+                      navigate(savedPath);
+                    }
                   }
                 };
 

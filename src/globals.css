@@ -350,16 +350,42 @@ textarea,
 
 /* Native Mobile Experience */
 @media (max-width: 768px) {
-  /* Prevent text selection on mobile */
+  /* Prevent text selection on mobile (with exceptions for copyable content) */
   * {
     -webkit-user-select: none;
     user-select: none;
     -webkit-tap-highlight-color: transparent;
   }
 
-  input, textarea {
+  input, textarea,
+  .selectable-content,
+  .selectable-content *,
+  article,
+  article *,
+  [class*="message"] p,
+  [class*="Message"] p,
+  [class*="card"] p,
+  [class*="Card"] p,
+  .glass-card p {
     -webkit-user-select: auto;
     user-select: auto;
+  }
+
+  /* Native-like bottom sheet for modals on mobile */
+  .mobile-sheet {
+    top: auto !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    transform: none !important;
+    --tw-translate-x: 0 !important;
+    --tw-translate-y: 0 !important;
+    border-radius: 1rem 1rem 0 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: 85vh !important;
+    overflow-y: auto !important;
+    padding-bottom: max(env(safe-area-inset-bottom), 1.5rem) !important;
   }
 
   /* Better font rendering on mobile */

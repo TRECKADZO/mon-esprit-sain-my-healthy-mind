@@ -9,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { UserPlus, Copy, Check, Mail, Loader2 } from "lucide-react";
 import { toast } from "react-hot-toast";
 import OnboardingInitializer from "./OnboardingInitializer";
+import { MobileSelect } from "@/components/ui/mobile-select";
 
 const translations = {
   fr: {
@@ -179,16 +180,16 @@ export default function EmployeeInvitation({ organization, language = "fr" }) {
 
             <div>
               <Label>{t.department}</Label>
-              <select
+              <MobileSelect
                 value={selectedDepartment}
-                onChange={(e) => setSelectedDepartment(e.target.value)}
-                className="w-full px-3 py-2 border rounded-lg"
-              >
-                <option value="">{t.noDepartment}</option>
-                {departments.map(dept => (
-                  <option key={dept.id} value={dept.id}>{dept.name}</option>
-                ))}
-              </select>
+                onValueChange={setSelectedDepartment}
+                placeholder={t.noDepartment}
+                options={[
+                  { value: "", label: t.noDepartment },
+                  ...departments.map(dept => ({ value: dept.id, label: dept.name }))
+                ]}
+                className="w-full"
+              />
             </div>
 
             <Button
