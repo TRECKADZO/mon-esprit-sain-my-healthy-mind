@@ -1,0 +1,68 @@
+{
+  "name": "PanicSession",
+  "type": "object",
+  "properties": {
+    "user_email": {
+      "type": "string",
+      "format": "email"
+    },
+    "triggered_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "technique_used": {
+      "type": "string",
+      "enum": [
+        "grounding_54321",
+        "box_breathing",
+        "affirmations",
+        "multiple"
+      ],
+      "description": "Technique utilisee"
+    },
+    "intensity_before": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 10
+    },
+    "intensity_after": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 10
+    },
+    "duration_seconds": {
+      "type": "number",
+      "default": 0
+    },
+    "notes": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "user_email",
+    "triggered_at"
+  ],
+  "rls": {
+    "create": {
+      "created_by": "{{user.email}}"
+    },
+    "read": {
+      "$or": [
+        {
+          "created_by": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "created_by": "{{user.email}}"
+    },
+    "delete": {
+      "created_by": "{{user.email}}"
+    }
+  }
+}

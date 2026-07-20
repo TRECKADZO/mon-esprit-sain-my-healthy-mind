@@ -17,6 +17,9 @@ import IntegrationsConfig from '@/pages/IntegrationsConfig';
 import SuperAdminMetrics from '@/pages/SuperAdminMetrics';
 import Home from '@/pages/Home';
 import SecurityAudit from '@/pages/SecurityAudit';
+import PanicSOS from '@/pages/PanicSOS';
+import ThoughtJournal from '@/pages/ThoughtJournal';
+import HabitTracker from '@/pages/HabitTracker';
 import AdminGate from '@/components/security/AdminGate';
 import AdminErrorBoundary from '@/components/admin/AdminErrorBoundary';
 import GlobalErrorBoundary from '@/components/GlobalErrorBoundary';
@@ -116,6 +119,21 @@ const AuthenticatedApp = () => {
           <AdminGate>
             <SecurityAudit />
           </AdminGate>
+        </ProtectedRoute>
+      } />
+      <Route path="/PanicSOS" element={
+        <ProtectedRoute currentPageName="PanicSOS">
+          <PanicSOS />
+        </ProtectedRoute>
+      } />
+      <Route path="/ThoughtJournal" element={
+        <ProtectedRoute currentPageName="ThoughtJournal">
+          <ThoughtJournal />
+        </ProtectedRoute>
+      } />
+      <Route path="/HabitTracker" element={
+        <ProtectedRoute currentPageName="HabitTracker">
+          <HabitTracker />
         </ProtectedRoute>
       } />
       <Route path="*" element={<PageNotFound />} />

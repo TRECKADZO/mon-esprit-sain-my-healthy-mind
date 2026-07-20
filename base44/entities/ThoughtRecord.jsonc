@@ -1,0 +1,99 @@
+{
+  "name": "ThoughtRecord",
+  "type": "object",
+  "properties": {
+    "user_email": {
+      "type": "string",
+      "format": "email"
+    },
+    "date": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "situation": {
+      "type": "string",
+      "description": "Que s'est-il passe ?"
+    },
+    "automatic_thought": {
+      "type": "string",
+      "description": "Pensee automatique"
+    },
+    "emotions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "emotion": {
+            "type": "string"
+          },
+          "intensity": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 10
+          }
+        }
+      },
+      "description": "Emotions et intensites"
+    },
+    "cognitive_distortion": {
+      "type": "string",
+      "enum": [
+        "none",
+        "catastrophizing",
+        "all_or_nothing",
+        "overgeneralization",
+        "mind_reading",
+        "fortune_telling",
+        "emotional_reasoning",
+        "should_statements",
+        "labeling",
+        "personalization",
+        "other"
+      ]
+    },
+    "evidence_for": {
+      "type": "string"
+    },
+    "evidence_against": {
+      "type": "string"
+    },
+    "balanced_thought": {
+      "type": "string",
+      "description": "Pensee equilibree restructuree"
+    },
+    "outcome_intensity": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 10
+    }
+  },
+  "required": [
+    "user_email",
+    "date",
+    "situation",
+    "automatic_thought"
+  ],
+  "rls": {
+    "create": {
+      "created_by": "{{user.email}}"
+    },
+    "read": {
+      "$or": [
+        {
+          "created_by": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "created_by": "{{user.email}}"
+    },
+    "delete": {
+      "created_by": "{{user.email}}"
+    }
+  }
+}

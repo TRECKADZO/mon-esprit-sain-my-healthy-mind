@@ -49,7 +49,9 @@ import {
   Sun,
   Plug,
   Shield,
-  ScrollText
+  ScrollText,
+  LifeBuoy,
+  Flame
 } from "lucide-react";
 import {
   Sidebar,
@@ -424,6 +426,28 @@ function LayoutContent({ children, currentPageName }) {
       icon: Stethoscope,
       show: isPatient || !user?.profile_type,
       showInMobile: true
+    },
+    {
+      title: 'SOS Panique',
+      url: createPageUrl("PanicSOS"),
+      icon: LifeBuoy,
+      show: isPatient || !user?.profile_type,
+      showInMobile: true,
+      highlight: true
+    },
+    {
+      title: 'Journal TCC',
+      url: createPageUrl("ThoughtJournal"),
+      icon: Brain,
+      show: isPatient,
+      showInMobile: false
+    },
+    {
+      title: 'Habitudes',
+      url: createPageUrl("HabitTracker"),
+      icon: Flame,
+      show: isPatient,
+      showInMobile: false
     },
     {
       title: t.moodJournal,
