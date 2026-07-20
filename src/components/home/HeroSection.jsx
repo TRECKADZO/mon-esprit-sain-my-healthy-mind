@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { ArrowRight, Play, MapPin } from "lucide-react";
 import { motion } from "framer-motion";
 
-export default function HeroSection({ language, isAuthenticated, user, onLogin, onDashboard }) {
+export default function HeroSection({ language, isAuthenticated, user, onLogin, onSignup, onDashboard }) {
   const t = {
     fr: {
       badge: "🌍 La 1ère plateforme de santé mentale dédiée à l'Afrique",
@@ -92,7 +92,7 @@ export default function HeroSection({ language, isAuthenticated, user, onLogin, 
                 <div className="flex flex-col sm:flex-row gap-4 items-start">
                   <div>
                     <Button
-                      onClick={onLogin}
+                      onClick={onSignup}
                       size="lg"
                       className="bg-gradient-to-r from-violet-500 to-cyan-500 hover:opacity-90 text-white text-base px-8 h-14 rounded-2xl font-semibold shadow-lg shadow-violet-500/30"
                     >

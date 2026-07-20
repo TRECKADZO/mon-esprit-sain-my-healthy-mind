@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { ArrowRight, Heart } from "lucide-react";
 import { motion } from "framer-motion";
 
-export default function FinalCTA({ language, isAuthenticated, onLogin, onDashboard }) {
+export default function FinalCTA({ language, isAuthenticated, onLogin, onSignup, onDashboard }) {
   const t = {
     fr: {
       title: "Votre bien-être commence",
@@ -39,7 +39,7 @@ export default function FinalCTA({ language, isAuthenticated, onLogin, onDashboa
           </h2>
           <p className="text-white/60 text-xl mb-10">{t.sub}</p>
           <Button
-            onClick={isAuthenticated ? onDashboard : onLogin}
+            onClick={isAuthenticated ? onDashboard : onSignup}
             size="lg"
             className="bg-gradient-to-r from-violet-500 to-cyan-500 hover:opacity-90 text-white text-lg px-10 h-16 rounded-2xl font-bold shadow-xl shadow-violet-500/30"
           >

@@ -41,6 +41,7 @@ export default function Home() {
   }, [isAuthenticated, user, navigate]);
 
   const handleLogin = () => base44.auth.redirectToLogin('/Dashboard');
+  const handleSignup = () => navigate('/Signup');
   const handleDashboard = () => navigate('/Dashboard', { replace: true });
   const handleLogout = () => base44.auth.logout();
   const toggleLanguage = () => setLanguage(l => l === "fr" ? "en" : "fr");
@@ -53,6 +54,7 @@ export default function Home() {
         isAuthenticated={isAuthenticated}
         user={user}
         onLogin={handleLogin}
+        onSignup={handleSignup}
         onDashboard={handleDashboard}
         onLogout={handleLogout}
       />
@@ -61,6 +63,7 @@ export default function Home() {
         isAuthenticated={isAuthenticated}
         user={user}
         onLogin={handleLogin}
+        onSignup={handleSignup}
         onDashboard={handleDashboard}
       />
       <TrustBar language={language} />
@@ -72,6 +75,7 @@ export default function Home() {
         language={language}
         isAuthenticated={isAuthenticated}
         onLogin={handleLogin}
+        onSignup={handleSignup}
         onDashboard={handleDashboard}
       />
       <HomeFooter language={language} />

@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Brain, Globe, Menu, X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
-export default function HomeNavbar({ language, onToggleLanguage, isAuthenticated, user, onLogin, onDashboard, onLogout }) {
+export default function HomeNavbar({ language, onToggleLanguage, isAuthenticated, user, onLogin, onSignup, onDashboard, onLogout }) {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -63,7 +63,7 @@ export default function HomeNavbar({ language, onToggleLanguage, isAuthenticated
                 <Button onClick={onLogin} variant="ghost" size="sm" className="text-white/70 hover:text-white hover:bg-white/10 rounded-xl">
                   {t.login}
                 </Button>
-                <Button onClick={onLogin} size="sm" className="bg-gradient-to-r from-violet-500 to-cyan-500 hover:opacity-90 text-white rounded-xl px-5 shadow-lg shadow-violet-500/20">
+                <Button onClick={onSignup} size="sm" className="bg-gradient-to-r from-violet-500 to-cyan-500 hover:opacity-90 text-white rounded-xl px-5 shadow-lg shadow-violet-500/20">
                   {t.cta}
                 </Button>
               </>
@@ -96,7 +96,7 @@ export default function HomeNavbar({ language, onToggleLanguage, isAuthenticated
               </>
             ) : (
               <>
-                <Button onClick={onLogin} className="w-full bg-gradient-to-r from-violet-500 to-cyan-500 text-white rounded-xl">{t.cta}</Button>
+                <Button onClick={onSignup} className="w-full bg-gradient-to-r from-violet-500 to-cyan-500 text-white rounded-xl">{t.cta}</Button>
                 <Button onClick={onLogin} variant="ghost" className="w-full text-white/60 hover:bg-white/10 rounded-xl">{t.login}</Button>
               </>
             )}

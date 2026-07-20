@@ -16,6 +16,7 @@ import WHOPrograms from '@/pages/WHOPrograms';
 import IntegrationsConfig from '@/pages/IntegrationsConfig';
 import SuperAdminMetrics from '@/pages/SuperAdminMetrics';
 import Home from '@/pages/Home';
+import Signup from '@/pages/Signup';
 import SecurityAudit from '@/pages/SecurityAudit';
 import PanicSOS from '@/pages/PanicSOS';
 import ThoughtJournal from '@/pages/ThoughtJournal';
@@ -90,6 +91,7 @@ const AuthenticatedApp = () => {
         />
       ))}
       <Route path="/home" element={<Home />} />
+      <Route path="/Signup" element={<Signup />} />
       <Route path="/RGSSICompliance" element={
         <LayoutWrapper currentPageName="RGSSICompliance">
           <RGSSICompliance />
