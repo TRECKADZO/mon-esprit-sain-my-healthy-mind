@@ -126,7 +126,7 @@
         {
           "data.organization_id": {
             "$in": [
-              "{{user.data.organization_id}}"
+              "{{user.data.organization_ids}}"
             ]
           }
         },
@@ -145,7 +145,7 @@
         {
           "data.organization_id": {
             "$in": [
-              "{{user.data.organization_id}}"
+              "{{user.data.organization_ids}}"
             ]
           }
         },

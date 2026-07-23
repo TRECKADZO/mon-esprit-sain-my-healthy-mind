@@ -56,35 +56,37 @@
   ],
   "rls": {
     "create": {
-      "created_by": "{{user.email}}"
+      "user_condition": {
+        "profile_type": "specialist"
+      }
     },
     "read": {
       "$or": [
         {
-          "patient_email": "{{user.email}}"
+          "data.patient_email": "{{user.email}}"
         },
         {
-          "therapist_email": "{{user.email}}"
+          "data.therapist_email": "{{user.email}}"
         }
       ]
     },
     "update": {
       "$or": [
         {
-          "patient_email": "{{user.email}}"
+          "data.patient_email": "{{user.email}}"
         },
         {
-          "therapist_email": "{{user.email}}"
+          "data.therapist_email": "{{user.email}}"
         }
       ]
     },
     "delete": {
       "$or": [
         {
-          "patient_email": "{{user.email}}"
+          "data.patient_email": "{{user.email}}"
         },
         {
-          "therapist_email": "{{user.email}}"
+          "data.therapist_email": "{{user.email}}"
         }
       ]
     }

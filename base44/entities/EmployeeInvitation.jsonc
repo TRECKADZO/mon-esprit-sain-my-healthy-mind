@@ -55,16 +55,7 @@
   ],
   "rls": {
     "create": {
-      "$or": [
-        {
-          "created_by": "{{user.email}}"
-        },
-        {
-          "user_condition": {
-            "role": "admin"
-          }
-        }
-      ]
+      "created_by": "{{user.email}}"
     },
     "read": {
       "$or": [
@@ -77,7 +68,7 @@
         {
           "data.organization_id": {
             "$in": [
-              "{{user.data.organization_id}}"
+              "{{user.data.organization_ids}}"
             ]
           }
         },

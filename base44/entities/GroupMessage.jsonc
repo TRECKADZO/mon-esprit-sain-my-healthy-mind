@@ -101,7 +101,11 @@
     "read": {
       "$or": [
         {
-          "status": "published"
+          "data.group_id": {
+            "$in": [
+              "{{user.data.member_group_ids}}"
+            ]
+          }
         },
         {
           "user_condition": {
