@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.31';
+import { validateSafeUrl } from '../../shared/ssrfProtection.ts';
 
 const SYSTEMS = {
   openelis: { testPath: "/ws/rest/v1/labtest?limit=1" },
@@ -90,6 +91,9 @@ async function testConnection(config, systemKey) {
     default:
       break;
   }
+
+  // SSRF protection: validate URL before fetching
+  validateSafeUrl(url);
 
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 15000);

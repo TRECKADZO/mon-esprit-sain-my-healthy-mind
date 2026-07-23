@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.4';
+import { validateSafeUrl } from '../../shared/ssrfProtection.ts';
 
 Deno.serve(async (req) => {
   try {
@@ -135,9 +136,21 @@ Deno.serve(async (req) => {
   }
 });
 
+const HRIS_ALLOWED_DOMAINS: Record<string, string[]> = {
+  bamboohr: ["bamboohr.com"],
+  workday: ["workday.com"],
+  adp: ["adp.com"],
+  gusto: ["gusto.com"],
+  rippling: ["rippling.com"],
+};
+
 async function fetchEmployeesFromHRIS(integration, apiKey) {
   const { provider, api_endpoint } = integration;
   const headers = getHeadersForProvider(provider, apiKey);
+
+  // SSRF protection: validate URL and enforce provider domain allowlist
+  const allowedDomains = HRIS_ALLOWED_DOMAINS[provider] || [];
+  validateSafeUrl(api_endpoint, allowedDomains);
 
   const response = await fetch(api_endpoint, { headers });
   

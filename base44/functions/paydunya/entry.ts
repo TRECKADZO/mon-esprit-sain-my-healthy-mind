@@ -6,13 +6,14 @@ Deno.serve(async (req) => {
   const base44 = createClientFromRequest(req);
   
   try {
-    const body = await req.json();
+    const rawBody = await req.text();
+    const body = JSON.parse(rawBody);
     const { action } = body;
 
     if (action === "create_invoice") {
       return await handleCreateInvoice(base44, body);
     } else if (action === "webhook") {
-      return await handleWebhook(base44, body);
+      return await handleWebhook(base44, body, rawBody, req);
     }
 
     return Response.json({ error: "Unknown action" }, { status: 400 });
@@ -104,13 +105,55 @@ async function handleCreateInvoice(base44, body) {
   }
 }
 
-async function handleWebhook(base44, body) {
+async function handleWebhook(base44, body, rawBody, req) {
   const webhookSecret = Deno.env.get("PAYDUNYA_WEBHOOK_SECRET");
 
-  // Valider le webhook (à implémenter selon la doc Paydunya)
-  const { token, status, reference } = body;
+  if (!webhookSecret) {
+    console.error("[Paydunya] Webhook secret not configured — rejecting webhook");
+    return Response.json({ error: "Webhook secret not configured" }, { status: 500 });
+  }
 
-  console.log("[Paydunya] Webhook received:", { token, status, reference });
+  // Verify HMAC-SHA256 signature to prevent forged payment confirmations
+  const signatureHeader =
+    req.headers.get("PAYDUNYA-SIG") ||
+    req.headers.get("X-Paydunya-Signature") ||
+    req.headers.get("Paydunya-Signature");
+
+  if (!signatureHeader) {
+    console.error("[Paydunya] Missing webhook signature header");
+    return Response.json({ error: "Missing signature" }, { status: 401 });
+  }
+
+  const key = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(webhookSecret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"]
+  );
+  const computedBuf = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(rawBody));
+  const computedHex = Array.from(new Uint8Array(computedBuf))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+
+  // Timing-safe comparison
+  const sigBytes = new TextEncoder().encode(signatureHeader);
+  const compBytes = new TextEncoder().encode(computedHex);
+  if (sigBytes.length !== compBytes.length) {
+    console.error("[Paydunya] Invalid webhook signature (length mismatch)");
+    return Response.json({ error: "Invalid signature" }, { status: 401 });
+  }
+  let diff = 0;
+  for (let i = 0; i < sigBytes.length; i++) {
+    diff |= sigBytes[i] ^ compBytes[i];
+  }
+  if (diff !== 0) {
+    console.error("[Paydunya] Invalid webhook signature");
+    return Response.json({ error: "Invalid signature" }, { status: 401 });
+  }
+
+  const { token, status, reference } = body;
+  console.log("[Paydunya] Webhook verified:", { token, status, reference });
 
   if (status === "completed" || status === "confirmed") {
     // Paiement confirmé
