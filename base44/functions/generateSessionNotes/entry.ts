@@ -28,6 +28,17 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'patient_email is required' }, { status: 400 });
     }
     
+    // IDOR protection: verify the specialist is actively linked to this patient
+    const patientLinks = await base44.entities.PatientTherapistLink.filter({
+      therapist_email: user.email,
+      patient_email: patient_email,
+      status: 'active'
+    });
+
+    if (!patientLinks || patientLinks.length === 0) {
+      return Response.json({ error: 'You are not authorized to access this patient\'s data' }, { status: 403 });
+    }
+    
     // Get patient's recent data
     const [moodEntries, assessments, previousSessions, goals] = await Promise.all([
       base44.asServiceRole.entities.MoodEntry.filter({ created_by: patient_email }, '-date', 10),
