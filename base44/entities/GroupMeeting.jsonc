@@ -125,9 +125,10 @@
     "create": {
       "$or": [
         {
-          "data.group_id": {
-            "$in": "{{user.data.owned_or_moderated_group_ids}}"
-          }
+          "data.facilitator_email": "{{user.email}}"
+        },
+        {
+          "created_by_id": "{{user.id}}"
         },
         {
           "user_condition": {
@@ -139,11 +140,10 @@
     "read": {
       "$or": [
         {
-          "data.group_id": {
-            "$in": [
-              "{{user.data.member_group_ids}}"
-            ]
-          }
+          "data.facilitator_email": "{{user.email}}"
+        },
+        {
+          "created_by_id": "{{user.id}}"
         },
         {
           "user_condition": {
@@ -155,9 +155,10 @@
     "update": {
       "$or": [
         {
-          "data.group_id": {
-            "$in": "{{user.data.owned_or_moderated_group_ids}}"
-          }
+          "data.facilitator_email": "{{user.email}}"
+        },
+        {
+          "created_by_id": "{{user.id}}"
         },
         {
           "user_condition": {
@@ -169,9 +170,10 @@
     "delete": {
       "$or": [
         {
-          "data.group_id": {
-            "$in": "{{user.data.owned_or_moderated_group_ids}}"
-          }
+          "data.facilitator_email": "{{user.email}}"
+        },
+        {
+          "created_by_id": "{{user.id}}"
         },
         {
           "user_condition": {

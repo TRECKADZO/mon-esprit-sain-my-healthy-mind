@@ -112,11 +112,7 @@
     "read": {
       "$or": [
         {
-          "data.organization_id": {
-            "$in": [
-              "{{user.data.owned_organization_ids}}"
-            ]
-          }
+          "created_by_id": "{{user.id}}"
         },
         {
           "user_condition": {
@@ -128,11 +124,7 @@
     "update": {
       "$or": [
         {
-          "data.organization_id": {
-            "$in": [
-              "{{user.data.owned_organization_ids}}"
-            ]
-          }
+          "created_by_id": "{{user.id}}"
         },
         {
           "user_condition": {
@@ -144,11 +136,7 @@
     "delete": {
       "$or": [
         {
-          "data.organization_id": {
-            "$in": [
-              "{{user.data.owned_organization_ids}}"
-            ]
-          }
+          "created_by_id": "{{user.id}}"
         },
         {
           "user_condition": {

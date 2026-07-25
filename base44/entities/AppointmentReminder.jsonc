@@ -66,19 +66,7 @@
   ],
   "rls": {
     "create": {
-      "$or": [
-        {
-          "data.specialist_email": "{{user.email}}"
-        },
-        {
-          "data.patient_email": "{{user.email}}"
-        },
-        {
-          "user_condition": {
-            "role": "admin"
-          }
-        }
-      ]
+      "created_by_id": "{{user.id}}"
     },
     "read": {
       "$or": [
@@ -109,6 +97,9 @@
     },
     "delete": {
       "$or": [
+        {
+          "data.patient_email": "{{user.email}}"
+        },
         {
           "data.specialist_email": "{{user.email}}"
         },

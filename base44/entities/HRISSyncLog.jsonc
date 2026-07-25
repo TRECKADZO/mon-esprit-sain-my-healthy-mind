@@ -76,11 +76,7 @@
     "read": {
       "$or": [
         {
-          "data.organization_id": {
-            "$in": [
-              "{{user.data.owned_organization_ids}}"
-            ]
-          }
+          "created_by_id": "{{user.id}}"
         },
         {
           "user_condition": {

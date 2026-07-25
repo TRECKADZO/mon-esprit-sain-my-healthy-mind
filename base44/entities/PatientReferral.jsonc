@@ -103,32 +103,49 @@
   ],
   "rls": {
     "create": {
-      "user_condition": {
-        "profile_type": "specialist"
-      }
+      "created_by_id": "{{user.id}}"
     },
     "read": {
       "$or": [
         {
-          "referring_specialist_email": "{{user.email}}"
+          "data.referring_specialist_email": "{{user.email}}"
         },
         {
-          "referred_to_email": "{{user.email}}"
+          "data.referred_to_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
         }
       ]
     },
     "update": {
       "$or": [
         {
-          "referring_specialist_email": "{{user.email}}"
+          "data.referring_specialist_email": "{{user.email}}"
         },
         {
-          "referred_to_email": "{{user.email}}"
+          "data.referred_to_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
         }
       ]
     },
     "delete": {
-      "referring_specialist_email": "{{user.email}}"
+      "$or": [
+        {
+          "data.referring_specialist_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
     }
   }
 }

@@ -83,11 +83,7 @@
           "data.user_email": "{{user.email}}"
         },
         {
-          "data.organization_id": {
-            "$in": [
-              "{{user.data.organization_ids}}"
-            ]
-          }
+          "created_by_id": "{{user.id}}"
         },
         {
           "user_condition": {

@@ -47,15 +47,14 @@
     "create": {
       "$or": [
         {
-          "user_condition": {
-            "role": "admin"
-          }
+          "created_by_id": "{{user.id}}"
         },
         {
-          "data.organization_id": {
-            "$in": [
-              "{{user.data.owned_organization_ids}}"
-            ]
+          "data.manager_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
           }
         }
       ]
@@ -63,15 +62,14 @@
     "read": {
       "$or": [
         {
-          "user_condition": {
-            "role": "admin"
-          }
+          "created_by_id": "{{user.id}}"
         },
         {
-          "data.organization_id": {
-            "$in": [
-              "{{user.data.organization_ids}}"
-            ]
+          "data.manager_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
           }
         }
       ]
@@ -79,15 +77,14 @@
     "update": {
       "$or": [
         {
-          "user_condition": {
-            "role": "admin"
-          }
+          "created_by_id": "{{user.id}}"
         },
         {
-          "data.organization_id": {
-            "$in": [
-              "{{user.data.owned_organization_ids}}"
-            ]
+          "data.manager_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
           }
         }
       ]
@@ -95,15 +92,14 @@
     "delete": {
       "$or": [
         {
-          "user_condition": {
-            "role": "admin"
-          }
+          "created_by_id": "{{user.id}}"
         },
         {
-          "data.organization_id": {
-            "$in": [
-              "{{user.data.owned_organization_ids}}"
-            ]
+          "data.manager_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
           }
         }
       ]

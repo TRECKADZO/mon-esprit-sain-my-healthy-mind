@@ -72,31 +72,46 @@
     "create": {
       "$or": [
         {
-          "specialist_email": "{{user.email}}"
+          "data.specialist_email": "{{user.email}}"
         },
         {
-          "created_by": "{{user.email}}"
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
         }
       ]
     },
-    "read": {},
+    "read": null,
     "update": {
       "$or": [
         {
-          "specialist_email": "{{user.email}}"
+          "data.specialist_email": "{{user.email}}"
         },
         {
-          "created_by": "{{user.email}}"
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
         }
       ]
     },
     "delete": {
       "$or": [
         {
-          "specialist_email": "{{user.email}}"
+          "data.specialist_email": "{{user.email}}"
         },
         {
-          "created_by": "{{user.email}}"
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
         }
       ]
     }

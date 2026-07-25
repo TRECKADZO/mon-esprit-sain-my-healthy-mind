@@ -36,11 +36,7 @@
     "read": {
       "$or": [
         {
-          "data.group_id": {
-            "$in": [
-              "{{user.data.member_group_ids}}"
-            ]
-          }
+          "data.sender_email": "{{user.email}}"
         },
         {
           "user_condition": {
@@ -50,10 +46,28 @@
       ]
     },
     "update": {
-      "data.sender_email": "{{user.email}}"
+      "$or": [
+        {
+          "data.sender_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
     },
     "delete": {
-      "data.sender_email": "{{user.email}}"
+      "$or": [
+        {
+          "data.sender_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
     }
   }
 }

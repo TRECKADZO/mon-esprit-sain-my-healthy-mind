@@ -72,16 +72,12 @@
   ],
   "rls": {
     "create": {
-      "reporter_email": "{{user.email}}"
+      "created_by_id": "{{user.id}}"
     },
     "read": {
       "$or": [
         {
-          "data.group_id": {
-            "$in": [
-              "{{user.data.owned_or_moderated_group_ids}}"
-            ]
-          }
+          "data.reporter_email": "{{user.email}}"
         },
         {
           "user_condition": {
@@ -93,11 +89,7 @@
     "update": {
       "$or": [
         {
-          "data.group_id": {
-            "$in": [
-              "{{user.data.owned_or_moderated_group_ids}}"
-            ]
-          }
+          "data.reporter_email": "{{user.email}}"
         },
         {
           "user_condition": {
@@ -109,11 +101,7 @@
     "delete": {
       "$or": [
         {
-          "data.group_id": {
-            "$in": [
-              "{{user.data.owned_or_moderated_group_ids}}"
-            ]
-          }
+          "data.reporter_email": "{{user.email}}"
         },
         {
           "user_condition": {

@@ -199,9 +199,7 @@
     "create": {
       "$or": [
         {
-          "user_condition": {
-            "profile_type": "specialist"
-          }
+          "created_by_id": "{{user.id}}"
         },
         {
           "user_condition": {
@@ -210,11 +208,14 @@
         }
       ]
     },
-    "read": {},
+    "read": null,
     "update": {
       "$or": [
         {
           "data.contributor_email": "{{user.email}}"
+        },
+        {
+          "created_by_id": "{{user.id}}"
         },
         {
           "user_condition": {

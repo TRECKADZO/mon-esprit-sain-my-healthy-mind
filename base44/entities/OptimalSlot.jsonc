@@ -107,35 +107,59 @@
     "create": {
       "$or": [
         {
-          "patient_email": "{{user.email}}"
+          "data.patient_email": "{{user.email}}"
         },
         {
-          "specialist_email": "{{user.email}}"
+          "data.specialist_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
         }
       ]
     },
     "read": {
       "$or": [
         {
-          "patient_email": "{{user.email}}"
+          "data.patient_email": "{{user.email}}"
         },
         {
-          "specialist_email": "{{user.email}}"
+          "data.specialist_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
         }
       ]
     },
     "update": {
       "$or": [
         {
-          "patient_email": "{{user.email}}"
+          "data.patient_email": "{{user.email}}"
         },
         {
-          "specialist_email": "{{user.email}}"
+          "data.specialist_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
         }
       ]
     },
     "delete": {
-      "specialist_email": "{{user.email}}"
+      "$or": [
+        {
+          "data.specialist_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
     }
   }
 }
