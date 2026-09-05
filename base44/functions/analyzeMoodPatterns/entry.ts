@@ -114,7 +114,7 @@ Provide a detailed analysis including:
 7. Prediction of likely evolution if nothing changes
 `;
     
-    const analysis = await base44.integrations.Core.InvokeLLM({
+    const analysis = await base44.asServiceRole.integrations.Core.InvokeLLM({
       prompt,
       response_json_schema: {
         type: "object",

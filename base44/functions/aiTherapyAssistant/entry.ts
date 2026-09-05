@@ -102,7 +102,7 @@ ${message}
 
 Réponds de manière empathique et utile:`;
     
-    const result = await base44.integrations.Core.InvokeLLM({
+    const result = await base44.asServiceRole.integrations.Core.InvokeLLM({
       prompt: fullPrompt,
       response_json_schema: {
         type: "object",

@@ -16,7 +16,7 @@ Deno.serve(async (req) => {
     }
     
     // Use LLM to transcribe audio
-    const result = await base44.integrations.Core.InvokeLLM({
+    const result = await base44.asServiceRole.integrations.Core.InvokeLLM({
       prompt: `Transcris ce fichier audio en texte. La langue est le ${language === 'fr' ? 'français' : 'anglais'}. 
       Retourne uniquement la transcription exacte, sans commentaire ni formatage supplémentaire.
       Si l'audio n'est pas compréhensible, retourne un message d'erreur approprié.`,

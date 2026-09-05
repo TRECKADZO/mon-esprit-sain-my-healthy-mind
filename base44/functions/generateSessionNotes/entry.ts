@@ -106,7 +106,7 @@ Generate professional session notes including:
 6. Recommendations for patient
 `;
     
-    const result = await base44.integrations.Core.InvokeLLM({
+    const result = await base44.asServiceRole.integrations.Core.InvokeLLM({
       prompt,
       response_json_schema: {
         type: "object",

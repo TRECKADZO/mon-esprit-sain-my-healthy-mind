@@ -174,7 +174,7 @@ async function handleWebhook(base44, body, rawBody, req) {
           console.log("[Paydunya] Organization activated:", org.id);
           
           // Envoyer un email de confirmation
-          await base44.integrations.Core.SendEmail({
+          await base44.asServiceRole.integrations.Core.SendEmail({
             to: org.company_email,
             subject: `Abonnement confirmé — ${org.company_name}`,
             body: `Bonjour,\n\nVotre abonnement au Forfait Entreprise a bien été confirmé.\n\nCode d'invitation: ${org.invitation_code}\n\nVous pouvez commencer à inviter vos employés!\n\nMon Esprit Sain`

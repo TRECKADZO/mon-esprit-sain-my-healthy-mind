@@ -35,7 +35,7 @@ Sois particulièrement attentif aux:
 - Informations médicales potentiellement dangereuses
 `;
     
-    const result = await base44.integrations.Core.InvokeLLM({
+    const result = await base44.asServiceRole.integrations.Core.InvokeLLM({
       prompt: analysisPrompt,
       response_json_schema: {
         type: "object",
