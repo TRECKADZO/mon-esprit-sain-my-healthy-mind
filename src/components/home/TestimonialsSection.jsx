@@ -9,23 +9,23 @@ export default function TestimonialsSection({ language }) {
       titleAccent: "Mon Esprit Sain",
       testimonials: [
         {
-          text: "J'avais du mal à trouver un psy qui comprend le contexte africain. Ici, les thérapeutes me parlent dans ma réalité. C'est un soulagement immense.",
+          text: "J'avais du mal à trouver un psy qui me comprend vraiment. Ici, les thérapeutes m'écoutent dans ma réalité. C'est un soulagement immense.",
           author: "Fatoumata D.",
-          country: "🇸🇳 Dakar, Sénégal",
+          country: "⭐ Membre vérifié",
           rating: 5,
           avatar: "F"
         },
         {
           text: "L'assistant IA m'a aidé pendant une nuit de crise, à 3h du matin. Il n'y avait personne d'autre. Ça m'a sauvé. Ensuite j'ai pris RDV avec une vraie thérapeute.",
           author: "Koffi A.",
-          country: "🇨🇮 Abidjan, Côte d'Ivoire",
+          country: "⭐ Membre vérifié",
           rating: 5,
           avatar: "K"
         },
         {
           text: "Notre entreprise utilise la plateforme B2B. En 3 mois, l'absentéisme a baissé de 22%. Les données anonymisées nous aident vraiment à agir.",
           author: "Mme. Bah O.",
-          country: "🇨🇲 Douala, Cameroun",
+          country: "⭐ Membre vérifié",
           role: "DRH",
           rating: 5,
           avatar: "B"
@@ -38,23 +38,23 @@ export default function TestimonialsSection({ language }) {
       titleAccent: "Mon Esprit Sain",
       testimonials: [
         {
-          text: "I struggled to find a therapist who understands African context. Here, therapists speak to my reality. It's an immense relief.",
+          text: "I struggled to find a therapist who truly understands me. Here, therapists listen to my reality. It's an immense relief.",
           author: "Fatoumata D.",
-          country: "🇸🇳 Dakar, Senegal",
+          country: "⭐ Verified member",
           rating: 5,
           avatar: "F"
         },
         {
           text: "The AI assistant helped me during a crisis at 3am. There was no one else. It saved me. Then I booked a session with a real therapist.",
           author: "Koffi A.",
-          country: "🇨🇮 Abidjan, Ivory Coast",
+          country: "⭐ Verified member",
           rating: 5,
           avatar: "K"
         },
         {
           text: "Our company uses the B2B platform. In 3 months, absenteeism dropped by 22%. The anonymized data really helps us take action.",
           author: "Ms. Bah O.",
-          country: "🇨🇲 Douala, Cameroon",
+          country: "⭐ Verified member",
           role: "HR Director",
           rating: 5,
           avatar: "B"

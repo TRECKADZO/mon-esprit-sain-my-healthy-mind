@@ -9,7 +9,7 @@ export default function SpecialistCTA({ language, onLogin }) {
       tag: "Pour les professionnels",
       title: "Développez votre pratique",
       titleAccent: "avec des outils modernes.",
-      sub: "Rejoignez notre réseau de thérapeutes certifiés et accédez à une patientèle qualifiée dans toute l'Afrique francophone.",
+      sub: "Rejoignez notre réseau de thérapeutes certifiés et accédez à une patientèle qualifiée partout dans le monde.",
       cta: "Rejoindre comme professionnel",
       perks: ["Agenda intelligent", "Téléconsultation", "Notes IA", "Analytics cabinet"]
     },
@@ -17,7 +17,7 @@ export default function SpecialistCTA({ language, onLogin }) {
       tag: "For professionals",
       title: "Grow your practice",
       titleAccent: "with modern tools.",
-      sub: "Join our network of certified therapists and access qualified patients across French-speaking Africa.",
+      sub: "Join our network of certified therapists and access qualified patients worldwide.",
       cta: "Join as a professional",
       perks: ["Smart scheduling", "Teleconsultation", "AI notes", "Practice analytics"]
     }

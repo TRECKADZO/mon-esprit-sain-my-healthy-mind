@@ -6,15 +6,15 @@ import { motion } from "framer-motion";
 export default function HeroSection({ language, isAuthenticated, user, onLogin, onSignup, onDashboard }) {
   const t = {
     fr: {
-      badge: "🌍 La 1ère plateforme de santé mentale dédiée à l'Afrique",
+      badge: "🌍 Votre plateforme de santé mentale",
       headline1: "Votre santé mentale",
       headline2: "mérite les meilleurs soins.",
-      sub: "Consultez des thérapeutes certifiés, suivez votre bien-être et rejoignez une communauté bienveillante — disponible dans 14 pays africains.",
+      sub: "Consultez des thérapeutes certifiés, suivez votre bien-être et rejoignez une communauté bienveillante — partout dans le monde.",
       cta: "Commencer gratuitement",
       ctaSub: "Aucune carte bancaire requise",
       login: "Se connecter",
       dashboard: "Mon espace",
-      countries: "14 pays couverts",
+      countries: "Disponible partout",
       stat1: "2 000+",
       stat1l: "consultations réalisées",
       stat2: "98%",
@@ -23,15 +23,15 @@ export default function HeroSection({ language, isAuthenticated, user, onLogin, 
       stat3l: "thérapeutes certifiés",
     },
     en: {
-      badge: "🌍 Africa's #1 mental health platform",
+      badge: "🌍 Your mental health platform",
       headline1: "Your mental health",
       headline2: "deserves the best care.",
-      sub: "Connect with certified therapists, track your wellbeing and join a caring community — available in 14 African countries.",
+      sub: "Connect with certified therapists, track your wellbeing and join a caring community — available worldwide.",
       cta: "Start for free",
       ctaSub: "No credit card required",
       login: "Log in",
       dashboard: "My space",
-      countries: "14 countries covered",
+      countries: "Available worldwide",
       stat1: "2,000+",
       stat1l: "consultations done",
       stat2: "98%",
@@ -159,7 +159,7 @@ export default function HeroSection({ language, isAuthenticated, user, onLogin, 
                 <div className="w-10 h-10 rounded-full bg-gradient-to-br from-emerald-400 to-teal-500 flex items-center justify-center text-white font-bold text-sm">A</div>
                 <div>
                   <p className="text-sm font-semibold">Dr. Aminata Koné</p>
-                  <p className="text-xs text-white/60">Psychologue · Abidjan</p>
+                  <p className="text-xs text-white/60">Psychologue certifié</p>
                 </div>
               </div>
               <div className="flex gap-1 mt-2">

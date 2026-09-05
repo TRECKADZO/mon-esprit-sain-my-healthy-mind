@@ -6,7 +6,7 @@ import { Brain } from "lucide-react";
 export default function HomeFooter({ language }) {
   const t = {
     fr: {
-      tagline: "La 1ère plateforme de santé mentale dédiée à l'Afrique.",
+      tagline: "La plateforme de santé mentale qui vous accompagne partout.",
       plans: "Nos offres",
       free: "✨ Gratuit pour les patients",
       pricing: "Tarifs professionnels →",
@@ -17,7 +17,7 @@ export default function HomeFooter({ language }) {
       contact: "Contact"
     },
     en: {
-      tagline: "Africa's #1 mental health platform.",
+      tagline: "Your mental health platform, worldwide.",
       plans: "Our plans",
       free: "✨ Free for patients",
       pricing: "Professional pricing →",

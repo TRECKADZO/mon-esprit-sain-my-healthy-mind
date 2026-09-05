@@ -20,7 +20,7 @@ export default function B2BSection({ language }) {
         "Gamification et engagement des équipes",
         "Déploiement en moins de 5 minutes",
         "Support dédié en français",
-        "Conformité RGPD & normes africaines",
+        "Conformité RGPD & normes internationales",
       ]
     },
     en: {
