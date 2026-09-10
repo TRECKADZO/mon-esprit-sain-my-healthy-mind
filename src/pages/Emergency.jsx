@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -39,7 +38,11 @@ const translations = {
     confidential: "Confidentiel et gratuit",
     languages: "Langues",
     hours24: "24h/24, 7j/7",
-    autoDetected: "Détecté automatiquement"
+    autoDetected: "Détecté automatiquement",
+    yourCountry: "Votre pays",
+    fromProfile: "Depuis votre profil",
+    changeCountry: "Changer de pays",
+    setInProfile: "Définissez votre pays dans votre profil"
   },
   en: {
     title: "Emergency Help",
@@ -58,7 +61,11 @@ const translations = {
     confidential: "Confidential and free",
     languages: "Languages",
     hours24: "24/7",
-    autoDetected: "Auto-detected"
+    autoDetected: "Auto-detected",
+    yourCountry: "Your country",
+    fromProfile: "From your profile",
+    changeCountry: "Change country",
+    setInProfile: "Set your country in your profile"
   }
 };
 
@@ -644,11 +651,14 @@ const typeIcons = {
 export default function Emergency() {
   const [language, setLanguage] = useState("fr");
   const [selectedCountry, setSelectedCountry] = useState(null);
-  const [userCountry, setUserCountry] = useState(null);
-  const [isDetecting, setIsDetecting] = useState(true);
-  const [autoDetected, setAutoDetected] = useState(false);
   const queryClient = useQueryClient();
   const t = translations[language];
+
+  const { data: user, isLoading: isLoadingUser } = useQuery({
+    queryKey: ['currentUser'],
+    queryFn: () => base44.auth.me(),
+    retry: false,
+  });
 
   const { data: settings, refetch: refetchSettings } = useQuery({
     queryKey: ['userSettings'],
@@ -656,86 +666,48 @@ export default function Emergency() {
     initialData: [],
   });
 
-  // Auto-detect country via IP
+  // Read country from user profile (selected during onboarding)
   useEffect(() => {
-    const detectCountry = async () => {
-      try {
-        setIsDetecting(true);
-        
-        // Try to get country from user settings first
-        if (settings && settings[0]?.emergency_contact_country) {
-          const savedCountry = settings[0].emergency_contact_country;
-          setUserCountry(savedCountry);
-          setSelectedCountry(savedCountry);
-          setAutoDetected(false);
-          setIsDetecting(false);
-          return;
-        }
-
-        // Detect via IP using free API
-        const response = await fetch('https://ipapi.co/json/');
-        const data = await response.json();
-        const detectedCountry = data.country_code;
-
-        // Check if we have emergency contacts for this country
-        if (emergencyContacts[detectedCountry]) {
-          setSelectedCountry(detectedCountry);
-          setAutoDetected(true);
-          
-          // Save to user settings
-          if (settings && settings[0]) {
-            await base44.entities.UserSettings.update(settings[0].id, {
-              emergency_contact_country: detectedCountry
-            });
-          } else {
-            await base44.entities.UserSettings.create({
-              emergency_contact_country: detectedCountry
-            });
-          }
-        } else {
-          // Default to France if country not supported
-          setSelectedCountry('FR');
-        }
-      } catch (error) {
-        console.error("Country detection failed:", error);
-        setSelectedCountry('FR'); // Default fallback
-      } finally {
-        setIsDetecting(false);
-      }
-    };
-
-    detectCountry();
-  }, [settings]);
+    if (isLoadingUser) return;
+    const profileCountry = user?.country;
+    const savedCountry = settings?.[0]?.emergency_contact_country;
+    const country =
+      (profileCountry && emergencyContacts[profileCountry]) ? profileCountry
+      : (savedCountry && emergencyContacts[savedCountry]) ? savedCountry
+      : 'FR';
+    setSelectedCountry(country);
+  }, [user, settings, isLoadingUser]);
 
   useEffect(() => {
     if (settings && settings[0]?.language) {
       setLanguage(settings[0].language);
     }
-    if (settings && settings[0]?.emergency_contact_country) {
-      setUserCountry(settings[0].emergency_contact_country);
-    }
   }, [settings]);
 
   const saveCountryMutation = useMutation({
     mutationFn: async (countryCode) => {
+      // Update the user profile country
+      await base44.auth.updateMe({ country: countryCode });
+      // Keep settings in sync
       if (settings && settings[0]) {
         await base44.entities.UserSettings.update(settings[0].id, {
           emergency_contact_country: countryCode
         });
       } else {
         await base44.entities.UserSettings.create({
-          emergency_contact_country: countryCode
+          emergency_contact_country: countryCode,
+          language
         });
       }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['userSettings'] });
+      queryClient.invalidateQueries({ queryKey: ['currentUser'] });
     }
   });
 
   const handleCountrySelect = (code) => {
     setSelectedCountry(code);
-    setAutoDetected(false);
     saveCountryMutation.mutate(code);
   };
 
@@ -772,57 +744,47 @@ export default function Emergency() {
               </Card>
             </ScaleIn>
 
-            {/* Country Selection */}
+            {/* Country from profile */}
             <ScaleIn delay={0.2}>
               <Card className="border-none shadow-xl mb-6 md:mb-8 overflow-hidden">
-                <CardHeader>
-                  <div className="flex items-center justify-between">
-                    <CardTitle className="text-lg md:text-xl flex items-center gap-2">
-                      <Globe className="w-5 h-5 text-blue-500" />
-                      {t.selectCountry}
-                    </CardTitle>
-                    {isDetecting && (
-                      <Badge className="bg-blue-100 text-blue-800">
-                        <Loader2 className="w-3 h-3 mr-1 animate-spin" />
-                        {t.detecting}
-                      </Badge>
-                    )}
-                    {autoDetected && !isDetecting && (
-                      <Badge className="bg-green-100 text-green-800">
-                        <MapPin className="w-3 h-3 mr-1" />
-                        {t.autoDetected}
-                      </Badge>
-                    )}
-                  </div>
-                </CardHeader>
-                <CardContent>
-                  <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
-                    {Object.entries(emergencyContacts).map(([code, data], index) => (
-                      <ListItemTransition key={code} index={index}>
-                        <PressableCard
-                          onPress={() => handleCountrySelect(code)}
-                          className={`p-3 md:p-4 rounded-xl border-2 transition-all ${
-                            selectedCountry === code
-                              ? 'border-blue-500 bg-blue-50 shadow-lg'
-                              : 'border-gray-200 bg-white hover:border-blue-300'
-                          }`}
-                        >
-                          <div className="text-2xl md:text-3xl mb-2">{data.flag}</div>
-                          <p className="text-xs md:text-sm font-semibold text-gray-900 truncate">{data.name}</p>
-                          {userCountry === code && (
-                            <Badge className="mt-2 bg-green-500 text-white text-xs">
-                              <MapPin className="w-2 h-2 mr-1" />
-                              Sauvegardé
-                            </Badge>
-                          )}
-                          {autoDetected && selectedCountry === code && (
-                            <Badge className="mt-2 bg-blue-500 text-white text-xs">
-                              Auto
-                            </Badge>
-                          )}
-                        </PressableCard>
-                      </ListItemTransition>
-                    ))}
+                <CardContent className="p-4 md:p-6">
+                  <div className="flex items-center justify-between gap-4 flex-wrap">
+                    <div className="flex items-center gap-3">
+                      <div className="text-3xl md:text-4xl">
+                        {currentContacts?.flag || '🌍'}
+                      </div>
+                      <div>
+                        <p className="text-xs text-gray-500 font-medium uppercase tracking-wide">{t.yourCountry}</p>
+                        <p className="text-lg md:text-xl font-bold text-gray-900">
+                          {currentContacts?.name || t.setInProfile}
+                        </p>
+                      </div>
+                    </div>
+                    <Badge className="bg-green-100 text-green-800">
+                      <MapPin className="w-3 h-3 mr-1" />
+                      {t.fromProfile}
+                    </Badge>
+                    <details className="w-full">
+                      <summary className="text-xs md:text-sm text-blue-600 cursor-pointer font-medium hover:text-blue-800">
+                        {t.changeCountry}
+                      </summary>
+                      <div className="grid grid-cols-3 md:grid-cols-5 lg:grid-cols-6 gap-2 mt-3">
+                        {Object.entries(emergencyContacts).map(([code, data]) => (
+                          <button
+                            key={code}
+                            onClick={() => handleCountrySelect(code)}
+                            className={`p-2 rounded-lg border-2 transition-all text-center ${
+                              selectedCountry === code
+                                ? 'border-blue-500 bg-blue-50 shadow'
+                                : 'border-gray-200 bg-white hover:border-blue-300'
+                            }`}
+                          >
+                            <div className="text-xl mb-1">{data.flag}</div>
+                            <p className="text-[10px] md:text-xs font-semibold text-gray-700 truncate">{data.name}</p>
+                          </button>
+                        ))}
+                      </div>
+                    </details>
                   </div>
                 </CardContent>
               </Card>
@@ -939,13 +901,25 @@ export default function Emergency() {
               </div>
             )}
 
-            {/* No Country Selected / Loading */}
-            {!currentContacts && !isDetecting && (
+            {/* Loading */}
+            {isLoadingUser && (
+              <ScaleIn delay={0.4}>
+                <Card className="border-none shadow-xl overflow-hidden">
+                  <CardContent className="p-8 md:p-12 text-center empty-state">
+                    <Loader2 className="w-8 h-8 md:w-10 md:h-10 text-blue-400 mx-auto mb-4 animate-spin" />
+                    <p className="text-base md:text-lg text-gray-400">{t.detecting}</p>
+                  </CardContent>
+                </Card>
+              </ScaleIn>
+            )}
+
+            {/* No Country Selected */}
+            {!currentContacts && !isLoadingUser && (
               <ScaleIn delay={0.4}>
                 <Card className="border-none shadow-xl overflow-hidden">
                   <CardContent className="p-8 md:p-12 text-center empty-state">
                     <Globe className="w-12 h-12 md:w-16 md:h-16 text-gray-300 mx-auto mb-4" />
-                    <p className="text-base md:text-lg text-gray-400">{t.selectCountry}</p>
+                    <p className="text-base md:text-lg text-gray-400">{t.setInProfile}</p>
                   </CardContent>
                 </Card>
               </ScaleIn>

@@ -429,8 +429,8 @@ function LayoutContent({ children, currentPageName }) {
       title: language === 'fr' ? 'Spécialistes' : 'Specialists',
       url: createPageUrl("Therapy"),
       icon: Stethoscope,
-      show: isPatient || !user?.profile_type,
-      showInMobile: true
+      show: false,
+      showInMobile: false
     },
     {
       title: 'SOS Panique',
@@ -508,7 +508,7 @@ function LayoutContent({ children, currentPageName }) {
       title: t.therapy,
       url: createPageUrl("Therapy"),
       icon: Stethoscope,
-      show: !isSpecialist,
+      show: false,
       showInMobile: false
     },
     {
