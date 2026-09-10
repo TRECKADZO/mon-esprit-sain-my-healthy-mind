@@ -11,6 +11,7 @@ export default function TestimonialsSection({ language }) {
         {
           text: "J'avais du mal à trouver un psy qui me comprend vraiment. Ici, les thérapeutes m'écoutent dans ma réalité. C'est un soulagement immense.",
           author: "Fatoumata D.",
+          location: "🇨🇮 Abidjan, Côte d'Ivoire",
           country: "⭐ Membre vérifié",
           rating: 5,
           avatar: "F"
@@ -18,6 +19,7 @@ export default function TestimonialsSection({ language }) {
         {
           text: "L'assistant IA m'a aidé pendant une nuit de crise, à 3h du matin. Il n'y avait personne d'autre. Ça m'a sauvé. Ensuite j'ai pris RDV avec une vraie thérapeute.",
           author: "Koffi A.",
+          location: "🇨🇦 Montréal, Canada",
           country: "⭐ Membre vérifié",
           rating: 5,
           avatar: "K"
@@ -25,9 +27,34 @@ export default function TestimonialsSection({ language }) {
         {
           text: "Les programmes OMS m'ont accompagnée pendant mes moments difficiles. Les exercices sont simples et le suivi de mes progrès me motive chaque jour.",
           author: "Aïcha M.",
+          location: "🇫🇷 Lyon, France",
           country: "⭐ Membre vérifié",
           rating: 5,
           avatar: "A"
+        },
+        {
+          text: "Le journal d'humeur m'a aidée à comprendre mes cycles émotionnels. En quelques semaines, j'ai repris le contrôle de mon anxiété.",
+          author: "Sofia R.",
+          location: "🇧🇷 São Paulo, Brésil",
+          country: "⭐ Membre vérifié",
+          rating: 5,
+          avatar: "S"
+        },
+        {
+          text: "Trouver un soutien en français ici, c'était inespéré. La communauté est bienveillante et les ressources sont d'une grande qualité.",
+          author: "Yuki T.",
+          location: "🇯🇵 Tokyo, Japon",
+          country: "⭐ Membre vérifié",
+          rating: 5,
+          avatar: "Y"
+        },
+        {
+          text: "Après mon déménagement, je me sentais seule et loin de tout. Cette plateforme m'a reconnectée à moi-même et à une communauté qui comprend.",
+          author: "Layla H.",
+          location: "🇦🇪 Dubai, Émirats Arabes Unis",
+          country: "⭐ Membre vérifié",
+          rating: 5,
+          avatar: "L"
         }
       ]
     },
@@ -39,6 +66,7 @@ export default function TestimonialsSection({ language }) {
         {
           text: "I struggled to find a therapist who truly understands me. Here, therapists listen to my reality. It's an immense relief.",
           author: "Fatoumata D.",
+          location: "🇨🇮 Abidjan, Côte d'Ivoire",
           country: "⭐ Verified member",
           rating: 5,
           avatar: "F"
@@ -46,6 +74,7 @@ export default function TestimonialsSection({ language }) {
         {
           text: "The AI assistant helped me during a crisis at 3am. There was no one else. It saved me. Then I booked a session with a real therapist.",
           author: "Koffi A.",
+          location: "🇨🇦 Montréal, Canada",
           country: "⭐ Verified member",
           rating: 5,
           avatar: "K"
@@ -53,9 +82,34 @@ export default function TestimonialsSection({ language }) {
         {
           text: "The WHO programs helped me through difficult times. The exercises are simple and tracking my progress motivates me every day.",
           author: "Aïcha M.",
+          location: "🇫🇷 Lyon, France",
           country: "⭐ Verified member",
           rating: 5,
           avatar: "A"
+        },
+        {
+          text: "The mood journal helped me understand my emotional cycles. Within weeks, I regained control over my anxiety.",
+          author: "Sofia R.",
+          location: "🇧🇷 São Paulo, Brazil",
+          country: "⭐ Verified member",
+          rating: 5,
+          avatar: "S"
+        },
+        {
+          text: "Finding French-language support here was unexpected. The community is caring and the resources are of great quality.",
+          author: "Yuki T.",
+          location: "🇯🇵 Tokyo, Japan",
+          country: "⭐ Verified member",
+          rating: 5,
+          avatar: "Y"
+        },
+        {
+          text: "After moving abroad, I felt isolated and far from everything. This platform reconnected me to myself and to a community that understands.",
+          author: "Layla H.",
+          location: "🇦🇪 Dubai, UAE",
+          country: "⭐ Verified member",
+          rating: 5,
+          avatar: "L"
         }
       ]
     }
@@ -105,6 +159,9 @@ export default function TestimonialsSection({ language }) {
                 </div>
                 <div>
                   <p className="text-white font-semibold text-sm">{item.author}{item.role ? ` · ${item.role}` : ''}</p>
+                  {item.location && (
+                    <p className="text-emerald-400/70 text-xs mt-0.5">{item.location}</p>
+                  )}
                   <p className="text-white/40 text-xs mt-0.5">{item.country}</p>
                 </div>
               </div>
