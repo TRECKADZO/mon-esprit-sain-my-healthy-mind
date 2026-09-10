@@ -1,5 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.4';
 import { Resend } from 'npm:resend@4.0.0';
+import { escapeHtml } from '../../shared/htmlEscape.ts';
 
 const resend = new Resend(Deno.env.get('RESEND_API_KEY'));
 
@@ -14,16 +15,21 @@ Deno.serve(async (req) => {
     }
 
     // 2. Parser le payload
-    const { patientEmail, patientName, therapistName, message } = await req.json();
+    const { patientEmail, patientName: rawPatientName, therapistName: rawTherapistName, message: rawMessage } = await req.json();
 
-    console.log('Received payload:', { patientEmail, patientName, therapistName, message });
+    console.log('Received payload:', { patientEmail, patientName: rawPatientName, therapistName: rawTherapistName, message: rawMessage });
 
     if (!patientEmail) {
       return Response.json({ success: false, error: 'patientEmail is required' }, { status: 400 });
     }
-    if (!therapistName) {
+    if (!rawTherapistName) {
       return Response.json({ success: false, error: 'therapistName is required' }, { status: 400 });
     }
+
+    // Escape user-supplied values to prevent HTML injection in email body
+    const patientName = rawPatientName ? escapeHtml(rawPatientName) : null;
+    const therapistName = escapeHtml(rawTherapistName);
+    const message = rawMessage ? escapeHtml(rawMessage) : null;
 
     // 3. Récupérer ou créer l'invitation permanente du thérapeute
     console.log('Step 3: Looking for existing invitations for therapist:', user.email);
@@ -47,13 +53,13 @@ Deno.serve(async (req) => {
       console.log('Creating new invitation with token:', newToken);
       console.log('Creating with data:', {
         therapist_email: user.email,
-        therapist_name: therapistName,
+        therapist_name: rawTherapistName,
         invitation_token: newToken
       });
       
       invitation = await base44.asServiceRole.entities.PatientInvitation.create({
         therapist_email: user.email,
-        therapist_name: therapistName,
+        therapist_name: rawTherapistName,
         invitation_token: newToken
       });
       
@@ -80,7 +86,7 @@ Deno.serve(async (req) => {
     const { data, error } = await resend.emails.send({
       from: 'Mon Esprit Sain <invitations@monespritsain.com>',
       to: [patientEmail],
-      subject: `${therapistName} vous invite à rejoindre Mon Esprit Sain`,
+      subject: `${rawTherapistName} vous invite à rejoindre Mon Esprit Sain`,
       html: `
         <!DOCTYPE html>
         <html>

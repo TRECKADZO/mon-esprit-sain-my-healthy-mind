@@ -20,6 +20,12 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'Invalid recipient' }, { status: 400 });
     }
 
+    // Verify recipient is a registered app user to prevent open mail relay
+    const recipients = await base44.asServiceRole.entities.User.filter({ email: to });
+    if (recipients.length === 0) {
+      return Response.json({ error: 'Recipient is not a registered user' }, { status: 403 });
+    }
+
     const emailParams = { to, subject, body };
     if (from_name) emailParams.from_name = from_name;
 

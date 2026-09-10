@@ -1,5 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.4';
 import { Resend } from 'npm:resend@4.0.0';
+import { escapeHtml } from '../../shared/htmlEscape.ts';
 
 const resend = new Resend(Deno.env.get('RESEND_API_KEY'));
 
@@ -12,13 +13,19 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const { organization_id, organization_name, role, department_id, invited_name, invited_email } = await req.json();
+    const { organization_id, organization_name: rawOrgName, role: rawRole, department_id: rawDept, invited_name: rawInvitedName, invited_email } = await req.json();
 
-    if (!organization_id || !organization_name || !invited_email || !role) {
+    if (!organization_id || !rawOrgName || !invited_email || !rawRole) {
       return Response.json({ 
         error: 'Missing required fields: organization_id, organization_name, invited_email, role' 
       }, { status: 400 });
     }
+
+    // Escape user-supplied values to prevent HTML injection in email body
+    const organization_name = escapeHtml(rawOrgName);
+    const role = escapeHtml(rawRole);
+    const department_id = rawDept ? escapeHtml(rawDept) : null;
+    const invited_name = rawInvitedName ? escapeHtml(rawInvitedName) : null;
 
     // Generate unique token
     const token = crypto.randomUUID();
@@ -31,10 +38,10 @@ Deno.serve(async (req) => {
     const invitation = await base44.asServiceRole.entities.EmployeeInvitationLink.create({
       token: token,
       organization_id: organization_id,
-      organization_name: organization_name,
-      role: role,
-      department_id: department_id || null,
-      invited_name: invited_name || null,
+      organization_name: rawOrgName,
+      role: rawRole,
+      department_id: rawDept || null,
+      invited_name: rawInvitedName || null,
       expires_at: expiresAt.toISOString(),
       used: false
     });
@@ -46,7 +53,7 @@ Deno.serve(async (req) => {
     const { data, error } = await resend.emails.send({
       from: 'Mon Esprit Sain <invitations@monespritsain.com>',
       to: [invited_email],
-      subject: `Invitation à rejoindre ${organization_name} sur Mon Esprit Sain`,
+      subject: `Invitation à rejoindre ${rawOrgName} sur Mon Esprit Sain`,
       html: `
         <!DOCTYPE html>
         <html>

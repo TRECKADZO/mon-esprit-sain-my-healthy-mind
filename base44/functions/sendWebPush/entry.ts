@@ -16,8 +16,11 @@ Deno.serve(async (req) => {
     const body = await req.json();
     const { target_email, title, message, url, badge_count } = body;
 
-    // Get subscriptions for target user (or current user if no target)
-    const emailToNotify = target_email || user.email;
+    // Only admins may send push notifications to other users.
+    // Regular users can only send to themselves.
+    const emailToNotify = target_email && target_email !== user.email
+      ? (user.role === 'admin' ? target_email : user.email)
+      : (target_email || user.email);
     
     const allSubs = await base44.asServiceRole.entities.PushSubscription.list();
     const subs = allSubs.filter(s => s.user_email === emailToNotify);

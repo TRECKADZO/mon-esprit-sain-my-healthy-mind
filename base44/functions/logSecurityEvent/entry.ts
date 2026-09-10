@@ -4,19 +4,10 @@ Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
 
-    // Capture user context if available (events may fire pre-login)
-    let userEmail = null;
-    let userId = null;
-    let userRole = null;
-    try {
-      const user = await base44.auth.me();
-      if (user) {
-        userEmail = user.email;
-        userId = user.id;
-        userRole = user.role;
-      }
-    } catch (_) {
-      // Not authenticated — still log the event (e.g. session timeout)
+    // Require authentication to prevent audit log pollution
+    const user = await base44.auth.me();
+    if (!user) {
+      return Response.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
     const body = await req.json();
@@ -33,6 +24,15 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'event_type is required' }, { status: 400 });
     }
 
+    // Validate event_type against a whitelist
+    const ALLOWED_EVENT_TYPES = [
+      'LOGIN', 'LOGOUT', 'DATA_ACCESS', 'CONFIG_CHANGE', 'ADMIN_2FA_VERIFIED',
+      'PERMISSION_CHANGE', 'EXPORT_DATA', 'DELETE_USER', 'SECURITY_ALERT'
+    ];
+    if (!ALLOWED_EVENT_TYPES.includes(event_type)) {
+      return Response.json({ error: 'Invalid event_type' }, { status: 400 });
+    }
+
     const ipAddress =
       req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
       req.headers.get('x-real-ip') ||
@@ -41,9 +41,9 @@ Deno.serve(async (req) => {
     await base44.asServiceRole.entities.SecurityAuditLog.create({
       event_type,
       severity: severity || 'info',
-      user_email: userEmail,
-      user_id: userId,
-      user_role: userRole,
+      user_email: user.email,
+      user_id: user.id,
+      user_role: user.role,
       action: action || event_type,
       resource_type: resource_type || '',
       resource_id: resource_id || '',

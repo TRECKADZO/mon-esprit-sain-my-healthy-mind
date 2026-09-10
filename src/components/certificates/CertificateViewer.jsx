@@ -253,7 +253,7 @@ export default function CertificateViewer({ open, onClose, certificate, language
           {certificate.is_generated && certificate.content && (
             <Card className="border-none bg-white shadow-md">
               <CardContent className="p-6">
-                <div className="prose prose-sm max-w-none" dangerouslySetInnerHTML={{ __html: certificate.content.replace(/\n/g, '<br/>') }} />
+                <div className="prose prose-sm max-w-none whitespace-pre-wrap">{certificate.content}</div>
               </CardContent>
             </Card>
           )}

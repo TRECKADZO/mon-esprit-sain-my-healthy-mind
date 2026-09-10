@@ -12,6 +12,16 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'Email requis' }, { status: 400 });
     }
 
+    // Verify the email corresponds to a registered user before sending.
+    // Return success silently if no account exists (prevents user enumeration).
+    const existingUsers = await base44.asServiceRole.entities.User.filter({ email });
+    if (existingUsers.length === 0) {
+      return Response.json({
+        success: true,
+        message: 'Si un compte existe pour cette adresse, un email de réinitialisation a été envoyé.'
+      });
+    }
+
     // Generate unique token
     const token = crypto.randomUUID();
     const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24h
