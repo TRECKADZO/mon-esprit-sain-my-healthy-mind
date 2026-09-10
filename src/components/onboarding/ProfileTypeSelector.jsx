@@ -75,7 +75,7 @@ const translations = {
 };
 
 export default function ProfileTypeSelector({ open, language = "fr" }) {
-  const [selectedType, setSelectedType] = useState(null);
+  const [selectedType, setSelectedType] = useState("patient");
   const [isProcessing, setIsProcessing] = useState(false);
   const [showCountrySelector, setShowCountrySelector] = useState(false);
   const [acceptedTerms, setAcceptedTerms] = useState(false);
@@ -136,34 +136,13 @@ export default function ProfileTypeSelector({ open, language = "fr" }) {
     // Country selector will handle the redirect
   };
 
+  // Phase 1: Patient only. Specialist & Organization will be activated in Phase 2.
   const profiles = [
     {
       type: "patient",
       icon: Users,
       gradient: "from-blue-500 to-cyan-500",
       data: t.patient
-    },
-    {
-      type: "specialist",
-      icon: Stethoscope,
-      gradient: "from-purple-500 to-pink-500",
-      data: t.specialist
-    },
-    {
-      type: "organization",
-      icon: Users,
-      gradient: "from-green-500 to-emerald-500",
-      data: {
-        title: language === 'fr' ? 'Entreprise' : 'Organization',
-        description: language === 'fr' ? 'Je représente une entreprise' : 'I represent an organization',
-        features: [
-          language === 'fr' ? 'Tableau de bord B2B' : 'B2B Dashboard',
-          language === 'fr' ? 'Gestion des employés' : 'Employee Management',
-          language === 'fr' ? 'Analytics d\'équipe' : 'Team Analytics',
-          language === 'fr' ? 'Invitations d\'employés' : 'Employee Invitations',
-          language === 'fr' ? 'Rapports personnalisés' : 'Custom Reports'
-        ]
-      }
     }
   ];
 
@@ -190,7 +169,7 @@ export default function ProfileTypeSelector({ open, language = "fr" }) {
           </DialogDescription>
         </DialogHeader>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 py-6">
+        <div className="grid grid-cols-1 gap-6 py-6 max-w-md mx-auto">
           {profiles.map((profile, index) => (
             <motion.div
               key={profile.type}
