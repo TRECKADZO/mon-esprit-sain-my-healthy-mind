@@ -23,12 +23,11 @@ export default function TestimonialsSection({ language }) {
           avatar: "K"
         },
         {
-          text: "Notre entreprise utilise la plateforme B2B. En 3 mois, l'absentéisme a baissé de 22%. Les données anonymisées nous aident vraiment à agir.",
-          author: "Mme. Bah O.",
+          text: "Les programmes OMS m'ont accompagnée pendant mes moments difficiles. Les exercices sont simples et le suivi de mes progrès me motive chaque jour.",
+          author: "Aïcha M.",
           country: "⭐ Membre vérifié",
-          role: "DRH",
           rating: 5,
-          avatar: "B"
+          avatar: "A"
         }
       ]
     },
@@ -52,12 +51,11 @@ export default function TestimonialsSection({ language }) {
           avatar: "K"
         },
         {
-          text: "Our company uses the B2B platform. In 3 months, absenteeism dropped by 22%. The anonymized data really helps us take action.",
-          author: "Ms. Bah O.",
+          text: "The WHO programs helped me through difficult times. The exercises are simple and tracking my progress motivates me every day.",
+          author: "Aïcha M.",
           country: "⭐ Verified member",
-          role: "HR Director",
           rating: 5,
-          avatar: "B"
+          avatar: "A"
         }
       ]
     }

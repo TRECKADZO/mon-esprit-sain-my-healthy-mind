@@ -6,8 +6,6 @@ import HeroSection from "@/components/home/HeroSection";
 import TrustBar from "@/components/home/TrustBar";
 import FeaturesSection from "@/components/home/FeaturesSection";
 import TestimonialsSection from "@/components/home/TestimonialsSection";
-import B2BSection from "@/components/home/B2BSection";
-import SpecialistCTA from "@/components/home/SpecialistCTA";
 import FinalCTA from "@/components/home/FinalCTA";
 import HomeFooter from "@/components/home/HomeFooter";
 
@@ -69,8 +67,6 @@ export default function Home() {
       <TrustBar language={language} />
       <FeaturesSection language={language} />
       <TestimonialsSection language={language} />
-      <B2BSection language={language} />
-      <SpecialistCTA language={language} onLogin={handleLogin} />
       <FinalCTA
         language={language}
         isAuthenticated={isAuthenticated}
