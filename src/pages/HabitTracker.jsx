@@ -61,26 +61,50 @@ export default function HabitTracker() {
 
   const handleToggle = async (habit) => {
     const existing = checkIns.find((c) => c.habit_id === habit.id && c.date === today);
-    if (existing) {
-      await base44.entities.HabitCheckIn.delete(existing.id);
-      await base44.entities.Habit.update(habit.id, {
-        streak_days: calcStreak(habit.id, false),
-        last_check_in: null,
-      });
-    } else {
-      await base44.entities.HabitCheckIn.create({
+
+    // Optimistic UI: update the cache instantly before the API call
+    await queryClient.cancelQueries({ queryKey: ['habitCheckIns', user?.email] });
+    const previousCheckIns = queryClient.getQueryData(['habitCheckIns', user?.email]);
+
+    queryClient.setQueryData(['habitCheckIns', user?.email], (old = []) => {
+      if (existing) {
+        return old.filter((c) => c.id !== existing.id);
+      }
+      return [...old, {
+        id: `temp-${Date.now()}`,
         user_email: user.email,
         habit_id: habit.id,
         date: today,
         completed: true,
-      });
-      await base44.entities.Habit.update(habit.id, {
-        streak_days: calcStreak(habit.id, true),
-        last_check_in: today,
-      });
+      }];
+    });
+
+    try {
+      if (existing) {
+        await base44.entities.HabitCheckIn.delete(existing.id);
+        await base44.entities.Habit.update(habit.id, {
+          streak_days: calcStreak(habit.id, false),
+          last_check_in: null,
+        });
+      } else {
+        await base44.entities.HabitCheckIn.create({
+          user_email: user.email,
+          habit_id: habit.id,
+          date: today,
+          completed: true,
+        });
+        await base44.entities.Habit.update(habit.id, {
+          streak_days: calcStreak(habit.id, true),
+          last_check_in: today,
+        });
+      }
+      queryClient.invalidateQueries(['habits']);
+      queryClient.invalidateQueries(['habitCheckIns']);
+    } catch (error) {
+      // Rollback on failure
+      queryClient.setQueryData(['habitCheckIns', user?.email], previousCheckIns);
+      throw error;
     }
-    queryClient.invalidateQueries(['habits']);
-    queryClient.invalidateQueries(['habitCheckIns']);
   };
 
   const handleDelete = async (habit) => {

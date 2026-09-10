@@ -1,5 +1,5 @@
-
 import React, { useState, useEffect } from "react";
+import { useSearchParams } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -349,7 +349,9 @@ const predefinedPathways = [
 export default function TherapeuticPathways() {
   const [language, setLanguage] = useState("fr");
   const [user, setUser] = useState(null);
-  const [selectedPathway, setSelectedPathway] = useState(null);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const pathwayId = searchParams.get("pathway");
+  const selectedPathway = pathwayId ? predefinedPathways.find(p => p.id === pathwayId) : null;
   const [filter, setFilter] = useState("all");
   const queryClient = useQueryClient();
   const t = translations[language];
@@ -448,7 +450,7 @@ export default function TherapeuticPathways() {
           <div className="max-w-5xl mx-auto">
             <Button
               variant="ghost"
-              onClick={() => setSelectedPathway(null)}
+              onClick={() => setSearchParams({})}
               className="mb-6 active:scale-95"
             >
               <ArrowLeft className="w-4 h-4 mr-2" />
@@ -631,7 +633,7 @@ export default function TherapeuticPathways() {
                 const Icon = pathway.icon;
                 return (
                   <ListItemTransition key={pathway.id} index={index}>
-                    <PressableCard onPress={() => setSelectedPathway(pathway)}>
+                    <PressableCard onPress={() => setSearchParams({ pathway: pathway.id })}>
                       <Card className="border-none shadow-lg hover:shadow-xl transition-all group overflow-hidden card-pressable h-full">
                         <div className={`h-2 bg-gradient-to-r ${pathway.gradient}`} />
                         <CardContent className="p-6">

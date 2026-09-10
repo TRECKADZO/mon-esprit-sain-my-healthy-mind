@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { useSearchParams } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -135,7 +136,7 @@ export default function Community() {
   const [language, setLanguage] = useState("fr");
   const [user, setUser] = useState(null);
   const [showNewPost, setShowNewPost] = useState(false);
-  const [selectedPost, setSelectedPost] = useState(null);
+  const [searchParams, setSearchParams] = useSearchParams();
   const [newComment, setNewComment] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [isAnalyzing, setIsAnalyzing] = useState(false);
@@ -178,6 +179,9 @@ export default function Community() {
     queryFn: () => base44.entities.ForumPost.list('-created_date'),
     initialData: [],
   });
+
+  const postId = searchParams.get("post");
+  const selectedPost = postId ? posts.find(p => p.id === postId) : null;
 
   const { data: comments } = useQuery({
     queryKey: ['forumComments', selectedPost?.id],
@@ -348,7 +352,7 @@ export default function Community() {
             <div className="max-w-4xl mx-auto">
               <Button
                 variant="ghost"
-                onClick={() => setSelectedPost(null)}
+                onClick={() => setSearchParams({})}
                 className="mb-6 active:scale-95"
               >
                 <ArrowLeft className="w-4 h-4 mr-2" />
@@ -619,7 +623,7 @@ export default function Community() {
                   <div className="space-y-4 momentum-scroll">
                     {filteredPosts.map((post, idx) => (
                       <ListItemTransition key={post.id} index={idx}>
-                        <PressableCard onPress={() => setSelectedPost(post)}>
+                        <PressableCard onPress={() => setSearchParams({ post: post.id })}>
                           <Card className="border-none shadow-lg hover:shadow-xl transition-all card-pressable overflow-hidden">
                             <CardContent className="p-6">
                               <div className="flex items-start justify-between mb-3">

@@ -8,24 +8,52 @@ const ThemeContext = createContext({
 export function ThemeProvider({ children }) {
   const [isDark, setIsDark] = useState(() => {
     try {
-      return localStorage.getItem("theme") === "dark";
+      const saved = localStorage.getItem("theme");
+      if (saved) return saved === "dark";
+      // No user preference saved — sync with system preference
+      return window.matchMedia("(prefers-color-scheme: dark)").matches;
     } catch {
       return false;
     }
   });
 
+  // Apply the theme class to <html>
   useEffect(() => {
     const root = document.documentElement;
     if (isDark) {
       root.classList.add("dark");
-      localStorage.setItem("theme", "dark");
     } else {
       root.classList.remove("dark");
-      localStorage.setItem("theme", "light");
     }
   }, [isDark]);
 
-  const toggleDark = () => setIsDark((prev) => !prev);
+  // Listen for system color scheme changes (only when no user preference is saved)
+  useEffect(() => {
+    const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
+    const handler = (e) => {
+      try {
+        if (!localStorage.getItem("theme")) {
+          setIsDark(e.matches);
+        }
+      } catch {
+        /* ignore */
+      }
+    };
+    mediaQuery.addEventListener("change", handler);
+    return () => mediaQuery.removeEventListener("change", handler);
+  }, []);
+
+  const toggleDark = () => {
+    setIsDark((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem("theme", next ? "dark" : "light");
+      } catch {
+        /* ignore */
+      }
+      return next;
+    });
+  };
 
   return (
     <ThemeContext.Provider value={{ isDark, toggleDark }}>

@@ -192,11 +192,34 @@ export default function Messages() {
       
       return message;
     },
+    onMutate: async (messageData) => {
+      // Optimistic UI: show the message instantly before the API responds
+      await queryClient.cancelQueries({ queryKey: ['messages', selectedConversation?.id] });
+      const previousMessages = queryClient.getQueryData(['messages', selectedConversation?.id]);
+
+      queryClient.setQueryData(['messages', selectedConversation?.id], (old = []) => [
+        ...old,
+        {
+          id: `temp-${Date.now()}`,
+          ...messageData,
+          created_date: new Date().toISOString(),
+          is_read: false,
+          is_encrypted: false,
+          attachments: [],
+        }
+      ]);
+
+      setMessageText("");
+      setAttachedFiles([]);
+      return { previousMessages };
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['messages', selectedConversation?.id] });
       queryClient.invalidateQueries({ queryKey: ['conversations'] });
-      setMessageText("");
-      setAttachedFiles([]);
+    },
+    onError: (err, messageData, context) => {
+      // Rollback on failure
+      queryClient.setQueryData(['messages', selectedConversation?.id], context.previousMessages);
     },
   });
 

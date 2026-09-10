@@ -68,6 +68,7 @@ import {
 } from "@/components/ui/sidebar";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import ChatBotEnhanced from "@/components/chatbot/ChatBotEnhanced";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -100,7 +101,8 @@ const translations = {
     agenda: "Agenda",
     practiceManagement: "Gestion",
     profile: "Profil",
-    adminAnalytics: "Admin"
+    adminAnalytics: "Admin",
+    more: "Plus"
   },
   en: {
     appTitle: "Healthy Mind",
@@ -130,7 +132,8 @@ const translations = {
     agenda: "Schedule",
     practiceManagement: "Manage",
     profile: "Profile",
-    adminAnalytics: "Admin"
+    adminAnalytics: "Admin",
+    more: "More"
   }
 };
 
@@ -141,6 +144,7 @@ function LayoutContent({ children, currentPageName }) {
   const [user, setUser] = useState(null);
   const [unreadCount, setUnreadCount] = useState(0);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [moreMenuOpen, setMoreMenuOpen] = useState(false);
   const [isStandaloneMode, setIsStandaloneMode] = useState(false);
   const [isPullingToRefresh, setIsPullingToRefresh] = useState(false);
   const [pullY, setPullY] = useState(0);
@@ -579,6 +583,16 @@ function LayoutContent({ children, currentPageName }) {
   // Items pour le menu mobile (limités aux plus importants)
   const mobileNavigationItems = navigationItems.filter(item => item.showInMobile);
 
+  // Fixed bottom nav tabs: Home, Assessments, Messages, Emergency, More
+  const fixedTabUrls = [createPageUrl("Dashboard"), createPageUrl("Assessments"), createPageUrl("Messages"), createPageUrl("Emergency")];
+  const fixedTabs = [
+    { title: t.home, url: createPageUrl("Dashboard"), icon: Home },
+    { title: t.assessments, url: createPageUrl("Assessments"), icon: ClipboardCheck, highlight: true },
+    { title: t.messages, url: createPageUrl("Messages"), icon: MessageCircle, badge: unreadCount },
+    { title: t.emergency, url: createPageUrl("Emergency"), icon: Phone },
+  ];
+  const moreItems = mobileNavigationItems.filter(item => !fixedTabUrls.includes(item.url));
+
   // Define pages where navigation should be hidden
   const hideNavigationPages = ["Intro", "OrganizationSignup", "Home"];
   const showNavigation = !hideNavigationPages.includes(currentPageName) && !!user;
@@ -982,30 +996,28 @@ function LayoutContent({ children, currentPageName }) {
             {children}
           </div>
 
-          {/* Mobile Bottom Navigation - Compact */}
+          {/* Mobile Bottom Navigation - 5 fixed tabs */}
           {showNavigation && (
+            <>
             <nav className="mobile-bottom-nav md:hidden z-40">
-            <div className="mobile-nav-scroll relative no-scrollbar">
-              {mobileNavigationItems.map((item) => {
+            <div className="mobile-nav-scroll relative no-scrollbar" style={{ justifyContent: 'space-around' }}>
+              {fixedTabs.map((item) => {
                 const isActive = location.pathname === item.url;
                 const Icon = item.icon;
 
                 const handleClick = (e) => {
                   if (isActive) {
-                    // Scroll to top of main content
                     e.preventDefault();
                     if (scrollContainerRef.current) {
                       scrollContainerRef.current.scrollTo({ top: 0, behavior: 'smooth' });
                     }
                   } else {
-                    // Save current path under the currently active tab for back-restore
-                    const currentTab = mobileNavigationItems.find(nav =>
+                    const currentTab = fixedTabs.find(nav =>
                       location.pathname === nav.url || location.pathname.startsWith(nav.url + '/')
                     );
                     if (currentTab) {
                       sessionStorage.setItem(`tab_prev_${currentTab.title}`, location.pathname);
                     }
-                    // Restore to saved sub-route if one exists for this tab
                     const savedPath = sessionStorage.getItem(`tab_prev_${item.title}`);
                     if (savedPath && savedPath !== item.url && savedPath !== location.pathname) {
                       e.preventDefault();
@@ -1028,11 +1040,6 @@ function LayoutContent({ children, currentPageName }) {
                           {item.badge > 99 ? '99' : item.badge}
                         </span>
                       )}
-                      {item.badge === "NEW" && (
-                        <span className="mobile-nav-new-badge">
-                          NEW
-                        </span>
-                      )}
                       {item.highlight && !isActive && (
                         <span className="absolute -top-0.5 -right-0.5 w-2 h-2 bg-orange-500 rounded-full animate-pulse" />
                       )}
@@ -1041,9 +1048,64 @@ function LayoutContent({ children, currentPageName }) {
                   </Link>
                 );
               })}
+
+              {/* More tab */}
+              <button
+                type="button"
+                onClick={() => setMoreMenuOpen(true)}
+                className={`mobile-nav-item ${moreMenuOpen ? 'mobile-nav-item-active' : ''}`}
+                style={{ WebkitTapHighlightColor: 'transparent' }}
+              >
+                <div className="relative">
+                  <Menu className="mobile-nav-icon" />
+                </div>
+                <span className="mobile-nav-label">{t.more}</span>
+              </button>
             </div>
             </nav>
-            )}
+
+            {/* More menu — slide-up drawer */}
+            <Sheet open={moreMenuOpen} onOpenChange={setMoreMenuOpen}>
+              <SheetContent side="bottom" className="h-[70vh] overflow-y-auto rounded-t-3xl p-4">
+                <SheetHeader className="pb-4 border-b">
+                  <SheetTitle>{t.more}</SheetTitle>
+                </SheetHeader>
+                <div className="grid grid-cols-3 gap-2 mt-4 pb-8">
+                  {moreItems.map((item) => {
+                    const Icon = item.icon;
+                    const isActive = location.pathname === item.url;
+                    return (
+                      <Link
+                        key={item.title}
+                        to={item.url}
+                        onClick={() => setMoreMenuOpen(false)}
+                        className={`flex flex-col items-center gap-2 p-3 rounded-2xl transition-colors ${isActive ? 'bg-gradient-to-br from-blue-50 to-teal-50 text-blue-700' : 'hover:bg-gray-100 text-gray-700'}`}
+                      >
+                        <div className="relative">
+                          <Icon className="w-6 h-6" />
+                          {typeof item.badge === 'number' && item.badge > 0 && (
+                            <span className="absolute -top-2 -right-2 w-4 h-4 bg-red-500 text-white text-[9px] rounded-full flex items-center justify-center font-bold">
+                              {item.badge > 9 ? '9+' : item.badge}
+                            </span>
+                          )}
+                          {item.badge === "NEW" && (
+                            <span className="absolute -top-1.5 -right-1.5 px-1 bg-green-500 text-white text-[8px] rounded-full font-bold">
+                              NEW
+                            </span>
+                          )}
+                          {item.highlight && (
+                            <span className="absolute -top-0.5 -right-0.5 w-2 h-2 bg-orange-500 rounded-full animate-pulse" />
+                          )}
+                        </div>
+                        <span className="text-xs font-medium text-center leading-tight">{item.title}</span>
+                      </Link>
+                    );
+                  })}
+                </div>
+              </SheetContent>
+            </Sheet>
+            </>
+          )}
         </main>
         </div>
       </div>
