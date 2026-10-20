@@ -10,6 +10,7 @@ const translations = {
     later: "Pas maintenant",
     iosStep1: "Appuyez sur",
     iosStep2: "puis « Sur l'écran d'accueil »",
+    noPromptHint: "Ouvrez le menu ⋮ du navigateur puis « Ajouter à l'écran d'accueil »",
   },
   en: {
     title: "Add to Home Screen",
@@ -18,6 +19,7 @@ const translations = {
     later: "Not now",
     iosStep1: "Tap",
     iosStep2: "then \"Add to Home Screen\"",
+    noPromptHint: "Open the browser ⋮ menu then \"Add to Home screen\"",
   }
 };
 
@@ -73,14 +75,16 @@ export default function PWAInstallPrompt({ language = "fr" }) {
   }, []);
 
   const handleInstall = async () => {
-    if (isIOS) return;
-    if (!deferredPrompt) return;
+    if (isIOS || !deferredPrompt) return;
     try {
       await deferredPrompt.prompt();
       await deferredPrompt.userChoice;
       setDeferredPrompt(null);
       setShowPrompt(false);
-    } catch (e) {}
+      localStorage.setItem('pwa-prompt-dismissed', new Date().toISOString());
+    } catch (e) {
+      setDeferredPrompt(null);
+    }
   };
 
   const handleDismiss = () => {
@@ -141,17 +145,22 @@ export default function PWAInstallPrompt({ language = "fr" }) {
                   {t.iosStep1} <strong>⬆</strong> {t.iosStep2}
                 </p>
               </>
-            ) : (
+            ) : deferredPrompt ? (
               <>
                 <p style={{ fontSize: 13, fontWeight: 600, color: '#111', margin: 0, lineHeight: 1.3 }}>{t.title}</p>
                 <p style={{ fontSize: 11.5, color: '#6b7280', margin: '2px 0 0', lineHeight: 1.4 }}>{t.description}</p>
+              </>
+            ) : (
+              <>
+                <p style={{ fontSize: 13, fontWeight: 600, color: '#111', margin: 0, lineHeight: 1.3 }}>{t.title}</p>
+                <p style={{ fontSize: 11.5, color: '#6b7280', margin: '2px 0 0', lineHeight: 1.4 }}>{t.noPromptHint}</p>
               </>
             )}
           </div>
 
           {/* Actions */}
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
-            {!isIOS && (
+            {!isIOS && deferredPrompt && (
               <button
                 onClick={handleInstall}
                 style={{
