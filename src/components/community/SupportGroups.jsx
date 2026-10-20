@@ -121,6 +121,8 @@ export default function SupportGroups({ language = "fr", user }) {
         group_id: groupId,
         user_email: user.email,
         display_name: `Membre${Math.floor(Math.random() * 10000)}`,
+        status: 'active',
+        role: 'member',
         joined_date: new Date().toISOString(),
         last_activity: new Date().toISOString()
       });
@@ -153,7 +155,7 @@ export default function SupportGroups({ language = "fr", user }) {
   });
 
   const isMember = (groupId) => {
-    return memberships.some(m => m.group_id === groupId && m.status === 'active');
+    return memberships.some(m => m.group_id === groupId && (m.status === 'active' || !m.status));
   };
 
   const filteredGroups = groups.filter(group => {
