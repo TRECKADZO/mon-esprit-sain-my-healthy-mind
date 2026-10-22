@@ -10,11 +10,11 @@ const translations = {
     subtitle: "Informations légales et réglementaires",
     editor: {
       title: "Éditeur du site",
-      content: "Mon Esprit Sain\nAbidjan, Cocody\nCôte d'Ivoire\nEmail: contact@monespritsain.ci\nTéléphone: +225 XX XX XX XX XX"
+      content: "Mon Esprit Sain\nAbidjan, Cocody\nCôte d'Ivoire\nEmail: infos@e-medicare.co\nTéléphone: 514 575 7340"
     },
     host: {
       title: "Hébergement",
-      content: "Ce site est hébergé par Base44\nSan Francisco, CA, États-Unis\nhttps://base44.com"
+      content: "Ce site est hébergé par AWS (Amazon Web Services)\nhttps://aws.amazon.com"
     },
     director: {
       title: "Directeur de publication",
@@ -46,11 +46,11 @@ const translations = {
     subtitle: "Legal and regulatory information",
     editor: {
       title: "Site Publisher",
-      content: "My Healthy Mind\nAbidjan, Cocody\nCôte d'Ivoire\nEmail: contact@monespritsain.ci\nPhone: +225 XX XX XX XX XX"
+      content: "My Healthy Mind\nAbidjan, Cocody\nCôte d'Ivoire\nEmail: infos@e-medicare.co\nPhone: 514 575 7340"
     },
     host: {
       title: "Hosting",
-      content: "This site is hosted by Base44\nSan Francisco, CA, United States\nhttps://base44.com"
+      content: "This site is hosted by AWS (Amazon Web Services)\nhttps://aws.amazon.com"
     },
     director: {
       title: "Publication Director",
