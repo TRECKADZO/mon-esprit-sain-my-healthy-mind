@@ -79,8 +79,16 @@
       "enum": [
         "active",
         "trial",
+        "pending_payment",
         "suspended",
         "cancelled"
+      ],
+      "enumColors": [
+        "green",
+        "blue",
+        "yellow",
+        "gray",
+        "red"
       ],
       "default": "trial",
       "description": "Statut du compte"
@@ -124,6 +132,35 @@
       "type": "string",
       "format": "email",
       "description": "Email de l'administrateur de l'organisation"
+    },
+    "pending_invoice": {
+      "type": "object",
+      "properties": {
+        "reference": {
+          "type": "string"
+        },
+        "token": {
+          "type": "string"
+        },
+        "amount": {
+          "type": "number"
+        },
+        "currency": {
+          "type": "string"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "paid_amount": {
+          "type": "number"
+        },
+        "paid_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "description": "Facture PayDunya en attente de paiement (v\u00e9rification serveur)"
     }
   },
   "required": [

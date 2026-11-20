@@ -1,13 +1,36 @@
-import { createClientFromRequest } from 'npm:@base44/sdk@0.8.25';
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 
 const PAYDUNYA_API = "https://app.paydunya.com/api/v1";
 
-Deno.serve(async (req) => {
+// Catalogue de tarifs côté serveur : le montant facturé n'est jamais fourni par le client
+const PRICE_PER_EMPLOYEE = 1200;
+const EMPLOYEE_TIERS = {
+  "10-50": 25,
+  "51-100": 75,
+  "101-250": 200,
+  "251-500": 400,
+  "500+": 800
+};
+
+function paydunyaAuthHeader() {
+  const publicKey = Deno.env.get("PAYDUNYA_PUBLIC_KEY");
+  const privateKey = Deno.env.get("PAYDUNYA_PRIVATE_KEY");
+  if (!publicKey || !privateKey) return null;
+  return `Basic ${btoa(`${publicKey}:${privateKey}`)}`;
+}
+
+export default async function (req) {
   const base44 = createClientFromRequest(req);
-  
+
   try {
     const rawBody = await req.text();
-    const body = JSON.parse(rawBody);
+    let body;
+    try {
+      body = JSON.parse(rawBody);
+    } catch {
+      return Response.json({ error: "Invalid JSON" }, { status: 400 });
+    }
+
     const { action } = body;
 
     if (action === "create_invoice") {
@@ -21,31 +44,20 @@ Deno.serve(async (req) => {
     console.error("[Paydunya] Error:", error);
     return Response.json({ error: error.message }, { status: 500 });
   }
-});
+}
 
 async function handleCreateInvoice(base44, body) {
-  const user = await base44.auth.me();
+  const user = await base44.auth.me().catch((e) => (e.status === 401 ? null : Promise.reject(e)));
   if (!user) {
     return Response.json({ error: "Unauthorized" }, { status: 401 });
   }
 
   const { planType, isAnnual, organizationName, organizationId, employeeCount } = body;
-  const publicKey = Deno.env.get("PAYDUNYA_PUBLIC_KEY");
-  const privateKey = Deno.env.get("PAYDUNYA_PRIVATE_KEY");
 
-  if (!publicKey || !privateKey) {
+  const authHeader = paydunyaAuthHeader();
+  if (!authHeader) {
     return Response.json({ error: "Paydunya keys not configured" }, { status: 500 });
   }
-
-  // Catalogue de tarifs côté serveur : le montant facturé n'est jamais fourni par le client
-  const PRICE_PER_EMPLOYEE = 1200;
-  const EMPLOYEE_TIERS = {
-    "10-50": 25,
-    "51-100": 75,
-    "101-250": 200,
-    "251-500": 400,
-    "500+": 800
-  };
 
   const normalizeTier = (value) => String(value || "").replace(/[–—]/g, "-").trim();
   const tierSize = EMPLOYEE_TIERS[normalizeTier(employeeCount)];
@@ -79,10 +91,12 @@ async function handleCreateInvoice(base44, body) {
   const billingLabel = isAnnualBilling ? "Annuel" : "Mensuel";
   const organizationLabel = organization.name || organizationName;
 
-  // Créer une facture Paydunya
+  // Référence de facture propre à cette facture : jamais réutilisée ni devinable
+  const reference = `ORG-${organizationId}-${crypto.randomUUID().slice(0, 8)}`;
+
   const invoiceData = {
     invoice: {
-      number: `ORG-${organizationId || Date.now()}`,
+      number: reference,
       description: `Forfait Entreprise ${organizationLabel} - ${billingLabel}`,
       total_amount: amount,
       partially_paid_amount: 0,
@@ -106,14 +120,14 @@ async function handleCreateInvoice(base44, body) {
   };
 
   try {
-    const auth = btoa(`${publicKey}:${privateKey}`);
     const invoiceResponse = await fetch(`${PAYDUNYA_API}/invoices/`, {
       method: "POST",
       headers: {
-        "Authorization": `Basic ${auth}`,
+        "Authorization": authHeader,
         "Content-Type": "application/json"
       },
-      body: JSON.stringify(invoiceData)
+      body: JSON.stringify(invoiceData),
+      signal: AbortSignal.timeout(15000)
     });
 
     const invoiceResult = await invoiceResponse.json();
@@ -123,9 +137,16 @@ async function handleCreateInvoice(base44, body) {
       throw new Error(`Invoice creation failed: ${invoiceResult.message}`);
     }
 
-    // Marquer l'organisation en attente de paiement (organisation déjà validée plus haut)
+    // Organisation en attente, avec le montant attendu conservé côté serveur
     await base44.asServiceRole.entities.Organization.update(organizationId, {
-      status: "pending_payment"
+      status: "pending_payment",
+      pending_invoice: {
+        reference,
+        token: invoiceResult.token,
+        amount,
+        currency: "XOF",
+        created_at: new Date().toISOString()
+      }
     });
 
     return Response.json({
@@ -188,41 +209,92 @@ async function handleWebhook(base44, body, rawBody, req) {
     return Response.json({ error: "Invalid signature" }, { status: 401 });
   }
 
-  const { token, status, reference } = body;
-  console.log("[Paydunya] Webhook verified:", { token, status, reference });
-
-  if (status === "completed" || status === "confirmed") {
-    // Paiement confirmé
-    // Chercher l'organisation associée et activer son statut
-    try {
-      const orgs = await base44.asServiceRole.entities.Organization.filter({ 
-        status: "pending_payment"
-      });
-
-      // Trouver l'org basée sur la référence
-      for (const org of orgs) {
-        if (org.id.includes(reference) || reference.includes(org.id)) {
-          await base44.asServiceRole.entities.Organization.update(org.id, {
-            status: "active",
-            subscription_starts_at: new Date().toISOString()
-          });
-
-          console.log("[Paydunya] Organization activated:", org.id);
-          
-          // Envoyer un email de confirmation
-          await base44.asServiceRole.integrations.Core.SendEmail({
-            to: org.company_email,
-            subject: `Abonnement confirmé — ${org.company_name}`,
-            body: `Bonjour,\n\nVotre abonnement au Forfait Entreprise a bien été confirmé.\n\nCode d'invitation: ${org.invitation_code}\n\nVous pouvez commencer à inviter vos employés!\n\nMon Esprit Sain`
-          });
-
-          return Response.json({ success: true, message: "Payment confirmed and organization activated" });
-        }
-      }
-    } catch (error) {
-      console.error("[Paydunya] Webhook processing error:", error);
-    }
+  // Le corps du webhook ne sert qu'à identifier la facture : ni le statut ni le montant
+  // ne sont acceptés comme preuve de paiement.
+  const token = typeof body?.token === "string" ? body.token.trim() : "";
+  if (!token) {
+    return Response.json({ error: "Missing invoice token" }, { status: 400 });
   }
 
-  return Response.json({ success: true });
+  const pendingOrgs = await base44.asServiceRole.entities.Organization.filter({
+    status: "pending_payment"
+  });
+  const organization = (pendingOrgs || []).find(
+    (org) => org.pending_invoice && org.pending_invoice.token === token
+  );
+
+  // Facture inconnue, déjà traitée ou organisation déjà active : rien à activer
+  if (!organization) {
+    console.warn("[Paydunya] No pending organization for invoice token", { token });
+    return Response.json({ success: true, ignored: true });
+  }
+
+  const authHeader = paydunyaAuthHeader();
+  if (!authHeader) {
+    console.error("[Paydunya] Keys not configured — cannot confirm payment");
+    return Response.json({ error: "Paydunya keys not configured" }, { status: 500 });
+  }
+
+  // Source de vérité : confirmation auprès de Paydunya
+  let confirmation;
+  try {
+    const confirmResponse = await fetch(
+      `${PAYDUNYA_API}/checkout-invoice/confirm/${encodeURIComponent(token)}`,
+      { headers: { Authorization: authHeader }, signal: AbortSignal.timeout(15000) }
+    );
+    if (!confirmResponse.ok) {
+      console.error("[Paydunya] Invoice confirmation failed", confirmResponse.status);
+      return Response.json({ error: "Confirmation unavailable" }, { status: 502 });
+    }
+    confirmation = await confirmResponse.json();
+  } catch (error) {
+    console.error("[Paydunya] Invoice confirmation error:", error);
+    return Response.json({ error: "Confirmation unavailable" }, { status: 502 });
+  }
+
+  const confirmedStatus = confirmation?.status || confirmation?.invoice?.status;
+  if (confirmedStatus !== "completed") {
+    console.log("[Paydunya] Invoice not completed yet:", confirmedStatus);
+    return Response.json({ success: true, pending: true });
+  }
+
+  const paidAmount = Number(
+    confirmation?.invoice?.total_amount ?? confirmation?.total_amount ?? 0
+  );
+  const expectedAmount = Number(organization.pending_invoice.amount || 0);
+
+  if (!expectedAmount || !Number.isFinite(paidAmount) || paidAmount < expectedAmount) {
+    console.error("[Paydunya] Amount mismatch — activation refused", {
+      organizationId: organization.id,
+      expectedAmount,
+      paidAmount
+    });
+    return Response.json({ error: "Amount mismatch" }, { status: 409 });
+  }
+
+  const paidAt = new Date().toISOString();
+
+  await base44.asServiceRole.entities.Organization.update(organization.id, {
+    status: "active",
+    subscription_starts_at: paidAt,
+    pending_invoice: {
+      ...organization.pending_invoice,
+      paid_amount: paidAmount,
+      paid_at: paidAt
+    }
+  });
+
+  console.log("[Paydunya] Organization activated:", organization.id);
+
+  try {
+    await base44.asServiceRole.integrations.Core.SendEmail({
+      to: organization.company_email,
+      subject: `Abonnement confirmé — ${organization.company_name}`,
+      body: `Bonjour,\n\nVotre abonnement au Forfait Entreprise a bien été confirmé.\n\nCode d'invitation: ${organization.invitation_code}\n\nVous pouvez commencer à inviter vos employés!\n\nMon Esprit Sain`
+    });
+  } catch (error) {
+    console.error("[Paydunya] Confirmation email failed:", error);
+  }
+
+  return Response.json({ success: true, message: "Payment confirmed and organization activated" });
 }
