@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { isSessionTypeVisible } from "@/lib/sessionTypes";
+import CredentialsCard from "@/components/practice/CredentialsCard";
 import { Badge } from "@/components/ui/badge";
 import { 
   User, 
@@ -109,7 +110,10 @@ export default function ProfileManagement({ therapist, user, language = "fr" }) 
     },
     session_types: [],
     is_available: true,
-    city: ""
+    city: "",
+    diploma_url: "",
+    license_url: "",
+    license_number: ""
   });
   const [saveStatus, setSaveStatus] = useState(null);
   const [newSpecialty, setNewSpecialty] = useState("");
@@ -136,7 +140,10 @@ export default function ProfileManagement({ therapist, user, language = "fr" }) 
           },
           session_types: Array.isArray(therapist.session_types) ? therapist.session_types : [],
           is_available: therapist.is_available !== false,
-          city: therapist.city || ""
+          city: therapist.city || "",
+          diploma_url: therapist.diploma_url || "",
+          license_url: therapist.license_url || "",
+          license_number: therapist.license_number || ""
         });
       } catch (error) {
         console.error("Erreur lors du chargement du profil:", error);
@@ -467,6 +474,12 @@ export default function ProfileManagement({ therapist, user, language = "fr" }) 
             </div>
           </CardContent>
         </Card>
+
+        <CredentialsCard
+          formData={formData}
+          onChange={(fields) => setFormData((prev) => ({ ...prev, ...fields }))}
+          language={language}
+        />
 
         {/* Biography */}
         <Card className="border-none shadow-lg lg:col-span-2">

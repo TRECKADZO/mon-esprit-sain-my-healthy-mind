@@ -108,6 +108,14 @@
       "type": "string",
       "description": "Num\u00e9ro de licence/ordre professionnel"
     },
+    "diploma_url": {
+      "type": "string",
+      "description": "Fichier du dipl\u00f4me (stockage priv\u00e9)"
+    },
+    "license_url": {
+      "type": "string",
+      "description": "Fichier du permis d'exercice (stockage priv\u00e9)"
+    },
     "video_url": {
       "type": "string",
       "description": "URL vid\u00e9o de pr\u00e9sentation"
