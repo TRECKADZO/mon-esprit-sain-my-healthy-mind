@@ -64,7 +64,9 @@ export default function PatientAppointmentCalendar({ language = "fr", onBookAppo
 
   const { data: appointments } = useQuery({
     queryKey: ['myAppointments', user?.email],
-    queryFn: () => base44.entities.Appointment.filter({ patient_email: user.email }),
+    queryFn: () => base44.entities.Appointment.filter({
+      $or: [{ patient_email: user.email }, { specialist_email: user.email }]
+    }),
     enabled: !!user?.email,
     initialData: [],
   });
@@ -134,7 +136,9 @@ export default function PatientAppointmentCalendar({ language = "fr", onBookAppo
           <CardContent>
             {/* Days of week header */}
             <div className="grid grid-cols-7 gap-2 mb-2">
-              {['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'].map(day => (
+              {(language === 'fr'
+                ? ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim']
+                : ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']).map(day => (
                 <div key={day} className="text-center text-xs font-semibold text-gray-600 py-2">
                   {day}
                 </div>
@@ -236,6 +240,17 @@ export default function PatientAppointmentCalendar({ language = "fr", onBookAppo
               <div className="text-center py-8">
                 <CalendarIcon className="w-12 h-12 text-gray-300 mx-auto mb-3" />
                 <p className="text-gray-400 text-sm">{t.noAppointments}</p>
+                {onBookAppointment && (
+                  <Button
+                    onClick={onBookAppointment}
+                    variant="outline"
+                    size="sm"
+                    className="mt-4 border-blue-300 text-blue-700 hover:bg-blue-50"
+                  >
+                    <Plus className="w-4 h-4 mr-1" />
+                    {t.bookAppointment}
+                  </Button>
+                )}
               </div>
             )}
           </CardContent>

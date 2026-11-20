@@ -84,7 +84,8 @@ export default async function (req) {
       last_session_date: today,
       completion_percentage: Math.round((completedCount / totalSessions) * 100),
       streak_days: streak,
-      status: completedCount >= totalSessions ? 'completed' : 'active'
+      status: completedCount >= totalSessions ? 'completed' : 'active',
+      completed_date: completedCount >= totalSessions ? (enrollment.completed_date || today) : null
     });
 
     return Response.json({

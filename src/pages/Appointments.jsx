@@ -4,8 +4,9 @@ import { useQuery } from "@tanstack/react-query";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Calendar, Clock, User, Plus } from "lucide-react";
+import { Calendar, CalendarDays, Clock, User, Plus } from "lucide-react";
 import SmartBookingSystem from "../components/appointments/SmartBookingSystem";
+import PatientAppointmentCalendar from "../components/appointments/PatientAppointmentCalendar";
 import AppointmentCard from "../components/appointments/AppointmentCard";
 import CancelModal from "../components/appointments/CancelModal";
 import RescheduleModal from "../components/appointments/RescheduleModal";
@@ -17,6 +18,7 @@ const translations = {
   fr: {
     title: "Mes Rendez-vous",
     subtitle: "Gérez vos consultations et rendez-vous",
+    calendar: "Calendrier",
     upcoming: "À venir",
     past: "Passés",
     cancelled: "Annulés",
@@ -28,6 +30,7 @@ const translations = {
   en: {
     title: "My Appointments",
     subtitle: "Manage your consultations and appointments",
+    calendar: "Calendar",
     upcoming: "Upcoming",
     past: "Past",
     cancelled: "Cancelled",
@@ -128,29 +131,43 @@ export default function Appointments() {
             </ScaleIn>
 
             <ScaleIn delay={0.1}>
-              <Tabs defaultValue="upcoming" className="space-y-6">
-                <TabsList className="grid w-full grid-cols-3 bg-white shadow-lg rounded-xl overflow-hidden">
+              <Tabs defaultValue="calendar" className="space-y-6">
+                <TabsList className="grid w-full grid-cols-4 bg-white shadow-lg rounded-xl overflow-hidden">
+                  <TabsTrigger
+                    value="calendar"
+                    className="text-xs sm:text-sm data-[state=active]:bg-gradient-to-r data-[state=active]:from-indigo-500 data-[state=active]:to-blue-500 data-[state=active]:text-white"
+                  >
+                    <CalendarDays className="w-4 h-4 mr-1 sm:mr-2" />
+                    {t.calendar}
+                  </TabsTrigger>
                   <TabsTrigger
                     value="upcoming"
-                    className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-500 data-[state=active]:to-purple-500 data-[state=active]:text-white"
+                    className="text-xs sm:text-sm data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-500 data-[state=active]:to-purple-500 data-[state=active]:text-white"
                   >
-                    <Clock className="w-4 h-4 mr-2" />
+                    <Clock className="w-4 h-4 mr-1 sm:mr-2" />
                     {t.upcoming}
                   </TabsTrigger>
                   <TabsTrigger
                     value="past"
-                    className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-green-500 data-[state=active]:to-emerald-500 data-[state=active]:text-white"
+                    className="text-xs sm:text-sm data-[state=active]:bg-gradient-to-r data-[state=active]:from-green-500 data-[state=active]:to-emerald-500 data-[state=active]:text-white"
                   >
-                    <Calendar className="w-4 h-4 mr-2" />
+                    <Calendar className="w-4 h-4 mr-1 sm:mr-2" />
                     {t.past}
                   </TabsTrigger>
                   <TabsTrigger
                     value="cancelled"
-                    className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-red-500 data-[state=active]:to-orange-500 data-[state=active]:text-white"
+                    className="text-xs sm:text-sm data-[state=active]:bg-gradient-to-r data-[state=active]:from-red-500 data-[state=active]:to-orange-500 data-[state=active]:text-white"
                   >
                     {t.cancelled}
                   </TabsTrigger>
                 </TabsList>
+
+                <TabsContent value="calendar">
+                  <PatientAppointmentCalendar
+                    language={language}
+                    onBookAppointment={isPatient ? () => setShowBooking(true) : undefined}
+                  />
+                </TabsContent>
 
                 <TabsContent value="upcoming">
                   {isLoading ? (
