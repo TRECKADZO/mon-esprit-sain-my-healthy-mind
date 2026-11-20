@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Trophy, Star, TrendingUp, Award, Zap, Target, Heart, CheckCircle } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -79,10 +80,13 @@ const POINTS_CONFIG = {
   streak_30: 500
 };
 
-const LEVEL_THRESHOLDS = [0, 100, 250, 500, 1000, 2000, 3500, 5000, 7500, 10000];
+// Même échelle que la fonction awardBadges : 1 niveau par 50 points
+const POINTS_PER_LEVEL = 50;
+const calculateLevel = (points) => Math.floor((points || 0) / POINTS_PER_LEVEL) + 1;
 
 export default function GamificationWidget({ language }) {
   const [showAnimation, setShowAnimation] = useState(null);
+  const [showBadges, setShowBadges] = useState(false);
   const queryClient = useQueryClient();
   const t = translations[language];
 
@@ -111,13 +115,7 @@ export default function GamificationWidget({ language }) {
 
   const { data: moodEntries } = useQuery({
     queryKey: ['moodEntries'],
-    queryFn: () => base44.entities.MoodEntry.list('-date', 1),
-    initialData: [],
-  });
-
-  const { data: badges } = useQuery({
-    queryKey: ['badges'],
-    queryFn: () => base44.entities.Badge.list(),
+    queryFn: () => base44.entities.MoodEntry.list('-date', 10),
     initialData: [],
   });
 
@@ -143,36 +141,23 @@ export default function GamificationWidget({ language }) {
     },
   });
 
-  const calculateLevel = (points) => {
-    for (let i = LEVEL_THRESHOLDS.length - 1; i >= 0; i--) {
-      if (points >= LEVEL_THRESHOLDS[i]) {
-        return i + 1;
-      }
-    }
-    return 1;
-  };
-
   const getCurrentLevelProgress = () => {
     const progress = userProgress[0];
-    if (!progress) return { current: 0, needed: 100, percentage: 0 };
-
-    const currentLevel = progress.level;
-    const currentThreshold = LEVEL_THRESHOLDS[currentLevel - 1];
-    const nextThreshold = LEVEL_THRESHOLDS[currentLevel] || LEVEL_THRESHOLDS[LEVEL_THRESHOLDS.length - 1];
-    
-    const pointsInLevel = progress.total_points - currentThreshold;
-    const pointsNeeded = nextThreshold - currentThreshold;
-    const percentage = (pointsInLevel / pointsNeeded) * 100;
+    const total = progress?.total_points || 0;
+    const level = calculateLevel(total);
+    const current = total - (level - 1) * POINTS_PER_LEVEL;
 
     return {
-      current: pointsInLevel,
-      needed: pointsNeeded,
-      percentage: Math.min(percentage, 100)
+      level,
+      current,
+      needed: POINTS_PER_LEVEL,
+      percentage: Math.min((current / POINTS_PER_LEVEL) * 100, 100)
     };
   };
 
   const getTodayActivities = () => {
-    const today = new Date().toISOString().split('T')[0];
+    const d = new Date();
+    const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
     const hasMoodToday = moodEntries.some(entry => entry.date === today);
 
     return [
@@ -213,7 +198,7 @@ export default function GamificationWidget({ language }) {
                 </div>
                 <div>
                   <p className="text-sm text-gray-600">{t.level}</p>
-                  <p className="text-2xl font-bold text-gray-900">{progress?.level || 1}</p>
+                  <p className="text-2xl font-bold text-gray-900">{levelProgress.level}</p>
                 </div>
               </div>
               <div className="text-right">
@@ -228,7 +213,7 @@ export default function GamificationWidget({ language }) {
             <div className="space-y-2">
               <div className="flex justify-between text-xs text-gray-600">
                 <span>{levelProgress.current}/{levelProgress.needed} pts</span>
-                <span>{t.nextLevel} {(progress?.level || 1) + 1}</span>
+                <span>{t.nextLevel} {levelProgress.level + 1}</span>
               </div>
               <Progress value={levelProgress.percentage} className="h-2" />
             </div>
@@ -289,10 +274,10 @@ export default function GamificationWidget({ language }) {
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <h4 className="font-bold text-gray-900 text-sm">{t.recentAchievements}</h4>
-                <Button 
-                  variant="ghost" 
+                <Button
+                  variant="ghost"
                   size="sm"
-                  onClick={() => window.location.href = '/Dashboard'}
+                  onClick={() => setShowBadges(true)}
                   className="text-xs"
                 >
                   {t.viewAllBadges}
@@ -316,6 +301,33 @@ export default function GamificationWidget({ language }) {
           )}
         </CardContent>
       </Card>
+
+      {/* Toutes les récompenses */}
+      <Dialog open={showBadges} onOpenChange={setShowBadges}>
+        <DialogContent className="max-w-md max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>{t.recentAchievements}</DialogTitle>
+          </DialogHeader>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {(progress?.badges || []).map((badge, index) => (
+              <div
+                key={badge.id || index}
+                className="flex items-center gap-2 p-3 rounded-xl bg-purple-50 border border-purple-100"
+              >
+                <div className="w-9 h-9 bg-gradient-to-br from-purple-400 to-pink-500 rounded-full flex items-center justify-center flex-shrink-0">
+                  <Award className="w-4 h-4 text-white" />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold text-gray-800 truncate">{badge.name}</p>
+                  {badge.description && (
+                    <p className="text-[10px] text-gray-500 leading-snug">{badge.description}</p>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </DialogContent>
+      </Dialog>
 
       {/* Point Animation */}
       <AnimatePresence>
