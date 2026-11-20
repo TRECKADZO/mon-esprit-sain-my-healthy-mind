@@ -38,7 +38,8 @@ const translations = {
     patientEmail: "Email du patient",
     patientName: "Nom du patient (optionnel)",
     personalMessage: "Message personnalisé (optionnel)",
-    emailRequired: "Email requis"
+    emailRequired: "Email requis",
+    profileRequired: "Complétez d'abord votre profil spécialiste pour générer un code patient."
   },
   en: {
     title: "Invite a patient",
@@ -65,7 +66,8 @@ const translations = {
     patientEmail: "Patient email",
     patientName: "Patient name (optional)",
     personalMessage: "Personal message (optional)",
-    emailRequired: "Email required"
+    emailRequired: "Email required",
+    profileRequired: "Complete your specialist profile first to generate a patient code."
   }
 };
 
@@ -99,6 +101,10 @@ export default function PatientInvitationGenerator({ language, user }) {
       toast.success(t.linkGenerated);
     },
     onError: (error) => {
+      if (error?.message === "therapist_profile_required") {
+        toast.error(t.profileRequired);
+        return;
+      }
       console.error("Error generating link:", error);
       toast.error(t.error);
     }

@@ -20,7 +20,8 @@ const translations = {
     already: "Vous êtes déjà lié à",
     invalid: "Ce code n'est pas valide. Vérifiez-le auprès de votre spécialiste.",
     own: "Ce code est le vôtre, il ne peut pas être utilisé.",
-    error: "Une erreur est survenue. Réessayez."
+    error: "Une erreur est survenue. Réessayez.",
+    rateLimited: "Trop de tentatives. Réessayez dans quelques minutes."
   },
   en: {
     title: "My specialist",
@@ -34,7 +35,8 @@ const translations = {
     already: "You are already linked to",
     invalid: "This code is not valid. Please check it with your specialist.",
     own: "This is your own code and cannot be used.",
-    error: "Something went wrong. Please try again."
+    error: "Something went wrong. Please try again.",
+    rateLimited: "Too many attempts. Please try again in a few minutes."
   }
 };
 
@@ -62,7 +64,13 @@ export default function LinkSpecialistByCode({ language = "fr" }) {
         queryClient.invalidateQueries({ queryKey: ["patientLinks"] });
       } else {
         const message =
-          data.error === "own_code" ? t.own : data.error === "invalid_code" ? t.invalid : t.error;
+          data.error === "own_code"
+            ? t.own
+            : data.error === "invalid_code"
+            ? t.invalid
+            : data.error === "too_many_attempts"
+            ? t.rateLimited
+            : t.error;
         setResult({ type: "error", message });
       }
     } catch (error) {

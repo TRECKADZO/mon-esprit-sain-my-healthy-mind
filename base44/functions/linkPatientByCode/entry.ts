@@ -1,10 +1,28 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
+import { consumeQuota, getClientIp } from '../../shared/requestQuota.ts';
 
 export default async function (req) {
   try {
     const base44 = createClientFromRequest(req);
     const user = await base44.auth.me().catch((e) => (e.status === 401 ? null : Promise.reject(e)));
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
+
+    // Anti-force brute : les codes sont courts, on limite les tentatives par compte et par IP
+    const byUser = await consumeQuota(base44, {
+      key: `code:${String(user.email).toLowerCase()}`,
+      action: 'patient_code_attempt',
+      max: 10,
+      windowMinutes: 15,
+    });
+    const byIp = await consumeQuota(base44, {
+      key: `code-ip:${getClientIp(req)}`,
+      action: 'patient_code_attempt',
+      max: 40,
+      windowMinutes: 15,
+    });
+    if (!byUser.allowed || !byIp.allowed) {
+      return Response.json({ success: false, error: 'too_many_attempts' }, { status: 429 });
+    }
 
     const body = await req.json().catch(() => ({}));
     let raw = typeof body?.code === 'string' ? body.code.trim() : '';

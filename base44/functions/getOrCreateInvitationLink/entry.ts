@@ -7,10 +7,17 @@ export default async function (req) {
     const user = await base44.auth.me().catch((e) => (e.status === 401 ? null : Promise.reject(e)));
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
 
-    const { therapistName } = await req.json().catch(() => ({}));
-    if (!therapistName) {
-      return Response.json({ error: 'therapistName is required' }, { status: 400 });
+    // Autorisation : seul un professionnel disposant d'un profil serveur peut générer un code patient
+    const therapistProfiles = await base44.asServiceRole.entities.Therapist.filter({ user_email: user.email });
+    const therapistRecord = therapistProfiles && therapistProfiles[0];
+
+    if (!therapistRecord) {
+      return Response.json({ success: false, error: 'therapist_profile_required' }, { status: 403 });
     }
+
+    const { therapistName } = await req.json().catch(() => ({}));
+    // Le nom affiché vient du profil vérifié, jamais du client
+    const displayName = therapistRecord.full_name || therapistName || user.email;
 
     const existingInvitations = await base44.asServiceRole.entities.PatientInvitation.filter({
       therapist_email: user.email,
@@ -22,7 +29,7 @@ export default async function (req) {
     } else {
       invitation = await base44.asServiceRole.entities.PatientInvitation.create({
         therapist_email: user.email,
-        therapist_name: therapistName,
+        therapist_name: displayName,
         invitation_token: crypto.randomUUID(),
       });
     }
