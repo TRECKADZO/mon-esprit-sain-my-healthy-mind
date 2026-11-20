@@ -26,6 +26,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { motion } from "framer-motion";
 import { format, subDays, startOfMonth, endOfMonth, eachDayOfInterval, differenceInDays } from "date-fns";
+import { escapeHtml } from "@/lib/escapeHtml";
 import { fr, enUS } from "date-fns/locale";
 import SecurityAuditLog from "../components/security/SecurityAuditLog";
 import ResearchMetrics from "../components/admin/ResearchMetrics";
@@ -537,7 +538,7 @@ export default function AdminAnalytics() {
           ${data.map(row => `<tr>${headers.map(h => {
             const key = h.toLowerCase().replace(/ /g, '_');
             const value = row[key] || row[h] || '';
-            return `<td style="padding:6px">${value}</td>`;
+            return `<td style="padding:6px">${escapeHtml(value)}</td>`;
           }).join('')}</tr>`).join('')}
         </table>
       </body>
@@ -626,7 +627,7 @@ export default function AdminAnalytics() {
           <tr><th>Pays</th><th>Nombre d'utilisateurs</th><th>Pourcentage</th></tr>
           ${countryChartData.map(c => `
             <tr>
-              <td>${c.name}</td>
+              <td>${escapeHtml(c.name)}</td>
               <td>${c.value}</td>
               <td>${((c.value / allUsers.length) * 100).toFixed(1)}%</td>
             </tr>
@@ -638,7 +639,7 @@ export default function AdminAnalytics() {
           <tr><th>Humeur</th><th>Nombre</th><th>Pourcentage</th></tr>
           ${moodChartData.map(m => `
             <tr>
-              <td>${m.name}</td>
+              <td>${escapeHtml(m.name)}</td>
               <td>${m.value}</td>
               <td>${((m.value / allMoodEntries.length) * 100).toFixed(1)}%</td>
             </tr>
@@ -650,7 +651,7 @@ export default function AdminAnalytics() {
           <tr><th>Niveau</th><th>Nombre</th><th>Pourcentage</th></tr>
           ${severityChartData.map(s => `
             <tr>
-              <td>${s.name}</td>
+              <td>${escapeHtml(s.name)}</td>
               <td>${s.value}</td>
               <td>${((s.value / allAssessments.length) * 100).toFixed(1)}%</td>
             </tr>
