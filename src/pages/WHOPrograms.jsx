@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -32,6 +32,7 @@ export default function WHOPrograms() {
   const [activeSession, setActiveSession] = useState(sessionParam || null);
   const [showTriage, setShowTriage] = useState(false);
   const [programTab, setProgramTab] = useState("sessions");
+  const queryClient = useQueryClient();
 
   useEffect(() => {
     base44.auth.me().then(u => {
@@ -93,7 +94,7 @@ export default function WHOPrograms() {
     }
     try {
       const program = PROGRAMS_META[programKey];
-      await base44.entities.UserProgramEnrollment.create({
+      const created = await base44.entities.UserProgramEnrollment.create({
         user_email: user.email,
         program_key: programKey,
         current_session: 1,
@@ -105,6 +106,9 @@ export default function WHOPrograms() {
         completion_percentage: 0,
         streak_days: 0
       });
+      queryClient.setQueryData(["programEnrollments", user?.email], (old = []) =>
+        Array.isArray(old) ? [created, ...old] : [created]
+      );
       await refetchEnrollments();
       setActiveProgram(programKey);
       setActiveSession(1);
@@ -114,9 +118,41 @@ export default function WHOPrograms() {
     }
   };
 
-  const handleSessionComplete = async () => {
-    await Promise.all([refetchEnrollments(), refetchLogs()]);
-    setView("program");
+  // Met à jour l'affichage immédiatement (séance cochée, % et déblocage)
+  // puis resynchronise avec le serveur.
+  const handleSessionComplete = (sessionNumber, result, goNext) => {
+    if (result?.log) {
+      queryClient.setQueryData(["sessionLogs", user?.email], (old = []) => {
+        const list = Array.isArray(old) ? old : [];
+        const index = list.findIndex((l) => l.id === result.log.id);
+        if (index === -1) return [result.log, ...list];
+        const copy = [...list];
+        copy[index] = result.log;
+        return copy;
+      });
+    }
+    if (result?.enrollment) {
+      queryClient.setQueryData(["programEnrollments", user?.email], (old = []) => {
+        const list = Array.isArray(old) ? old : [];
+        const index = list.findIndex((e) => e.id === result.enrollment.id);
+        if (index === -1) return [result.enrollment, ...list];
+        const copy = [...list];
+        copy[index] = result.enrollment;
+        return copy;
+      });
+    }
+
+    const program = PROGRAMS_META[activeProgram];
+    const next = sessionNumber + 1;
+    if (goNext && program && next <= program.total_sessions) {
+      setActiveSession(next);
+      setView("session");
+    } else {
+      setView("program");
+    }
+
+    refetchEnrollments();
+    refetchLogs();
   };
 
   // Retour au programme en rafraîchissant toujours la progression
@@ -226,9 +262,11 @@ export default function WHOPrograms() {
             <ArrowLeft className="w-4 h-4" /> {program[`title_${language}`]}
           </button>
           <SessionPlayer
+            key={`${activeProgram}-${activeSession}`}
             session={session}
             programKey={activeProgram}
             enrollmentId={enrollment?.id}
+            totalSessions={program.total_sessions}
             language={language}
             onSessionComplete={handleSessionComplete}
           />
@@ -292,6 +330,19 @@ export default function WHOPrograms() {
           ) : (
             <>
           {enrollment && <ProgressDashboard enrollment={enrollment} sessionLogs={logs} language={language} />}
+
+          {enrollment && enrollment.status !== "completed" && (
+            <Button
+              onClick={() => {
+                setActiveSession(unlockedSession);
+                setView("session");
+              }}
+              className={`w-full bg-gradient-to-r ${program.color} text-white`}
+            >
+              <PlayCircle className="w-4 h-4 mr-2" />
+              {language === "fr" ? `Continuer la séance ${unlockedSession}` : `Continue session ${unlockedSession}`}
+            </Button>
+          )}
 
           <div className="space-y-3">
             <h2 className="font-bold text-gray-800">{language === "fr" ? "Sessions du programme" : "Programme sessions"}</h2>
@@ -402,13 +453,20 @@ export default function WHOPrograms() {
               <button
                 onClick={() => {
                   setActiveProgram(activeEnrollment.program_key);
-                  setActiveSession(activeEnrollment.current_session);
-                  setView("session");
+                  if (activeEnrollment.status === "completed") {
+                    setProgramTab("results");
+                    setView("program");
+                  } else {
+                    setActiveSession(activeEnrollment.current_session);
+                    setView("session");
+                  }
                 }}
                 className="flex-shrink-0 flex items-center gap-2 bg-white/20 hover:bg-white/30 transition-colors px-4 py-2.5 rounded-xl font-semibold text-sm"
               >
                 <PlayCircle className="w-5 h-5" />
-                {language === "fr" ? "Reprendre" : "Resume"}
+                {activeEnrollment.status === "completed"
+                  ? (language === "fr" ? "Résultats" : "Results")
+                  : (language === "fr" ? "Reprendre" : "Resume")}
               </button>
             </div>
           </motion.div>

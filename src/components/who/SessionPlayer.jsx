@@ -151,7 +151,8 @@ function ExerciseCard({ exercise, language, onComplete, completed }) {
   );
 }
 
-export default function SessionPlayer({ session, programKey, enrollmentId, language = "fr", onSessionComplete }) {
+export default function SessionPlayer({ session, programKey, enrollmentId, language = "fr", totalSessions = 5, onSessionComplete }) {
+  const lastSave = useRef(null);
   const [completedExercises, setCompletedExercises] = useState([]);
   const [exerciseData, setExerciseData] = useState({});
   const [moodBefore, setMoodBefore] = useState(null);
@@ -189,6 +190,7 @@ export default function SessionPlayer({ session, programKey, enrollmentId, langu
       });
       if (res?.data?.error) throw new Error(res.data.error);
 
+      lastSave.current = res?.data || null;
       setSaved(true);
       if (markComplete) setPhase("complete");
       return true;
@@ -301,6 +303,13 @@ export default function SessionPlayer({ session, programKey, enrollmentId, langu
           />
         ))}
 
+        <Button
+          onClick={() => setPhase("mood_after")}
+          variant="outline"
+          className="w-full border-purple-300 text-purple-700"
+        >
+          {language === "fr" ? "Terminer la séance" : "Finish session"}
+        </Button>
       </motion.div>
     );
   }
@@ -373,7 +382,20 @@ export default function SessionPlayer({ session, programKey, enrollmentId, langu
             </p>
           </CardContent>
         </Card>
-        <Button onClick={() => onSessionComplete && onSessionComplete(session.number)} className="w-full bg-gradient-to-r from-violet-500 to-purple-600 text-white">
+        {session.number < totalSessions && (
+          <Button
+            onClick={() => onSessionComplete && onSessionComplete(session.number, lastSave.current, true)}
+            className="w-full bg-gradient-to-r from-violet-500 to-purple-600 text-white"
+          >
+            {language === "fr" ? `Continuer vers la séance ${session.number + 1}` : `Continue to session ${session.number + 1}`}
+            <ArrowRight className="w-4 h-4 ml-2" />
+          </Button>
+        )}
+        <Button
+          variant="outline"
+          onClick={() => onSessionComplete && onSessionComplete(session.number, lastSave.current, false)}
+          className="w-full"
+        >
           {language === "fr" ? "Retour au programme" : "Back to programme"}
         </Button>
       </motion.div>
