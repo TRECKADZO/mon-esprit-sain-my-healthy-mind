@@ -46,7 +46,7 @@ Localisation : Abidjan, Cocody, Côte d'Ivoire
 
 **Support et contact**
 Email : infos@e-medicare.co
-Site web : https://monespritsain.base44.app
+Site web : https://monespritsain.com
 Disponibilité : Réponse sous 48 heures ouvrées`
     },
     
@@ -387,7 +387,7 @@ Nos pratiques de données déclarées sur Google Play :
 • Partage avec des tiers : NON (sauf prestataires techniques)
 • Chiffrement en transit : OUI (SSL/TLS)
 • Possibilité de suppression : OUI (dans l'application)
-• Politique de confidentialité : https://monespritsain.base44.app/Privacy
+• Politique de confidentialité : https://monespritsain.com/Privacy
 
 **Public cible**
 • Application destinée aux adultes (16+ ans)
@@ -507,7 +507,7 @@ Location: Abidjan, Cocody, Côte d'Ivoire
 
 **Support and Contact**
 Email: infos@e-medicare.co
-Website: https://monespritsain.base44.app
+Website: https://monespritsain.com
 Availability: Response within 48 business hours`
     },
     
@@ -848,7 +848,7 @@ Our data practices declared on Google Play:
 • Sharing with third parties: NO (except technical providers)
 • Encryption in transit: YES (SSL/TLS)
 • Deletion possible: YES (in-app)
-• Privacy policy: https://monespritsain.base44.app/Privacy
+• Privacy policy: https://monespritsain.com/Privacy
 
 **Target Audience**
 • Application intended for adults (16+ years)
