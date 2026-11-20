@@ -6,7 +6,7 @@ import { createPageUrl } from "@/utils";
 import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Calendar, Clock, Settings, Bell, AlertCircle, Info } from "lucide-react";
-import AvailabilityManager from "../components/appointments/AvailabilityManager";
+import WeeklyAvailability from "../components/appointments/WeeklyAvailability";
 import AppointmentManagement from "../components/appointments/AppointmentManagement";
 import ReminderManager from "../components/appointments/ReminderManager";
 import { motion } from "framer-motion";
@@ -194,7 +194,7 @@ export default function Agenda() {
           </TabsList>
 
           <TabsContent value="availability">
-            <AvailabilityManager 
+            <WeeklyAvailability 
               specialistEmail={user.email}
               language={language}
             />
