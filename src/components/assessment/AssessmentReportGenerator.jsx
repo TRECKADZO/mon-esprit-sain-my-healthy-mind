@@ -48,6 +48,7 @@ const translations = {
     minimal: "Minimal",
     mild: "Léger",
     moderate: "Modéré",
+    moderately_severe: "Assez sévère",
     severe: "Sévère",
     generateReport: "Générer le rapport",
     exportPdf: "Exporter en PDF",
@@ -99,6 +100,7 @@ const translations = {
     minimal: "Minimal",
     mild: "Mild",
     moderate: "Moderate",
+    moderately_severe: "Moderately Severe",
     severe: "Severe",
     generateReport: "Generate Report",
     exportPdf: "Export to PDF",
@@ -214,9 +216,10 @@ export default function AssessmentReportGenerator({ assessments, language }) {
       return false;
     }
     
-    // Severity filter
-    if (severityFilter !== "all" && assessment.severity_level !== severityFilter) {
-      return false;
+    // Severity filter ("severe" also includes "moderately_severe")
+    if (severityFilter !== "all") {
+      const level = assessment.severity_level === "moderately_severe" ? "severe" : assessment.severity_level;
+      if (level !== severityFilter) return false;
     }
     
     return true;
@@ -634,7 +637,10 @@ export default function AssessmentReportGenerator({ assessments, language }) {
                             <span className="text-xs font-medium text-gray-900">{assessment.assessment_type}</span>
                             <Badge 
                               className="text-[10px] px-1.5 py-0"
-                              style={{ backgroundColor: severityColors[assessment.severity_level] + "20", color: severityColors[assessment.severity_level] }}
+                              style={{
+                                backgroundColor: (severityColors[assessment.severity_level] || "#6b7280") + "20",
+                                color: severityColors[assessment.severity_level] || "#6b7280"
+                              }}
                             >
                               {t[assessment.severity_level] || assessment.severity_level}
                             </Badge>

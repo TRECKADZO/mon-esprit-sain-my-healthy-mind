@@ -75,7 +75,11 @@ const translations = {
     minimal: "Minimal",
     mild: "Léger",
     moderate: "Modéré",
+    moderately_severe: "Assez sévère",
     severe: "Sévère",
+    other: "Autre",
+    noDataForPeriod: "Aucune évaluation sur cette période",
+    showAll: "Voir tout l'historique",
     improving: "En amélioration",
     stable: "Stable",
     declining: "En déclin",
@@ -117,7 +121,11 @@ const translations = {
     minimal: "Minimal",
     mild: "Mild",
     moderate: "Moderate",
+    moderately_severe: "Moderately Severe",
     severe: "Severe",
+    other: "Other",
+    noDataForPeriod: "No assessment in this period",
+    showAll: "View full history",
     improving: "Improving",
     stable: "Stable",
     declining: "Declining",
@@ -145,6 +153,23 @@ const COLORS = {
 };
 
 const PIE_COLORS = ["#8B5CF6", "#EC4899", "#F59E0B", "#10B981", "#3B82F6", "#6366F1", "#14B8A6", "#F43F5E"];
+
+// 0-100 well-being index per severity, so every scale (whatever its direction) reads the same way
+const SEVERITY_INDEX = {
+  minimal: 85,
+  mild: 65,
+  moderate: 45,
+  moderately_severe: 25,
+  severe: 10
+};
+
+const SEVERITY_BADGES = {
+  minimal: "bg-green-100 text-green-700",
+  mild: "bg-lime-100 text-lime-700",
+  moderate: "bg-yellow-100 text-yellow-700",
+  moderately_severe: "bg-orange-100 text-orange-700",
+  severe: "bg-red-100 text-red-700"
+};
 
 const getAssessmentCategory = (type) => {
   if (["PHQ-9", "PHQ-2"].includes(type)) return "depression";
@@ -263,15 +288,11 @@ export default function AssessmentDashboard({ assessments = [], language = "fr",
   const radarData = useMemo(() => {
     const categories = ["depression", "anxiety", "stress", "wellbeing", "work"];
     return categories.map(cat => {
-      const catAssessments = filteredAssessments.filter(a => getAssessmentCategory(a.assessment_type) === cat);
-      const avgScore = catAssessments.length > 0
-        ? Math.round(catAssessments.reduce((sum, a) => sum + a.total_score, 0) / catAssessments.length)
-        : 0;
-      // Normalize to 0-100 scale (inverted for problem areas, normal for wellbeing)
-      const normalized = cat === "wellbeing" ? avgScore * 4 : 100 - (avgScore * 4);
+      // Assessments are sorted newest first: the first match is the latest one.
+      const latest = filteredAssessments.find(a => getAssessmentCategory(a.assessment_type) === cat);
       return {
         category: t[cat] || cat,
-        value: Math.max(0, Math.min(100, normalized)),
+        value: latest ? (SEVERITY_INDEX[latest.severity_level] ?? 0) : 0,
         fullMark: 100
       };
     });
@@ -434,7 +455,20 @@ export default function AssessmentDashboard({ assessments = [], language = "fr",
         </div>
       )}
 
+      {filteredAssessments.length === 0 && (
+        <Card className="border-none shadow-md">
+          <CardContent className="p-8 text-center">
+            <Calendar className="w-12 h-12 mx-auto text-gray-300 mb-3" />
+            <p className="text-gray-600 mb-4">{t.noDataForPeriod}</p>
+            <Button variant="outline" onClick={() => setTimeRange("all")}>
+              {t.showAll}
+            </Button>
+          </CardContent>
+        </Card>
+      )}
+
       {/* Main Content Tabs */}
+      {filteredAssessments.length > 0 && (
       <Tabs defaultValue="overview" className="w-full">
         <TabsList className="grid w-full grid-cols-4 mb-6">
           <TabsTrigger value="overview">{t.overview}</TabsTrigger>
@@ -647,7 +681,7 @@ export default function AssessmentDashboard({ assessments = [], language = "fr",
                             <p className="text-sm text-gray-600">{area.count} {t.totalAssessments.toLowerCase()}</p>
                           </div>
                           <div className="text-right">
-                            <Badge className={`bg-${COLORS[area.latestSeverity]?.replace('#', '') || 'orange'}-100 text-${area.latestSeverity === 'severe' ? 'red' : 'orange'}-700`}>
+                            <Badge className={SEVERITY_BADGES[area.latestSeverity] || SEVERITY_BADGES.moderate}>
                               {t[area.latestSeverity] || area.latestSeverity}
                             </Badge>
                             <div className="flex items-center gap-1 mt-1 text-sm">
@@ -834,6 +868,7 @@ export default function AssessmentDashboard({ assessments = [], language = "fr",
           </Card>
         </TabsContent>
       </Tabs>
+      )}
     </div>
   );
 }

@@ -286,6 +286,9 @@ export default function Assessments() {
     queryKey: ['assessments'],
     queryFn: () => base44.entities.WellnessAssessment.list('-date'),
     initialData: [],
+    // Dashboard, tests and reports must always reflect the latest completed test
+    staleTime: 0,
+    refetchOnMount: 'always',
   });
 
   useEffect(() => {
@@ -640,7 +643,9 @@ export default function Assessments() {
                                   </div>
                                   <div className="text-left">
                                     <h3 className="font-bold text-base md:text-lg">{category.title}</h3>
-                                    <p className="text-xs md:text-sm text-white/80">{categoryTests.length} tests</p>
+                                    <p className="text-xs md:text-sm text-white/80">
+                                      {categoryTests.length} {categoryTests.length > 1 ? "tests" : "test"}
+                                    </p>
                                   </div>
                                 </div>
                                 <div className="p-2">

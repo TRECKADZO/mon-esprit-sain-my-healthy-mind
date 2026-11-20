@@ -96,7 +96,7 @@ export default function AssessmentHistory({ assessments, language }) {
                   <div className="flex items-start justify-between mb-2">
                     <div>
                       <h4 className="font-semibold text-gray-900">
-                        {t.types[assessment.assessment_type]}
+                        {t.types[assessment.assessment_type] || assessment.assessment_type}
                       </h4>
                       <p className="text-xs text-gray-500">
                         {format(new Date(assessment.date), "d MMM yyyy", { locale })}
@@ -117,8 +117,8 @@ export default function AssessmentHistory({ assessments, language }) {
                     <span className="text-2xl font-bold text-gray-900">
                       {assessment.total_score}
                     </span>
-                    <Badge className={severityColors[assessment.severity_level]}>
-                      {t.severity[assessment.severity_level]}
+                    <Badge className={severityColors[assessment.severity_level] || "bg-gray-100 text-gray-700"}>
+                      {t.severity[assessment.severity_level] || assessment.severity_level}
                     </Badge>
                   </div>
                 </div>
