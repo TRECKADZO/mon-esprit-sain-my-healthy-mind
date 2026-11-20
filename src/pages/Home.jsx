@@ -8,6 +8,7 @@ import FeaturesSection from "@/components/home/FeaturesSection";
 import TestimonialsSection from "@/components/home/TestimonialsSection";
 import FinalCTA from "@/components/home/FinalCTA";
 import HomeFooter from "@/components/home/HomeFooter";
+import { logoutToLanding } from "@/lib/logout";
 
 export default function Home() {
   const [language, setLanguage] = useState("fr");
@@ -41,7 +42,7 @@ export default function Home() {
   const handleLogin = () => base44.auth.redirectToLogin('/Dashboard');
   const handleSignup = () => navigate('/Signup');
   const handleDashboard = () => navigate('/Dashboard', { replace: true });
-  const handleLogout = () => base44.auth.logout();
+  const handleLogout = () => logoutToLanding();
   const toggleLanguage = () => setLanguage(l => l === "fr" ? "en" : "fr");
 
   return (

@@ -6,6 +6,7 @@ import SessionTimeoutWarning from "@/components/security/SessionTimeoutWarning";
 import { useDataLeakPrevention, useEndpointProtection, SecurityLogger } from "@/lib/SecurityManager";
 import { createPageUrl } from "@/utils";
 import { base44 } from "@/api/base44Client";
+import { logoutToLanding } from "@/lib/logout";
 import { useQuery } from "@tanstack/react-query";
 import PWAUpdateNotification from "@/components/pwa/PWAUpdateNotification";
 import OfflineManager from "@/components/offline/OfflineManager";
@@ -879,7 +880,7 @@ function LayoutContent({ children, currentPageName }) {
             <Button
               variant="ghost"
               size="sm"
-              onClick={() => base44.auth.logout(`${window.location.origin}/`)}
+              onClick={logoutToLanding}
               className="w-full justify-start gap-2 text-gray-600 hover:text-red-600 text-sm"
             >
               <LogOut className="w-4 h-4" />
@@ -1096,7 +1097,7 @@ function LayoutContent({ children, currentPageName }) {
                   type="button"
                   onClick={() => {
                     setMoreMenuOpen(false);
-                    base44.auth.logout(`${window.location.origin}/`);
+                    logoutToLanding();
                   }}
                   className="w-full flex items-center justify-center gap-2 py-3 rounded-2xl border border-red-200 text-red-600 font-semibold text-sm active:bg-red-50"
                 >
