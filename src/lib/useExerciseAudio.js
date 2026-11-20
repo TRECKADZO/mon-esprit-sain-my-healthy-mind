@@ -1,11 +1,55 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
-// Ambiance douce par thème d'exercice (fréquences d'un accord apaisant)
-const AMBIENCE = {
-  "5-4-3-2-1": [174.6, 261.6, 349.2],
-  "body-scan": [110, 164.8, 220],
-  mindfulness: [130.8, 196, 261.6],
-  energy: [220, 277.2, 329.6],
+// Paysage sonore propre à chaque thème : bourdon grave, respiration lente, brillance
+const THEMES = {
+  // Ancrage 5-4-3-2-1 : bourdon très grave et chaud, aucune tension, respiration lente
+  "5-4-3-2-1": {
+    notes: [
+      { freq: 110, gain: 0.55 },
+      { freq: 164.8, gain: 0.28 },
+      { freq: 220, gain: 0.16 },
+    ],
+    filter: 650,
+    breathRate: 0.09,
+    depth: 0.3,
+    shimmer: 0,
+  },
+  // Scan corporel : plus bas et plus lent encore, sensation d'enveloppement
+  "body-scan": {
+    notes: [
+      { freq: 98, gain: 0.6 },
+      { freq: 146.8, gain: 0.26 },
+      { freq: 196, gain: 0.14 },
+    ],
+    filter: 520,
+    breathRate: 0.055,
+    depth: 0.35,
+    shimmer: 0,
+  },
+  // Pleine conscience : accord ouvert et aérien, légère lueur aiguë
+  mindfulness: {
+    notes: [
+      { freq: 130.8, gain: 0.5 },
+      { freq: 196, gain: 0.26 },
+      { freq: 261.6, gain: 0.15 },
+    ],
+    filter: 1500,
+    breathRate: 0.08,
+    depth: 0.28,
+    shimmer: 0.05,
+  },
+  // Boost d'énergie : accord majeur plus clair, pulsation qui soutient le souffle
+  energy: {
+    notes: [
+      { freq: 220, gain: 0.45 },
+      { freq: 277.2, gain: 0.28 },
+      { freq: 329.6, gain: 0.2 },
+    ],
+    filter: 2400,
+    breathRate: 0.85,
+    depth: 0.4,
+    shimmer: 0,
+  },
 };
 
 let sharedCtx = null;
@@ -21,7 +65,7 @@ const getCtx = () => {
 
 export default function useExerciseAudio({ language = "fr", exerciseId }) {
   const [voiceOn, setVoiceOn] = useState(true);
-  const [musicOn, setMusicOn] = useState(false);
+  const [musicOn, setMusicOn] = useState(true);
   const voiceRef = useRef(true);
   const nodesRef = useRef([]);
 
@@ -94,24 +138,70 @@ export default function useExerciseAudio({ language = "fr", exerciseId }) {
     const ctx = getCtx();
     if (!ctx) return;
     stopAmbience();
-    const freqs = AMBIENCE[exerciseId] || AMBIENCE.mindfulness;
+    const theme = THEMES[exerciseId] || THEMES.mindfulness;
+    const now = ctx.currentTime;
+
+    // Volume général avec fondu d'entrée, pour ne jamais surprendre
     const master = ctx.createGain();
-    master.gain.setValueAtTime(0.0001, ctx.currentTime);
-    master.gain.linearRampToValueAtTime(0.07, ctx.currentTime + 2.5);
+    master.gain.setValueAtTime(0.0001, now);
+    master.gain.linearRampToValueAtTime(0.07, now + 3);
     master.connect(ctx.destination);
-    const nodes = [master];
-    freqs.forEach((freq, index) => {
+
+    // On adoucit les aigus : un bourdon ne doit jamais siffler
+    const filter = ctx.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.frequency.value = theme.filter;
+    filter.Q.value = 0.3;
+    filter.connect(master);
+
+    // Respiration du son : le volume ondule au rythme du thème
+    const tremolo = ctx.createGain();
+    tremolo.gain.value = 1 - theme.depth / 2;
+    tremolo.connect(filter);
+    const breath = ctx.createOscillator();
+    const breathDepth = ctx.createGain();
+    breath.type = "sine";
+    breath.frequency.value = theme.breathRate;
+    breathDepth.gain.value = theme.depth / 2;
+    breath.connect(breathDepth);
+    breathDepth.connect(tremolo.gain);
+    breath.start(now);
+
+    const nodes = [master, filter, tremolo, breath, breathDepth];
+
+    theme.notes.forEach((note, index) => {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
-      osc.type = index === 0 ? "sine" : "triangle";
-      osc.frequency.value = freq;
-      osc.detune.value = index * 5;
-      gain.gain.value = index === 0 ? 0.5 : 0.2;
+      osc.type = "sine";
+      osc.frequency.value = note.freq;
+      osc.detune.value = index * 4;
+      gain.gain.value = note.gain;
       osc.connect(gain);
-      gain.connect(master);
-      osc.start();
+      gain.connect(tremolo);
+      osc.start(now);
       nodes.push(osc, gain);
     });
+
+    // Lueur aiguë très douce, réservée à la pleine conscience
+    if (theme.shimmer > 0) {
+      const shimmer = ctx.createOscillator();
+      const shimmerGain = ctx.createGain();
+      const shimmerLfo = ctx.createOscillator();
+      const shimmerDepth = ctx.createGain();
+      shimmer.type = "sine";
+      shimmer.frequency.value = 523.3;
+      shimmerGain.gain.value = theme.shimmer;
+      shimmerLfo.frequency.value = 0.13;
+      shimmerDepth.gain.value = theme.shimmer;
+      shimmerLfo.connect(shimmerDepth);
+      shimmerDepth.connect(shimmerGain.gain);
+      shimmer.connect(shimmerGain);
+      shimmerGain.connect(filter);
+      shimmer.start(now);
+      shimmerLfo.start(now);
+      nodes.push(shimmer, shimmerGain, shimmerLfo, shimmerDepth);
+    }
+
     nodesRef.current = nodes;
   }, [exerciseId, stopAmbience]);
 
@@ -123,6 +213,20 @@ export default function useExerciseAudio({ language = "fr", exerciseId }) {
     }
     return () => stopAmbience();
   }, [musicOn, startAmbience, stopAmbience]);
+
+  // Les navigateurs bloquent le son avant la première interaction : on débloque au premier geste
+  useEffect(() => {
+    const unlock = () => {
+      const ctx = getCtx();
+      if (ctx && ctx.state === "suspended") ctx.resume();
+    };
+    window.addEventListener("pointerdown", unlock);
+    window.addEventListener("keydown", unlock);
+    return () => {
+      window.removeEventListener("pointerdown", unlock);
+      window.removeEventListener("keydown", unlock);
+    };
+  }, []);
 
   useEffect(
     () => () => {
