@@ -6,6 +6,10 @@ import { Lock, Heart } from "lucide-react";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 
+// Phase de lancement : aucun abonnement requis, tout le monde peut essayer l'outil.
+// Repasser à true pour réactiver les contrôles de forfait et de statut.
+const SUBSCRIPTIONS_ENABLED = false;
+
 // Routes toujours accessibles (onboarding, profil, etc.)
 const PUBLIC_ROUTES = new Set([
   "/Home",
@@ -90,6 +94,12 @@ export default function SubscriptionGate({ children, pathname }) {
           ),
         ]);
         setUser(currentUser);
+
+        // Aucun abonnement requis pour le moment : accès libre, y compris pour les spécialistes
+        if (!SUBSCRIPTIONS_ENABLED) {
+          setIsAuthorized(true);
+          return;
+        }
 
         // Always allow public/onboarding routes
         if (PUBLIC_ROUTES.has(pathname)) {
