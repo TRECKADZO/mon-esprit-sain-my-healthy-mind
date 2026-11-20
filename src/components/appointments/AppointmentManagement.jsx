@@ -120,11 +120,10 @@ export default function AppointmentManagement({ specialistEmail, language = "fr"
   const t = translations[language];
   const locale = language === "fr" ? fr : enUS;
 
-  const { data: appointments } = useQuery({
+  const { data: appointments = [], isLoading: loadingAppointments } = useQuery({
     queryKey: ['appointments', specialistEmail],
     queryFn: () => base44.entities.Appointment.filter({ specialist_email: specialistEmail }),
     enabled: !!specialistEmail,
-    initialData: [],
   });
 
   const updateAppointmentMutation = useMutation({
@@ -276,6 +275,19 @@ export default function AppointmentManagement({ specialistEmail, language = "fr"
       </motion.div>
     );
   };
+
+  if (loadingAppointments) {
+    return (
+      <Card className="border-none shadow-lg">
+        <CardContent className="p-12 text-center">
+          <Clock className="w-12 h-12 text-blue-400 mx-auto mb-3 animate-spin" />
+          <p className="text-gray-500">
+            {language === 'fr' ? 'Chargement de vos rendez-vous...' : 'Loading your appointments...'}
+          </p>
+        </CardContent>
+      </Card>
+    );
+  }
 
   return (
     <div className="space-y-6">

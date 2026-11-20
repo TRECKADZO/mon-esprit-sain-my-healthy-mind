@@ -149,7 +149,7 @@ export default function AvailabilityManager({ specialistEmail, language = "fr" }
     enabled: !!specialistEmail,
   });
 
-  const { data: availabilitySlots } = useQuery({
+  const { data: availabilitySlots = [], isLoading: loadingSlots } = useQuery({
     queryKey: ['availability', specialistEmail],
     queryFn: async () => {
       console.log("🔍 Fetching availability for:", specialistEmail);
@@ -160,7 +160,6 @@ export default function AvailabilityManager({ specialistEmail, language = "fr" }
       return slots;
     },
     enabled: !!specialistEmail,
-    initialData: [],
   });
 
   const createSlotMutation = useMutation({
@@ -662,6 +661,17 @@ export default function AvailabilityManager({ specialistEmail, language = "fr" }
       </AnimatePresence>
 
       {/* Availability Schedule Display */}
+      {loadingSlots ? (
+        <Card className="border-none shadow-lg">
+          <CardContent className="p-12 text-center">
+            <Clock className="w-12 h-12 text-blue-400 mx-auto mb-3 animate-spin" />
+            <p className="text-gray-500">
+              {language === 'fr' ? 'Chargement de vos disponibilités...' : 'Loading your availability...'}
+            </p>
+          </CardContent>
+        </Card>
+      ) : (
+        <>
       <div className="grid grid-cols-1 gap-4">
         {slotsByDay.map(({ day, slots }) => (
           <Card key={day} className="border-none shadow-lg">
@@ -763,6 +773,8 @@ export default function AvailabilityManager({ specialistEmail, language = "fr" }
             </Button>
           </CardContent>
         </Card>
+      )}
+        </>
       )}
         </>
       )}
