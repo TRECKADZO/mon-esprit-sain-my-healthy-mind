@@ -3,7 +3,7 @@ import { QueryClient } from '@tanstack/react-query';
 export const queryClientInstance = new QueryClient({
   defaultOptions: {
     queries: {
-      refetchOnWindowFocus: false,
+      refetchOnWindowFocus: true,
       retry: (failureCount) => {
         if (!navigator.onLine) return false;
         return failureCount < 2;

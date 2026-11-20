@@ -25,7 +25,8 @@ import {
   GraduationCap,
   Award,
   Users,
-  TrendingUp
+  TrendingUp,
+  RefreshCw
 } from "lucide-react";
 import { PageTransition, ScaleIn, ListItemTransition, PressableCard } from "../components/ui/page-transition";
 import { SkeletonCard } from "../components/ui/skeleton";
@@ -77,6 +78,8 @@ const translations = {
       advanced: "Avancé"
     },
     minutes: "min",
+    refresh: "Rafraîchir",
+    loading: "Chargement des ressources...",
     tabs: {
       recommended: "Pour vous",
       all: "Tout",
@@ -126,6 +129,8 @@ const translations = {
       advanced: "Advanced"
     },
     minutes: "min",
+    refresh: "Refresh",
+    loading: "Loading resources...",
     tabs: {
       recommended: "For you",
       all: "All",
@@ -188,10 +193,9 @@ export default function Resources() {
     initialData: [],
   });
 
-  const { data: resources, refetch: refetchResources, isLoading } = useQuery({
+  const { data: resources = [], refetch: refetchResources, isLoading, isFetching } = useQuery({
     queryKey: ['resources'],
     queryFn: () => base44.entities.Resource.list(),
-    initialData: [],
   });
 
   useEffect(() => {
@@ -342,16 +346,29 @@ export default function Resources() {
                   </h1>
                   <p className="text-sm md:text-lg text-gray-600 line-clamp-2">{t.subtitle}</p>
                 </div>
-                {isSpecialist && (
+                <div className="flex items-center gap-2 flex-shrink-0">
                   <Button
-                    onClick={() => setShowContributor(true)}
-                    className="bg-gradient-to-r from-blue-500 to-purple-500 text-white flex-shrink-0"
+                    variant="outline"
                     size="sm"
+                    onClick={() => refetchResources()}
+                    disabled={isFetching}
+                    className="bg-white/80"
+                    title={t.refresh}
                   >
-                    <Plus className="w-4 h-4 mr-1" />
-                    {t.contribute}
+                    <RefreshCw className={`w-4 h-4 ${isFetching ? 'animate-spin' : ''}`} />
+                    <span className="hidden md:inline ml-1">{t.refresh}</span>
                   </Button>
-                )}
+                  {isSpecialist && (
+                    <Button
+                      onClick={() => setShowContributor(true)}
+                      className="bg-gradient-to-r from-blue-500 to-purple-500 text-white"
+                      size="sm"
+                    >
+                      <Plus className="w-4 h-4 mr-1" />
+                      {t.contribute}
+                    </Button>
+                  )}
+                </div>
               </div>
             </ScaleIn>
 
