@@ -5,6 +5,7 @@ import { createPageUrl } from "@/utils";
 import { LiteCard, LiteButton, LiteSection } from "../components/lite/LiteComponents";
 import { LiteCache } from "../components/lite/LiteCache";
 import { useLiteMode } from "../components/lite/LiteMode";
+import DeleteAccountSection from "../components/account/DeleteAccountSection";
 
 const translations = {
   fr: {
@@ -133,6 +134,11 @@ export default function LiteSettings() {
           </div>
         </LiteCard>
       </LiteSection>
+
+      {/* Account deletion */}
+      <div className="mt-6">
+        <DeleteAccountSection language={language} />
+      </div>
 
       {/* Navigation */}
       <div className="mt-6 space-y-2">

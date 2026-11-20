@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { BookOpen, Plus, MessageCircle, ThumbsUp, CheckCircle } from "lucide-react";
 import { motion } from "framer-motion";
 import { format } from "date-fns";
+import { MobileSelect } from "@/components/ui/mobile-select";
 import { fr, enUS } from "date-fns/locale";
 
 const translations = {
@@ -131,15 +132,11 @@ export default function CaseDiscussionForum({ specialistEmail, language }) {
             value={newDiscussionData.title}
             onChange={(e) => setNewDiscussionData({ ...newDiscussionData, title: e.target.value })}
           />
-          <select
+          <MobileSelect
             value={newDiscussionData.category}
-            onChange={(e) => setNewDiscussionData({ ...newDiscussionData, category: e.target.value })}
-            className="w-full p-2 border border-gray-300 rounded-lg"
-          >
-            {Object.entries(t.categories).map(([key, value]) => (
-              <option key={key} value={key}>{value}</option>
-            ))}
-          </select>
+            onValueChange={(v) => setNewDiscussionData({ ...newDiscussionData, category: v })}
+            options={Object.entries(t.categories).map(([key, value]) => ({ value: key, label: value }))}
+          />
           <Textarea
             placeholder={t.caseSummary}
             value={newDiscussionData.case_summary}

@@ -32,6 +32,7 @@ import {
   ResponsiveContainer 
 } from "recharts";
 import { format, subDays, subMonths, startOfMonth, endOfMonth, startOfWeek, endOfWeek } from "date-fns";
+import { MobileSelect } from "@/components/ui/mobile-select";
 import { fr, enUS } from "date-fns/locale";
 
 const translations = {
@@ -283,17 +284,18 @@ export default function AdvancedAnalytics({ appointments, patients, language }) 
               <TrendingUp className="w-6 h-6 text-blue-500" />
               {t.title}
             </CardTitle>
-            <select
+            <MobileSelect
               value={dateRange}
-              onChange={(e) => setDateRange(e.target.value)}
-              className="flex h-10 w-[200px] rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-            >
-              <option value="7">{t.last7Days}</option>
-              <option value="30">{t.last30Days}</option>
-              <option value="90">{t.last3Months}</option>
-              <option value="180">{t.last6Months}</option>
-              <option value="365">{t.thisYear}</option>
-            </select>
+              onValueChange={setDateRange}
+              className="w-[200px] h-10"
+              options={[
+                { value: "7", label: t.last7Days },
+                { value: "30", label: t.last30Days },
+                { value: "90", label: t.last3Months },
+                { value: "180", label: t.last6Months },
+                { value: "365", label: t.thisYear },
+              ]}
+            />
           </div>
         </CardHeader>
         <CardContent>

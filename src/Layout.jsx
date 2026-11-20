@@ -228,6 +228,18 @@ function LayoutContent({ children, currentPageName }) {
     }
   };
 
+  // Deep links (history length 1) fall back to the tab root instead of dead-ending
+  const handleBack = useCallback(() => {
+    if (window.history.length > 1) {
+      window.history.back();
+      return;
+    }
+    const fallback = user?.profile_type === "specialist"
+      ? createPageUrl("SpecialistDashboard")
+      : createPageUrl("Dashboard");
+    navigate(fallback, { replace: true });
+  }, [navigate, user?.profile_type]);
+
   const handlePullStart = useCallback((e) => {
     const el = scrollContainerRef.current;
     if (el && el.scrollTop === 0) {
@@ -658,6 +670,7 @@ function LayoutContent({ children, currentPageName }) {
           align-items: center;
           justify-content: center;
           min-width: 64px;
+          min-height: 48px;
           padding: 8px;
           border-radius: 12px;
           transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
@@ -887,24 +900,24 @@ function LayoutContent({ children, currentPageName }) {
                   {!isRootPage && (
                     <button
                       type="button"
-                      onClick={() => window.history.back()}
-                      className="flex items-center justify-center w-7 h-7 rounded-lg hover:bg-accent active:bg-accent transition-colors flex-shrink-0"
-                      style={{ WebkitTapHighlightColor: 'transparent' }}
+                      onClick={handleBack}
+                      className="flex items-center justify-center w-11 h-11 -ml-2 rounded-lg hover:bg-accent active:bg-accent transition-colors flex-shrink-0"
+                      style={{ WebkitTapHighlightColor: 'transparent', minWidth: 44, minHeight: 44 }}
                       aria-label={language === "fr" ? "Retour" : "Back"}
                     >
-                      <ChevronLeft className="w-5 h-5 text-foreground" />
+                      <ChevronLeft className="w-6 h-6 text-foreground" />
                     </button>
                   )}
                   {isRootPage && (
-                    <div className="w-7 h-7 gradient-bg rounded-lg flex items-center justify-center flex-shrink-0">
-                      <Heart className="w-3.5 h-3.5 text-white" />
+                    <div className="w-9 h-9 gradient-bg rounded-lg flex items-center justify-center flex-shrink-0">
+                      <Heart className="w-4 h-4 text-white" />
                     </div>
                   )}
                   <h1 className="text-sm font-bold text-foreground truncate">{t.appTitle}</h1>
                 </div>
                 <div className="flex items-center gap-2 flex-shrink-0">
                   {unreadCount > 0 && (
-                    <Badge className="bg-red-500 text-white h-5 px-1.5 flex items-center justify-center text-[10px]">
+                    <Badge className="bg-red-500 text-white h-6 px-1.5 flex items-center justify-center text-xs">
                       {unreadCount > 99 ? '99+' : unreadCount}
                     </Badge>
                   )}
@@ -915,8 +928,8 @@ function LayoutContent({ children, currentPageName }) {
                       e.stopPropagation();
                       toggleLanguage();
                     }}
-                    className="flex items-center gap-1 h-8 px-2.5 bg-blue-50 text-blue-700 rounded-full text-xs font-semibold btn-native shadow-sm"
-                    style={{ WebkitTapHighlightColor: 'transparent', touchAction: 'manipulation' }}
+                    className="flex items-center justify-center gap-1 h-11 min-w-[44px] px-3 bg-blue-50 text-blue-700 rounded-full text-sm font-semibold btn-native shadow-sm"
+                    style={{ WebkitTapHighlightColor: 'transparent', touchAction: 'manipulation', minHeight: 44 }}
                     aria-label={language === "fr" ? "Passer en anglais" : "Switch to French"}
                   >
                     <Globe className="w-3.5 h-3.5" />
@@ -926,15 +939,15 @@ function LayoutContent({ children, currentPageName }) {
               </div>
 
               {/* Settings row */}
-              <div className="flex items-center gap-2 flex-wrap">
+              <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
                 <button
                   type="button"
                   onClick={toggleDark}
-                  className="flex items-center gap-1 h-7 px-2 bg-muted text-foreground rounded-full text-xs font-medium"
-                  style={{ WebkitTapHighlightColor: 'transparent' }}
+                  className="flex items-center justify-center w-11 h-11 bg-muted text-foreground rounded-full flex-shrink-0"
+                  style={{ WebkitTapHighlightColor: 'transparent', minWidth: 44, minHeight: 44 }}
                   aria-label={isDark ? (language === "fr" ? "Activer le mode clair" : "Switch to light mode") : (language === "fr" ? "Activer le mode sombre" : "Switch to dark mode")}
                 >
-                  {isDark ? <Sun className="w-3 h-3" /> : <Moon className="w-3 h-3" />}
+                  {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
                 </button>
                 <LiteModeToggle language={language} />
                 <CozyToggle language={language} />
@@ -947,7 +960,7 @@ function LayoutContent({ children, currentPageName }) {
           <div
             ref={scrollContainerRef}
             className="flex-1 bg-background main-content-with-bottom-nav w-full overflow-x-hidden no-overscroll"
-            style={{ WebkitOverflowScrolling: 'touch', minHeight: 0, overflowY: 'auto', height: 0, flex: '1 1 0%', overscrollBehavior: 'none' }}
+            style={{ WebkitOverflowScrolling: 'touch', minHeight: 0, overflowY: 'auto', height: 0, flex: '1 1 0%', overscrollBehavior: 'contain', overscrollBehaviorY: 'contain' }}
             onTouchStart={handlePullStart}
             onTouchMove={handlePullMove}
             onTouchEnd={handlePullEnd}

@@ -8,6 +8,7 @@ import { Bell, X, MessageCircle, Calendar, CheckCircle } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { fr, enUS } from "date-fns/locale";
 import { motion, AnimatePresence } from "framer-motion";
+import useVisibleInterval from "@/hooks/useVisibleInterval";
 
 const translations = {
   fr: {
@@ -34,6 +35,8 @@ export default function MessageNotifications({ userEmail, language = "fr", posit
   const [isOpen, setIsOpen] = useState(false);
   const [dismissedIds, setDismissedIds] = useState([]);
   const t = translations[language];
+  const messagePoll = useVisibleInterval(30000);
+  const appointmentPoll = useVisibleInterval(60000);
   const locale = language === "fr" ? fr : enUS;
 
   const { data: conversations } = useQuery({
@@ -47,7 +50,7 @@ export default function MessageNotifications({ userEmail, language = "fr", posit
     },
     enabled: !!userEmail,
     initialData: [],
-    refetchInterval: 10000,
+    refetchInterval: messagePoll,
   });
 
   const { data: upcomingAppointments } = useQuery({
@@ -71,7 +74,7 @@ export default function MessageNotifications({ userEmail, language = "fr", posit
     },
     enabled: !!userEmail,
     initialData: [],
-    refetchInterval: 60000, // Check every minute
+    refetchInterval: appointmentPoll, // Check every minute, paused while hidden
   });
 
   const { data: user } = useQuery({

@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Sparkles, Save, RefreshCw, FileText, Tag, Loader2, Check, X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { MobileSelect } from "@/components/ui/mobile-select";
 
 const translations = {
   fr: {
@@ -205,19 +206,16 @@ Format JSON exact:
           <label className="block text-sm font-medium text-gray-700 mb-2">
             {t.selectAppointment}
           </label>
-          <select
+          <MobileSelect
             value={selectedAppointment || ""}
-            onChange={(e) => setSelectedAppointment(e.target.value)}
-            className="w-full p-2 border border-gray-300 rounded-lg"
+            onValueChange={setSelectedAppointment}
+            placeholder={t.selectAppointment}
             disabled={!!generatedNotes}
-          >
-            <option value="">{t.selectAppointment}</option>
-            {recentAppointments.map(apt => (
-              <option key={apt.id} value={apt.id}>
-                {apt.patient_name} - {new Date(apt.appointment_date).toLocaleDateString()}
-              </option>
-            ))}
-          </select>
+            options={recentAppointments.map(apt => ({
+              value: apt.id,
+              label: `${apt.patient_name} - ${new Date(apt.appointment_date).toLocaleDateString()}`
+            }))}
+          />
         </div>
 
         {!generatedNotes && (

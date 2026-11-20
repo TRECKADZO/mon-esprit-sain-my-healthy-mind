@@ -164,6 +164,22 @@ export default function MoodJournal() {
         return await base44.entities.MoodEntry.create(entry);
       }
     },
+    // Optimistic UI: the entry appears immediately and rolls back if the save fails
+    onMutate: async (entry) => {
+      await queryClient.cancelQueries({ queryKey: ['moodEntries'] });
+      const previous = queryClient.getQueryData(['moodEntries']);
+      queryClient.setQueryData(['moodEntries'], (old) => {
+        if (!Array.isArray(old)) return old;
+        if (editingEntry) {
+          return old.map((m) => (m.id === editingEntry.id ? { ...m, ...entry } : m));
+        }
+        return [{ ...entry, id: `temp-${Date.now()}` }, ...old];
+      });
+      return { previous };
+    },
+    onError: (_error, _vars, context) => {
+      if (context?.previous) queryClient.setQueryData(['moodEntries'], context.previous);
+    },
     onSuccess: async () => {
       queryClient.invalidateQueries({ queryKey: ['moodEntries'] });
       

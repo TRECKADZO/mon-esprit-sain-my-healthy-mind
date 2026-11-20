@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { MessageSquare, Send, Plus, Lock, Search } from "lucide-react";
 import { motion } from "framer-motion";
 import { format } from "date-fns";
+import { MobileSelect } from "@/components/ui/mobile-select";
 import { fr, enUS } from "date-fns/locale";
 
 const translations = {
@@ -141,18 +142,17 @@ export default function SpecialistMessaging({ specialistEmail, language }) {
         <CardContent className="space-y-4">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">{t.selectColleague}</label>
-            <select
+            <MobileSelect
               value={newConvData.colleague}
-              onChange={(e) => setNewConvData({ ...newConvData, colleague: e.target.value })}
-              className="w-full p-2 border border-gray-300 rounded-lg"
-            >
-              <option value="">{t.selectColleague}</option>
-              {specialists.filter(s => s.created_by !== specialistEmail).map(spec => (
-                <option key={spec.id} value={spec.created_by}>
-                  {spec.full_name} - {spec.profession_type}
-                </option>
-              ))}
-            </select>
+              onValueChange={(v) => setNewConvData({ ...newConvData, colleague: v })}
+              placeholder={t.selectColleague}
+              options={specialists
+                .filter(s => s.created_by !== specialistEmail)
+                .map(spec => ({
+                  value: spec.created_by,
+                  label: `${spec.full_name} - ${spec.profession_type}`
+                }))}
+            />
           </div>
           <Input
             placeholder={t.subject}

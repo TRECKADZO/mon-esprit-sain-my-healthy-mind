@@ -320,7 +320,7 @@ export default function GamificationWidget({ language }) {
                 <div className="min-w-0">
                   <p className="text-xs font-semibold text-gray-800 truncate">{badge.name}</p>
                   {badge.description && (
-                    <p className="text-[10px] text-gray-500 leading-snug">{badge.description}</p>
+                    <p className="text-xs text-gray-500 leading-snug">{badge.description}</p>
                   )}
                 </div>
               </div>

@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Badge } from "@/components/ui/badge";
 import { Bell, MessageCircle } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import useVisibleInterval from "@/hooks/useVisibleInterval";
 
 const translations = {
   fr: {
@@ -19,6 +20,7 @@ const translations = {
 export default function NotificationBadge({ userEmail, language = "fr", showDetails = false }) {
   const [showPulse, setShowPulse] = useState(false);
   const t = translations[language];
+  const pollInterval = useVisibleInterval(30000);
 
   const { data: conversations } = useQuery({
     queryKey: ['notificationConversations', userEmail],
@@ -31,7 +33,7 @@ export default function NotificationBadge({ userEmail, language = "fr", showDeta
     },
     enabled: !!userEmail,
     initialData: [],
-    refetchInterval: 10000, // Refresh every 10 seconds
+    refetchInterval: pollInterval, // Paused while the document is hidden
   });
 
   const { data: user } = useQuery({

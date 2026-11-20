@@ -245,7 +245,7 @@ export default function Dashboard() {
                             <Heart className="w-6 h-6 text-white" />
                           </div>
                           <p className="text-2xl font-black text-gray-900 mb-0.5">{moodEntries.length}</p>
-                          <p className="text-[10px] text-gray-600 font-semibold uppercase tracking-wide">{t.moodTracked}</p>
+                          <p className="text-xs text-gray-600 font-semibold uppercase tracking-wide">{t.moodTracked}</p>
                         </div>
                       </CardContent>
                     </Card>
@@ -259,7 +259,7 @@ export default function Dashboard() {
                             <TrendingUp className="w-6 h-6 text-white" />
                           </div>
                           <p className="text-2xl font-black text-gray-900 mb-0.5">{wellnessScore}%</p>
-                          <p className="text-[10px] text-gray-600 font-semibold uppercase tracking-wide">{t.wellnessScore}</p>
+                          <p className="text-xs text-gray-600 font-semibold uppercase tracking-wide">{t.wellnessScore}</p>
                         </div>
                       </CardContent>
                     </Card>

@@ -92,8 +92,21 @@ export default function PushNotificationManager({ user, language = "fr" }) {
     };
 
     checkAppointments();
-    const interval = setInterval(checkAppointments, APPOINTMENT_INTERVAL);
-    return () => clearInterval(interval);
+    // Paused while the document is hidden (WebView background), resumed on visibilitychange
+    const interval = setInterval(() => {
+      if (document.hidden) return;
+      checkAppointments();
+    }, APPOINTMENT_INTERVAL);
+
+    const onVisibility = () => {
+      if (!document.hidden) checkAppointments();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
   }, [user?.email, user?.profile_type, language]);
 
   return <WebPushManager user={user} />;

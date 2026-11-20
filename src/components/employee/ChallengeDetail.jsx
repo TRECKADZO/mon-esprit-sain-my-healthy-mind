@@ -125,6 +125,32 @@ export default function ChallengeDetail({ challenge, participation, open, onClos
 
       return await base44.entities.ChallengeParticipation.update(participation.id, updateData);
     },
+    // Optimistic UI: progress moves instantly, rolled back if the save fails
+    onMutate: async ({ value, note }) => {
+      await queryClient.cancelQueries({ queryKey: ['challengeParticipations'] });
+      const previous = queryClient.getQueryData(['challengeParticipations']);
+      const delta = parseFloat(value) || 0;
+      queryClient.setQueryData(['challengeParticipations'], (old) =>
+        Array.isArray(old)
+          ? old.map((p) =>
+              p.id === participation.id
+                ? {
+                    ...p,
+                    current_progress: (p.current_progress || 0) + delta,
+                    daily_logs: [
+                      ...(p.daily_logs || []),
+                      { date: new Date().toISOString().split('T')[0], value: delta, note: note || '' }
+                    ]
+                  }
+                : p
+            )
+          : old
+      );
+      return { previous };
+    },
+    onError: (_error, _vars, context) => {
+      if (context?.previous) queryClient.setQueryData(['challengeParticipations'], context.previous);
+    },
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['challengeParticipations'] });
       queryClient.invalidateQueries({ queryKey: ['companyChallenges'] });

@@ -8,6 +8,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Check, Building2, Users, Phone, Mail, Globe, ChevronRight, Smartphone, MapPin, X, Briefcase } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import Paydunya from "@/components/payment/Paydunya";
+import { MobileSelect } from "@/components/ui/mobile-select";
 
 const AFRICAN_COUNTRIES = [
   "Côte d'Ivoire", "Sénégal", "Cameroun", "Mali", "Burkina Faso",
@@ -220,14 +221,13 @@ export default function EnterpriseSubscriptionForm({ open, onClose, language = "
                     <label className="text-sm font-medium text-gray-700 block mb-1">{t.country} *</label>
                     <div className="relative">
                       <MapPin className="absolute left-3 top-2.5 w-4 h-4 text-gray-400 z-10" />
-                      <select
-                        className="w-full pl-9 pr-3 py-2 border border-input rounded-md text-sm bg-background focus:outline-none focus:ring-2 focus:ring-ring"
+                      <MobileSelect
+                        className="pl-9 border-input"
                         value={form.country}
-                        onChange={e => update("country", e.target.value)}
-                      >
-                        <option value="">—</option>
-                        {AFRICAN_COUNTRIES.map(c => <option key={c} value={c}>{c}</option>)}
-                      </select>
+                        onValueChange={(v) => update("country", v)}
+                        placeholder="—"
+                        options={AFRICAN_COUNTRIES.map(c => ({ value: c, label: c }))}
+                      />
                     </div>
                   </div>
                   <div>
@@ -259,30 +259,24 @@ export default function EnterpriseSubscriptionForm({ open, onClose, language = "
                     <label className="text-sm font-medium text-gray-700 block mb-1">{t.employeeCount} *</label>
                     <div className="relative">
                       <Users className="absolute left-3 top-2.5 w-4 h-4 text-gray-400" />
-                      <select
-                        className="w-full pl-9 pr-3 py-2 border border-input rounded-md text-sm bg-background focus:outline-none focus:ring-2 focus:ring-ring"
+                      <MobileSelect
+                        className="pl-9 border-input"
                         value={form.employeeCount}
-                        onChange={e => update("employeeCount", e.target.value)}
-                      >
-                        <option value="">—</option>
-                        <option>10–50</option>
-                        <option>51–100</option>
-                        <option>101–250</option>
-                        <option>251–500</option>
-                        <option>500+</option>
-                      </select>
+                        onValueChange={(v) => update("employeeCount", v)}
+                        placeholder="—"
+                        options={["10–50", "51–100", "101–250", "251–500", "500+"].map(v => ({ value: v, label: v }))}
+                      />
                     </div>
                   </div>
                   <div>
                     <label className="text-sm font-medium text-gray-700 block mb-1">{t.industry}</label>
-                    <select
-                      className="w-full px-3 py-2 border border-input rounded-md text-sm bg-background focus:outline-none focus:ring-2 focus:ring-ring"
+                    <MobileSelect
+                      className="border-input"
                       value={form.industry}
-                      onChange={e => update("industry", e.target.value)}
-                    >
-                      <option value="">—</option>
-                      {t.industries.map(ind => <option key={ind} value={ind}>{ind}</option>)}
-                    </select>
+                      onValueChange={(v) => update("industry", v)}
+                      placeholder="—"
+                      options={t.industries.map(ind => ({ value: ind, label: ind }))}
+                    />
                   </div>
                 </div>
                 <div className="flex justify-end pt-2">

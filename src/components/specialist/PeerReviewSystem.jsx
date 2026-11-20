@@ -10,6 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Shield, Plus, Eye, MessageSquare, Star, Award, ThumbsUp } from "lucide-react";
 import { motion } from "framer-motion";
 import { format } from "date-fns";
+import { MobileSelect } from "@/components/ui/mobile-select";
 import { fr, enUS } from "date-fns/locale";
 
 const translations = {
@@ -239,24 +240,16 @@ export default function PeerReviewSystem({ specialistEmail, language }) {
             onChange={(e) => setNewCase({ ...newCase, case_summary: e.target.value })}
             className="min-h-[150px]"
           />
-          <select
+          <MobileSelect
             value={newCase.specialty_area}
-            onChange={(e) => setNewCase({ ...newCase, specialty_area: e.target.value })}
-            className="w-full p-2 border border-gray-300 rounded-lg"
-          >
-            {Object.entries(t.specialties).map(([key, value]) => (
-              <option key={key} value={key}>{value}</option>
-            ))}
-          </select>
-          <select
+            onValueChange={(v) => setNewCase({ ...newCase, specialty_area: v })}
+            options={Object.entries(t.specialties).map(([key, value]) => ({ value: key, label: value }))}
+          />
+          <MobileSelect
             value={newCase.review_type}
-            onChange={(e) => setNewCase({ ...newCase, review_type: e.target.value })}
-            className="w-full p-2 border border-gray-300 rounded-lg"
-          >
-            {Object.entries(t.reviewTypes).map(([key, value]) => (
-              <option key={key} value={key}>{value}</option>
-            ))}
-          </select>
+            onValueChange={(v) => setNewCase({ ...newCase, review_type: v })}
+            options={Object.entries(t.reviewTypes).map(([key, value]) => ({ value: key, label: value }))}
+          />
           <Textarea
             placeholder={t.specificQuestions}
             value={newCase.specific_questions}
@@ -341,15 +334,11 @@ export default function PeerReviewSystem({ specialistEmail, language }) {
             {showFeedbackForm && (
               <Card className="mb-4 bg-green-50">
                 <CardContent className="p-4 space-y-3">
-                  <select
+                  <MobileSelect
                     value={newFeedback.feedback_type}
-                    onChange={(e) => setNewFeedback({ ...newFeedback, feedback_type: e.target.value })}
-                    className="w-full p-2 border border-gray-300 rounded-lg"
-                  >
-                    {Object.entries(t.feedbackTypes).map(([key, value]) => (
-                      <option key={key} value={key}>{value}</option>
-                    ))}
-                  </select>
+                    onValueChange={(v) => setNewFeedback({ ...newFeedback, feedback_type: v })}
+                    options={Object.entries(t.feedbackTypes).map(([key, value]) => ({ value: key, label: value }))}
+                  />
                   <Textarea
                     placeholder={t.yourFeedback}
                     value={newFeedback.content}
@@ -359,27 +348,19 @@ export default function PeerReviewSystem({ specialistEmail, language }) {
                   <div className="grid grid-cols-2 gap-3">
                     <div>
                       <label className="block text-sm font-medium mb-1">{t.rating}</label>
-                      <select
-                        value={newFeedback.rating}
-                        onChange={(e) => setNewFeedback({ ...newFeedback, rating: parseInt(e.target.value) })}
-                        className="w-full p-2 border border-gray-300 rounded-lg"
-                      >
-                        {[5, 4, 3, 2, 1].map(r => (
-                          <option key={r} value={r}>{r} ⭐</option>
-                        ))}
-                      </select>
+                      <MobileSelect
+                        value={String(newFeedback.rating)}
+                        onValueChange={(v) => setNewFeedback({ ...newFeedback, rating: parseInt(v) })}
+                        options={[5, 4, 3, 2, 1].map(r => ({ value: String(r), label: `${r} ⭐` }))}
+                      />
                     </div>
                     <div>
                       <label className="block text-sm font-medium mb-1">{t.experienceLevel}</label>
-                      <select
+                      <MobileSelect
                         value={newFeedback.experience_level}
-                        onChange={(e) => setNewFeedback({ ...newFeedback, experience_level: e.target.value })}
-                        className="w-full p-2 border border-gray-300 rounded-lg"
-                      >
-                        {Object.entries(t.experienceLevels).map(([key, value]) => (
-                          <option key={key} value={key}>{value}</option>
-                        ))}
-                      </select>
+                        onValueChange={(v) => setNewFeedback({ ...newFeedback, experience_level: v })}
+                        options={Object.entries(t.experienceLevels).map(([key, value]) => ({ value: key, label: value }))}
+                      />
                     </div>
                   </div>
                   <Textarea

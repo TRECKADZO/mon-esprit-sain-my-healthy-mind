@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Loader2 } from 'lucide-react';
+import { MobileSelect } from '@/components/ui/mobile-select';
 
 const DISTORTIONS = [
   { value: 'none', label: 'Aucune' },
@@ -80,13 +81,15 @@ export default function ThoughtRecordForm({ user, onSaved }) {
       </div>
       <div>
         <Label>4. Distorsion cognitive</Label>
-        <select value={form.distortion} onChange={update('distortion')} className="w-full mt-1 px-3 py-2 rounded-lg border border-gray-200 bg-white">
-          {DISTORTIONS.map((d) => (
-            <option key={d.value} value={d.value}>
-              {d.label}{d.desc ? ` — ${d.desc}` : ''}
-            </option>
-          ))}
-        </select>
+        <MobileSelect
+          className="mt-1 border-input"
+          value={form.distortion}
+          onValueChange={(v) => update('distortion')({ target: { value: v } })}
+          options={DISTORTIONS.map((d) => ({
+            value: d.value,
+            label: `${d.label}${d.desc ? ` — ${d.desc}` : ''}`,
+          }))}
+        />
       </div>
       <div>
         <Label>5. Preuves qui soutiennent la pensée</Label>

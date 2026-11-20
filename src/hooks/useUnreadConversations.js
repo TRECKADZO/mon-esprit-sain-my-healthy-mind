@@ -27,9 +27,24 @@ async function fetchConversations() {
   }
 }
 
+let visibilityBound = false;
+
+function handleVisibility() {
+  if (document.hidden || !listeners.size) return;
+  fetchConversations();
+}
+
 function ensureTimer() {
+  if (!visibilityBound && typeof document !== "undefined") {
+    document.addEventListener("visibilitychange", handleVisibility);
+    visibilityBound = true;
+  }
   if (timer) return;
-  timer = setInterval(fetchConversations, POLL_INTERVAL);
+  // Paused while the document is hidden, refreshed as soon as it is visible again
+  timer = setInterval(() => {
+    if (document.hidden) return;
+    fetchConversations();
+  }, POLL_INTERVAL);
 }
 
 function stopTimer() {

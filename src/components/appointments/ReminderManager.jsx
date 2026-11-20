@@ -112,9 +112,21 @@ Mon Esprit Sain
     };
 
     checkAndSendReminders();
-    const interval = setInterval(checkAndSendReminders, 60000); // Check every minute
-    
-    return () => clearInterval(interval);
+    // Paused while the document is hidden (WebView background), resumed on visibilitychange
+    const interval = setInterval(() => {
+      if (document.hidden) return;
+      checkAndSendReminders();
+    }, 60000);
+
+    const onVisibility = () => {
+      if (!document.hidden) checkAndSendReminders();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
   }, [reminders]);
 
   const upcomingReminders = reminders.filter(r => r.status === 'scheduled').slice(0, 10);

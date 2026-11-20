@@ -18,6 +18,7 @@ import {
 import { format } from "date-fns";
 import { fr, enUS } from "date-fns/locale";
 import { motion, AnimatePresence } from "framer-motion";
+import { MobileSelect } from "@/components/ui/mobile-select";
 
 const translations = {
   fr: {
@@ -116,6 +117,20 @@ export default function PaymentManager({
 
   const updatePaymentMutation = useMutation({
     mutationFn: ({ id, data }) => base44.entities.Payment.update(id, data),
+    // Optimistic UI: the new status shows instantly and rolls back if the save fails
+    onMutate: async ({ id, data }) => {
+      await queryClient.cancelQueries({ queryKey: ['payments'] });
+      const previous = queryClient.getQueryData(['payments']);
+      queryClient.setQueryData(['payments'], (old) =>
+        Array.isArray(old)
+          ? old.map((payment) => (payment.id === id ? { ...payment, ...data } : payment))
+          : old
+      );
+      return { previous };
+    },
+    onError: (_error, _vars, context) => {
+      if (context?.previous) queryClient.setQueryData(['payments'], context.previous);
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['payments'] });
       setEditingPayment(null);
@@ -273,19 +288,18 @@ export default function PaymentManager({
                             <label className="text-sm font-medium text-gray-700 mb-1 block">
                               {t.method}
                             </label>
-                            <select
+                            <MobileSelect
                               value={apt.payment.payment_method || ''}
-                              onChange={(e) => updatePaymentMutation.mutate({
+                              onValueChange={(v) => updatePaymentMutation.mutate({
                                 id: apt.payment.id,
-                                data: { payment_method: e.target.value }
+                                data: { payment_method: v }
                               })}
-                              className="w-full p-2 border rounded-md"
-                            >
-                              <option value="">Sélectionner...</option>
-                              {Object.keys(t.paymentMethods).map(method => (
-                                <option key={method} value={method}>{t.paymentMethods[method]}</option>
-                              ))}
-                            </select>
+                              placeholder="Sélectionner..."
+                              options={Object.keys(t.paymentMethods).map(method => ({
+                                value: method,
+                                label: t.paymentMethods[method]
+                              }))}
+                            />
                           </div>
                           <div>
                             <label className="text-sm font-medium text-gray-700 mb-1 block">
