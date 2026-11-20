@@ -111,7 +111,6 @@ export default function AppointmentCard({
   const t = translations[language];
   const locale = language === "fr" ? fr : enUS;
   const Icon = sessionTypeIcons[appointment.session_type] || Video;
-  const StatusIcon = statusIcons[appointment.status] || AlertCircle;
 
   const otherPersonName = userType === "patient" 
     ? appointment.specialist_name 
@@ -120,6 +119,11 @@ export default function AppointmentCard({
   const appointmentDate = new Date(appointment.appointment_date);
   const now = new Date();
   const isUpcoming = appointmentDate > now;
+  const displayStatus =
+    (appointment.status === "pending" || appointment.status === "confirmed") && !isUpcoming
+      ? "completed"
+      : appointment.status;
+  const StatusIcon = statusIcons[displayStatus] || AlertCircle;
   const canJoinCall = appointment.status === "confirmed" && 
                       appointment.session_type === "video" &&
                       isUpcoming;
@@ -153,10 +157,10 @@ export default function AppointmentCard({
                 </p>
               </div>
             </div>
-            <Badge className={`${statusColors[appointment.status]} flex items-center gap-1 text-xs flex-shrink-0`}>
+            <Badge className={`${statusColors[displayStatus]} flex items-center gap-1 text-xs flex-shrink-0`}>
               <StatusIcon className="w-2.5 h-2.5 md:w-3 md:h-3" />
-              <span className="hidden md:inline">{t.status[appointment.status]}</span>
-              <span className="md:hidden">{t.status[appointment.status].slice(0, 3)}</span>
+              <span className="hidden md:inline">{t.status[displayStatus]}</span>
+              <span className="md:hidden">{t.status[displayStatus].slice(0, 3)}</span>
             </Badge>
           </div>
 
@@ -213,7 +217,7 @@ export default function AppointmentCard({
             </div>
           )}
 
-          {appointment.status === "pending" && isUpcoming && (
+          {(appointment.status === "pending" || appointment.status === "confirmed") && isUpcoming && (
             <div className="flex gap-2">
               <Button
                 onClick={() => onReschedule?.(appointment)}

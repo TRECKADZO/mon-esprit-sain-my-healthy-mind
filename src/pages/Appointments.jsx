@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Calendar, Clock, User, Plus } from "lucide-react";
 import SmartBookingSystem from "../components/appointments/SmartBookingSystem";
 import AppointmentCard from "../components/appointments/AppointmentCard";
+import CancelModal from "../components/appointments/CancelModal";
+import RescheduleModal from "../components/appointments/RescheduleModal";
 import { PageTransition, ScaleIn, ListItemTransition } from "../components/ui/page-transition";
 import { SkeletonAppointment } from "../components/ui/skeleton";
 import { PullToRefresh } from "../components/ui/pull-to-refresh";
@@ -40,6 +42,8 @@ export default function Appointments() {
   const [language, setLanguage] = useState("fr");
   const [user, setUser] = useState(null);
   const [showBooking, setShowBooking] = useState(false);
+  const [cancelTarget, setCancelTarget] = useState(null);
+  const [rescheduleTarget, setRescheduleTarget] = useState(null);
 
   useEffect(() => {
     const loadUser = async () => {
@@ -62,6 +66,7 @@ export default function Appointments() {
   const { data: appointments = [], isLoading, refetch: refetchAppointments } = useQuery({
     queryKey: ['appointments'],
     queryFn: () => base44.entities.Appointment.list('-appointment_date'),
+    staleTime: 0,
   });
 
   useEffect(() => {
@@ -71,12 +76,12 @@ export default function Appointments() {
   }, [settings]);
 
   const t = translations[language];
-  const isPatient = user?.profile_type === 'patient';
+  const isPatient = !!user && user.profile_type !== 'specialist';
 
   const now = new Date();
-  const upcomingAppointments = appointments.filter(apt => 
-    new Date(apt.appointment_date) >= now && apt.status !== 'cancelled'
-  );
+  const upcomingAppointments = appointments
+    .filter(apt => new Date(apt.appointment_date) >= now && apt.status !== 'cancelled')
+    .sort((a, b) => new Date(a.appointment_date) - new Date(b.appointment_date));
   const pastAppointments = appointments.filter(apt => 
     new Date(apt.appointment_date) < now && apt.status !== 'cancelled'
   );
@@ -162,6 +167,9 @@ export default function Appointments() {
                             appointment={apt}
                             language={language}
                             user={user}
+                            userType={apt.specialist_email === user?.email ? "specialist" : "patient"}
+                            onCancel={setCancelTarget}
+                            onReschedule={setRescheduleTarget}
                           />
                         </ListItemTransition>
                       ))}
@@ -171,6 +179,15 @@ export default function Appointments() {
                       <CardContent className="p-12 text-center empty-state">
                         <Calendar className="w-16 h-16 text-gray-300 mx-auto mb-4" />
                         <p className="text-lg text-gray-400">{t.noUpcoming}</p>
+                        {isPatient && (
+                          <Button
+                            onClick={() => setShowBooking(true)}
+                            className="mt-4 bg-gradient-to-r from-blue-500 to-purple-500 text-white hover:opacity-90"
+                          >
+                            <Plus className="w-4 h-4 mr-2" />
+                            {t.book}
+                          </Button>
+                        )}
                       </CardContent>
                     </Card>
                   )}
@@ -191,6 +208,9 @@ export default function Appointments() {
                             appointment={apt}
                             language={language}
                             user={user}
+                            userType={apt.specialist_email === user?.email ? "specialist" : "patient"}
+                            onCancel={setCancelTarget}
+                            onReschedule={setRescheduleTarget}
                           />
                         </ListItemTransition>
                       ))}
@@ -220,6 +240,9 @@ export default function Appointments() {
                             appointment={apt}
                             language={language}
                             user={user}
+                            userType={apt.specialist_email === user?.email ? "specialist" : "patient"}
+                            onCancel={setCancelTarget}
+                            onReschedule={setRescheduleTarget}
                           />
                         </ListItemTransition>
                       ))}
@@ -237,6 +260,21 @@ export default function Appointments() {
             </ScaleIn>
           </div>
         </PullToRefresh>
+
+        <CancelModal
+          open={!!cancelTarget}
+          onClose={() => setCancelTarget(null)}
+          appointment={cancelTarget}
+          language={language}
+          user={user}
+        />
+        <RescheduleModal
+          open={!!rescheduleTarget}
+          onClose={() => setRescheduleTarget(null)}
+          appointment={rescheduleTarget}
+          language={language}
+          user={user}
+        />
       </div>
     </PageTransition>
   );
