@@ -124,6 +124,7 @@ export default function AppointmentCard({
       ? "completed"
       : appointment.status;
   const StatusIcon = statusIcons[displayStatus] || AlertCircle;
+  const statusLabel = t.status[displayStatus] || displayStatus || "";
   const canJoinCall = appointment.status === "confirmed" && 
                       appointment.session_type === "video" &&
                       isUpcoming;
@@ -159,8 +160,8 @@ export default function AppointmentCard({
             </div>
             <Badge className={`${statusColors[displayStatus]} flex items-center gap-1 text-xs flex-shrink-0`}>
               <StatusIcon className="w-2.5 h-2.5 md:w-3 md:h-3" />
-              <span className="hidden md:inline">{t.status[displayStatus]}</span>
-              <span className="md:hidden">{t.status[displayStatus].slice(0, 3)}</span>
+              <span className="hidden md:inline">{statusLabel}</span>
+              <span className="md:hidden">{statusLabel.slice(0, 3)}</span>
             </Badge>
           </div>
 

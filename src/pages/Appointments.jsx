@@ -261,20 +261,24 @@ export default function Appointments() {
           </div>
         </PullToRefresh>
 
-        <CancelModal
-          open={!!cancelTarget}
-          onClose={() => setCancelTarget(null)}
-          appointment={cancelTarget}
-          language={language}
-          user={user}
-        />
-        <RescheduleModal
-          open={!!rescheduleTarget}
-          onClose={() => setRescheduleTarget(null)}
-          appointment={rescheduleTarget}
-          language={language}
-          user={user}
-        />
+        {cancelTarget && (
+          <CancelModal
+            open
+            onClose={() => setCancelTarget(null)}
+            appointment={cancelTarget}
+            language={language}
+            user={user}
+          />
+        )}
+        {rescheduleTarget && (
+          <RescheduleModal
+            open
+            onClose={() => setRescheduleTarget(null)}
+            appointment={rescheduleTarget}
+            language={language}
+            user={user}
+          />
+        )}
       </div>
     </PageTransition>
   );
