@@ -1102,6 +1102,17 @@ function LayoutContent({ children, currentPageName }) {
                     );
                   })}
                 </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMoreMenuOpen(false);
+                    base44.auth.logout();
+                  }}
+                  className="w-full flex items-center justify-center gap-2 py-3 rounded-2xl border border-red-200 text-red-600 font-semibold text-sm active:bg-red-50"
+                >
+                  <LogOut className="w-4 h-4" />
+                  {t.logout}
+                </button>
               </SheetContent>
             </Sheet>
             </>
