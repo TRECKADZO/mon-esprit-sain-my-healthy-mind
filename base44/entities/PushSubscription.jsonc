@@ -24,15 +24,10 @@
       "description": "Browser/device info"
     }
   },
-  "required": [
-    "user_email",
-    "endpoint",
-    "p256dh",
-    "auth"
-  ],
+  "required": [],
   "rls": {
     "create": {
-      "created_by": "{{user.email}}"
+      "created_by_id": "{{user.id}}"
     },
     "read": {
       "$or": [
@@ -47,10 +42,10 @@
       ]
     },
     "update": {
-      "created_by": "{{user.email}}"
+      "created_by_id": "{{user.id}}"
     },
     "delete": {
-      "created_by": "{{user.email}}"
+      "created_by_id": "{{user.id}}"
     }
   }
 }
