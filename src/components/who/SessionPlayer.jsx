@@ -159,6 +159,7 @@ export default function SessionPlayer({ session, programKey, enrollmentId, langu
   const [reflection, setReflection] = useState("");
   const [phase, setPhase] = useState("mood_before"); // mood_before | exercises | mood_after | complete
   const [isSaving, setIsSaving] = useState(false);
+  const [saveError, setSaveError] = useState(null);
   const startTime = useRef(Date.now());
 
   const allDone = completedExercises.length === session.exercises.length;
@@ -170,9 +171,21 @@ export default function SessionPlayer({ session, programKey, enrollmentId, langu
 
   const handleSaveSession = async () => {
     setIsSaving(true);
+    setSaveError(null);
     const duration = Math.round((Date.now() - startTime.current) / 60000);
     try {
       const user = await base44.auth.me();
+
+      // Récupère l'inscription si l'identifiant n'a pas été transmis
+      let targetEnrollmentId = enrollmentId;
+      if (!targetEnrollmentId) {
+        const mine = await base44.entities.UserProgramEnrollment.filter({
+          program_key: programKey,
+          user_email: user.email
+        });
+        targetEnrollmentId = mine?.[0]?.id;
+      }
+
       await base44.entities.ProgramSessionLog.create({
         user_email: user.email,
         enrollment_id: enrollmentId,
@@ -188,25 +201,25 @@ export default function SessionPlayer({ session, programKey, enrollmentId, langu
         status: "completed"
       });
 
-      // Update enrollment
-      if (enrollmentId) {
-        const newSession = session.number + 1;
-        const totalSessions = 5;
+      // Update enrollment (débloque la session suivante)
+      const totalSessions = 5;
+      if (targetEnrollmentId) {
         const pct = Math.round((session.number / totalSessions) * 100);
-        await base44.entities.UserProgramEnrollment.update(enrollmentId, {
-          current_session: newSession,
+        await base44.entities.UserProgramEnrollment.update(targetEnrollmentId, {
+          current_session: Math.min(session.number + 1, totalSessions),
           last_session_date: new Date().toISOString().split("T")[0],
           completion_percentage: pct,
           status: session.number >= totalSessions ? "completed" : "active"
         });
       }
 
+      setPhase("complete");
       onSessionComplete && onSessionComplete(session.number);
     } catch (e) {
-      console.error(e);
+      setSaveError(e?.message || (language === "fr" ? "L'enregistrement a échoué. Réessayez." : "Saving failed. Please try again."));
+    } finally {
+      setIsSaving(false);
     }
-    setIsSaving(false);
-    setPhase("complete");
   };
 
   const MoodSelector = ({ value, onChange, label }) => (
@@ -328,6 +341,11 @@ export default function SessionPlayer({ session, programKey, enrollmentId, langu
             className="w-full p-3 border border-gray-200 rounded-lg text-sm resize-none focus:outline-none focus:ring-2 focus:ring-purple-400"
           />
         </div>
+        {saveError && (
+          <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg p-3 text-center">
+            {saveError}
+          </p>
+        )}
         <Button
           onClick={handleSaveSession}
           disabled={!moodAfter || isSaving}

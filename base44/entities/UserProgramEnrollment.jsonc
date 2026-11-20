@@ -83,6 +83,9 @@
     "read": {
       "$or": [
         {
+          "created_by_id": "{{user.id}}"
+        },
+        {
           "data.user_email": "{{user.email}}"
         },
         {
@@ -98,6 +101,9 @@
     "update": {
       "$or": [
         {
+          "created_by_id": "{{user.id}}"
+        },
+        {
           "data.user_email": "{{user.email}}"
         },
         {
@@ -111,7 +117,19 @@
       ]
     },
     "delete": {
-      "data.user_email": "{{user.email}}"
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "data.user_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
     }
   }
 }

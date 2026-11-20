@@ -48,7 +48,7 @@ export default function WHOPrograms() {
     enabled: !!user
   });
 
-  const { data: sessionLogs = [] } = useQuery({
+  const { data: sessionLogs = [], refetch: refetchLogs } = useQuery({
     queryKey: ["sessionLogs", user?.email],
     queryFn: () => base44.entities.ProgramSessionLog.list("-completed_at"),
     enabled: !!user
@@ -113,7 +113,7 @@ export default function WHOPrograms() {
   };
 
   const handleSessionComplete = async () => {
-    await refetchEnrollments();
+    await Promise.all([refetchEnrollments(), refetchLogs()]);
     setView("program");
   };
 
@@ -196,6 +196,8 @@ export default function WHOPrograms() {
     const program = PROGRAMS_META[activeProgram];
     const enrollment = getEnrollment(activeProgram);
     const logs = getSessionLogs(activeProgram);
+    const completedMax = logs.reduce((max, l) => (l.status === "completed" && l.session_number > max ? l.session_number : max), 0);
+    const unlockedSession = Math.max(enrollment?.current_session || 1, completedMax + 1);
 
     return (
       <div className="min-h-screen bg-gradient-to-br from-violet-50 to-purple-50">
@@ -217,7 +219,7 @@ export default function WHOPrograms() {
             <h2 className="font-bold text-gray-800">{language === "fr" ? "Sessions du programme" : "Programme sessions"}</h2>
             {program.sessions.map((session) => {
               const log = logs.find(l => l.session_number === session.number);
-              const currentSess = enrollment?.current_session || 1;
+              const currentSess = unlockedSession;
               const isCompleted = !!log && log.status === "completed";
               const isCurrent = session.number === currentSess;
               const isLocked = session.number > currentSess;
