@@ -15,7 +15,40 @@
     <title>Mon Esprit Sain - Wellness</title>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div id="boot-fallback" style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#f8fafc;color:#0f172a;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;text-align:center;padding:24px">
+        <div style="width:36px;height:36px;border:4px solid #e2e8f0;border-top-color:#6B9BD1;border-radius:50%;animation:boot-spin 0.9s linear infinite"></div>
+        <p style="font-size:15px;margin:0">Chargement de Mon Esprit Sain…</p>
+        <button type="button" onclick="location.reload()" style="margin-top:4px;padding:10px 18px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#0f172a;font-size:14px">Recharger</button>
+      </div>
+    </div>
+    <style>@keyframes boot-spin{to{transform:rotate(360deg)}}</style>
+    <script>
+      // Après une mise à jour, un ancien fichier de build encore en cache peut
+      // empêcher l'app de démarrer (écran noir). On recharge alors une seule fois.
+      (function () {
+        var KEY = 'mes-boot-reload';
+        function recover() {
+          try {
+            if (sessionStorage.getItem(KEY) === '1') return;
+            sessionStorage.setItem(KEY, '1');
+          } catch (e) {}
+          var url = new URL(location.href);
+          url.searchParams.set('_r', Date.now().toString(36));
+          location.replace(url.toString());
+        }
+        function isChunkError(msg) {
+          return /Loading chunk|Loading CSS chunk|dynamically imported module|Importing a module script failed|ChunkLoadError/i.test(String(msg || ''));
+        }
+        window.addEventListener('error', function (e) {
+          if (isChunkError(e && (e.message || (e.target && e.target.src)))) recover();
+        }, true);
+        window.addEventListener('unhandledrejection', function (e) {
+          var reason = e && e.reason;
+          if (isChunkError(reason && (reason.message || reason))) recover();
+        });
+      })();
+    </script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

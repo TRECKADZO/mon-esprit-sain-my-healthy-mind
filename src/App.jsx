@@ -159,20 +159,20 @@ const AuthenticatedApp = () => {
 function App() {
 
   return (
+    <GlobalErrorBoundary>
     <ThemeProvider>
     <AuthProvider>
       <QueryClientProvider client={queryClientInstance}>
         <Router>
-          <GlobalErrorBoundary>
-            <NavigationTracker />
-            <AuthenticatedApp />
-          </GlobalErrorBoundary>
+          <NavigationTracker />
+          <AuthenticatedApp />
         </Router>
         <Toaster />
         <VisualEditAgent />
       </QueryClientProvider>
     </AuthProvider>
     </ThemeProvider>
+    </GlobalErrorBoundary>
   )
 }
 

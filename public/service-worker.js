@@ -1,8 +1,7 @@
-const CACHE_NAME = 'mes-cache-v1';
+const CACHE_NAME = 'mes-cache-v2';
+// Never pre-cache the HTML shell: a stale shell points at build files that no
+// longer exist after an update, which leaves the app on a blank screen.
 const STATIC_ASSETS = [
-  '/',
-  '/index.html',
-  '/src/main.jsx',
   '/icon-192.png',
   '/icon-512.png',
 ];
@@ -45,7 +44,6 @@ self.addEventListener('fetch', (event) => {
       .then((response) => {
         // Only cache successful HTML/JS/CSS/image responses
         if (response.ok && (
-          request.destination === 'document' ||
           request.destination === 'script' ||
           request.destination === 'style' ||
           request.destination === 'image' ||
@@ -60,9 +58,16 @@ self.addEventListener('fetch', (event) => {
         // Offline fallback: serve from cache
         return caches.match(request).then((cached) => {
           if (cached) return cached;
-          // For navigation requests, return the app shell
           if (request.destination === 'document') {
-            return caches.match('/index.html');
+            return new Response(
+              '<!doctype html><meta charset="utf-8"><title>Hors ligne</title>' +
+              '<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;' +
+              'font-family:system-ui,sans-serif;background:#f8fafc;color:#0f172a;text-align:center;padding:24px">' +
+              '<div><p style="font-size:16px;margin:0 0 12px">Vous êtes hors ligne.</p>' +
+              '<button onclick="location.reload()" style="padding:10px 18px;border:1px solid #cbd5e1;' +
+              'border-radius:10px;background:#fff;font-size:14px">Réessayer</button></div></div>',
+              { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } }
+            );
           }
           return new Response('Offline', { status: 503 });
         });
