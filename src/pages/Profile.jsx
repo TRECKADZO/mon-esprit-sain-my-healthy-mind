@@ -41,6 +41,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Switch } from "@/components/ui/switch";
 import { createPageUrl } from "@/utils";
 import WellnessDashboard from "@/components/profile/WellnessDashboard";
+import LinkSpecialistByCode from "@/components/profile/LinkSpecialistByCode";
 import { clearLocalAppData } from "@/lib/clearLocalData";
 
 const translations = {
@@ -505,6 +506,11 @@ export default function Profile() {
             <WellnessDashboard language={language} user={user} />
           </CardContent>
         </Card>
+
+        {/* Link to a specialist with a code */}
+        {(user?.profile_type === 'patient' || !user?.profile_type) && (
+          <LinkSpecialistByCode language={language} />
+        )}
 
         {/* Data Management Section */}
         <Card className="border-none shadow-xl mt-6 border-red-100">
