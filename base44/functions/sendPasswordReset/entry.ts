@@ -1,5 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.4';
 import { Resend } from 'npm:resend@4.0.0';
+import { consumeEmailQuota, getClientIp } from '../../shared/emailRateLimit.ts';
 
 const resend = new Resend(Deno.env.get('RESEND_API_KEY'));
 
@@ -8,7 +9,7 @@ Deno.serve(async (req) => {
     const base44 = createClientFromRequest(req);
     const { email } = await req.json();
 
-    if (!email) {
+    if (!email || typeof email !== 'string') {
       return Response.json({ error: 'Email requis' }, { status: 400 });
     }
 
@@ -16,6 +17,31 @@ Deno.serve(async (req) => {
     // Return success silently if no account exists (prevents user enumeration).
     const existingUsers = await base44.asServiceRole.entities.User.filter({ email });
     if (existingUsers.length === 0) {
+      return Response.json({
+        success: true,
+        message: 'Si un compte existe pour cette adresse, un email de réinitialisation a été envoyé.'
+      });
+    }
+
+    // Limitation de débit : 10 demandes par IP / heure et 3 emails par adresse / heure
+    // (empêche le bombardement de boîtes mail et l'épuisement du quota d'envoi)
+    const clientIp = getClientIp(req);
+    const ipQuota = await consumeEmailQuota(base44, {
+      key: `ip:${clientIp}`,
+      action: 'password_reset',
+      max: 10,
+      windowMinutes: 60
+    });
+    const emailQuota = ipQuota.allowed
+      ? await consumeEmailQuota(base44, {
+          key: `reset:${email.toLowerCase()}`,
+          action: 'password_reset',
+          max: 3,
+          windowMinutes: 60
+        })
+      : { allowed: false };
+
+    if (!ipQuota.allowed || !emailQuota.allowed) {
       return Response.json({
         success: true,
         message: 'Si un compte existe pour cette adresse, un email de réinitialisation a été envoyé.'

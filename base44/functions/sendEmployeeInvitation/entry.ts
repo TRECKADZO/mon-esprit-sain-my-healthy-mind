@@ -1,6 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.4';
 import { Resend } from 'npm:resend@4.0.0';
 import { escapeHtml } from '../../shared/htmlEscape.ts';
+import { consumeEmailQuota } from '../../shared/emailRateLimit.ts';
 
 const resend = new Resend(Deno.env.get('RESEND_API_KEY'));
 
@@ -41,6 +42,17 @@ Deno.serve(async (req) => {
 
     if (!isOrgAdmin) {
       return Response.json({ error: 'Only organization admins can send invitations' }, { status: 403 });
+    }
+
+    // Rate limit: max 50 employee invitations per admin per 24h
+    const invitationQuota = await consumeEmailQuota(base44, {
+      key: user.email,
+      action: 'employee_invitation',
+      max: 50,
+      windowMinutes: 1440
+    });
+    if (!invitationQuota.allowed) {
+      return Response.json({ error: 'Invitation limit reached. Please try again tomorrow.' }, { status: 429 });
     }
 
     // Escape user-supplied values to prevent HTML injection in email body

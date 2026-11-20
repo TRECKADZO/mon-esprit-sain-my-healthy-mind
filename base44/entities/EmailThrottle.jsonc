@@ -1,0 +1,40 @@
+{
+  "name": "EmailThrottle",
+  "type": "object",
+  "properties": {
+    "key": {
+      "type": "string",
+      "description": "Cl\u00e9 de limitation (email utilisateur, adresse destinataire ou adresse IP)"
+    },
+    "action": {
+      "type": "string",
+      "description": "Action limit\u00e9e (password_reset, app_email, patient_invitation, employee_invitation)"
+    }
+  },
+  "required": [
+    "key",
+    "action"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

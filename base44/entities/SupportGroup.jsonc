@@ -43,7 +43,21 @@
       "items": {
         "type": "string"
       },
-      "description": "Emails des mod\u00e9rateurs"
+      "description": "Emails des mod\u00e9rateurs",
+      "rls": {
+        "read": {
+          "$or": [
+            {
+              "created_by_id": "{{user.id}}"
+            },
+            {
+              "user_condition": {
+                "role": "admin"
+              }
+            }
+          ]
+        }
+      }
     },
     "member_count": {
       "type": "number",

@@ -16,13 +16,18 @@ Deno.serve(async (req) => {
 
     const { type, length = 12 } = await req.json();
 
-    // Générer un token sécurisé
-    const randomBytes = crypto.getRandomValues(new Uint8Array(length));
-    const token = Array.from(randomBytes)
-      .map(byte => byte.toString(36))
-      .join('')
-      .toUpperCase()
-      .substring(0, length);
+    // Longueur bornée pour garantir un minimum d'entropie
+    const requested = Number.isFinite(Number(length)) ? Math.floor(Number(length)) : 12;
+    const tokenLength = Math.min(Math.max(requested, 12), 64);
+
+    // Générer un token sécurisé : alphabet base32 (32 caractères)
+    // 256 % 32 === 0, donc chaque octet se projette uniformément : aucun biais modulo.
+    const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+    const randomBytes = crypto.getRandomValues(new Uint8Array(tokenLength));
+    let token = '';
+    for (let i = 0; i < tokenLength; i++) {
+      token += ALPHABET[randomBytes[i] % ALPHABET.length];
+    }
 
     return Response.json({
       success: true,

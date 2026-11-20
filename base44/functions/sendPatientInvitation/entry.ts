@@ -2,6 +2,7 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.4';
 import { Resend } from 'npm:resend@4.0.0';
 import { escapeHtml } from '../../shared/htmlEscape.ts';
 import { ensureInviteCode } from '../../shared/patientInviteCode.ts';
+import { consumeEmailQuota } from '../../shared/emailRateLimit.ts';
 
 const resend = new Resend(Deno.env.get('RESEND_API_KEY'));
 
@@ -38,6 +39,20 @@ Deno.serve(async (req) => {
 
     if (!therapistRecord) {
       return Response.json({ success: false, error: 'Only registered specialists can invite patients' }, { status: 403 });
+    }
+
+    // Rate limit: max 10 invitations per specialist per 24h (anti-spam relay)
+    const invitationQuota = await consumeEmailQuota(base44, {
+      key: user.email,
+      action: 'patient_invitation',
+      max: 10,
+      windowMinutes: 1440
+    });
+    if (!invitationQuota.allowed) {
+      return Response.json({
+        success: false,
+        error: 'Limite d\'invitations atteinte pour aujourd\'hui. Réessayez demain.'
+      }, { status: 429 });
     }
 
     // Use the name on the specialist's profile rather than a caller-supplied one

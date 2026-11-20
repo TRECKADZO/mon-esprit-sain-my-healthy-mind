@@ -89,7 +89,7 @@ Deno.serve(async (req) => {
 
       // Send the push notification
       try {
-        await base44.integrations.Core.SendWebPush({
+        await base44.asServiceRole.integrations.Core.SendWebPush({
           subscription: {
             endpoint: subscription.endpoint,
             keys: {

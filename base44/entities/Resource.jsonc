@@ -153,7 +153,21 @@
     "contributor_email": {
       "type": "string",
       "format": "email",
-      "description": "Email of the therapist who contributed this resource"
+      "description": "Email of the therapist who contributed this resource",
+      "rls": {
+        "read": {
+          "$or": [
+            {
+              "created_by_id": "{{user.id}}"
+            },
+            {
+              "user_condition": {
+                "role": "admin"
+              }
+            }
+          ]
+        }
+      }
     },
     "contributor_name": {
       "type": "string",
