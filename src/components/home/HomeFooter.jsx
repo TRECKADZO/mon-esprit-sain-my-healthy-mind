@@ -13,7 +13,7 @@ export default function HomeFooter({ language }) {
       legal: "Mentions légales",
       privacy: "Confidentialité",
       terms: "Conditions",
-      copyright: "© 2024 Mon Esprit Sain. Tous droits réservés.",
+      copyright: "© 2024 Lueur. Tous droits réservés.",
       contact: "Contact"
     },
     en: {
@@ -24,7 +24,7 @@ export default function HomeFooter({ language }) {
       legal: "Legal",
       privacy: "Privacy",
       terms: "Terms",
-      copyright: "© 2024 Mon Esprit Sain. All rights reserved.",
+      copyright: "© 2024 Lueur. All rights reserved.",
       contact: "Contact"
     }
   }[language];
@@ -38,7 +38,7 @@ export default function HomeFooter({ language }) {
               <div className="w-9 h-9 bg-gradient-to-br from-violet-500 to-cyan-500 rounded-xl flex items-center justify-center">
                 <Brain className="w-5 h-5 text-white" />
               </div>
-              <span className="text-white font-bold">Mon Esprit Sain</span>
+              <span className="text-white font-bold">Lueur</span>
             </div>
             <p className="text-white/40 text-sm leading-relaxed">{t.tagline}</p>
           </div>

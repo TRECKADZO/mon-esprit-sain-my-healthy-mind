@@ -19,7 +19,7 @@ const translations = {
       "Comment fonctionne l'auto-évaluation ?",
       "Quels sont les plans de traitement ?"
     ],
-    greeting: "Bonjour ! Je suis votre assistant IA pour Mon Esprit Sain. Je peux vous aider avec :\n\n• Navigation dans l'application\n• Comprendre les fonctionnalités\n• Conseils de bien-être mental\n• Trouver un spécialiste\n• Gérer vos rendez-vous\n\nComment puis-je vous aider aujourd'hui ?"
+    greeting: "Bonjour ! Je suis votre assistant IA pour Lueur. Je peux vous aider avec :\n\n• Navigation dans l'application\n• Comprendre les fonctionnalités\n• Conseils de bien-être mental\n• Trouver un spécialiste\n• Gérer vos rendez-vous\n\nComment puis-je vous aider aujourd'hui ?"
   },
   en: {
     title: "AI Assistant",
@@ -33,7 +33,7 @@ const translations = {
       "How does self-assessment work?",
       "What are treatment plans?"
     ],
-    greeting: "Hello! I'm your AI assistant for My Healthy Mind. I can help you with:\n\n• App navigation\n• Understanding features\n• Mental wellness tips\n• Finding a specialist\n• Managing appointments\n\nHow can I assist you today?"
+    greeting: "Hello! I'm your AI assistant for Lueur. I can help you with:\n\n• App navigation\n• Understanding features\n• Mental wellness tips\n• Finding a specialist\n• Managing appointments\n\nHow can I assist you today?"
   }
 };
 
@@ -81,7 +81,7 @@ export default function ChatBot({ language }) {
       }));
 
       // Create enhanced prompt
-      const systemPrompt = `Tu es un assistant virtuel bienveillant pour Mon Esprit Sain, une application de santé mentale. 
+      const systemPrompt = `Tu es un assistant virtuel bienveillant pour Lueur, une application de santé mentale. 
 
 CONTEXTE UTILISATEUR:
 ${context}

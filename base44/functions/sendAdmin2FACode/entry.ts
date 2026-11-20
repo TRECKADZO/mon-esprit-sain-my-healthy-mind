@@ -32,8 +32,8 @@ Deno.serve(async (req) => {
     // Email the code to the admin
     await base44.asServiceRole.integrations.Core.SendEmail({
       to: user.email,
-      subject: '🔒 Code de vérification administrateur — Mon Esprit Sain',
-      body: `Bonjour,\n\nVotre code de vérification pour l'accès administrateur est :\n\n    ${code}\n\nCe code expire dans 5 minutes.\n\nSi vous n'êtes pas à l'origine de cette demande, contactez immédiatement le support.\n\n— Mon Esprit Sain`
+      subject: '🔒 Code de vérification administrateur — Lueur',
+      body: `Bonjour,\n\nVotre code de vérification pour l'accès administrateur est :\n\n    ${code}\n\nCe code expire dans 5 minutes.\n\nSi vous n'êtes pas à l'origine de cette demande, contactez immédiatement le support.\n\n— Lueur`
     });
 
     // Audit log

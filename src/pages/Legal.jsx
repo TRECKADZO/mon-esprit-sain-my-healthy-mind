@@ -10,7 +10,7 @@ const translations = {
     subtitle: "Informations légales et réglementaires",
     editor: {
       title: "Éditeur du site",
-      content: "Mon Esprit Sain\nAbidjan, Cocody\nCôte d'Ivoire\nEmail: infos@e-medicare.co\nTéléphone: 514 575 7340"
+      content: "Lueur\nAbidjan, Cocody\nCôte d'Ivoire\nEmail: infos@e-medicare.co\nTéléphone: 514 575 7340"
     },
     host: {
       title: "Hébergement",
@@ -18,15 +18,15 @@ const translations = {
     },
     director: {
       title: "Directeur de publication",
-      content: "Le directeur de publication est le représentant légal de Mon Esprit Sain."
+      content: "Le directeur de publication est le représentant légal de Lueur."
     },
     property: {
       title: "Propriété intellectuelle",
-      content: "L'ensemble du contenu de ce site (textes, images, vidéos, logos, etc.) est la propriété exclusive de Mon Esprit Sain, sauf mention contraire.\n\nToute reproduction, représentation, modification, publication, adaptation de tout ou partie des éléments du site, quel que soit le moyen ou le procédé utilisé, est interdite, sauf autorisation écrite préalable."
+      content: "L'ensemble du contenu de ce site (textes, images, vidéos, logos, etc.) est la propriété exclusive de Lueur, sauf mention contraire.\n\nToute reproduction, représentation, modification, publication, adaptation de tout ou partie des éléments du site, quel que soit le moyen ou le procédé utilisé, est interdite, sauf autorisation écrite préalable."
     },
     liability: {
       title: "Responsabilité",
-      content: "Mon Esprit Sain s'efforce d'assurer l'exactitude et la mise à jour des informations diffusées sur ce site. Toutefois, nous ne pouvons garantir l'exactitude, la précision ou l'exhaustivité des informations mises à disposition.\n\nLe site ne saurait être tenu responsable des dommages directs ou indirects qui pourraient résulter de l'accès au site ou de l'utilisation des informations."
+      content: "Lueur s'efforce d'assurer l'exactitude et la mise à jour des informations diffusées sur ce site. Toutefois, nous ne pouvons garantir l'exactitude, la précision ou l'exhaustivité des informations mises à disposition.\n\nLe site ne saurait être tenu responsable des dommages directs ou indirects qui pourraient résulter de l'accès au site ou de l'utilisation des informations."
     },
     data: {
       title: "Données personnelles",
@@ -46,7 +46,7 @@ const translations = {
     subtitle: "Legal and regulatory information",
     editor: {
       title: "Site Publisher",
-      content: "My Healthy Mind\nAbidjan, Cocody\nCôte d'Ivoire\nEmail: infos@e-medicare.co\nPhone: 514 575 7340"
+      content: "Lueur\nAbidjan, Cocody\nCôte d'Ivoire\nEmail: infos@e-medicare.co\nPhone: 514 575 7340"
     },
     host: {
       title: "Hosting",
@@ -54,15 +54,15 @@ const translations = {
     },
     director: {
       title: "Publication Director",
-      content: "The publication director is the legal representative of My Healthy Mind."
+      content: "The publication director is the legal representative of Lueur."
     },
     property: {
       title: "Intellectual Property",
-      content: "All content on this site (texts, images, videos, logos, etc.) is the exclusive property of My Healthy Mind, unless otherwise stated.\n\nAny reproduction, representation, modification, publication, adaptation of all or part of the site elements, whatever the means or process used, is prohibited without prior written authorization."
+      content: "All content on this site (texts, images, videos, logos, etc.) is the exclusive property of Lueur, unless otherwise stated.\n\nAny reproduction, representation, modification, publication, adaptation of all or part of the site elements, whatever the means or process used, is prohibited without prior written authorization."
     },
     liability: {
       title: "Liability",
-      content: "My Healthy Mind strives to ensure the accuracy and updating of information published on this site. However, we cannot guarantee the accuracy, precision or completeness of the information made available.\n\nThe site cannot be held responsible for direct or indirect damages that may result from access to the site or use of the information."
+      content: "Lueur strives to ensure the accuracy and updating of information published on this site. However, we cannot guarantee the accuracy, precision or completeness of the information made available.\n\nThe site cannot be held responsible for direct or indirect damages that may result from access to the site or use of the information."
     },
     data: {
       title: "Personal Data",

@@ -89,7 +89,7 @@ self.addEventListener('sync', (event) => {
 // Push notifications
 self.addEventListener('push', (event) => {
   const data = event.data ? event.data.json() : {};
-  const title = data.title || 'Mon Esprit Sain';
+  const title = data.title || 'Lueur';
   const options = {
     body: data.body || '',
     icon: '/icon-192.png',

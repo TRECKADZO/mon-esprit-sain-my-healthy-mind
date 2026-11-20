@@ -659,7 +659,7 @@ export default function AdminAnalytics() {
 
         <div class="footer">
           <p>Rapport confidentiel - Données anonymisées conformément au RGPD</p>
-          <p>© ${new Date().getFullYear()} Mon Esprit Sain</p>
+          <p>© ${new Date().getFullYear()} Lueur</p>
         </div>
       </body>
       </html>

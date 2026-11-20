@@ -85,9 +85,9 @@ Deno.serve(async (req) => {
 
     // Send email via Resend
     const { data, error } = await resend.emails.send({
-      from: 'Mon Esprit Sain <invitations@monespritsain.com>',
+      from: 'Lueur <invitations@monespritsain.com>',
       to: [invited_email],
-      subject: `Invitation à rejoindre ${rawOrgName} sur Mon Esprit Sain`,
+      subject: `Invitation à rejoindre ${rawOrgName} sur Lueur`,
       html: `
         <!DOCTYPE html>
         <html>
@@ -177,7 +177,7 @@ Deno.serve(async (req) => {
         <body>
           <div class="container">
             <div class="header">
-              <h1>💙 Mon Esprit Sain</h1>
+              <h1>💙 Lueur</h1>
             </div>
             
             <div class="content">
@@ -186,7 +186,7 @@ Deno.serve(async (req) => {
               </div>
               
               <p style="font-size: 16px; line-height: 1.8;">
-                <strong>${organization_name}</strong> vous invite à rejoindre son programme de bien-être mental sur <strong>Mon Esprit Sain</strong>.
+                <strong>${organization_name}</strong> vous invite à rejoindre son programme de bien-être mental sur <strong>Lueur</strong>.
               </p>
               
               <div class="info-box">
@@ -195,7 +195,7 @@ Deno.serve(async (req) => {
               </div>
               
               <p style="font-size: 16px; margin: 25px 0;">
-                <strong>Mon Esprit Sain</strong> est votre plateforme complète de bien-être mental :
+                <strong>Lueur</strong> est votre plateforme complète de bien-être mental :
               </p>
               
               <ul class="benefits">
@@ -222,12 +222,12 @@ Deno.serve(async (req) => {
             </div>
             
             <div class="footer">
-              <p style="margin: 0 0 10px 0;"><strong>Mon Esprit Sain</strong></p>
+              <p style="margin: 0 0 10px 0;"><strong>Lueur</strong></p>
               <p style="margin: 0; font-size: 12px; color: #999;">
                 Cet email a été envoyé par ${organization_name}
               </p>
               <p style="margin: 10px 0 0 0; font-size: 12px; color: #999;">
-                © 2025 Mon Esprit Sain. Tous droits réservés.
+                © 2025 Lueur. Tous droits réservés.
               </p>
             </div>
           </div>

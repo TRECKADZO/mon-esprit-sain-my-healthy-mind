@@ -185,7 +185,7 @@ Urgence: ${data.urgency}
 Connectez-vous à votre tableau de bord pour voir les détails complets.
 
 Cordialement,
-Mon Esprit Sain
+Lueur
         `
       });
 

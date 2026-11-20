@@ -24,7 +24,7 @@ const translations = {
       "Écoutez sans juger",
       "Dites : « Je suis là si tu as besoin de parler »",
       "Évitez : « Tu n'as qu'à te secouer » ou « Ce n'est pas grave »",
-      "Proposez-lui de faire un test sur Mon Esprit Sain (anonyme)"
+      "Proposez-lui de faire un test sur Lueur (anonyme)"
     ],
     orientTitle: "Comment l'orienter",
     emergencyBtn: "Voir les numéros d'aide d'urgence",
@@ -51,7 +51,7 @@ const translations = {
       "Listen without judging",
       "Say: \"I'm here if you need to talk\"",
       "Avoid: \"Just snap out of it\" or \"It's not a big deal\"",
-      "Suggest they take a test on Healthy Mind (anonymous)"
+      "Suggest they take a test on Lueur (anonymous)"
     ],
     orientTitle: "How to guide them",
     emergencyBtn: "See emergency helplines",
@@ -85,7 +85,7 @@ export default function ConcernedForLovedOne() {
     const url = window.location.origin;
     if (navigator.share) {
       try {
-        await navigator.share({ title: language === 'fr' ? 'Mon Esprit Sain' : 'Healthy Mind', url });
+        await navigator.share({ title: language === 'fr' ? 'Lueur' : 'Lueur', url });
         return;
       } catch (e) {
         // user cancelled or share unavailable, fall through to copy

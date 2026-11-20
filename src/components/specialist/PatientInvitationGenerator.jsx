@@ -159,12 +159,12 @@ export default function PatientInvitationGenerator({ language, user }) {
   };
 
   const handleShareWhatsApp = () => {
-    const message = `${user.full_name} vous invite à rejoindre Mon Esprit Sain : ${generatedLink}`;
+    const message = `${user.full_name} vous invite à rejoindre Lueur : ${generatedLink}`;
     window.open(`https://wa.me/?text=${encodeURIComponent(message)}`, '_blank');
   };
 
   const handleShareTelegram = () => {
-    const message = `${user.full_name} vous invite à rejoindre Mon Esprit Sain`;
+    const message = `${user.full_name} vous invite à rejoindre Lueur`;
     window.open(`https://t.me/share/url?url=${encodeURIComponent(generatedLink)}&text=${encodeURIComponent(message)}`, '_blank');
   };
 

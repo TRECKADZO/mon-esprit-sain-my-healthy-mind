@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 const translations = {
   fr: {
     title: "Ajouter l'application",
-    description: "Installez Mon Esprit Sain pour un accès rapide.",
+    description: "Installez Lueur pour un accès rapide.",
     install: "Installer",
     later: "Pas maintenant",
     iosStep1: "Appuyez sur",
@@ -14,7 +14,7 @@ const translations = {
   },
   en: {
     title: "Add to Home Screen",
-    description: "Install Healthy Mind for quick access.",
+    description: "Install Lueur for quick access.",
     install: "Install",
     later: "Not now",
     iosStep1: "Tap",

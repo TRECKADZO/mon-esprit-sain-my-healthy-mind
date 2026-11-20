@@ -607,7 +607,7 @@ export default function Profile() {
                       <div className="p-3 bg-amber-50 rounded-lg border border-amber-200">
                         <p className="text-xs text-gray-600 mb-2">{t.deleteViaEmailDesc}</p>
                         <a 
-                          href={`mailto:infos@e-medicare.co?subject=${encodeURIComponent(language === 'fr' ? 'Demande de suppression de compte' : 'Account deletion request')}&body=${encodeURIComponent(language === 'fr' ? `Bonjour,\n\nJe souhaite supprimer mon compte Mon Esprit Sain.\n\nMon adresse email de connexion : ${user?.email || ''}\n\nCordialement` : `Hello,\n\nI would like to delete my Mon Esprit Sain account.\n\nMy login email address: ${user?.email || ''}\n\nBest regards`)}`}
+                          href={`mailto:infos@e-medicare.co?subject=${encodeURIComponent(language === 'fr' ? 'Demande de suppression de compte' : 'Account deletion request')}&body=${encodeURIComponent(language === 'fr' ? `Bonjour,\n\nJe souhaite supprimer mon compte Lueur.\n\nMon adresse email de connexion : ${user?.email || ''}\n\nCordialement` : `Hello,\n\nI would like to delete my Lueur account.\n\nMy login email address: ${user?.email || ''}\n\nBest regards`)}`}
                           className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 text-white rounded-lg text-xs font-medium"
                         >
                           <Mail className="w-3.5 h-3.5" />

@@ -41,7 +41,7 @@ Deno.serve(async (req) => {
         await base44.asServiceRole.integrations.Core.SendEmail({
           to: onboarding.user_email,
           subject: `Rappel : Complétez votre intégration chez ${org.company_name}`,
-          body: `Bonjour ${onboarding.user_name},\n\nVous avez commencé votre parcours d'intégration chez ${org.company_name} il y a ${daysSinceStart} jours.\n\nVotre progression : ${onboarding.completion_percentage}%\n\nIl vous reste :\n- ${incompleteTasks} tâches à compléter\n- ${incompleteModules} modules de formation\n\nContinuez votre parcours : ${Deno.env.get('BASE44_APP_URL') || 'https://app.base44.com'}/EmployeeOnboarding\n\nÀ bientôt,\nL'équipe Mon Esprit Sain`
+          body: `Bonjour ${onboarding.user_name},\n\nVous avez commencé votre parcours d'intégration chez ${org.company_name} il y a ${daysSinceStart} jours.\n\nVotre progression : ${onboarding.completion_percentage}%\n\nIl vous reste :\n- ${incompleteTasks} tâches à compléter\n- ${incompleteModules} modules de formation\n\nContinuez votre parcours : ${Deno.env.get('BASE44_APP_URL') || 'https://app.base44.com'}/EmployeeOnboarding\n\nÀ bientôt,\nL'équipe Lueur`
         });
 
         remindersSent++;

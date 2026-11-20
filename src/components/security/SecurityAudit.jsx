@@ -4,7 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Shield, CheckCircle, AlertTriangle, XCircle } from "lucide-react";
 
 /**
- * AUDIT DE SÉCURITÉ - Mon Esprit Sain
+ * AUDIT DE SÉCURITÉ - Lueur
  * Date: 2026-01-21
  * 
  * === RÉSUMÉ ===

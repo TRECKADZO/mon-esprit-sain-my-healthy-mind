@@ -10,11 +10,11 @@ const translations = {
     subtitle: "Règles et conditions d'utilisation de la plateforme",
     acceptance: {
       title: "Acceptation des conditions",
-      content: "En accédant et en utilisant Mon Esprit Sain, vous acceptez d'être lié par ces conditions d'utilisation. Si vous n'acceptez pas ces conditions, veuillez ne pas utiliser notre plateforme."
+      content: "En accédant et en utilisant Lueur, vous acceptez d'être lié par ces conditions d'utilisation. Si vous n'acceptez pas ces conditions, veuillez ne pas utiliser notre plateforme."
     },
     services: {
       title: "Description des services",
-      content: "Mon Esprit Sain est une plateforme de bien-être mental qui propose :\n\n• Des outils de suivi de l'humeur et d'auto-évaluation\n• Des consultations avec des professionnels de la santé mentale\n• Des ressources éducatives\n• Une communauté de soutien\n\nNos services ne remplacent pas un traitement médical ou une thérapie en personne en cas d'urgence."
+      content: "Lueur est une plateforme de bien-être mental qui propose :\n\n• Des outils de suivi de l'humeur et d'auto-évaluation\n• Des consultations avec des professionnels de la santé mentale\n• Des ressources éducatives\n• Une communauté de soutien\n\nNos services ne remplacent pas un traitement médical ou une thérapie en personne en cas d'urgence."
     },
     account: {
       title: "Compte utilisateur",
@@ -30,7 +30,7 @@ const translations = {
     },
     therapists: {
       title: "Relations avec les thérapeutes",
-      content: "Les thérapeutes sur notre plateforme sont des professionnels indépendants. Mon Esprit Sain :\n\n• Facilite la mise en relation mais n'emploie pas les thérapeutes\n• Ne peut garantir les résultats des consultations\n• N'intervient pas dans la relation thérapeutique\n• Vérifie les qualifications des professionnels inscrits\n\nLa relation thérapeutique est directe entre vous et le professionnel."
+      content: "Les thérapeutes sur notre plateforme sont des professionnels indépendants. Lueur :\n\n• Facilite la mise en relation mais n'emploie pas les thérapeutes\n• Ne peut garantir les résultats des consultations\n• N'intervient pas dans la relation thérapeutique\n• Vérifie les qualifications des professionnels inscrits\n\nLa relation thérapeutique est directe entre vous et le professionnel."
     },
     payment: {
       title: "Paiements et abonnements",
@@ -46,7 +46,7 @@ const translations = {
     },
     liability: {
       title: "Limitation de responsabilité",
-      content: "Dans les limites autorisées par la loi, Mon Esprit Sain ne sera pas responsable :\n\n• Des dommages indirects ou consécutifs\n• De la perte de données ou de profits\n• De l'interruption de service\n• Des actions ou omissions des thérapeutes\n\nNotre responsabilité totale est limitée au montant payé au cours des 6 derniers mois."
+      content: "Dans les limites autorisées par la loi, Lueur ne sera pas responsable :\n\n• Des dommages indirects ou consécutifs\n• De la perte de données ou de profits\n• De l'interruption de service\n• Des actions ou omissions des thérapeutes\n\nNotre responsabilité totale est limitée au montant payé au cours des 6 derniers mois."
     },
     changes: {
       title: "Modifications des conditions",
@@ -58,7 +58,7 @@ const translations = {
     },
     contact: {
       title: "Contact",
-      content: "Pour toute question concernant ces conditions :\n\nEmail : legal@monespritsain.ci\nAdresse : Mon Esprit Sain, Abidjan, Cocody, Côte d'Ivoire"
+      content: "Pour toute question concernant ces conditions :\n\nEmail : legal@monespritsain.ci\nAdresse : Lueur, Abidjan, Cocody, Côte d'Ivoire"
     }
   },
   en: {
@@ -66,11 +66,11 @@ const translations = {
     subtitle: "Rules and conditions for using the platform",
     acceptance: {
       title: "Acceptance of Terms",
-      content: "By accessing and using My Healthy Mind, you agree to be bound by these terms of use. If you do not accept these terms, please do not use our platform."
+      content: "By accessing and using Lueur, you agree to be bound by these terms of use. If you do not accept these terms, please do not use our platform."
     },
     services: {
       title: "Description of Services",
-      content: "My Healthy Mind is a mental wellness platform that offers:\n\n• Mood tracking and self-assessment tools\n• Consultations with mental health professionals\n• Educational resources\n• A support community\n\nOur services do not replace medical treatment or in-person therapy in case of emergency."
+      content: "Lueur is a mental wellness platform that offers:\n\n• Mood tracking and self-assessment tools\n• Consultations with mental health professionals\n• Educational resources\n• A support community\n\nOur services do not replace medical treatment or in-person therapy in case of emergency."
     },
     account: {
       title: "User Account",
@@ -86,7 +86,7 @@ const translations = {
     },
     therapists: {
       title: "Relations with Therapists",
-      content: "Therapists on our platform are independent professionals. My Healthy Mind:\n\n• Facilitates connection but does not employ therapists\n• Cannot guarantee consultation results\n• Does not intervene in the therapeutic relationship\n• Verifies qualifications of registered professionals\n\nThe therapeutic relationship is direct between you and the professional."
+      content: "Therapists on our platform are independent professionals. Lueur:\n\n• Facilitates connection but does not employ therapists\n• Cannot guarantee consultation results\n• Does not intervene in the therapeutic relationship\n• Verifies qualifications of registered professionals\n\nThe therapeutic relationship is direct between you and the professional."
     },
     payment: {
       title: "Payments and Subscriptions",
@@ -102,7 +102,7 @@ const translations = {
     },
     liability: {
       title: "Limitation of Liability",
-      content: "To the extent permitted by law, My Healthy Mind will not be liable for:\n\n• Indirect or consequential damages\n• Loss of data or profits\n• Service interruption\n• Actions or omissions of therapists\n\nOur total liability is limited to the amount paid in the last 6 months."
+      content: "To the extent permitted by law, Lueur will not be liable for:\n\n• Indirect or consequential damages\n• Loss of data or profits\n• Service interruption\n• Actions or omissions of therapists\n\nOur total liability is limited to the amount paid in the last 6 months."
     },
     changes: {
       title: "Changes to Terms",
@@ -114,7 +114,7 @@ const translations = {
     },
     contact: {
       title: "Contact",
-      content: "For any questions regarding these terms:\n\nEmail: legal@monespritsain.ci\nAddress: My Healthy Mind, Abidjan, Cocody, Côte d'Ivoire"
+      content: "For any questions regarding these terms:\n\nEmail: legal@monespritsain.ci\nAddress: Lueur, Abidjan, Cocody, Côte d'Ivoire"
     }
   }
 };

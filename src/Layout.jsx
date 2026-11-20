@@ -76,7 +76,7 @@ import useTabStacks from "@/hooks/useTabStacks";
 
 const translations = {
   fr: {
-    appTitle: "Mon Esprit Sain",
+    appTitle: "Lueur",
     appSubtitle: "Bien-être",
     navigation: "Navigation",
     dashboard: "Tableau",
@@ -107,7 +107,7 @@ const translations = {
     more: "Plus"
   },
   en: {
-    appTitle: "Healthy Mind",
+    appTitle: "Lueur",
     appSubtitle: "Wellness",
     navigation: "Navigation",
     dashboard: "Dashboard",

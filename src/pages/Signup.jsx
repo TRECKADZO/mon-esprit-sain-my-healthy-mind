@@ -67,7 +67,7 @@ export default function Signup() {
           <div className="w-10 h-10 bg-gradient-to-br from-violet-500 to-cyan-500 rounded-xl flex items-center justify-center shadow-lg shadow-violet-500/30">
             <Brain className="w-5 h-5 text-white" />
           </div>
-          <span className="text-white font-bold text-xl">Mon Esprit Sain</span>
+          <span className="text-white font-bold text-xl">Lueur</span>
         </div>
 
         <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-3xl p-8 shadow-2xl">

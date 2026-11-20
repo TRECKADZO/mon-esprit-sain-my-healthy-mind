@@ -269,8 +269,8 @@ export default function PWASetup() {
   };
 
   const manifestCode = `{
-  "name": "Mon Esprit Sain",
-  "short_name": "Mon Esprit Sain",
+  "name": "Lueur",
+  "short_name": "Lueur",
   "description": "Plateforme de bien-être mental",
   "start_url": "/",
   "display": "standalone",

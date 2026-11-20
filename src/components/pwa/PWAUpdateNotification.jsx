@@ -7,13 +7,13 @@ import { motion, AnimatePresence } from "framer-motion";
 const translations = {
   fr: {
     updateAvailable: "Mise à jour disponible",
-    description: "Une nouvelle version de Mon Esprit Sain est disponible",
+    description: "Une nouvelle version de Lueur est disponible",
     update: "Mettre à jour",
     later: "Plus tard"
   },
   en: {
     updateAvailable: "Update available",
-    description: "A new version of My Healthy Mind is available",
+    description: "A new version of Lueur is available",
     update: "Update",
     later: "Later"
   }

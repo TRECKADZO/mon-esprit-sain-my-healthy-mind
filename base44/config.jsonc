@@ -1,5 +1,5 @@
 {
-  "name": "Mon Esprit Sain / My Healthy Mind",
+  "name": "Lueur",
   "site": {
     "installCommand": "npm install",
     "buildCommand": "npm run build",

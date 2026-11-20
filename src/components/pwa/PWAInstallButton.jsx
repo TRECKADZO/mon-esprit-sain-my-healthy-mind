@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 const translations = {
   fr: {
     install: "Installer l'app",
-    installApp: "Installer Mon Esprit Sain",
+    installApp: "Installer Lueur",
     alreadyInstalled: "App installée",
     notSupported: "Installation non disponible",
     checkRequirements: "Vérifier les prérequis",
@@ -23,7 +23,7 @@ const translations = {
       chrome: "Chrome/Edge Desktop",
       chromeSteps: [
         "1. Cliquez sur l'icône ⋮ (menu)",
-        "2. Sélectionnez 'Installer Mon Esprit Sain'",
+        "2. Sélectionnez 'Installer Lueur'",
         "3. Confirmez l'installation"
       ],
       chromeMobile: "Chrome/Edge Mobile",
@@ -54,7 +54,7 @@ const translations = {
   },
   en: {
     install: "Install app",
-    installApp: "Install My Healthy Mind",
+    installApp: "Install Lueur",
     alreadyInstalled: "App installed",
     notSupported: "Installation not available",
     checkRequirements: "Check requirements",
@@ -70,7 +70,7 @@ const translations = {
       chrome: "Chrome/Edge Desktop",
       chromeSteps: [
         "1. Click on ⋮ icon (menu)",
-        "2. Select 'Install My Healthy Mind'",
+        "2. Select 'Install Lueur'",
         "3. Confirm installation"
       ],
       chromeMobile: "Chrome/Edge Mobile",

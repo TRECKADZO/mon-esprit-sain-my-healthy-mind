@@ -17,7 +17,7 @@ const messaging = firebase.messaging();
 // Handle background messages
 messaging.onBackgroundMessage((payload) => {
   const { title, body, icon, url } = payload.notification || {};
-  const notificationTitle = title || 'Mon Esprit Sain';
+  const notificationTitle = title || 'Lueur';
   const notificationOptions = {
     body: body || '',
     icon: icon || '/icon-192.png',

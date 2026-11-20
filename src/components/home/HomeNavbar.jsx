@@ -29,7 +29,7 @@ export default function HomeNavbar({ language, onToggleLanguage, isAuthenticated
             <div className="w-9 h-9 bg-gradient-to-br from-violet-500 to-cyan-500 rounded-xl flex items-center justify-center shadow-lg shadow-violet-500/30">
               <Brain className="w-5 h-5 text-white" />
             </div>
-            <span className="text-white font-bold text-lg">Mon Esprit Sain</span>
+            <span className="text-white font-bold text-lg">Lueur</span>
           </div>
 
           {/* Desktop nav */}
