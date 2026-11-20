@@ -15,6 +15,10 @@
       "type": "string",
       "description": "Unique permanent token for this therapist"
     },
+    "code": {
+      "type": "string",
+      "description": "Code court a saisir par le patient dans son profil"
+    },
     "created_at": {
       "type": "string",
       "format": "date-time",

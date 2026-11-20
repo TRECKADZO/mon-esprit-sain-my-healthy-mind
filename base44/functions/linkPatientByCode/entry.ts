@@ -7,34 +7,43 @@ export default async function (req) {
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
 
     const body = await req.json().catch(() => ({}));
-    let code = typeof body?.code === 'string' ? body.code.trim() : '';
-    if (!code) return Response.json({ success: false, error: 'code_required' }, { status: 400 });
+    let raw = typeof body?.code === 'string' ? body.code.trim() : '';
+    if (!raw) return Response.json({ success: false, error: 'code_required' }, { status: 400 });
 
     // Accept a pasted invitation link as well as the bare code
-    const match = code.match(/token=([^&\s]+)/i);
+    const match = raw.match(/token=([^&\s]+)/i);
     if (match) {
       try {
-        code = decodeURIComponent(match[1]);
+        raw = decodeURIComponent(match[1]);
       } catch {
-        code = match[1];
+        raw = match[1];
       }
     }
-    code = code.trim();
-    if (!code || code.length > 120) {
+
+    const typed = raw.trim();
+    const compact = typed.replace(/[\s-]/g, '').toUpperCase();
+    if (!compact || compact.length > 120) {
       return Response.json({ success: false, error: 'invalid_code' }, { status: 400 });
     }
 
-    const invitations = await base44.asServiceRole.entities.PatientInvitation.filter({
-      invitation_token: code,
-    });
-    if (!invitations || invitations.length === 0) {
-      return Response.json({ success: false, error: 'invalid_code' }, { status: 404 });
-    }
-    const invitation = invitations[0];
+    let invitation = null;
 
-    if (!invitation.therapist_email) {
+    if (compact.length <= 12) {
+      const byCode = await base44.asServiceRole.entities.PatientInvitation.filter({ code: compact });
+      if (byCode && byCode.length > 0) invitation = byCode[0];
+    }
+
+    if (!invitation) {
+      const byToken = await base44.asServiceRole.entities.PatientInvitation.filter({
+        invitation_token: typed,
+      });
+      if (byToken && byToken.length > 0) invitation = byToken[0];
+    }
+
+    if (!invitation || !invitation.therapist_email) {
       return Response.json({ success: false, error: 'invalid_code' }, { status: 404 });
     }
+
     if (invitation.therapist_email.toLowerCase() === user.email.toLowerCase()) {
       return Response.json({ success: false, error: 'own_code' }, { status: 400 });
     }

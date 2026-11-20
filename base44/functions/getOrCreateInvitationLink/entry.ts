@@ -1,61 +1,44 @@
-import { createClientFromRequest } from 'npm:@base44/sdk@0.8.4';
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
+import { ensureInviteCode } from '../../shared/patientInviteCode.ts';
 
-Deno.serve(async (req) => {
-  const base44 = createClientFromRequest(req);
-  
+export default async function (req) {
   try {
-    // 1. Authentifier l'utilisateur
-    const user = await base44.auth.me();
-    if (!user) {
-      return Response.json({ error: 'Unauthorized' }, { status: 401 });
-    }
+    const base44 = createClientFromRequest(req);
+    const user = await base44.auth.me().catch((e) => (e.status === 401 ? null : Promise.reject(e)));
+    if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
 
-    // 2. Parser le payload
-    const { therapistName } = await req.json();
-
+    const { therapistName } = await req.json().catch(() => ({}));
     if (!therapistName) {
       return Response.json({ error: 'therapistName is required' }, { status: 400 });
     }
 
-    // 3. Vérifier si le thérapeute a déjà un lien d'invitation
     const existingInvitations = await base44.asServiceRole.entities.PatientInvitation.filter({
-      therapist_email: user.email
+      therapist_email: user.email,
     });
 
     let invitation;
-    let token;
-
-    if (existingInvitations.length > 0) {
-      // Utiliser l'invitation existante
+    if (existingInvitations && existingInvitations.length > 0) {
       invitation = existingInvitations[0];
-      token = invitation.invitation_token;
     } else {
-      // Créer une nouvelle invitation
-      token = crypto.randomUUID();
-      
       invitation = await base44.asServiceRole.entities.PatientInvitation.create({
         therapist_email: user.email,
         therapist_name: therapistName,
-        invitation_token: token
+        invitation_token: crypto.randomUUID(),
       });
     }
 
-    // 4. Générer le lien
-    const invitationLink = `https://monespritsain.com/#/AcceptInvitation?token=${token}`;
+    invitation = await ensureInviteCode(base44, invitation);
 
-    // 5. Retourner le succès avec le lien
+    const invitationLink = `https://monespritsain.com/#/AcceptInvitation?token=${invitation.invitation_token}`;
+
     return Response.json({
       success: true,
       invitationId: invitation.id,
-      token: token,
-      invitationLink: invitationLink
+      token: invitation.invitation_token,
+      code: invitation.code,
+      invitationLink,
     });
-
   } catch (error) {
-    console.error('Critical error:', error);
-    return Response.json({
-      error: error.message,
-      details: error.toString()
-    }, { status: 500 });
+    return Response.json({ error: error.message }, { status: 500 });
   }
-});
+}

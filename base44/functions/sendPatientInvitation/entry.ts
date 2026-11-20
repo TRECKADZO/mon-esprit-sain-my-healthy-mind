@@ -1,6 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.4';
 import { Resend } from 'npm:resend@4.0.0';
 import { escapeHtml } from '../../shared/htmlEscape.ts';
+import { ensureInviteCode } from '../../shared/patientInviteCode.ts';
 
 const resend = new Resend(Deno.env.get('RESEND_API_KEY'));
 
@@ -88,6 +89,8 @@ Deno.serve(async (req) => {
       console.log('Verification - invitation found in DB:', verifyInvitation.length > 0);
     }
 
+    invitation = await ensureInviteCode(base44, invitation);
+    const inviteCode = invitation.code;
     const token = invitation.invitation_token;
     console.log('Final token to use:', token);
     console.log('Final invitation object:', JSON.stringify(invitation));
@@ -201,6 +204,18 @@ Deno.serve(async (req) => {
                 <li>📚 Accéder à des ressources validées</li>
               </ul>
               
+              <div style="text-align: center; margin: 25px 0; padding: 20px; background: #eef6ff; border-radius: 8px;">
+                <p style="margin: 0 0 8px 0; font-size: 14px; color: #333;">
+                  <strong>Votre code spécialiste :</strong>
+                </p>
+                <p style="margin: 0; font-size: 28px; font-weight: 700; letter-spacing: 6px; color: #1a1a1a;">
+                  ${inviteCode}
+                </p>
+                <p style="margin: 8px 0 0 0; font-size: 13px; color: #555;">
+                  Saisissez ce code dans votre profil, rubrique « Mon spécialiste ».
+                </p>
+              </div>
+
               <div style="text-align: center; margin: 30px 0;">
                 <a href="${invitationLink}" class="button">
                   ✨ Accepter l'invitation
@@ -254,6 +269,7 @@ Deno.serve(async (req) => {
       invitation_id: invitation.id,
       token: token,
       invitation_link: invitationLink,
+      code: inviteCode,
       email_id: data.id,
       sent_to: patientEmail
     });

@@ -16,13 +16,17 @@ const translations = {
   fr: {
     title: "Inviter un patient",
     subtitle: "Générez votre lien ou envoyez directement par email",
-    generateLink: "Générer mon lien",
+    generateLink: "Mon code",
     sendEmail: "Envoyer par email",
     sending: "Envoi...",
     generating: "Génération...",
     linkGenerated: "Lien généré !",
     emailSent: "Email envoyé !",
-    linkInfo: "Partagez ce lien avec tous vos patients. Ils créeront leur compte et seront automatiquement liés à vous.",
+    linkInfo: "Générez votre code patient. Il saisit ce code dans son profil (rubrique « Mon spécialiste ») pour être lié à vous.",
+    patientCode: "Votre code patient",
+    codeHint: "Le patient saisit ce code dans son profil, rubrique « Mon spécialiste ».",
+    copyCode: "Copier le code",
+    codeCopied: "Code copié !",
     emailInfo: "Envoyez une invitation personnalisée directement par email",
     shareTitle: "Partager l'invitation",
     copyLink: "Copier le lien",
@@ -39,13 +43,17 @@ const translations = {
   en: {
     title: "Invite a patient",
     subtitle: "Generate your link or send directly by email",
-    generateLink: "Generate my link",
+    generateLink: "My code",
     sendEmail: "Send by email",
     sending: "Sending...",
     generating: "Generating...",
     linkGenerated: "Link generated!",
     emailSent: "Email sent!",
-    linkInfo: "Share this link with all your patients. They will create their account and be automatically linked to you.",
+    linkInfo: "Generate your patient code. The patient enters it in their profile (section \"My specialist\") to be linked to you.",
+    patientCode: "Your patient code",
+    codeHint: "The patient enters this code in their profile, section \"My specialist\".",
+    copyCode: "Copy code",
+    codeCopied: "Code copied!",
     emailInfo: "Send a personalized invitation directly by email",
     shareTitle: "Share invitation",
     copyLink: "Copy link",
@@ -64,7 +72,9 @@ const translations = {
 export default function PatientInvitationGenerator({ language, user }) {
   const [showDialog, setShowDialog] = useState(false);
   const [generatedLink, setGeneratedLink] = useState(null);
+  const [generatedCode, setGeneratedCode] = useState(null);
   const [copied, setCopied] = useState(false);
+  const [codeCopied, setCodeCopied] = useState(false);
   const [emailSent, setEmailSent] = useState(false);
   const [patientEmail, setPatientEmail] = useState("");
   const [patientName, setPatientName] = useState("");
@@ -85,6 +95,7 @@ export default function PatientInvitationGenerator({ language, user }) {
     },
     onSuccess: (data) => {
       setGeneratedLink(data.invitationLink);
+      setGeneratedCode(data.code || null);
       toast.success(t.linkGenerated);
     },
     onError: (error) => {
@@ -133,6 +144,14 @@ export default function PatientInvitationGenerator({ language, user }) {
     toast.success(t.copied);
   };
 
+  const handleCopyCode = () => {
+    if (!generatedCode) return;
+    navigator.clipboard.writeText(generatedCode);
+    setCodeCopied(true);
+    setTimeout(() => setCodeCopied(false), 2000);
+    toast.success(t.codeCopied);
+  };
+
   const handleShareWhatsApp = () => {
     const message = `${user.full_name} vous invite à rejoindre Mon Esprit Sain : ${generatedLink}`;
     window.open(`https://wa.me/?text=${encodeURIComponent(message)}`, '_blank');
@@ -145,7 +164,9 @@ export default function PatientInvitationGenerator({ language, user }) {
 
   const handleReset = () => {
     setGeneratedLink(null);
+    setGeneratedCode(null);
     setCopied(false);
+    setCodeCopied(false);
     setEmailSent(false);
     setPatientEmail("");
     setPatientName("");
@@ -305,7 +326,19 @@ export default function PatientInvitationGenerator({ language, user }) {
                 <p className="font-bold text-green-900">{t.linkGenerated}</p>
               </div>
 
-              <div className="p-3 bg-gray-50 rounded-xl break-all text-sm text-gray-700">
+              {generatedCode && (
+                <div className="p-4 bg-blue-50 border border-blue-200 rounded-xl text-center">
+                  <p className="text-sm font-medium text-blue-900">{t.patientCode}</p>
+                  <p className="text-3xl font-bold tracking-[0.3em] text-blue-900 my-2">{generatedCode}</p>
+                  <p className="text-xs text-blue-700 mb-3">{t.codeHint}</p>
+                  <Button onClick={handleCopyCode} variant="outline" size="sm" className="bg-white">
+                    {codeCopied ? <Check className="w-4 h-4 mr-2 text-green-600" /> : <Copy className="w-4 h-4 mr-2" />}
+                    {codeCopied ? t.codeCopied : t.copyCode}
+                  </Button>
+                </div>
+              )}
+
+              <div className="p-3 bg-gray-50 rounded-xl break-all text-xs text-gray-500">
                 {generatedLink}
               </div>
 
