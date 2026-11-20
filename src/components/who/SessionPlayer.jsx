@@ -160,7 +160,9 @@ export default function SessionPlayer({ session, programKey, enrollmentId, langu
   const [phase, setPhase] = useState("mood_before"); // mood_before | exercises | mood_after | complete
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState(null);
+  const [saved, setSaved] = useState(false);
   const startTime = useRef(Date.now());
+  const autoSaveDone = useRef(false);
 
   const allDone = completedExercises.length === session.exercises.length;
 
@@ -169,12 +171,12 @@ export default function SessionPlayer({ session, programKey, enrollmentId, langu
     if (text) setExerciseData(prev => ({ ...prev, [id]: text }));
   };
 
-  const handleSaveSession = async () => {
+  // Enregistrement serveur : séance + progression + déblocage de la suivante
+  const persistSession = async (markComplete) => {
     setIsSaving(true);
     setSaveError(null);
     const duration = Math.round((Date.now() - startTime.current) / 60000);
     try {
-      // Enregistrement serveur : séance + progression + déblocage de la suivante
       const res = await base44.functions.invoke("completeProgramSession", {
         program_key: programKey,
         session_number: session.number,
@@ -187,17 +189,35 @@ export default function SessionPlayer({ session, programKey, enrollmentId, langu
       });
       if (res?.data?.error) throw new Error(res.data.error);
 
-      setPhase("complete");
+      setSaved(true);
+      if (markComplete) setPhase("complete");
+      return true;
     } catch (e) {
       setSaveError(
         e?.response?.data?.error ||
         e?.message ||
         (language === "fr" ? "L'enregistrement a échoué. Réessayez." : "Saving failed. Please try again.")
       );
+      return false;
     } finally {
       setIsSaving(false);
     }
   };
+
+  // La progression est enregistrée dès la fin des exercices : quitter
+  // la séance ensuite ne fait plus perdre la séance.
+  useEffect(() => {
+    if (allDone && phase === "exercises") {
+      setPhase("mood_after");
+    }
+  }, [allDone, phase]);
+
+  useEffect(() => {
+    if (phase === "mood_after" && !autoSaveDone.current) {
+      autoSaveDone.current = true;
+      persistSession(false);
+    }
+  }, [phase]);
 
   const MoodSelector = ({ value, onChange, label }) => (
     <div className="space-y-3">
@@ -280,15 +300,7 @@ export default function SessionPlayer({ session, programKey, enrollmentId, langu
             onComplete={handleExerciseDone}
           />
         ))}
-        {allDone && (
-          <Button
-            onClick={() => setPhase("mood_after")}
-            className="w-full bg-gradient-to-r from-green-500 to-emerald-600 text-white"
-          >
-            <CheckCircle className="w-4 h-4 mr-2" />
-            {language === "fr" ? "Tous les exercices faits !" : "All exercises done!"}
-          </Button>
-        )}
+
       </motion.div>
     );
   }
@@ -318,13 +330,18 @@ export default function SessionPlayer({ session, programKey, enrollmentId, langu
             className="w-full p-3 border border-gray-200 rounded-lg text-sm resize-none focus:outline-none focus:ring-2 focus:ring-purple-400"
           />
         </div>
+        {saved && !saveError && (
+          <p className="text-sm text-green-700 bg-green-50 border border-green-200 rounded-lg p-3 text-center">
+            {language === "fr" ? "Séance enregistrée ✓" : "Session saved ✓"}
+          </p>
+        )}
         {saveError && (
           <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg p-3 text-center">
             {saveError}
           </p>
         )}
         <Button
-          onClick={handleSaveSession}
+          onClick={() => persistSession(true)}
           disabled={isSaving}
           className="w-full bg-gradient-to-r from-violet-500 to-purple-600 text-white"
         >
