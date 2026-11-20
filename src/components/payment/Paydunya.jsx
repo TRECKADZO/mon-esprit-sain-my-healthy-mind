@@ -16,6 +16,7 @@ export default function Paydunya({
 }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const [unavailable, setUnavailable] = useState(false);
   const [paymentUrl, setPaymentUrl] = useState(null);
 
   const translations = {
@@ -23,6 +24,7 @@ export default function Paydunya({
       processing: "Création de votre facture...",
       redirecting: "Redirection vers Paydunya",
       error: "Erreur lors du paiement",
+      unavailable: "Le paiement en ligne n'est pas encore activé. Notre équipe vous contactera pour finaliser votre abonnement.",
       tryAgain: "Réessayer",
       cancel: "Annuler"
     },
@@ -30,6 +32,7 @@ export default function Paydunya({
       processing: "Creating your invoice...",
       redirecting: "Redirecting to Paydunya",
       error: "Payment error",
+      unavailable: "Online payment is not enabled yet. Our team will contact you to complete your subscription.",
       tryAgain: "Try again",
       cancel: "Cancel"
     }
@@ -57,12 +60,19 @@ export default function Paydunya({
         setTimeout(() => {
           window.open(response.data.invoiceUrl, "_blank");
         }, 1000);
+      } else if (/not configured/i.test(response.data.error || "")) {
+        setUnavailable(true);
       } else {
         setError(response.data.error || "Payment creation failed");
       }
     } catch (err) {
       console.error("[Payment] Error:", err);
-      setError(err.message || "An error occurred");
+      const apiError = err?.response?.data?.error || err?.message || "";
+      if (/not configured/i.test(apiError)) {
+        setUnavailable(true);
+      } else {
+        setError(apiError || "An error occurred");
+      }
     } finally {
       setLoading(false);
     }
@@ -76,7 +86,7 @@ export default function Paydunya({
         </DialogHeader>
 
         <div className="space-y-4 py-6">
-          {!paymentUrl && !error && (
+          {!paymentUrl && !error && !unavailable && (
             <>
               <div className="bg-blue-50 rounded-lg p-4">
                 <p className="text-sm text-blue-900">
@@ -118,6 +128,13 @@ export default function Paydunya({
               >
                 Ouvrir Paydunya
               </Button>
+            </div>
+          )}
+
+          {unavailable && (
+            <div className="bg-amber-50 rounded-lg p-4 flex gap-3">
+              <AlertCircle className="w-5 h-5 text-amber-600 flex-shrink-0" />
+              <p className="text-sm text-amber-900">{t.unavailable}</p>
             </div>
           )}
 
