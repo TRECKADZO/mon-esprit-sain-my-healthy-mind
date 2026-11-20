@@ -1,5 +1,6 @@
 import React, { useState, useRef } from "react";
 import { base44 } from "@/api/base44Client";
+import useSpecialistPatients from "@/hooks/useSpecialistPatients";
 import {
   Dialog,
   DialogContent,
@@ -33,6 +34,9 @@ import {
 const translations = {
   fr: {
     title: "Uploader un Certificat",
+    uploadHint: "Document existant (PDF, JPG, PNG) : il est lu par OCR puis archivé. Il ne s'agit pas d'un modèle à réutiliser.",
+    selectPatient: "Patient concerné",
+    noPatients: "Aucun patient rattaché à votre compte",
     dragDrop: "Glissez-déposez ou cliquez pour sélectionner",
     supportedFormats: "Formats supportés: PDF, JPG, PNG",
     maxSize: "Taille max: 10 MB",
@@ -57,6 +61,9 @@ const translations = {
   },
   en: {
     title: "Upload a Certificate",
+    uploadHint: "Existing document (PDF, JPG, PNG): read by OCR then archived. This is not a template to reuse.",
+    selectPatient: "Patient concerned",
+    noPatients: "No patient linked to your account",
     dragDrop: "Drag & drop or click to select",
     supportedFormats: "Supported formats: PDF, JPG, PNG",
     maxSize: "Max size: 10 MB",
@@ -86,6 +93,7 @@ export default function CertificateUploader({ open, onClose, language, user }) {
   const [filePreview, setFilePreview] = useState(null);
   const [title, setTitle] = useState("");
   const [type, setType] = useState("");
+  const [selectedPatient, setSelectedPatient] = useState("");
   const [notes, setNotes] = useState("");
   const [isUploading, setIsUploading] = useState(false);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
@@ -94,6 +102,12 @@ export default function CertificateUploader({ open, onClose, language, user }) {
   const [success, setSuccess] = useState(false);
   const fileInputRef = useRef(null);
   const t = translations[language];
+  const isSpecialist = user?.profile_type === "specialist";
+  const { data: patients = [] } = useSpecialistPatients(user);
+  const patientEmail = isSpecialist ? selectedPatient : user?.email;
+  const patientName = isSpecialist
+    ? patients.find(p => p.email === selectedPatient)?.name
+    : ocrData?.patient_name || user?.full_name;
 
   const handleFileSelect = async (e) => {
     const selectedFile = e.target.files?.[0];
@@ -189,6 +203,7 @@ export default function CertificateUploader({ open, onClose, language, user }) {
 
   const handleUpload = async () => {
     if (!file || !title || !type) return;
+    if (isSpecialist && !selectedPatient) return;
 
     setIsUploading(true);
     try {
@@ -210,9 +225,10 @@ export default function CertificateUploader({ open, onClose, language, user }) {
         ocr_content: ocrContent,
         ocr_data: ocrData,
         is_generated: false,
-        patient_email: user?.email,
-        patient_name: ocrData?.patient_name || user?.full_name,
-        specialist_name: ocrData?.doctor_name,
+        patient_email: patientEmail,
+        patient_name: patientName,
+        specialist_email: isSpecialist ? user?.email : undefined,
+        specialist_name: isSpecialist ? user?.full_name : ocrData?.doctor_name,
         issue_date: ocrData?.date || new Date().toISOString().split('T')[0],
         expiry_date: ocrData?.expiry_date,
         notes,
@@ -266,6 +282,7 @@ export default function CertificateUploader({ open, onClose, language, user }) {
             <Upload className="w-5 h-5 text-blue-500" />
             {t.title}
           </DialogTitle>
+          <p className="text-xs text-gray-500 -mt-1">{t.uploadHint}</p>
         </DialogHeader>
 
         <div className="space-y-4">
@@ -382,6 +399,28 @@ export default function CertificateUploader({ open, onClose, language, user }) {
 
           {/* Form Fields */}
           <div className="space-y-3">
+            {isSpecialist && (
+              <div>
+                <Label>{t.selectPatient}</Label>
+                {patients.length > 0 ? (
+                  <Select value={selectedPatient} onValueChange={setSelectedPatient}>
+                    <SelectTrigger>
+                      <SelectValue placeholder={t.selectPatient} />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {patients.map((patient) => (
+                        <SelectItem key={patient.email} value={patient.email}>
+                          {patient.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                ) : (
+                  <p className="text-sm text-amber-700 mt-1">{t.noPatients}</p>
+                )}
+              </div>
+            )}
+
             <div>
               <Label>{t.certificateTitle}</Label>
               <Input
@@ -423,7 +462,7 @@ export default function CertificateUploader({ open, onClose, language, user }) {
             </Button>
             <Button
               onClick={handleUpload}
-              disabled={!file || !title || !type || isUploading || isAnalyzing}
+              disabled={!file || !title || !type || (isSpecialist && !selectedPatient) || isUploading || isAnalyzing}
               className="flex-1 bg-gradient-to-r from-blue-500 to-purple-500 text-white"
             >
               {isUploading ? (

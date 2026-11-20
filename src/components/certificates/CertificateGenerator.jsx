@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
-import { useQuery } from "@tanstack/react-query";
+import useSpecialistPatients from "@/hooks/useSpecialistPatients";
 import {
   Dialog,
   DialogContent,
@@ -50,7 +50,8 @@ const translations = {
     generating: "Génération en cours...",
     signing: "Signature en cours...",
     success: "Certificat généré et signé!",
-    noPatients: "Aucun patient lié",
+    noPatients: "Aucun patient rattaché à votre compte",
+    noPatientsHint: "Les patients apparaissent ici après avoir accepté votre invitation ou réservé une consultation.",
     types: {
       medical: "Certificat médical",
       prescription: "Ordonnance",
@@ -81,7 +82,8 @@ const translations = {
     generating: "Generating...",
     signing: "Signing...",
     success: "Certificate generated and signed!",
-    noPatients: "No linked patients",
+    noPatients: "No patient linked to your account",
+    noPatientsHint: "Patients appear here once they accept your invitation or book a consultation.",
     types: {
       medical: "Medical certificate",
       prescription: "Prescription",
@@ -113,32 +115,8 @@ export default function CertificateGenerator({ open, onClose, language, user }) 
   const t = translations[language];
   const locale = language === "fr" ? fr : enUS;
 
-  // Fetch patients linked to this specialist
-  const { data: patientLinks } = useQuery({
-    queryKey: ['patientLinks', user?.email],
-    queryFn: async () => {
-      if (!user?.email) return [];
-      const links = await base44.entities.PatientTherapistLink.list();
-      return links.filter(l => l.therapist_email === user.email && l.status === 'active');
-    },
-    enabled: !!user?.email,
-    initialData: [],
-  });
-
-  const { data: allUsers } = useQuery({
-    queryKey: ['allUsers'],
-    queryFn: () => base44.entities.User.list(),
-    initialData: [],
-  });
-
-  // Get patient details
-  const patients = patientLinks.map(link => {
-    const userDetails = allUsers.find(u => u.email === link.patient_email);
-    return {
-      email: link.patient_email,
-      name: userDetails?.full_name || link.patient_email
-    };
-  });
+  // Patients rattachés au spécialiste connecté
+  const { data: patients = [] } = useSpecialistPatients(user);
 
   const generateWithAI = async () => {
     if (!selectedPatient || !type) return;
@@ -284,7 +262,10 @@ export default function CertificateGenerator({ open, onClose, language, user }) 
                   </SelectContent>
                 </Select>
               ) : (
-                <p className="text-sm text-gray-500 mt-1">{t.noPatients}</p>
+                <div className="mt-1 p-3 bg-amber-50 rounded-lg">
+                  <p className="text-sm text-amber-800">{t.noPatients}</p>
+                  <p className="text-xs text-amber-600 mt-1">{t.noPatientsHint}</p>
+                </div>
               )}
             </div>
 
