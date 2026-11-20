@@ -41,6 +41,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Switch } from "@/components/ui/switch";
 import { createPageUrl } from "@/utils";
 import WellnessDashboard from "@/components/profile/WellnessDashboard";
+import { clearLocalAppData } from "@/lib/clearLocalData";
 
 const translations = {
   fr: {
@@ -68,7 +69,7 @@ const translations = {
     deleteAccountDesc: "Supprimez définitivement votre compte et toutes vos données",
     deleteWarning: "Cette action est irréversible. Toutes vos données seront supprimées.",
     deleteConfirmTitle: "Êtes-vous sûr ?",
-    deleteConfirmDesc: "Cette action supprimera définitivement votre compte et toutes vos données associées (journal d'humeur, évaluations, messages, etc.). Cette action est irréversible.",
+    deleteConfirmDesc: "Cette action supprimera définitivement votre compte : données de santé, entrées d'humeur, évaluations, messages, rendez-vous et profil. Cette action est irréversible.",
     deleteViaEmail: "Supprimer via email",
     deleteViaEmailDesc: "Pour supprimer votre compte, envoyez un email à :",
     deleteEmailSubject: "Objet : Demande de suppression de compte",
@@ -107,7 +108,7 @@ const translations = {
     deleteAccountDesc: "Permanently delete your account and all your data",
     deleteWarning: "This action is irreversible. All your data will be deleted.",
     deleteConfirmTitle: "Are you sure?",
-    deleteConfirmDesc: "This action will permanently delete your account and all associated data (mood journal, assessments, messages, etc.). This action is irreversible.",
+    deleteConfirmDesc: "This action will permanently delete your account: health data, mood entries, assessments, messages, appointments and profile. This action is irreversible.",
     deleteViaEmail: "Delete via email",
     deleteViaEmailDesc: "To delete your account, send an email to:",
     deleteEmailSubject: "Subject: Account deletion request",
@@ -251,7 +252,8 @@ export default function Profile() {
       });
       
       if (response.data?.success) {
-        // Logout and redirect
+        // Clear local caches and device data before signing out
+        await clearLocalAppData();
         await base44.auth.logout();
         navigate('/Home');
       } else {
@@ -584,14 +586,14 @@ export default function Profile() {
                       <div className="my-2 p-4 bg-red-50 rounded-lg border border-red-200 space-y-2">
                         <p className="text-sm font-medium text-red-800">
                           {language === 'fr'
-                            ? 'Tapez « SUPPRIMER » pour confirmer :'
+                            ? 'Tapez « DELETE » pour confirmer :'
                             : 'Type "DELETE" to confirm:'}
                         </p>
                         <input
                           type="text"
                           value={deleteConfirmText}
                           onChange={(e) => setDeleteConfirmText(e.target.value)}
-                          placeholder={language === 'fr' ? 'SUPPRIMER' : 'DELETE'}
+                          placeholder="DELETE"
                           className="w-full border border-red-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-400 bg-white"
                         />
                       </div>
@@ -613,7 +615,7 @@ export default function Profile() {
                           onClick={handleDeleteAccount}
                           disabled={
                             isDeletingAccount ||
-                            deleteConfirmText.toUpperCase() !== (language === 'fr' ? 'SUPPRIMER' : 'DELETE')
+                            !['DELETE', 'SUPPRIMER'].includes(deleteConfirmText.trim().toUpperCase())
                           }
                           className="bg-red-600 hover:bg-red-700 disabled:opacity-40"
                         >

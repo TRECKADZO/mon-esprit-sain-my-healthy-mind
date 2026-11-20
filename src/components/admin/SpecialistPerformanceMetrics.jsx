@@ -1,5 +1,6 @@
 import React from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import MobileMetricSummary from "./MobileMetricSummary";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import {
@@ -221,7 +222,18 @@ export default function SpecialistPerformanceMetrics({
         <StatCard icon={TrendingUp} title={t.avgImprovement} value={`${improvementRate}%`} color="emerald" />
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <MobileMetricSummary
+        title={t.title}
+        items={[
+          { label: t.totalSpecialists, value: activeSpecialists },
+          { label: t.avgRating, value: `${avgRating}/5` },
+          { label: t.totalSessions, value: totalSessions },
+          { label: t.completionRate, value: `${completionRate}%` },
+          { label: t.avgSessionsPerSpecialist, value: avgSessionsPerSpecialist },
+        ]}
+      />
+
+      <div className="hidden md:grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Sessions Over Time */}
         <Card className="border-none shadow-lg">
           <CardHeader>
@@ -321,7 +333,7 @@ export default function SpecialistPerformanceMetrics({
       </div>
 
       {/* Top Performers */}
-      <Card className="border-none shadow-lg">
+      <Card className="border-none shadow-lg hidden md:block">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Award className="w-5 h-5 text-amber-600" />

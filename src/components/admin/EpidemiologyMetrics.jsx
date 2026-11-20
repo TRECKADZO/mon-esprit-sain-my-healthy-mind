@@ -1,5 +1,6 @@
 import React, { useMemo } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import MobileMetricSummary from "./MobileMetricSummary";
 import { Badge } from "@/components/ui/badge";
 import { 
   BarChart, Bar, LineChart, Line, PieChart, Pie, Cell, AreaChart, Area,
@@ -418,7 +419,18 @@ export default function EpidemiologyMetrics({
       </div>
 
       {/* Geographic Distribution */}
-      <Card className="border-none shadow-lg">
+      <MobileMetricSummary
+        title={t.geographicDistribution}
+        items={[
+          ...prevalenceData.map((item) => ({
+            label: item.condition,
+            value: `${item.prevalence}%`,
+          })),
+          { label: t.treatmentGap, value: `${treatmentGap.gap}%` },
+        ]}
+      />
+
+      <Card className="border-none shadow-lg hidden md:block">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <MapPin className="w-5 h-5 text-blue-500" />
@@ -462,7 +474,7 @@ export default function EpidemiologyMetrics({
       </Card>
 
       {/* Seasonal Patterns */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="hidden md:grid grid-cols-1 md:grid-cols-2 gap-6">
         <Card className="border-none shadow-lg">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
@@ -507,7 +519,7 @@ export default function EpidemiologyMetrics({
       </div>
 
       {/* Peak Hours & Comorbidity */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="hidden md:grid grid-cols-1 md:grid-cols-2 gap-6">
         <Card className="border-none shadow-lg">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
@@ -584,7 +596,7 @@ export default function EpidemiologyMetrics({
       )}
 
       {/* Treatment Gap Analysis */}
-      <Card className="border-none shadow-lg">
+      <Card className="border-none shadow-lg hidden md:block">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Users className="w-5 h-5 text-orange-500" />

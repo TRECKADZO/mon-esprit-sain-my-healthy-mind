@@ -1,5 +1,6 @@
 import React, { useMemo } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import MobileMetricSummary from "./MobileMetricSummary";
 import { Badge } from "@/components/ui/badge";
 import { 
   BarChart, Bar, LineChart, Line, PieChart, Pie, Cell, AreaChart, Area,
@@ -378,7 +379,17 @@ export default function InsuranceMetrics({
       </div>
 
       {/* Risk Stratification */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <MobileMetricSummary
+        title={t.title}
+        items={[
+          { label: t.highRisk, value: riskDistribution.highRiskCount },
+          { label: t.costPerPatient, value: `$${costAnalysis.avgCostPerPatient}` },
+          { label: t.ltv, value: `${engagementMetrics.avgLTV}j` },
+          { label: t.preventedCrises, value: crisisMetrics.preventedCrises },
+        ]}
+      />
+
+      <div className="hidden md:grid grid-cols-1 md:grid-cols-2 gap-6">
         <Card className="border-none shadow-lg">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
@@ -470,7 +481,7 @@ export default function InsuranceMetrics({
       </div>
 
       {/* Cost Analysis */}
-      <Card className="border-none shadow-lg">
+      <Card className="border-none shadow-lg hidden md:block">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <DollarSign className="w-5 h-5 text-green-500" />

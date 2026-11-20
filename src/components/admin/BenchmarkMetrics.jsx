@@ -1,5 +1,6 @@
 import React from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import MobileMetricSummary from "./MobileMetricSummary";
 import { Badge } from "@/components/ui/badge";
 import {
   BarChart, Bar, RadarChart, Radar, PolarGrid, PolarAngleAxis, PolarRadiusAxis,
@@ -244,7 +245,18 @@ export default function BenchmarkMetrics({
       </div>
 
       {/* Clinical Benchmarks */}
-      <Card className="border-none shadow-lg">
+      <MobileMetricSummary
+        title={t.clinicalKPIs}
+        items={[
+          { label: t.performanceScore, value: performanceScore },
+          ...clinicalBenchmarks.map((benchmark) => ({
+            label: benchmark.metric,
+            value: `${benchmark.ourValue}%`,
+          })),
+        ]}
+      />
+
+      <Card className="border-none shadow-lg hidden md:block">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Target className="w-5 h-5 text-purple-600" />
@@ -268,7 +280,7 @@ export default function BenchmarkMetrics({
         </CardContent>
       </Card>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="hidden md:grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Radar Performance */}
         <Card className="border-none shadow-lg">
           <CardHeader>

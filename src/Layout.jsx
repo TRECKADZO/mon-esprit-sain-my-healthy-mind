@@ -716,7 +716,7 @@ function LayoutContent({ children, currentPageName }) {
         }
 
         .mobile-nav-label {
-          font-size: 12px;
+          font-size: 14px;
           font-weight: 600;
           text-align: center;
           white-space: nowrap;
@@ -738,7 +738,7 @@ function LayoutContent({ children, currentPageName }) {
           height: 18px;
           background: #ef4444;
           color: white;
-          font-size: 12px;
+          font-size: 14px;
           font-weight: 700;
           border-radius: 8px;
           display: flex;
@@ -754,7 +754,7 @@ function LayoutContent({ children, currentPageName }) {
           right: 2px;
           background: #10b981;
           color: white;
-          font-size: 10px;
+          font-size: 14px;
           font-weight: 700;
           padding: 1px 4px;
           border-radius: 4px;
@@ -917,7 +917,7 @@ function LayoutContent({ children, currentPageName }) {
                 </div>
                 <div className="flex items-center gap-2 flex-shrink-0">
                   {unreadCount > 0 && (
-                    <Badge className="bg-red-500 text-white h-6 px-1.5 flex items-center justify-center text-xs">
+                    <Badge className="bg-red-500 text-white h-6 px-1.5 flex items-center justify-center text-sm">
                       {unreadCount > 99 ? '99+' : unreadCount}
                     </Badge>
                   )}
@@ -1087,7 +1087,7 @@ function LayoutContent({ children, currentPageName }) {
                             <span className="absolute -top-0.5 -right-0.5 w-2 h-2 bg-orange-500 rounded-full animate-pulse" />
                           )}
                         </div>
-                        <span className="text-xs font-medium text-center leading-tight">{item.title}</span>
+                        <span className="text-sm font-medium text-center leading-tight">{item.title}</span>
                       </Link>
                     );
                   })}

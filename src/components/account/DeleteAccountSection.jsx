@@ -14,6 +14,9 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { AlertTriangle, Loader2, Trash2 } from "lucide-react";
+import { clearLocalAppData } from "@/lib/clearLocalData";
+
+const CONFIRM_WORDS = ["DELETE", "SUPPRIMER"];
 
 const copy = {
   fr: {
@@ -21,16 +24,16 @@ const copy = {
     description:
       "Cette action supprime définitivement votre compte et toutes vos données associées. Elle est irréversible.",
     consequences: [
-      "Toutes vos données de santé, journaux, messages et rendez-vous sont définitivement effacés",
-      "Vos sessions actives sont immédiatement terminées",
+      "Toutes vos données de santé, entrées d'humeur et évaluations sont effacées",
+      "Vos messages et rendez-vous sont supprimés",
+      "Votre profil et vos préférences sont supprimés",
       "Cette action est irréversible",
     ],
     button: "Supprimer mon compte",
     confirmTitle: "Êtes-vous sûr ?",
     confirmDesc:
-      "Tapez le mot ci-dessous pour confirmer la suppression définitive de votre compte.",
-    confirmLabel: "Tapez « SUPPRIMER » pour confirmer :",
-    confirmWord: "SUPPRIMER",
+      "Tapez DELETE pour confirmer la suppression définitive de votre compte et de toutes vos données.",
+    confirmLabel: "Tapez « DELETE » pour confirmer :",
     cancel: "Annuler",
     confirm: "Supprimer définitivement",
     deleting: "Suppression...",
@@ -41,15 +44,16 @@ const copy = {
     description:
       "This permanently deletes your account and all associated data. It cannot be undone.",
     consequences: [
-      "All your health data, journals, messages and appointments are permanently erased",
-      "Your active sessions end immediately",
+      "All your health data, mood entries and assessments are erased",
+      "Your messages and appointments are deleted",
+      "Your profile and preferences are deleted",
       "This action is irreversible",
     ],
     button: "Delete account",
     confirmTitle: "Are you sure?",
-    confirmDesc: "Type the word below to confirm the permanent deletion of your account.",
+    confirmDesc:
+      'Type DELETE to confirm the permanent deletion of your account and all your data.',
     confirmLabel: 'Type "DELETE" to confirm:',
-    confirmWord: "DELETE",
     cancel: "Cancel",
     confirm: "Delete permanently",
     deleting: "Deleting...",
@@ -73,6 +77,7 @@ export default function DeleteAccountSection({ language = "fr" }) {
       });
 
       if (response.data?.success) {
+        await clearLocalAppData();
         await base44.auth.logout();
       } else {
         setError(response.data?.error || t.error);
@@ -84,7 +89,7 @@ export default function DeleteAccountSection({ language = "fr" }) {
     }
   };
 
-  const isConfirmed = confirmText.toUpperCase() === t.confirmWord;
+  const isConfirmed = CONFIRM_WORDS.includes(confirmText.trim().toUpperCase());
 
   return (
     <div className="rounded-xl border border-red-200 bg-red-50 p-4 space-y-3">
@@ -92,10 +97,10 @@ export default function DeleteAccountSection({ language = "fr" }) {
         <AlertTriangle className="w-5 h-5 text-red-600" />
         <h2 className="text-sm font-bold text-red-800">{t.title}</h2>
       </div>
-      <p className="text-xs text-red-700">{t.description}</p>
+      <p className="text-sm text-red-700">{t.description}</p>
       <ul className="space-y-1">
         {t.consequences.map((line) => (
-          <li key={line} className="text-xs text-red-700 flex gap-2">
+          <li key={line} className="text-sm text-red-700 flex gap-2">
             <span aria-hidden="true">•</span>
             <span>{line}</span>
           </li>
@@ -129,7 +134,7 @@ export default function DeleteAccountSection({ language = "fr" }) {
             <Input
               value={confirmText}
               onChange={(e) => setConfirmText(e.target.value)}
-              placeholder={t.confirmWord}
+              placeholder="DELETE"
               className="border-red-300"
             />
           </div>

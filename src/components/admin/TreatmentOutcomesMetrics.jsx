@@ -1,5 +1,6 @@
 import React from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import MobileMetricSummary from "./MobileMetricSummary";
 import { Badge } from "@/components/ui/badge";
 import {
   LineChart, Line, BarChart, Bar, RadarChart, Radar, PolarGrid, 
@@ -299,7 +300,18 @@ export default function TreatmentOutcomesMetrics({
         />
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <MobileMetricSummary
+        title={t.title}
+        items={[
+          { label: t.overallImprovement, value: `${avgImprovement}%` },
+          { label: t.responseRate, value: `${responseRate}%` },
+          { label: t.remissionRate, value: `${remissionRate}%` },
+          { label: t.phq9Reduction, value: `-${phq9Reduction}` },
+          { label: t.gad7Reduction, value: `-${gad7Reduction}` },
+        ]}
+      />
+
+      <div className="hidden md:grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Symptom Trajectory */}
         <Card className="border-none shadow-lg">
           <CardHeader>

@@ -1,5 +1,6 @@
 import React from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import MobileMetricSummary from "./MobileMetricSummary";
 import { Badge } from "@/components/ui/badge";
 import {
   AreaChart, Area, LineChart, Line, BarChart, Bar,
@@ -273,7 +274,19 @@ export default function EngagementMetrics({
         <StatCard icon={TrendingUp} title={t.churnRate} value={`${churnRate}%`} color="red" />
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <MobileMetricSummary
+        title={t.title}
+        items={[
+          { label: t.dau, value: activeToday },
+          { label: t.mau, value: activeThisMonth },
+          { label: t.stickiness, value: `${stickiness}%` },
+          { label: t.retentionD7, value: `${retentionD7}%` },
+          { label: t.retentionD30, value: `${retentionD30}%` },
+          { label: t.churnRate, value: `${churnRate}%` },
+        ]}
+      />
+
+      <div className="hidden md:grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Weekly Engagement */}
         <Card className="border-none shadow-lg">
           <CardHeader>
