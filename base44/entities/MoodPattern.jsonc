@@ -113,17 +113,20 @@
       "description": "Date de la prochaine analyse"
     }
   },
-  "required": [
-    "user_email",
-    "pattern_type",
-    "period_analyzed"
-  ],
+  "required": [],
   "rls": {
     "create": {
-      "created_by": "{{user.email}}"
+      "created_by_id": "{{user.id}}"
     },
     "read": {
-      "data.user_email": "{{user.email}}"
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "data.user_email": "{{user.email}}"
+        }
+      ]
     },
     "update": {
       "data.user_email": "{{user.email}}"
