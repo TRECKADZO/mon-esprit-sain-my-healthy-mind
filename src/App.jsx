@@ -29,6 +29,7 @@ const PanicSOS = lazy(() => import('@/pages/PanicSOS'));
 const ThoughtJournal = lazy(() => import('@/pages/ThoughtJournal'));
 const HabitTracker = lazy(() => import('@/pages/HabitTracker'));
 const ConcernedForLovedOne = lazy(() => import('@/pages/ConcernedForLovedOne'));
+const DashboardSwitch = lazy(() => import('@/pages/DashboardSwitch'));
 
 // "/" is the landing page (source of truth for the main page)
 const mainPageKey = 'Home';
@@ -85,7 +86,12 @@ const AuthenticatedApp = () => {
           <MainPage />
         </LayoutWrapper>
       } />
-      {Object.entries(lazyPages).map(([path, Page]) => (
+      <Route path="/Dashboard" element={
+        <ProtectedRoute currentPageName="Dashboard">
+          <DashboardSwitch />
+        </ProtectedRoute>
+      } />
+      {Object.entries(lazyPages).filter(([path]) => path !== "Dashboard").map(([path, Page]) => (
         <Route
           key={path}
           path={`/${path}`}

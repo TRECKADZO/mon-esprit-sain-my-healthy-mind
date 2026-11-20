@@ -48,7 +48,7 @@ export function CozyToggle({ language = "fr" }) {
       }`}
     >
       <span className={`w-2 h-2 rounded-full ${isCozy ? 'bg-purple-500' : 'bg-gray-400'}`} />
-      {isCozy ? t.cozy : t.cozy}
+      {isCozy ? `${t.cozy} · ${t.on}` : `${t.cozy} · ${t.off}`}
     </button>
   );
 }

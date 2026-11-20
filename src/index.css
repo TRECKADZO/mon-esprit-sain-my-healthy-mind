@@ -201,3 +201,89 @@ body,
     color-scheme: dark;
   }
 }
+
+/* ── Mode Cozy ─────────────────────────────────────────────────────────
+   Actif uniquement quand <html> porte la classe .cozy-mode
+   (posée par CozyThemeProvider). */
+.cozy-mode {
+  background: #2d1b3d !important;
+  color: #f5e6ff !important;
+}
+
+.cozy-mode body,
+.cozy-mode .main-content-with-bottom-nav {
+  background: #2d1b3d !important;
+  color: #f5e6ff !important;
+}
+
+.cozy-mode .bg-white,
+.cozy-mode [class*="bg-white"] {
+  background: rgba(61, 42, 77, 0.9) !important;
+  color: #f5e6ff !important;
+}
+
+.cozy-mode .bg-gray-50,
+.cozy-mode [class*="bg-gray-50"] {
+  background: #241832 !important;
+  color: #f5e6ff !important;
+}
+
+.cozy-mode .bg-gray-100 {
+  background: #3d2a4d !important;
+}
+
+.cozy-mode .text-gray-900 {
+  color: #f5e6ff !important;
+}
+
+.cozy-mode .text-gray-800 {
+  color: #f5e6ff !important;
+}
+
+.cozy-mode .text-gray-700 {
+  color: #e6d7ff !important;
+}
+
+.cozy-mode .text-gray-600 {
+  color: #d4bbff !important;
+}
+
+.cozy-mode .text-gray-500 {
+  color: #b8a3ff !important;
+}
+
+.cozy-mode .border-gray-200 {
+  border-color: rgba(255, 158, 205, 0.2) !important;
+}
+
+.cozy-mode .border-gray-100 {
+  border-color: rgba(255, 158, 205, 0.15) !important;
+}
+
+.cozy-mode .shadow-lg,
+.cozy-mode .shadow-xl {
+  box-shadow: 0 8px 32px rgba(255, 158, 205, 0.15) !important;
+}
+
+.cozy-mode .gradient-bg {
+  background: linear-gradient(135deg, #6b5b95 0%, #7d6b9c 100%) !important;
+}
+
+.cozy-mode .card,
+.cozy-mode [class*="Card"] {
+  background: rgba(61, 42, 77, 0.85) !important;
+  color: #f5e6ff !important;
+}
+
+.cozy-mode input,
+.cozy-mode textarea,
+.cozy-mode select {
+  background: rgba(36, 24, 50, 0.6) !important;
+  color: #f5e6ff !important;
+  border-color: rgba(255, 158, 205, 0.2) !important;
+}
+
+.cozy-mode input::placeholder,
+.cozy-mode textarea::placeholder {
+  color: #b8a3ff !important;
+}
