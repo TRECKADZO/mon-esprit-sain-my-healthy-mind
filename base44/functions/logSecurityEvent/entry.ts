@@ -24,12 +24,15 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'event_type is required' }, { status: 400 });
     }
 
-    // Validate event_type against a whitelist
-    const ALLOWED_EVENT_TYPES = [
-      'LOGIN', 'LOGOUT', 'DATA_ACCESS', 'CONFIG_CHANGE', 'ADMIN_2FA_VERIFIED',
+    // Validate event_type against a whitelist. Privileged event types stay reserved to
+    // admins so the audit trail cannot be forged or flooded by regular users.
+    const USER_EVENT_TYPES = ['LOGIN', 'LOGOUT', 'DATA_ACCESS'];
+    const ADMIN_EVENT_TYPES = [
+      ...USER_EVENT_TYPES, 'CONFIG_CHANGE', 'ADMIN_2FA_VERIFIED',
       'PERMISSION_CHANGE', 'EXPORT_DATA', 'DELETE_USER', 'SECURITY_ALERT'
     ];
-    if (!ALLOWED_EVENT_TYPES.includes(event_type)) {
+    const allowedEventTypes = user.role === 'admin' ? ADMIN_EVENT_TYPES : USER_EVENT_TYPES;
+    if (!allowedEventTypes.includes(event_type)) {
       return Response.json({ error: 'Invalid event_type' }, { status: 400 });
     }
 

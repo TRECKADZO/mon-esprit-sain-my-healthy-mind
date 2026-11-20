@@ -9,8 +9,13 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'Unauthorized' }, { status: 401 });
     }
     
-    // Verify user is a specialist
-    if (user.profile_type !== 'specialist') {
+    // Verify server-side that the caller holds a therapist profile
+    // (profile_type is a client-editable field and cannot be trusted)
+    const therapistProfiles = await base44.asServiceRole.entities.Therapist.filter({
+      user_email: user.email
+    });
+
+    if (!therapistProfiles || therapistProfiles.length === 0) {
       return Response.json({ error: 'Only specialists can generate session notes' }, { status: 403 });
     }
     
@@ -28,14 +33,26 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'patient_email is required' }, { status: 400 });
     }
     
-    // IDOR protection: verify the specialist is actively linked to this patient
-    const patientLinks = await base44.entities.PatientTherapistLink.filter({
+    // IDOR protection: the link must have been established by the patient themselves.
+    // A link record the caller created alone must not grant access to patient data.
+    const patientUsers = await base44.asServiceRole.entities.User.filter({ email: patient_email });
+    const patientUser = patientUsers && patientUsers[0];
+
+    if (!patientUser) {
+      return Response.json({ error: 'You are not authorized to access this patient\'s data' }, { status: 403 });
+    }
+
+    const patientLinks = await base44.asServiceRole.entities.PatientTherapistLink.filter({
       therapist_email: user.email,
       patient_email: patient_email,
       status: 'active'
     });
 
-    if (!patientLinks || patientLinks.length === 0) {
+    const patientConsented = (patientLinks || []).some(
+      (link) => link.created_by_id === patientUser.id
+    );
+
+    if (!patientConsented) {
       return Response.json({ error: 'You are not authorized to access this patient\'s data' }, { status: 403 });
     }
     

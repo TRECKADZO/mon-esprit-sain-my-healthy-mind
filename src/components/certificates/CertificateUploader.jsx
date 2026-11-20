@@ -136,12 +136,16 @@ export default function CertificateUploader({ open, onClose, language, user }) {
   const analyzeWithOCR = async (selectedFile) => {
     setIsAnalyzing(true);
     try {
-      // Upload file first
-      const { file_url } = await base44.integrations.Core.UploadFile({ file: selectedFile });
+      // Upload to private storage, then analyze a short-lived signed URL
+      const { file_uri } = await base44.integrations.Core.UploadPrivateFile({ file: selectedFile });
+      const { signed_url } = await base44.integrations.Core.CreateFileSignedUrl({
+        file_uri,
+        expires_in: 300
+      });
 
       // Extract data using AI
       const result = await base44.integrations.Core.ExtractDataFromUploadedFile({
-        file_url: file_url,
+        file_url: signed_url,
         json_schema: {
           type: "object",
           properties: {
@@ -188,8 +192,8 @@ export default function CertificateUploader({ open, onClose, language, user }) {
 
     setIsUploading(true);
     try {
-      // Upload file
-      const { file_url } = await base44.integrations.Core.UploadFile({ file });
+      // Upload to private storage (served through short-lived signed URLs)
+      const { file_uri } = await base44.integrations.Core.UploadPrivateFile({ file });
 
       // Determine file type
       let fileType = 'other';
@@ -201,7 +205,7 @@ export default function CertificateUploader({ open, onClose, language, user }) {
       await base44.entities.Certificate.create({
         title,
         type,
-        file_url,
+        file_url: file_uri,
         file_type: fileType,
         ocr_content: ocrContent,
         ocr_data: ocrData,

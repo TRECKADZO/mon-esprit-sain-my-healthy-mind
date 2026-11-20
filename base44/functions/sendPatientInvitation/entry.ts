@@ -26,9 +26,25 @@ Deno.serve(async (req) => {
       return Response.json({ success: false, error: 'therapistName is required' }, { status: 400 });
     }
 
+    // Validate the recipient address
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(patientEmail)) {
+      return Response.json({ success: false, error: 'Invalid patientEmail' }, { status: 400 });
+    }
+
+    // Authorization: the caller must hold a server-side therapist profile
+    const therapistProfiles = await base44.asServiceRole.entities.Therapist.filter({ user_email: user.email });
+    const therapistRecord = therapistProfiles && therapistProfiles[0];
+
+    if (!therapistRecord) {
+      return Response.json({ success: false, error: 'Only registered specialists can invite patients' }, { status: 403 });
+    }
+
+    // Use the name on the specialist's profile rather than a caller-supplied one
+    const therapistDisplayName = therapistRecord.full_name || rawTherapistName;
+
     // Escape user-supplied values to prevent HTML injection in email body
     const patientName = rawPatientName ? escapeHtml(rawPatientName) : null;
-    const therapistName = escapeHtml(rawTherapistName);
+    const therapistName = escapeHtml(therapistDisplayName);
     const message = rawMessage ? escapeHtml(rawMessage) : null;
 
     // 3. Récupérer ou créer l'invitation permanente du thérapeute
@@ -53,13 +69,13 @@ Deno.serve(async (req) => {
       console.log('Creating new invitation with token:', newToken);
       console.log('Creating with data:', {
         therapist_email: user.email,
-        therapist_name: rawTherapistName,
+        therapist_name: therapistDisplayName,
         invitation_token: newToken
       });
       
       invitation = await base44.asServiceRole.entities.PatientInvitation.create({
         therapist_email: user.email,
-        therapist_name: rawTherapistName,
+        therapist_name: therapistDisplayName,
         invitation_token: newToken
       });
       
@@ -86,7 +102,7 @@ Deno.serve(async (req) => {
     const { data, error } = await resend.emails.send({
       from: 'Mon Esprit Sain <invitations@monespritsain.com>',
       to: [patientEmail],
-      subject: `${rawTherapistName} vous invite à rejoindre Mon Esprit Sain`,
+      subject: `${therapistDisplayName.replace(/[\r\n]+/g, ' ')} vous invite à rejoindre Mon Esprit Sain`,
       html: `
         <!DOCTYPE html>
         <html>

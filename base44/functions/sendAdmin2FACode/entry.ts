@@ -17,8 +17,9 @@ Deno.serve(async (req) => {
       { $set: { is_used: true } }
     );
 
-    // Generate a 6-digit code
-    const code = Math.floor(100000 + Math.random() * 900000).toString();
+    // Generate a 6-digit code with a cryptographically secure RNG
+    const randomValue = crypto.getRandomValues(new Uint32Array(1))[0] % 1000000;
+    const code = randomValue.toString().padStart(6, '0');
     const expiresAt = new Date(Date.now() + 5 * 60 * 1000).toISOString();
 
     await base44.asServiceRole.entities.TwoFactorCode.create({

@@ -18,6 +18,29 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'Code is required' }, { status: 400 });
     }
 
+    // Brute-force protection: max 5 failed attempts per 10 minutes
+    const failedAttempts = await base44.asServiceRole.entities.SecurityAuditLog.filter(
+      { user_email: user.email, event_type: 'ADMIN_2FA_FAILED' },
+      '-created_date',
+      10
+    );
+    const windowStart = Date.now() - 10 * 60 * 1000;
+    const recentFailures = (failedAttempts || []).filter(
+      (log) => new Date(log.created_date).getTime() > windowStart
+    ).length;
+
+    if (recentFailures >= 5) {
+      // Invalidate outstanding codes so the window cannot be bypassed
+      await base44.asServiceRole.entities.TwoFactorCode.updateMany(
+        { user_email: user.email, is_used: false },
+        { $set: { is_used: true } }
+      );
+      return Response.json(
+        { error: 'Too many failed attempts. Request a new code later.' },
+        { status: 429 }
+      );
+    }
+
     // Find a matching, unused, non-expired code
     const codes = await base44.asServiceRole.entities.TwoFactorCode.filter({
       user_email: user.email,

@@ -29,7 +29,7 @@ async function handleCreateInvoice(base44, body) {
     return Response.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const { planType, isAnnual, organizationName, amount, organizationId } = body;
+  const { planType, isAnnual, organizationName, organizationId, employeeCount } = body;
   const publicKey = Deno.env.get("PAYDUNYA_PUBLIC_KEY");
   const privateKey = Deno.env.get("PAYDUNYA_PRIVATE_KEY");
 
@@ -37,16 +37,58 @@ async function handleCreateInvoice(base44, body) {
     return Response.json({ error: "Paydunya keys not configured" }, { status: 500 });
   }
 
+  // Catalogue de tarifs côté serveur : le montant facturé n'est jamais fourni par le client
+  const PRICE_PER_EMPLOYEE = 1200;
+  const EMPLOYEE_TIERS = {
+    "10-50": 25,
+    "51-100": 75,
+    "101-250": 200,
+    "251-500": 400,
+    "500+": 800
+  };
+
+  const normalizeTier = (value) => String(value || "").replace(/[–—]/g, "-").trim();
+  const tierSize = EMPLOYEE_TIERS[normalizeTier(employeeCount)];
+  const isAnnualBilling = isAnnual === true || isAnnual === "true";
+
+  if (planType !== "enterprise" || !tierSize) {
+    return Response.json({ error: "Invalid plan or employee count" }, { status: 400 });
+  }
+
+  if (!organizationId) {
+    return Response.json({ error: "organizationId is required" }, { status: 400 });
+  }
+
+  const organizations = await base44.asServiceRole.entities.Organization.filter({ id: organizationId });
+  const organization = organizations && organizations[0];
+
+  if (!organization) {
+    return Response.json({ error: "Organization not found" }, { status: 404 });
+  }
+
+  const isOrgAdmin =
+    user.role === "admin" ||
+    organization.admin_email === user.email ||
+    organization.created_by_id === user.id;
+
+  if (!isOrgAdmin) {
+    return Response.json({ error: "Forbidden" }, { status: 403 });
+  }
+
+  const amount = tierSize * PRICE_PER_EMPLOYEE * (isAnnualBilling ? 12 : 1);
+  const billingLabel = isAnnualBilling ? "Annuel" : "Mensuel";
+  const organizationLabel = organization.name || organizationName;
+
   // Créer une facture Paydunya
   const invoiceData = {
     invoice: {
       number: `ORG-${organizationId || Date.now()}`,
-      description: `Forfait Entreprise ${organizationName} - ${isAnnual ? "Annuel" : "Mensuel"}`,
+      description: `Forfait Entreprise ${organizationLabel} - ${billingLabel}`,
       total_amount: amount,
       partially_paid_amount: 0,
       items: [
         {
-          name: `Forfait Entreprise ${isAnnual ? "Annuel" : "Mensuel"}`,
+          name: `Forfait Entreprise ${billingLabel}`,
           quantity: 1,
           unit_price: amount,
           total_price: amount
@@ -81,16 +123,10 @@ async function handleCreateInvoice(base44, body) {
       throw new Error(`Invoice creation failed: ${invoiceResult.message}`);
     }
 
-    // Stocker la facture dans la base de données
-    if (organizationId) {
-      // Mettre à jour l'organization avec la référence Paydunya
-      const orgs = await base44.entities.Organization.filter({ id: organizationId });
-      if (orgs.length > 0) {
-        await base44.entities.Organization.update(organizationId, {
-          status: "pending_payment"
-        });
-      }
-    }
+    // Marquer l'organisation en attente de paiement (organisation déjà validée plus haut)
+    await base44.asServiceRole.entities.Organization.update(organizationId, {
+      status: "pending_payment"
+    });
 
     return Response.json({
       success: true,

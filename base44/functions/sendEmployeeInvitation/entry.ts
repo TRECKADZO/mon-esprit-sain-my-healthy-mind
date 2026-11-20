@@ -21,6 +21,28 @@ Deno.serve(async (req) => {
       }, { status: 400 });
     }
 
+    // Validate the recipient address
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(invited_email)) {
+      return Response.json({ error: 'Invalid invited_email' }, { status: 400 });
+    }
+
+    // Authorization: only an admin of this organization (or an app admin) may invite employees
+    const organizations = await base44.asServiceRole.entities.Organization.filter({ id: organization_id });
+    const organization = organizations && organizations[0];
+
+    if (!organization) {
+      return Response.json({ error: 'Organization not found' }, { status: 404 });
+    }
+
+    const isOrgAdmin =
+      user.role === 'admin' ||
+      organization.admin_email === user.email ||
+      organization.created_by_id === user.id;
+
+    if (!isOrgAdmin) {
+      return Response.json({ error: 'Only organization admins can send invitations' }, { status: 403 });
+    }
+
     // Escape user-supplied values to prevent HTML injection in email body
     const organization_name = escapeHtml(rawOrgName);
     const role = escapeHtml(rawRole);

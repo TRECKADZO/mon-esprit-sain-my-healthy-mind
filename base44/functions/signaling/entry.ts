@@ -3,6 +3,38 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.4';
 // In-memory storage for signaling (in production, use Redis or similar)
 const rooms = new Map();
 
+// A room id is derived from an appointment or a conversation:
+// "consultation-<appointmentId>" or "conversation-<conversationId>".
+// Only the two parties of that record may join it.
+async function canAccessRoom(base44, user, roomId) {
+  const separator = roomId.indexOf('-');
+  if (separator === -1) return false;
+
+  const kind = roomId.slice(0, separator);
+  const recordId = roomId.slice(separator + 1);
+  if (!recordId) return false;
+
+  if (kind === 'consultation') {
+    const appointments = await base44.asServiceRole.entities.Appointment.filter({ id: recordId });
+    const appointment = appointments && appointments[0];
+    return !!appointment && (
+      appointment.patient_email === user.email ||
+      appointment.specialist_email === user.email
+    );
+  }
+
+  if (kind === 'conversation') {
+    const conversations = await base44.asServiceRole.entities.Conversation.filter({ id: recordId });
+    const conversation = conversations && conversations[0];
+    return !!conversation && (
+      conversation.patient_email === user.email ||
+      conversation.specialist_email === user.email
+    );
+  }
+
+  return false;
+}
+
 Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
@@ -16,6 +48,12 @@ Deno.serve(async (req) => {
 
     if (!roomId) {
       return Response.json({ error: 'Room ID required' }, { status: 400 });
+    }
+
+    // Authorization: the caller must be a party to the appointment or conversation
+    const roomAuthorized = await canAccessRoom(base44, user, roomId);
+    if (!roomAuthorized) {
+      return Response.json({ error: 'Forbidden' }, { status: 403 });
     }
 
     // Initialize room if it doesn't exist

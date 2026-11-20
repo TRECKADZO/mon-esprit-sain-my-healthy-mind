@@ -36,6 +36,23 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'Missing role' }, { status: 400 });
     }
 
+    // Authorization: only an admin of this organization (or an app admin) may invite members
+    const organizations = await base44.asServiceRole.entities.Organization.filter({ id: organization_id });
+    const organization = organizations && organizations[0];
+
+    if (!organization) {
+      return Response.json({ error: 'Organization not found' }, { status: 404 });
+    }
+
+    const isOrgAdmin =
+      user.role === 'admin' ||
+      organization.admin_email === user.email ||
+      organization.created_by_id === user.id;
+
+    if (!isOrgAdmin) {
+      return Response.json({ error: 'Only organization admins can create invitations' }, { status: 403 });
+    }
+
     // Générer un token unique
     const token = crypto.randomUUID();
     

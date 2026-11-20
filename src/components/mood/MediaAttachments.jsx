@@ -1,4 +1,4 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -58,6 +58,40 @@ export default function MediaAttachments({
 
   const t = translations[language];
 
+  // Private files are served through short-lived signed URLs
+  const [resolvedUrls, setResolvedUrls] = useState({});
+
+  useEffect(() => {
+    const pending = [...images, ...voiceNotes.map((note) => note.url)].filter(
+      (uri) => uri && !uri.startsWith('http') && !resolvedUrls[uri]
+    );
+
+    if (pending.length === 0) return;
+
+    let cancelled = false;
+    Promise.all(
+      pending.map(async (uri) => {
+        try {
+          const { signed_url } = await base44.integrations.Core.CreateFileSignedUrl({
+            file_uri: uri,
+            expires_in: 3600
+          });
+          return [uri, signed_url];
+        } catch (_) {
+          return [uri, uri];
+        }
+      })
+    ).then((entries) => {
+      if (!cancelled) {
+        setResolvedUrls((prev) => ({ ...prev, ...Object.fromEntries(entries) }));
+      }
+    });
+
+    return () => { cancelled = true; };
+  }, [images, voiceNotes, resolvedUrls]);
+
+  const resolveUrl = (uri) => resolvedUrls[uri] || uri;
+
   const handleImageUpload = async (e) => {
     const files = Array.from(e.target.files);
     if (files.length === 0) return;
@@ -75,8 +109,8 @@ export default function MediaAttachments({
           throw new Error(t.maxSize);
         }
         
-        const result = await base44.integrations.Core.UploadFile({ file });
-        return result.file_url;
+        const result = await base44.integrations.Core.UploadPrivateFile({ file });
+        return result.file_uri;
       });
 
       const urls = await Promise.all(uploadPromises);
@@ -112,11 +146,11 @@ export default function MediaAttachments({
         
         setUploading(true);
         try {
-          const result = await base44.integrations.Core.UploadFile({ file: audioFile });
+          const result = await base44.integrations.Core.UploadPrivateFile({ file: audioFile });
           onVoiceNotesChange([
             ...voiceNotes,
             {
-              url: result.file_url,
+              url: result.file_uri,
               duration: recordingTime,
               timestamp: new Date().toISOString()
             }
@@ -234,7 +268,7 @@ export default function MediaAttachments({
                   className="relative aspect-square rounded-lg overflow-hidden group"
                 >
                   <img 
-                    src={url} 
+                    src={resolveUrl(url)} 
                     alt={`Attachment ${index + 1}`}
                     className="w-full h-full object-cover"
                   />
@@ -270,7 +304,7 @@ export default function MediaAttachments({
                   className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg"
                 >
                   <button
-                    onClick={() => togglePlayVoice(index, note.url)}
+                    onClick={() => togglePlayVoice(index, resolveUrl(note.url))}
                     className="w-10 h-10 bg-gradient-to-br from-purple-400 to-pink-500 rounded-full flex items-center justify-center text-white"
                   >
                     {playingVoice === index ? (

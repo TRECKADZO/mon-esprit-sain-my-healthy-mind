@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import {
   Dialog,
   DialogContent,
@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import { format } from "date-fns";
 import { fr, enUS } from "date-fns/locale";
+import { base44 } from "@/api/base44Client";
 
 const translations = {
   fr: {
@@ -125,6 +126,28 @@ export default function CertificateViewer({ open, onClose, certificate, language
 
   const isImage = certificate.file_type === 'jpg' || certificate.file_type === 'png';
 
+  // Certificates live in private storage: resolve a short-lived signed URL for display
+  const [fileUrl, setFileUrl] = useState(null);
+
+  useEffect(() => {
+    const raw = certificate?.file_url;
+    if (!raw) {
+      setFileUrl(null);
+      return;
+    }
+    if (raw.startsWith('http')) {
+      setFileUrl(raw);
+      return;
+    }
+
+    let cancelled = false;
+    base44.integrations.Core.CreateFileSignedUrl({ file_uri: raw, expires_in: 3600 })
+      .then((res) => { if (!cancelled) setFileUrl(res?.signed_url || null); })
+      .catch(() => { if (!cancelled) setFileUrl(null); });
+
+    return () => { cancelled = true; };
+  }, [certificate?.file_url]);
+
   return (
     <Dialog open={open} onOpenChange={onClose}>
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
@@ -153,12 +176,12 @@ export default function CertificateViewer({ open, onClose, certificate, language
                   </div>
                 </div>
                 <div className="flex gap-2">
-                  {certificate.file_url && (
+                  {fileUrl && (
                     <>
                       <Button
                         variant="outline"
                         size="sm"
-                        onClick={() => window.open(certificate.file_url, '_blank')}
+                        onClick={() => window.open(fileUrl, '_blank')}
                       >
                         <ExternalLink className="w-4 h-4 mr-1" />
                         {t.openOriginal}
@@ -168,7 +191,7 @@ export default function CertificateViewer({ open, onClose, certificate, language
                         className="bg-gradient-to-r from-blue-500 to-purple-500 text-white"
                         onClick={() => {
                           const link = document.createElement('a');
-                          link.href = certificate.file_url;
+                          link.href = fileUrl;
                           link.download = certificate.title;
                           link.click();
                         }}
