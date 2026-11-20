@@ -76,6 +76,9 @@ export default function WHOPrograms() {
   // Derived values — computed after all hooks
   const getEnrollment = (key) => enrollments.find(e => e.program_key === key);
   const getSessionLogs = (key) => sessionLogs.filter(l => l.program_key === key);
+  // Séances réellement terminées : une seule ligne comptée par numéro de séance
+  const countCompleted = (logs) =>
+    new Set(logs.filter(l => l.status === "completed").map(l => l.session_number)).size;
   const activeEnrollment = enrollments.find(e => e.status === "active");
   const activeEnrollmentProgram = activeEnrollment ? PROGRAMS_META[activeEnrollment.program_key] : null;
 
@@ -124,11 +127,10 @@ export default function WHOPrograms() {
     if (result?.log) {
       queryClient.setQueryData(["sessionLogs", user?.email], (old = []) => {
         const list = Array.isArray(old) ? old : [];
-        const index = list.findIndex((l) => l.id === result.log.id);
-        if (index === -1) return [result.log, ...list];
-        const copy = [...list];
-        copy[index] = result.log;
-        return copy;
+        const others = list.filter(
+          (l) => !(l.program_key === result.log.program_key && l.session_number === result.log.session_number)
+        );
+        return [result.log, ...others];
       });
     }
     if (result?.enrollment) {
@@ -143,8 +145,12 @@ export default function WHOPrograms() {
     }
 
     const program = PROGRAMS_META[activeProgram];
+    const finished = result?.enrollment?.status === "completed";
     const next = sessionNumber + 1;
-    if (goNext && program && next <= program.total_sessions) {
+    if (finished) {
+      setProgramTab("results");
+      setView("program");
+    } else if (goNext && program && next <= program.total_sessions) {
       setActiveSession(next);
       setView("session");
     } else {
@@ -164,7 +170,7 @@ export default function WHOPrograms() {
 
   // Rafraîchit la progression à chaque ouverture de la vue programme
   useEffect(() => {
-    if (view === "program" && user) {
+    if (user && (view === "program" || view === "home")) {
       refetchEnrollments();
       refetchLogs();
     }
@@ -440,7 +446,8 @@ export default function WHOPrograms() {
                   {activeEnrollmentProgram[`title_${language}`]}
                 </p>
                 <p className="text-white/80 text-sm mt-1">
-                  {language === "fr" ? "Session" : "Session"} {activeEnrollment.current_session} / {activeEnrollment.total_sessions}
+                  {countCompleted(getSessionLogs(activeEnrollment.program_key))} / {activeEnrollment.total_sessions}{" "}
+                  {language === "fr" ? "séances" : "sessions"}
                   {" · "}{Math.round(activeEnrollment.completion_percentage || 0)}% {language === "fr" ? "complété" : "completed"}
                 </p>
                 <div className="mt-2 h-1.5 bg-white/30 rounded-full overflow-hidden">
@@ -586,6 +593,7 @@ export default function WHOPrograms() {
                   program={program}
                   enrollment={enrollment}
                   language={language}
+                  completedCount={countCompleted(getSessionLogs(program.key))}
                 />
                 {enrollment && (
                   <div className="flex gap-2 mt-2">

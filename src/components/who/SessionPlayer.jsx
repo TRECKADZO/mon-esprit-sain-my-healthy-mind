@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { base44 } from "@/api/base44Client";
-import { CheckCircle, ArrowRight, BookOpen, Wind, Brain, Calendar, Lightbulb, Heart, Mic } from "lucide-react";
+import { CheckCircle, ArrowRight, ChevronLeft, BookOpen, Wind, Brain, Calendar, Lightbulb, Heart, Mic } from "lucide-react";
 
 const EXERCISE_ICONS = {
   breathing: Wind,
@@ -17,6 +17,37 @@ const EXERCISE_ICONS = {
   visualization: Lightbulb,
   mindfulness: Heart,
 };
+
+function StepHeader({ step, sessionNumber, totalSessions, language, onBack }) {
+  const labels = language === "fr" ? ["Humeur", "Exercices", "Bilan"] : ["Mood", "Exercises", "Review"];
+  return (
+    <div className="space-y-2">
+      <div className="flex items-center justify-between">
+        <p className="text-xs font-semibold uppercase tracking-wide text-purple-600">
+          {language === "fr" ? "Séance" : "Session"} {sessionNumber}/{totalSessions}
+        </p>
+        {onBack && (
+          <button
+            type="button"
+            onClick={onBack}
+            className="flex items-center gap-1 text-xs text-gray-500 hover:text-gray-700"
+          >
+            <ChevronLeft className="w-3.5 h-3.5" />
+            {language === "fr" ? "Précédent" : "Back"}
+          </button>
+        )}
+      </div>
+      <div className="flex gap-2">
+        {labels.map((label, i) => (
+          <div key={label} className="flex-1">
+            <div className={`h-1.5 rounded-full ${i < step ? "bg-gradient-to-r from-violet-500 to-purple-600" : "bg-gray-200"}`} />
+            <p className={`mt-1 text-[10px] font-medium ${i === step - 1 ? "text-purple-700" : "text-gray-400"}`}>{label}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 function BreathingTimer({ duration = 180, language }) {
   const [timeLeft, setTimeLeft] = useState(duration);
@@ -153,6 +184,8 @@ function ExerciseCard({ exercise, language, onComplete, completed }) {
 
 export default function SessionPlayer({ session, programKey, enrollmentId, language = "fr", totalSessions = 5, onSessionComplete }) {
   const lastSave = useRef(null);
+  const savingRef = useRef(null);
+  const [finished, setFinished] = useState(false);
   const [completedExercises, setCompletedExercises] = useState([]);
   const [exerciseData, setExerciseData] = useState({});
   const [moodBefore, setMoodBefore] = useState(null);
@@ -173,37 +206,44 @@ export default function SessionPlayer({ session, programKey, enrollmentId, langu
   };
 
   // Enregistrement serveur : séance + progression + déblocage de la suivante
+  // Les enregistrements sont enchaînés (jamais deux en parallèle) pour ne
+  // jamais créer deux lignes pour la même séance.
   const persistSession = async (markComplete) => {
-    setIsSaving(true);
-    setSaveError(null);
-    const duration = Math.round((Date.now() - startTime.current) / 60000);
-    try {
-      const res = await base44.functions.invoke("completeProgramSession", {
-        program_key: programKey,
-        session_number: session.number,
-        session_title: session[`title_${language}`] || session.title_fr,
-        duration_minutes: duration,
-        exercises_completed: completedExercises,
-        reflection_text: reflection,
-        mood_before: moodBefore,
-        mood_after: moodAfter
-      });
-      if (res?.data?.error) throw new Error(res.data.error);
+    if (savingRef.current) await savingRef.current.catch(() => {});
+    const run = (async () => {
+      setIsSaving(true);
+      setSaveError(null);
+      const duration = Math.round((Date.now() - startTime.current) / 60000);
+      try {
+        const res = await base44.functions.invoke("completeProgramSession", {
+          program_key: programKey,
+          session_number: session.number,
+          session_title: session[`title_${language}`] || session.title_fr,
+          duration_minutes: duration,
+          exercises_completed: completedExercises,
+          reflection_text: reflection,
+          mood_before: moodBefore,
+          mood_after: moodAfter
+        });
+        if (res?.data?.error) throw new Error(res.data.error);
 
-      lastSave.current = res?.data || null;
-      setSaved(true);
-      if (markComplete) setPhase("complete");
-      return true;
-    } catch (e) {
-      setSaveError(
-        e?.response?.data?.error ||
-        e?.message ||
-        (language === "fr" ? "L'enregistrement a échoué. Réessayez." : "Saving failed. Please try again.")
-      );
-      return false;
-    } finally {
-      setIsSaving(false);
-    }
+        lastSave.current = res?.data || null;
+        setSaved(true);
+        if (markComplete) setFinished(true);
+        return true;
+      } catch (e) {
+        setSaveError(
+          e?.response?.data?.error ||
+          e?.message ||
+          (language === "fr" ? "L'enregistrement a échoué. Réessayez." : "Saving failed. Please try again.")
+        );
+        return false;
+      } finally {
+        setIsSaving(false);
+      }
+    })();
+    savingRef.current = run;
+    return run;
   };
 
   // La progression est enregistrée dès la fin des exercices : quitter
@@ -249,10 +289,8 @@ export default function SessionPlayer({ session, programKey, enrollmentId, langu
   if (phase === "mood_before") {
     return (
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
+        <StepHeader step={1} sessionNumber={session.number} totalSessions={totalSessions} language={language} />
         <div className="text-center">
-          <p className="text-sm text-purple-600 font-semibold uppercase tracking-wide mb-1">
-            {language === "fr" ? `Session ${session.number}` : `Session ${session.number}`}
-          </p>
           <h2 className="text-2xl font-bold text-gray-900">{session[`title_${language}`] || session.title_fr}</h2>
           <p className="text-gray-600 mt-2">{session[`objective_${language}`] || session.objective_fr}</p>
         </div>
@@ -283,6 +321,13 @@ export default function SessionPlayer({ session, programKey, enrollmentId, langu
   if (phase === "exercises") {
     return (
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="space-y-4">
+        <StepHeader
+          step={2}
+          sessionNumber={session.number}
+          totalSessions={totalSessions}
+          language={language}
+          onBack={() => setPhase("mood_before")}
+        />
         <div className="flex items-center justify-between">
           <h3 className="font-bold text-gray-800">
             {language === "fr" ? "Exercices" : "Exercises"} ({completedExercises.length}/{session.exercises.length})
@@ -308,7 +353,56 @@ export default function SessionPlayer({ session, programKey, enrollmentId, langu
           variant="outline"
           className="w-full border-purple-300 text-purple-700"
         >
-          {language === "fr" ? "Terminer la séance" : "Finish session"}
+          {language === "fr" ? "Passer au bilan" : "Go to review"}
+          <ArrowRight className="w-4 h-4 ml-2" />
+        </Button>
+      </motion.div>
+    );
+  }
+
+  if (phase === "mood_after" && finished) {
+    const improved = moodBefore && moodAfter && moodAfter > moodBefore;
+    return (
+      <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="space-y-5">
+        <StepHeader step={3} sessionNumber={session.number} totalSessions={totalSessions} language={language} />
+        <div className="text-center space-y-2 py-2">
+          <div className="text-6xl">🎉</div>
+          <h3 className="text-2xl font-bold text-gray-900">
+            {language === "fr" ? "Séance complétée !" : "Session completed!"}
+          </h3>
+          <p className="text-sm text-gray-500">
+            {language === "fr"
+              ? `Séance ${session.number} sur ${totalSessions} enregistrée`
+              : `Session ${session.number} of ${totalSessions} saved`}
+          </p>
+          {improved && (
+            <p className="text-green-600 font-medium text-sm">
+              {language === "fr" ? `Votre humeur est passée de ${moodBefore} à ${moodAfter} 📈` : `Your mood went from ${moodBefore} to ${moodAfter} 📈`}
+            </p>
+          )}
+        </div>
+        <Card className="border-none bg-green-50">
+          <CardContent className="p-4">
+            <p className="text-sm text-green-800 text-center">
+              {session[`key_message_${language}`] || session.key_message_fr}
+            </p>
+          </CardContent>
+        </Card>
+        <Button
+          onClick={() => onSessionComplete && onSessionComplete(session.number, lastSave.current, true)}
+          className="w-full bg-gradient-to-r from-violet-500 to-purple-600 text-white"
+        >
+          {session.number < totalSessions
+            ? (language === "fr" ? `Séance suivante (${session.number + 1}/${totalSessions})` : `Next session (${session.number + 1}/${totalSessions})`)
+            : (language === "fr" ? "Voir mes résultats" : "See my results")}
+          <ArrowRight className="w-4 h-4 ml-2" />
+        </Button>
+        <Button
+          variant="outline"
+          onClick={() => onSessionComplete && onSessionComplete(session.number, lastSave.current, false)}
+          className="w-full"
+        >
+          {language === "fr" ? "Retour au programme" : "Back to programme"}
         </Button>
       </motion.div>
     );
@@ -317,6 +411,13 @@ export default function SessionPlayer({ session, programKey, enrollmentId, langu
   if (phase === "mood_after") {
     return (
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
+        <StepHeader
+          step={3}
+          sessionNumber={session.number}
+          totalSessions={totalSessions}
+          language={language}
+          onBack={() => setPhase("exercises")}
+        />
         <Card className="border-none bg-amber-50">
           <CardContent className="p-4">
             <p className="text-sm font-medium text-amber-800 text-center">💬 {session[`key_message_${language}`] || session.key_message_fr}</p>
@@ -355,48 +456,6 @@ export default function SessionPlayer({ session, programKey, enrollmentId, langu
           className="w-full bg-gradient-to-r from-violet-500 to-purple-600 text-white"
         >
           {isSaving ? "..." : (language === "fr" ? "Terminer la session" : "Complete session")}
-        </Button>
-      </motion.div>
-    );
-  }
-
-  if (phase === "complete") {
-    const moodImproved = moodAfter > moodBefore;
-    return (
-      <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="text-center space-y-6 py-8">
-        <div className="text-6xl">🎉</div>
-        <div>
-          <h3 className="text-2xl font-bold text-gray-900 mb-2">
-            {language === "fr" ? "Session complétée !" : "Session completed!"}
-          </h3>
-          {moodImproved && (
-            <p className="text-green-600 font-medium">
-              {language === "fr" ? `Votre humeur est passée de ${moodBefore} à ${moodAfter} 📈` : `Your mood went from ${moodBefore} to ${moodAfter} 📈`}
-            </p>
-          )}
-        </div>
-        <Card className="border-none bg-green-50">
-          <CardContent className="p-4">
-            <p className="text-sm text-green-800">
-              {session[`key_message_${language}`] || session.key_message_fr}
-            </p>
-          </CardContent>
-        </Card>
-        {session.number < totalSessions && (
-          <Button
-            onClick={() => onSessionComplete && onSessionComplete(session.number, lastSave.current, true)}
-            className="w-full bg-gradient-to-r from-violet-500 to-purple-600 text-white"
-          >
-            {language === "fr" ? `Continuer vers la séance ${session.number + 1}` : `Continue to session ${session.number + 1}`}
-            <ArrowRight className="w-4 h-4 ml-2" />
-          </Button>
-        )}
-        <Button
-          variant="outline"
-          onClick={() => onSessionComplete && onSessionComplete(session.number, lastSave.current, false)}
-          className="w-full"
-        >
-          {language === "fr" ? "Retour au programme" : "Back to programme"}
         </Button>
       </motion.div>
     );

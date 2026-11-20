@@ -14,9 +14,13 @@ const fmtDate = (value, language) => {
 };
 
 export default function ProgramResults({ enrollment, sessionLogs = [], program, language = "fr" }) {
-  const logs = sessionLogs
+  const bySession = new Map();
+  sessionLogs
     .filter((l) => l.status === "completed")
-    .sort((a, b) => a.session_number - b.session_number);
+    .forEach((l) => {
+      if (!bySession.has(l.session_number)) bySession.set(l.session_number, l);
+    });
+  const logs = [...bySession.values()].sort((a, b) => a.session_number - b.session_number);
 
   if (logs.length === 0) {
     return (

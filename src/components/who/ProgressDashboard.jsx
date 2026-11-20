@@ -8,10 +8,12 @@ export default function ProgressDashboard({ enrollment, sessionLogs, language = 
   if (!enrollment) return null;
 
   const completedSessions = sessionLogs?.filter(l => l.status === "completed") || [];
+  // Une séance terminée = une seule ligne, même si elle a été rouverte plusieurs fois
+  const done = new Set(completedSessions.map(l => l.session_number)).size;
   const streak = enrollment.streak_days || 0;
-  const pct = enrollment.completion_percentage || 0;
-  const currentSession = enrollment.current_session || 1;
   const totalSessions = enrollment.total_sessions || 5;
+  const isFinished = done >= totalSessions || enrollment.status === "completed";
+  const pct = Math.max(enrollment.completion_percentage || 0, Math.round((done / totalSessions) * 100));
 
   // Mood trend data
   const moodData = completedSessions
@@ -33,7 +35,7 @@ export default function ProgressDashboard({ enrollment, sessionLogs, language = 
         <Card className="border-none bg-gradient-to-br from-violet-50 to-purple-50">
           <CardContent className="p-3 text-center">
             <CheckCircle className="w-5 h-5 text-purple-500 mx-auto mb-1" />
-            <p className="text-xl font-black text-gray-900">{completedSessions.length}/{totalSessions}</p>
+            <p className="text-xl font-black text-gray-900">{done}/{totalSessions}</p>
             <p className="text-xs text-gray-500">{language === "fr" ? "Sessions" : "Sessions"}</p>
           </CardContent>
         </Card>
@@ -57,15 +59,19 @@ export default function ProgressDashboard({ enrollment, sessionLogs, language = 
       <div>
         <div className="flex justify-between text-sm text-gray-600 mb-2">
           <span>{language === "fr" ? "Progression" : "Progress"}</span>
-          <span>{currentSession <= totalSessions ? `${language === "fr" ? "Session" : "Session"} ${currentSession}` : language === "fr" ? "Terminé !" : "Done!"}</span>
+          <span>
+            {isFinished
+              ? (language === "fr" ? "Terminé !" : "Done!")
+              : `${language === "fr" ? "Séance" : "Session"} ${Math.min(done + 1, totalSessions)}`}
+          </span>
         </div>
         <div className="flex gap-1.5">
           {Array.from({ length: totalSessions }, (_, i) => (
             <div
               key={i}
               className={`flex-1 h-3 rounded-full transition-all ${
-                i < currentSession - 1 ? "bg-gradient-to-r from-violet-500 to-purple-600"
-                : i === currentSession - 1 ? "bg-violet-300 animate-pulse"
+                i < done ? "bg-gradient-to-r from-violet-500 to-purple-600"
+                : i === done && !isFinished ? "bg-violet-300 animate-pulse"
                 : "bg-gray-200"
               }`}
             />
@@ -100,7 +106,7 @@ export default function ProgressDashboard({ enrollment, sessionLogs, language = 
         </Card>
       )}
 
-      {enrollment.status === "completed" && (
+      {isFinished && (
         <Card className="border-2 border-yellow-300 bg-yellow-50">
           <CardContent className="p-4 flex items-center gap-3">
             <Award className="w-8 h-8 text-yellow-500 flex-shrink-0" />

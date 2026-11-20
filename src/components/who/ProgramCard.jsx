@@ -7,7 +7,7 @@ import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 
-export default function ProgramCard({ program, enrollment, language = "fr" }) {
+export default function ProgramCard({ program, enrollment, language = "fr", completedCount = 0 }) {
   const title = program[`title_${language}`];
   const subtitle = program[`subtitle_${language}`];
   const description = program[`description_${language}`];
@@ -36,7 +36,9 @@ export default function ProgramCard({ program, enrollment, language = "fr" }) {
           {isEnrolled && (
             <div className="mt-3">
               <div className="flex justify-between text-xs text-white/80 mb-1">
-                <span>{language === "fr" ? `Session ${currentSession}/${program.total_sessions}` : `Session ${currentSession}/${program.total_sessions}`}</span>
+                <span>
+                  {completedCount}/{program.total_sessions} {language === "fr" ? "séances faites" : "sessions done"}
+                </span>
                 <span>{pct}%</span>
               </div>
               <div className="w-full bg-white/30 rounded-full h-2">
