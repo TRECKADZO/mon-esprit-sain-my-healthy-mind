@@ -12,6 +12,7 @@ import TriageWizard from "@/components/who/TriageWizard";
 import ProgramCard from "@/components/who/ProgramCard";
 import SessionPlayer from "@/components/who/SessionPlayer";
 import ProgressDashboard from "@/components/who/ProgressDashboard";
+import ProgramResults from "@/components/who/ProgramResults";
 import { PatientSupportView } from "@/components/who/ProfessionalSupportPanel";
 import { PROGRAMS_META } from "@/lib/whoPrograms";
 
@@ -30,6 +31,7 @@ export default function WHOPrograms() {
   const [activeProgram, setActiveProgram] = useState(programKeyParam || null);
   const [activeSession, setActiveSession] = useState(sessionParam || null);
   const [showTriage, setShowTriage] = useState(false);
+  const [programTab, setProgramTab] = useState("sessions");
 
   useEffect(() => {
     base44.auth.me().then(u => {
@@ -213,6 +215,34 @@ export default function WHOPrograms() {
             <Badge className="mt-2 bg-white/20 text-white border-white/30">OMS validé ✓</Badge>
           </div>
 
+          <div className="flex gap-1 p-1 bg-white rounded-xl shadow-sm">
+            {[
+              { id: "sessions", label: language === "fr" ? "Séances" : "Sessions" },
+              { id: "results", label: language === "fr" ? "Résultats" : "Results" }
+            ].map((tab) => (
+              <button
+                key={tab.id}
+                onClick={() => setProgramTab(tab.id)}
+                className={`flex-1 py-2 rounded-lg text-sm font-semibold transition-colors ${
+                  programTab === tab.id
+                    ? `bg-gradient-to-r ${program.color} text-white shadow-sm`
+                    : "text-gray-600 hover:bg-gray-50"
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
+          {programTab === "results" ? (
+            <ProgramResults
+              enrollment={enrollment}
+              sessionLogs={logs}
+              program={program}
+              language={language}
+            />
+          ) : (
+            <>
           {enrollment && <ProgressDashboard enrollment={enrollment} sessionLogs={logs} language={language} />}
 
           <div className="space-y-3">
@@ -262,6 +292,8 @@ export default function WHOPrograms() {
               );
             })}
           </div>
+            </>
+          )}
 
           {enrollment?.id && (
             <PatientSupportView enrollmentId={enrollment.id} language={language} />
@@ -450,15 +482,31 @@ export default function WHOPrograms() {
                   language={language}
                 />
                 {enrollment && (
-                  <Button
-                    className={`w-full mt-2 bg-gradient-to-r ${program.color} text-white`}
-                    onClick={() => {
-                      setActiveProgram(program.key);
-                      setView("program");
-                    }}
-                  >
-                    {language === "fr" ? "Voir ma progression" : "View my progress"}
-                  </Button>
+                  <div className="flex gap-2 mt-2">
+                    <Button
+                      className={`flex-1 bg-gradient-to-r ${program.color} text-white`}
+                      onClick={() => {
+                        setActiveProgram(program.key);
+                        setProgramTab("sessions");
+                        setView("program");
+                      }}
+                    >
+                      {language === "fr" ? "Ma progression" : "My progress"}
+                    </Button>
+                    {getSessionLogs(program.key).length > 0 && (
+                      <Button
+                        variant="outline"
+                        className="flex-1 border-violet-300 text-violet-700 hover:bg-violet-50"
+                        onClick={() => {
+                          setActiveProgram(program.key);
+                          setProgramTab("results");
+                          setView("program");
+                        }}
+                      >
+                        {language === "fr" ? "Résultats" : "Results"}
+                      </Button>
+                    )}
+                  </div>
                 )}
                 {!enrollment && (
                   <Button
