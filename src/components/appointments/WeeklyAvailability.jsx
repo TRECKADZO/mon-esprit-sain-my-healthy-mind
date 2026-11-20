@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent } from "@/components/ui/card";
@@ -116,6 +116,7 @@ export default function WeeklyAvailability({ specialistEmail, language = "fr" })
   const [types, setTypes] = useState(["video"]);
   const [saving, setSaving] = useState(false);
   const [status, setStatus] = useState(null);
+  const formRef = useRef(null);
 
   const { data: therapist } = useQuery({
     queryKey: ["therapist", specialistEmail],
@@ -206,7 +207,7 @@ export default function WeeklyAvailability({ specialistEmail, language = "fr" })
       setDuration(existing.session_duration_minutes || 60);
       setTypes(existing.session_types_allowed || ["video"]);
     }
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
   if (!therapist) {
@@ -228,7 +229,7 @@ export default function WeeklyAvailability({ specialistEmail, language = "fr" })
 
   return (
     <div className="space-y-6">
-      <div>
+      <div ref={formRef} className="scroll-mt-4">
         <h2 className="text-2xl font-bold text-gray-900">{t.title}</h2>
         <p className="text-gray-500">{t.subtitle}</p>
       </div>
