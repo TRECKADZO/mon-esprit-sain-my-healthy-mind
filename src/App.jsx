@@ -5,30 +5,34 @@ import { QueryClientProvider } from '@tanstack/react-query'
 import { queryClientInstance } from '@/lib/query-client'
 import VisualEditAgent from '@/lib/VisualEditAgent'
 import NavigationTracker from '@/lib/NavigationTracker'
-import { pagesConfig } from './pages.config'
+import Layout from '@/Layout';
+import { Suspense, lazy } from 'react';
 import { BrowserRouter as Router, Route, Routes, useLocation } from 'react-router-dom';
 import PageNotFound from './lib/PageNotFound';
 import { AuthProvider, useAuth } from '@/lib/AuthContext';
 import UserNotRegisteredError from '@/components/UserNotRegisteredError';
 import SubscriptionGate from '@/components/SubscriptionGate';
-import RGSSICompliance from '@/pages/RGSSICompliance';
-import WHOPrograms from '@/pages/WHOPrograms';
-import IntegrationsConfig from '@/pages/IntegrationsConfig';
-import SuperAdminMetrics from '@/pages/SuperAdminMetrics';
-import Home from '@/pages/Home';
-import Signup from '@/pages/Signup';
-import SecurityAudit from '@/pages/SecurityAudit';
-import PanicSOS from '@/pages/PanicSOS';
-import ThoughtJournal from '@/pages/ThoughtJournal';
-import HabitTracker from '@/pages/HabitTracker';
-import ConcernedForLovedOne from '@/pages/ConcernedForLovedOne';
+import PageLoading from '@/components/navigation/PageLoading';
+import { lazyPages } from './pages.lazy';
 import AdminGate from '@/components/security/AdminGate';
 import AdminErrorBoundary from '@/components/admin/AdminErrorBoundary';
 import GlobalErrorBoundary from '@/components/GlobalErrorBoundary';
 
-const { Pages, Layout, mainPage } = pagesConfig;
-const mainPageKey = mainPage ?? Object.keys(Pages)[0];
-const MainPage = mainPageKey ? Pages[mainPageKey] : <></>;
+const RGSSICompliance = lazy(() => import('@/pages/RGSSICompliance'));
+const WHOPrograms = lazy(() => import('@/pages/WHOPrograms'));
+const IntegrationsConfig = lazy(() => import('@/pages/IntegrationsConfig'));
+const SuperAdminMetrics = lazy(() => import('@/pages/SuperAdminMetrics'));
+const Home = lazy(() => import('@/pages/Home'));
+const Signup = lazy(() => import('@/pages/Signup'));
+const SecurityAudit = lazy(() => import('@/pages/SecurityAudit'));
+const PanicSOS = lazy(() => import('@/pages/PanicSOS'));
+const ThoughtJournal = lazy(() => import('@/pages/ThoughtJournal'));
+const HabitTracker = lazy(() => import('@/pages/HabitTracker'));
+const ConcernedForLovedOne = lazy(() => import('@/pages/ConcernedForLovedOne'));
+
+// "/" is the landing page (source of truth for the main page)
+const mainPageKey = 'Home';
+const MainPage = lazyPages[mainPageKey];
 
 const LayoutWrapper = ({ children, currentPageName }) => Layout ?
   <Layout currentPageName={currentPageName}>{children}</Layout>
@@ -74,13 +78,14 @@ const AuthenticatedApp = () => {
 
   // Render the main app
   return (
+    <Suspense fallback={<PageLoading />}>
     <Routes>
       <Route path="/" element={
         <LayoutWrapper currentPageName={mainPageKey}>
           <MainPage />
         </LayoutWrapper>
       } />
-      {Object.entries(Pages).map(([path, Page]) => (
+      {Object.entries(lazyPages).map(([path, Page]) => (
         <Route
           key={path}
           path={`/${path}`}
@@ -146,6 +151,7 @@ const AuthenticatedApp = () => {
       } />
       <Route path="*" element={<PageNotFound />} />
     </Routes>
+    </Suspense>
   );
 };
 

@@ -8,6 +8,7 @@ import { AlertCircle, TrendingUp, TrendingDown, Minus, Heart, Target, Calendar }
 import { motion } from "framer-motion";
 import { format } from "date-fns";
 import { fr, enUS } from "date-fns/locale";
+import { useNavigate } from "react-router-dom";
 
 const translations = {
   fr: {
@@ -57,6 +58,7 @@ const translations = {
 };
 
 export default function PatientProgressOverview({ specialistEmail, language }) {
+  const navigate = useNavigate();
   const [selectedStatus, setSelectedStatus] = useState("all");
   const t = translations[language];
   const locale = language === "fr" ? fr : enUS;
@@ -315,7 +317,7 @@ export default function PatientProgressOverview({ specialistEmail, language }) {
                     variant="outline"
                     onClick={() => {
                       // Navigate to patient details
-                      window.location.href = `/SpecialistDashboard?patient=${patient.patient_email}`;
+                      navigate(`/SpecialistDashboard?patient=${patient.patient_email}`);
                     }}
                     className="w-full"
                   >

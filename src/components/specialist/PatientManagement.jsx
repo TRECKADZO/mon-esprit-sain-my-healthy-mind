@@ -14,6 +14,7 @@ import { fr, enUS } from "date-fns/locale";
 import { motion } from "framer-motion";
 import { LineChart as RechartsLineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Area, AreaChart } from "recharts";
 import { toast } from "react-hot-toast";
+import { useNavigate } from "react-router-dom";
 
 const translations = {
   fr: {
@@ -97,6 +98,7 @@ const translations = {
 };
 
 export default function PatientManagement({ language, specialistEmail }) {
+  const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedPatient, setSelectedPatient] = useState(null);
   const [activeTab, setActiveTab] = useState("active");
@@ -606,7 +608,7 @@ Format: paragraphe structuré et concis.`;
                     </div>
 
                     <Button
-                      onClick={() => window.location.href = `/TreatmentPlans?patient=${selectedPatient.patient_email}`}
+                      onClick={() => navigate(`/TreatmentPlans?patient=${selectedPatient.patient_email}`)}
                       variant="outline"
                       className="w-full"
                     >
@@ -621,7 +623,7 @@ Format: paragraphe structuré et concis.`;
                     <Target className="w-16 h-16 text-gray-300 mx-auto mb-4" />
                     <p className="text-gray-500 mb-4">{t.noActivePlan}</p>
                     <Button
-                      onClick={() => window.location.href = `/TreatmentPlans?create=true&patient=${selectedPatient.patient_email}`}
+                      onClick={() => navigate(`/TreatmentPlans?create=true&patient=${selectedPatient.patient_email}`)}
                       className="bg-gradient-to-r from-purple-500 to-pink-500"
                     >
                       <Plus className="w-4 h-4 mr-2" />
@@ -663,14 +665,14 @@ Format: paragraphe structuré et concis.`;
 
           <div className="flex gap-3 mt-6">
             <Button
-              onClick={() => window.location.href = `/Messages?patient=${selectedPatient.patient_email}`}
+              onClick={() => navigate(`/Messages?patient=${selectedPatient.patient_email}`)}
               className="flex-1 bg-gradient-to-r from-purple-500 to-pink-500 hover:opacity-90 text-white"
             >
               <MessageCircle className="w-4 h-4 mr-2" />
               {t.sendMessage}
             </Button>
             <Button
-              onClick={() => window.location.href = `/Appointments?patient=${selectedPatient.patient_email}`}
+              onClick={() => navigate(`/Appointments?patient=${selectedPatient.patient_email}`)}
               className="flex-1 bg-gradient-to-r from-blue-500 to-cyan-500 hover:opacity-90 text-white"
             >
               <Calendar className="w-4 h-4 mr-2" />

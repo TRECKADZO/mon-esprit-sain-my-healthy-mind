@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Download, FileJson, Loader2, CheckCircle, FileText } from "lucide-react";
 import { motion } from "framer-motion";
-import jsPDF from "jspdf";
+
 import { getSnomedCTCode } from "@/components/interop/SnomedCTCoding";
 
 const translations = {
@@ -252,7 +252,9 @@ export default function FHIRExport({ language = "fr" }) {
     URL.revokeObjectURL(url);
   };
 
-  const downloadPDF = () => {
+  const downloadPDF = async () => {
+    // Loaded on demand: jspdf stays out of the main bundle
+    const { default: jsPDF } = await import("jspdf");
     const doc = new jsPDF();
     const pageWidth = doc.internal.pageSize.width;
     let yPos = 20;

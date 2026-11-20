@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { base44 } from "@/api/base44Client";
 import WebPushManager, { WebPushToggle, updateBadge, sendPushToUser } from "./WebPushManager";
+import useUnreadConversations from "@/hooks/useUnreadConversations";
 
-const NOTIFICATION_INTERVAL = 30000;
+const APPOINTMENT_INTERVAL = 120000;
 
 export function PushNotificationToggle({ language = "fr" }) {
   return <WebPushToggle language={language} />;
@@ -11,56 +12,42 @@ export function PushNotificationToggle({ language = "fr" }) {
 export default function PushNotificationManager({ user, language = "fr" }) {
   const lastUnreadRef = useRef({});
   const lastAptsRef = useRef([]);
+  // Shared poll (45s) with Layout: one request for messages + badge for the whole app
+  const { conversations } = useUnreadConversations(user);
 
-  // Polling pour messages + notifications foreground + badge
   useEffect(() => {
     if (!user?.email) return;
 
-    const checkMessages = async () => {
-      try {
-        const convs = await base44.entities.Conversation.list();
-        const isPatient = user.profile_type === "patient";
-        const userConvs = convs.filter(
-          (c) => c.patient_email === user.email || c.specialist_email === user.email
-        );
+    const isPatient = user.profile_type === "patient";
+    let totalUnread = 0;
 
-        let totalUnread = 0;
+    for (const conv of conversations) {
+      const unread = isPatient ? (conv.unread_count_patient || 0) : (conv.unread_count_specialist || 0);
+      totalUnread += unread;
+      const prev = lastUnreadRef.current[conv.id] ?? unread;
 
-        for (const conv of userConvs) {
-          const unread = isPatient ? (conv.unread_count_patient || 0) : (conv.unread_count_specialist || 0);
-          totalUnread += unread;
-          const prev = lastUnreadRef.current[conv.id] ?? unread;
+      if (unread > prev && conv.last_message) {
+        const sender = isPatient ? conv.specialist_name : conv.patient_name;
+        const title = language === "fr" ? "Nouveau message" : "New message";
+        const message = `${sender}: ${conv.last_message}`;
 
-          if (unread > prev && conv.last_message) {
-            const sender = isPatient ? conv.specialist_name : conv.patient_name;
-            const title = language === "fr" ? "Nouveau message" : "New message";
-            const message = `${sender}: ${conv.last_message}`;
-
-            // Foreground notification (si permission accordée directement)
-            if ("Notification" in window && Notification.permission === "granted") {
-              try {
-                new Notification(title, {
-                  body: message,
-                  icon: "/icon-192.png",
-                  tag: `msg-${conv.id}`,
-                  renotify: true
-                });
-              } catch (_) {}
-            }
-          }
-          lastUnreadRef.current[conv.id] = unread;
+        // Foreground notification (si permission accordée directement)
+        if ("Notification" in window && Notification.permission === "granted") {
+          try {
+            new Notification(title, {
+              body: message,
+              icon: "/icon-192.png",
+              tag: `msg-${conv.id}`,
+              renotify: true
+            });
+          } catch (_) {}
         }
+      }
+      lastUnreadRef.current[conv.id] = unread;
+    }
 
-        // Update badge
-        updateBadge(totalUnread);
-
-      } catch (_) {}
-    };
-
-    checkMessages();
-    const interval = setInterval(checkMessages, NOTIFICATION_INTERVAL);
-    return () => clearInterval(interval);
-  }, [user?.email, user?.profile_type, language]);
+    updateBadge(totalUnread);
+  }, [conversations, user?.email, user?.profile_type, language]);
 
   // Rappel RDV dans 1h
   useEffect(() => {
@@ -105,7 +92,7 @@ export default function PushNotificationManager({ user, language = "fr" }) {
     };
 
     checkAppointments();
-    const interval = setInterval(checkAppointments, 60000);
+    const interval = setInterval(checkAppointments, APPOINTMENT_INTERVAL);
     return () => clearInterval(interval);
   }, [user?.email, user?.profile_type, language]);
 

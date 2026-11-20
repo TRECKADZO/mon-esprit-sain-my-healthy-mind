@@ -71,6 +71,8 @@ import { Badge } from "@/components/ui/badge";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import ChatBotEnhanced from "@/components/chatbot/ChatBotEnhanced";
 import { motion, AnimatePresence } from "framer-motion";
+import useUnreadConversations from "@/hooks/useUnreadConversations";
+import useTabStacks from "@/hooks/useTabStacks";
 
 const translations = {
   fr: {
@@ -142,7 +144,6 @@ function LayoutContent({ children, currentPageName }) {
   const navigate = useNavigate();
   const [language, setLanguage] = useState("fr");
   const [user, setUser] = useState(null);
-  const [unreadCount, setUnreadCount] = useState(0);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [moreMenuOpen, setMoreMenuOpen] = useState(false);
   const [isStandaloneMode, setIsStandaloneMode] = useState(false);
@@ -160,6 +161,8 @@ function LayoutContent({ children, currentPageName }) {
   });
   const t = translations[language];
   const { isDark, toggleDark } = useTheme();
+  // Single shared poll (45s) shared with PushNotificationManager
+  const { totalUnread: unreadCount } = useUnreadConversations(user);
 
   // ─── RGSSI 2025 : Mesures de sécurité actives ───────────────────────────
   useDataLeakPrevention();       // B10.6 : DLP
@@ -208,32 +211,6 @@ function LayoutContent({ children, currentPageName }) {
     };
     loadLanguage();
   }, []);
-
-  useEffect(() => {
-    const loadUnreadCount = async () => {
-      if (!user?.email) {
-        setUnreadCount(0);
-        return;
-      }
-      try {
-        const conversations = await base44.entities.Conversation.list();
-        const userConversations = conversations.filter(c =>
-          c.patient_email === user.email || c.specialist_email === user.email
-        );
-        const isPatient = user.profile_type === 'patient';
-        const total = userConversations.reduce((sum, conv) => {
-          return sum + (isPatient ? conv.unread_count_patient : conv.unread_count_specialist);
-        }, 0);
-        setUnreadCount(total);
-      } catch (error) {
-        console.error("Error loading unread count:", error);
-      }
-    };
-
-    loadUnreadCount();
-    const interval = setInterval(loadUnreadCount, 10000);
-    return () => clearInterval(interval);
-  }, [user]);
 
   const toggleLanguage = async () => {
     const newLang = language === "fr" ? "en" : "fr";
@@ -585,6 +562,7 @@ function LayoutContent({ children, currentPageName }) {
     { title: t.emergency, url: createPageUrl("Emergency"), icon: Phone },
   ];
   const moreItems = mobileNavigationItems.filter(item => !fixedTabUrls.includes(item.url));
+  const { goToTab } = useTabStacks(fixedTabs);
 
   // Define pages where navigation should be hidden
   const hideNavigationPages = ["Intro", "OrganizationSignup", "Home"];
@@ -636,7 +614,7 @@ function LayoutContent({ children, currentPageName }) {
         }
 
         .glass-effect {
-          background: rgba(255, 255, 255, 0.95);
+          background: hsl(var(--card) / 0.95);
           backdrop-filter: blur(20px);
           -webkit-backdrop-filter: blur(20px);
         }
@@ -648,11 +626,11 @@ function LayoutContent({ children, currentPageName }) {
           left: 0;
           right: 0;
           z-index: 50;
-          background: rgba(255, 255, 255, 0.98);
+          background: hsl(var(--card) / 0.98);
           backdrop-filter: blur(20px);
           -webkit-backdrop-filter: blur(20px);
-          border-top: 1px solid rgba(226, 232, 240, 0.8);
-          box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.08);
+          border-top: 1px solid hsl(var(--border));
+          box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.12);
           padding-bottom: max(env(safe-area-inset-bottom), 8px);
         }
 
@@ -725,12 +703,12 @@ function LayoutContent({ children, currentPageName }) {
         }
 
         .mobile-nav-label {
-          font-size: 9px;
+          font-size: 12px;
           font-weight: 600;
           text-align: center;
           white-space: nowrap;
-          color: #64748B;
-          max-width: 60px;
+          color: hsl(var(--muted-foreground));
+          max-width: 76px;
           overflow: hidden;
           text-overflow: ellipsis;
         }
@@ -743,11 +721,11 @@ function LayoutContent({ children, currentPageName }) {
           position: absolute;
           top: 2px;
           right: 4px;
-          min-width: 16px;
-          height: 16px;
+          min-width: 18px;
+          height: 18px;
           background: #ef4444;
           color: white;
-          font-size: 9px;
+          font-size: 12px;
           font-weight: 700;
           border-radius: 8px;
           display: flex;
@@ -763,9 +741,9 @@ function LayoutContent({ children, currentPageName }) {
           right: 2px;
           background: #10b981;
           color: white;
-          font-size: 7px;
+          font-size: 10px;
           font-weight: 700;
-          padding: 1px 3px;
+          padding: 1px 4px;
           border-radius: 4px;
         }
 
@@ -801,27 +779,27 @@ function LayoutContent({ children, currentPageName }) {
         }
       `}</style>
 
-      <div style={{ height: '100dvh', display: 'flex', flexDirection: 'column', width: '100%', overflow: 'hidden', maxWidth: '100%', backgroundColor: '#F9FAFB' }}>
+      <div style={{ height: '100dvh', display: 'flex', flexDirection: 'column', width: '100%', overflow: 'hidden', maxWidth: '100%', backgroundColor: 'hsl(var(--background))' }}>
         <SuperAdminBanner language={language} />
         <div style={{ flex: 1, display: 'flex', overflow: 'hidden', minHeight: 0 }}>
         {/* Desktop Sidebar */}
         {showNavigation && (
-        <Sidebar className="border-r border-gray-200 hidden md:block">
-          <SidebarHeader className="border-b border-gray-200 p-4 lg:p-6">
+        <Sidebar className="border-r border-border hidden md:block">
+          <SidebarHeader className="border-b border-border p-4 lg:p-6">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 lg:w-12 lg:h-12 gradient-bg rounded-2xl flex items-center justify-center shadow-lg">
                 <Heart className="w-5 h-5 lg:w-6 lg:h-6 text-white" />
               </div>
               <div>
-                <h2 className="font-bold text-base lg:text-lg text-gray-900">{t.appTitle}</h2>
-                <p className="text-xs text-gray-500">{t.appSubtitle}</p>
+                <h2 className="font-bold text-base lg:text-lg text-foreground">{t.appTitle}</h2>
+                <p className="text-xs text-muted-foreground">{t.appSubtitle}</p>
               </div>
             </div>
           </SidebarHeader>
 
           <SidebarContent className="p-2 lg:p-3">
             <SidebarGroup>
-              <SidebarGroupLabel className="text-xs font-semibold text-gray-500 uppercase tracking-wider px-3 py-2 mb-1">
+              <SidebarGroupLabel className="text-xs font-semibold text-muted-foreground uppercase tracking-wider px-3 py-2 mb-1">
                 {t.navigation}
               </SidebarGroupLabel>
               <SidebarGroupContent>
@@ -861,7 +839,7 @@ function LayoutContent({ children, currentPageName }) {
             </SidebarGroup>
           </SidebarContent>
 
-          <SidebarFooter className="border-t border-gray-200 p-3 lg:p-4 space-y-2 lg:space-y-3">
+          <SidebarFooter className="border-t border-border p-3 lg:p-4 space-y-2 lg:space-y-3">
             {!isStandaloneMode && <PWAInstallButton language={language} />}
             <PushNotificationToggle language={language} />
             <Button
@@ -901,7 +879,7 @@ function LayoutContent({ children, currentPageName }) {
         <main className="flex-1 flex flex-col w-full overflow-hidden relative" style={{ minHeight: 0, height: '100%' }}>
           {/* Mobile Header - Ultra compact */}
           {showNavigation && (
-            <header className="bg-white border-b border-gray-200 px-3 py-2 md:hidden glass-effect sticky top-0 z-30 flex-shrink-0 safe-top" style={{ paddingTop: 'max(env(safe-area-inset-top), 0.5rem)' }}>
+            <header className="bg-card text-card-foreground border-b border-border px-3 py-2 md:hidden glass-effect sticky top-0 z-30 flex-shrink-0 safe-top" style={{ paddingTop: 'max(env(safe-area-inset-top), 0.5rem)' }}>
             <div className="space-y-2">
               {/* Top row */}
               <div className="flex items-center justify-between gap-2">
@@ -910,10 +888,11 @@ function LayoutContent({ children, currentPageName }) {
                     <button
                       type="button"
                       onClick={() => window.history.back()}
-                      className="flex items-center justify-center w-7 h-7 rounded-lg hover:bg-gray-100 active:bg-gray-200 transition-colors flex-shrink-0"
+                      className="flex items-center justify-center w-7 h-7 rounded-lg hover:bg-accent active:bg-accent transition-colors flex-shrink-0"
                       style={{ WebkitTapHighlightColor: 'transparent' }}
+                      aria-label={language === "fr" ? "Retour" : "Back"}
                     >
-                      <ChevronLeft className="w-5 h-5 text-gray-700" />
+                      <ChevronLeft className="w-5 h-5 text-foreground" />
                     </button>
                   )}
                   {isRootPage && (
@@ -921,7 +900,7 @@ function LayoutContent({ children, currentPageName }) {
                       <Heart className="w-3.5 h-3.5 text-white" />
                     </div>
                   )}
-                  <h1 className="text-sm font-bold text-gray-900 truncate">{t.appTitle}</h1>
+                  <h1 className="text-sm font-bold text-foreground truncate">{t.appTitle}</h1>
                 </div>
                 <div className="flex items-center gap-2 flex-shrink-0">
                   {unreadCount > 0 && (
@@ -938,6 +917,7 @@ function LayoutContent({ children, currentPageName }) {
                     }}
                     className="flex items-center gap-1 h-8 px-2.5 bg-blue-50 text-blue-700 rounded-full text-xs font-semibold btn-native shadow-sm"
                     style={{ WebkitTapHighlightColor: 'transparent', touchAction: 'manipulation' }}
+                    aria-label={language === "fr" ? "Passer en anglais" : "Switch to French"}
                   >
                     <Globe className="w-3.5 h-3.5" />
                     <span>{language === "fr" ? "EN" : "FR"}</span>
@@ -950,8 +930,9 @@ function LayoutContent({ children, currentPageName }) {
                 <button
                   type="button"
                   onClick={toggleDark}
-                  className="flex items-center gap-1 h-7 px-2 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 rounded-full text-xs font-medium"
+                  className="flex items-center gap-1 h-7 px-2 bg-muted text-foreground rounded-full text-xs font-medium"
                   style={{ WebkitTapHighlightColor: 'transparent' }}
+                  aria-label={isDark ? (language === "fr" ? "Activer le mode clair" : "Switch to light mode") : (language === "fr" ? "Activer le mode sombre" : "Switch to dark mode")}
                 >
                   {isDark ? <Sun className="w-3 h-3" /> : <Moon className="w-3 h-3" />}
                 </button>
@@ -965,8 +946,8 @@ function LayoutContent({ children, currentPageName }) {
 
           <div
             ref={scrollContainerRef}
-            className="flex-1 bg-gray-50 main-content-with-bottom-nav w-full overflow-x-hidden"
-            style={{ WebkitOverflowScrolling: 'touch', minHeight: 0, overflowY: 'auto', height: 0, flex: '1 1 0%' }}
+            className="flex-1 bg-background main-content-with-bottom-nav w-full overflow-x-hidden no-overscroll"
+            style={{ WebkitOverflowScrolling: 'touch', minHeight: 0, overflowY: 'auto', height: 0, flex: '1 1 0%', overscrollBehavior: 'none' }}
             onTouchStart={handlePullStart}
             onTouchMove={handlePullMove}
             onTouchEnd={handlePullEnd}
@@ -977,7 +958,7 @@ function LayoutContent({ children, currentPageName }) {
                 className="flex items-center justify-center overflow-hidden transition-all duration-200"
                 style={{ height: isPullingToRefresh ? 48 : pullY * 0.6 }}
               >
-                <div className={`w-8 h-8 rounded-full bg-white shadow-md flex items-center justify-center ${isPullingToRefresh ? 'animate-spin' : ''}`}
+                <div className={`w-8 h-8 rounded-full bg-card shadow-md flex items-center justify-center ${isPullingToRefresh ? 'animate-spin' : ''}`}
                   style={{ transform: isPullingToRefresh ? 'none' : `rotate(${pullY * 3}deg)` }}
                 >
                   <svg className="w-4 h-4 text-blue-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
@@ -986,7 +967,18 @@ function LayoutContent({ children, currentPageName }) {
                 </div>
               </div>
             )}
-            {children}
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={location.pathname}
+                initial={{ opacity: 0, x: 18 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -18 }}
+                transition={{ duration: 0.22, ease: 'easeOut' }}
+                className="min-h-full"
+              >
+                {children}
+              </motion.div>
+            </AnimatePresence>
           </div>
 
           {/* Mobile Bottom Navigation - 5 fixed tabs */}
@@ -999,23 +991,11 @@ function LayoutContent({ children, currentPageName }) {
                 const Icon = item.icon;
 
                 const handleClick = (e) => {
-                  if (isActive) {
-                    e.preventDefault();
-                    if (scrollContainerRef.current) {
-                      scrollContainerRef.current.scrollTo({ top: 0, behavior: 'smooth' });
-                    }
-                  } else {
-                    const currentTab = fixedTabs.find(nav =>
-                      location.pathname === nav.url || location.pathname.startsWith(nav.url + '/')
-                    );
-                    if (currentTab) {
-                      sessionStorage.setItem(`tab_prev_${currentTab.title}`, location.pathname);
-                    }
-                    const savedPath = sessionStorage.getItem(`tab_prev_${item.title}`);
-                    if (savedPath && savedPath !== item.url && savedPath !== location.pathname) {
-                      e.preventDefault();
-                      navigate(savedPath);
-                    }
+                  e.preventDefault();
+                  // Per-tab stacks: restore the tab you left, or pop to its root
+                  const atRoot = goToTab(item);
+                  if (atRoot && scrollContainerRef.current) {
+                    scrollContainerRef.current.scrollTo({ top: 0, behavior: 'smooth' });
                   }
                 };
 
@@ -1024,6 +1004,8 @@ function LayoutContent({ children, currentPageName }) {
                     key={item.title}
                     to={item.url}
                     onClick={handleClick}
+                    aria-label={item.title}
+                    aria-current={isActive ? 'page' : undefined}
                     className={`mobile-nav-item ${isActive ? 'mobile-nav-item-active' : ''}`}
                   >
                     <div className="relative">
@@ -1048,6 +1030,8 @@ function LayoutContent({ children, currentPageName }) {
                 onClick={() => setMoreMenuOpen(true)}
                 className={`mobile-nav-item ${moreMenuOpen ? 'mobile-nav-item-active' : ''}`}
                 style={{ WebkitTapHighlightColor: 'transparent' }}
+                aria-label={t.more}
+                aria-expanded={moreMenuOpen}
               >
                 <div className="relative">
                   <Menu className="mobile-nav-icon" />
@@ -1072,7 +1056,7 @@ function LayoutContent({ children, currentPageName }) {
                         key={item.title}
                         to={item.url}
                         onClick={() => setMoreMenuOpen(false)}
-                        className={`flex flex-col items-center gap-2 p-3 rounded-2xl transition-colors ${isActive ? 'bg-gradient-to-br from-blue-50 to-teal-50 text-blue-700' : 'hover:bg-gray-100 text-gray-700'}`}
+                        className={`flex flex-col items-center gap-2 p-3 rounded-2xl transition-colors ${isActive ? 'bg-gradient-to-br from-blue-50 to-teal-50 text-blue-700' : 'hover:bg-accent text-foreground'}`}
                       >
                         <div className="relative">
                           <Icon className="w-6 h-6" />
