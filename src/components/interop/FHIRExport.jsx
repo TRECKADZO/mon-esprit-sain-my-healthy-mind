@@ -6,6 +6,13 @@ import { Download, FileJson, Loader2, CheckCircle, FileText } from "lucide-react
 import { motion } from "framer-motion";
 
 import { getSnomedCTCode } from "@/components/interop/SnomedCTCoding";
+import { PAGE_WIDTH, PAGE_HEIGHT, drawText, hexColor, downloadPdf } from "@/lib/pdfReport";
+
+const PDF_COLORS = {
+  heading: hexColor("#1F2937"),
+  body: hexColor("#4B5563"),
+  muted: hexColor("#6B7280"),
+};
 
 const translations = {
   fr: {
@@ -253,107 +260,125 @@ export default function FHIRExport({ language = "fr" }) {
   };
 
   const downloadPDF = async () => {
-    // Loaded on demand: jspdf stays out of the main bundle
-    const { default: jsPDF } = await import("jspdf");
-    const doc = new jsPDF();
-    const pageWidth = doc.internal.pageSize.width;
-    let yPos = 20;
+    // Loaded on demand: pdf-lib stays out of the main bundle
+    const { PDFDocument, StandardFonts } = await import("pdf-lib");
+    const pdf = await PDFDocument.create();
+    const font = await pdf.embedFont(StandardFonts.Helvetica);
+    const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
+
+    let page = pdf.addPage([PAGE_WIDTH, PAGE_HEIGHT]);
+    const newPage = () => {
+      page = pdf.addPage([PAGE_WIDTH, PAGE_HEIGHT]);
+    };
 
     // Header
-    doc.setFontSize(18);
-    doc.setFont(undefined, 'bold');
-    doc.text('Export FHIR HL7 R4', pageWidth / 2, yPos, { align: 'center' });
-    yPos += 10;
-
-    doc.setFontSize(10);
-    doc.setFont(undefined, 'normal');
-    doc.text(`Date: ${new Date().toLocaleDateString()}`, pageWidth / 2, yPos, { align: 'center' });
-    yPos += 15;
+    drawText(page, "Export FHIR HL7 R4", {
+      x: PAGE_WIDTH / 2,
+      top: 40,
+      font: bold,
+      size: 18,
+      color: PDF_COLORS.heading,
+      align: "center",
+    });
+    drawText(page, `Date: ${new Date().toLocaleDateString()}`, {
+      x: PAGE_WIDTH / 2,
+      top: 58,
+      font,
+      size: 10,
+      color: PDF_COLORS.muted,
+      align: "center",
+    });
 
     // Summary
-    doc.setFontSize(14);
-    doc.setFont(undefined, 'bold');
-    doc.text('Résumé des données', 15, yPos);
-    yPos += 10;
+    let top = 90;
+    drawText(page, "Résumé des données", { x: 42, top, font: bold, size: 14, color: PDF_COLORS.heading });
+    top += 20;
 
-    doc.setFontSize(10);
-    doc.setFont(undefined, 'normal');
-    doc.text(`Total de ressources: ${exportData.entry.length}`, 15, yPos);
-    yPos += 7;
+    const observations = exportData.entry.filter((e) => e.resource.resourceType === "Observation");
+    const encounters = exportData.entry.filter((e) => e.resource.resourceType === "Encounter");
+    const patientEntry = exportData.entry.find((e) => e.resource.resourceType === "Patient");
 
-    const patientEntry = exportData.entry.find(e => e.resource.resourceType === 'Patient');
-    if (patientEntry) {
-      doc.text(`Patient: ${patientEntry.resource.name[0].text}`, 15, yPos);
-      yPos += 7;
+    const summaryLines = [`Total de ressources: ${exportData.entry.length}`];
+    if (patientEntry) summaryLines.push(`Patient: ${patientEntry.resource.name?.[0]?.text || "N/A"}`);
+    summaryLines.push(`Observations: ${observations.length}`);
+    summaryLines.push(`Consultations: ${encounters.length}`);
+
+    for (const line of summaryLines) {
+      drawText(page, line, { x: 42, top, font, size: 10, color: PDF_COLORS.body });
+      top += 16;
     }
 
-    const observations = exportData.entry.filter(e => e.resource.resourceType === 'Observation');
-    doc.text(`Observations: ${observations.length}`, 15, yPos);
-    yPos += 7;
-
-    const encounters = exportData.entry.filter(e => e.resource.resourceType === 'Encounter');
-    doc.text(`Consultations: ${encounters.length}`, 15, yPos);
-    yPos += 15;
-
-    // Details section
-    doc.setFontSize(14);
-    doc.setFont(undefined, 'bold');
-    doc.text('Détails des ressources', 15, yPos);
-    yPos += 10;
+    // Details
+    top += 20;
+    drawText(page, "Détails des ressources", { x: 42, top, font: bold, size: 14, color: PDF_COLORS.heading });
+    top += 22;
 
     exportData.entry.forEach((entry, index) => {
-      if (yPos > 270) {
-        doc.addPage();
-        yPos = 20;
+      if (top > 780) {
+        newPage();
+        top = 60;
       }
 
-      doc.setFontSize(11);
-      doc.setFont(undefined, 'bold');
-      doc.text(`${index + 1}. ${entry.resource.resourceType}`, 15, yPos);
-      yPos += 6;
+      drawText(page, `${index + 1}. ${entry.resource.resourceType}`, {
+        x: 42,
+        top,
+        font: bold,
+        size: 11,
+        color: PDF_COLORS.heading,
+      });
+      top += 15;
 
-      doc.setFontSize(9);
-      doc.setFont(undefined, 'normal');
-      
-      if (entry.resource.resourceType === 'Patient') {
-        doc.text(`   Nom: ${entry.resource.name?.[0]?.text || 'N/A'}`, 15, yPos);
-        yPos += 5;
-        doc.text(`   Email: ${entry.resource.telecom?.[0]?.value || 'N/A'}`, 15, yPos);
-        yPos += 5;
-      } else if (entry.resource.resourceType === 'Observation') {
-        doc.text(`   Code: ${entry.resource.code?.coding?.[0]?.display || 'N/A'}`, 15, yPos);
-        yPos += 5;
-        doc.text(`   Date: ${entry.resource.effectiveDateTime?.split('T')[0] || 'N/A'}`, 15, yPos);
-        yPos += 5;
-        if (entry.resource.valueInteger) {
-          doc.text(`   Score: ${entry.resource.valueInteger}`, 15, yPos);
-          yPos += 5;
-        }
+      const lines = [];
+      if (entry.resource.resourceType === "Patient") {
+        lines.push(`Nom: ${entry.resource.name?.[0]?.text || "N/A"}`);
+        lines.push(`Email: ${entry.resource.telecom?.[0]?.value || "N/A"}`);
+      } else if (entry.resource.resourceType === "Observation") {
+        lines.push(`Code: ${entry.resource.code?.coding?.[0]?.display || "N/A"}`);
+        lines.push(`Date: ${entry.resource.effectiveDateTime?.split("T")[0] || "N/A"}`);
+        if (entry.resource.valueInteger) lines.push(`Score: ${entry.resource.valueInteger}`);
         if (entry.resource.valueCodeableConcept) {
-          doc.text(`   Valeur: ${entry.resource.valueCodeableConcept.coding?.[0]?.display || 'N/A'}`, 15, yPos);
-          yPos += 5;
+          lines.push(`Valeur: ${entry.resource.valueCodeableConcept.coding?.[0]?.display || "N/A"}`);
         }
-      } else if (entry.resource.resourceType === 'Encounter') {
-        doc.text(`   Date: ${entry.resource.period?.start?.split('T')[0] || 'N/A'}`, 15, yPos);
-        yPos += 5;
-        doc.text(`   Durée: ${entry.resource.length?.value || 'N/A'} min`, 15, yPos);
-        yPos += 5;
+      } else if (entry.resource.resourceType === "Encounter") {
+        lines.push(`Date: ${entry.resource.period?.start?.split("T")[0] || "N/A"}`);
+        lines.push(`Durée: ${entry.resource.length?.value || "N/A"} min`);
       }
-      
-      yPos += 3;
+
+      for (const line of lines) {
+        if (top > 800) {
+          newPage();
+          top = 60;
+        }
+        drawText(page, `   ${line}`, { x: 42, top, font, size: 9, color: PDF_COLORS.body });
+        top += 13;
+      }
+
+      top += 8;
     });
 
     // Footer
-    doc.setFontSize(8);
-    doc.setFont(undefined, 'italic');
-    const pageCount = doc.internal.pages.length - 1;
-    for (let i = 1; i <= pageCount; i++) {
-      doc.setPage(i);
-      doc.text(`Page ${i} sur ${pageCount}`, pageWidth / 2, 285, { align: 'center' });
-      doc.text('Format standard: HL7 FHIR R4', pageWidth / 2, 290, { align: 'center' });
-    }
+    const pages = pdf.getPages();
+    pages.forEach((current, index) => {
+      drawText(current, `Page ${index + 1} sur ${pages.length}`, {
+        x: PAGE_WIDTH / 2,
+        top: PAGE_HEIGHT - 40,
+        font,
+        size: 8,
+        color: PDF_COLORS.muted,
+        align: "center",
+      });
+      drawText(current, "Format standard: HL7 FHIR R4", {
+        x: PAGE_WIDTH / 2,
+        top: PAGE_HEIGHT - 28,
+        font,
+        size: 8,
+        color: PDF_COLORS.muted,
+        align: "center",
+      });
+    });
 
-    doc.save(`fhir-export-${new Date().toISOString().split('T')[0]}.pdf`);
+    const bytes = await pdf.save();
+    downloadPdf(bytes, `fhir-export-${new Date().toISOString().split('T')[0]}.pdf`);
   };
 
   const getLoincCode = (type) => {

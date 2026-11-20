@@ -1,176 +1,211 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.4';
-import { jsPDF } from 'npm:jspdf@4.2.1';
+import { PDFDocument, StandardFonts } from 'npm:pdf-lib@1.17.1';
+import {
+  PAGE_WIDTH,
+  PAGE_HEIGHT,
+  drawText,
+  drawParagraph,
+  drawBox,
+  drawRule,
+  hexColor,
+} from '../../shared/pdfLayout.ts';
 
-Deno.serve(async (req) => {
+const COLORS = {
+  heading: hexColor('#1F2937'),
+  body: hexColor('#4B5563'),
+  muted: hexColor('#6B7280'),
+  accent: hexColor('#4F46E5'),
+  box: hexColor('#F3F4F6'),
+  rule: hexColor('#D1D5DB'),
+  footer: hexColor('#9CA3AF'),
+};
+
+const TYPE_NAMES = {
+  'PHQ-9': 'Dépression (PHQ-9)',
+  'GAD-7': 'Anxiété (GAD-7)',
+  PSS: 'Stress (PSS)',
+  DASS: 'DASS-21',
+  'WHO-5': 'Bien-être (WHO-5)',
+  K10: 'Détresse (K10)',
+};
+
+const SEVERITY_LABELS = {
+  fr: {
+    minimal: 'Minimal',
+    mild: 'Léger',
+    moderate: 'Modéré',
+    moderately_severe: 'Modérément sévère',
+    severe: 'Sévère',
+  },
+  en: {
+    minimal: 'Minimal',
+    mild: 'Mild',
+    moderate: 'Moderate',
+    moderately_severe: 'Moderately Severe',
+    severe: 'Severe',
+  },
+};
+
+export default async function (req) {
   try {
     const base44 = createClientFromRequest(req);
-    const user = await base44.auth.me();
-    
+    const user = await base44.auth.me().catch((e) => (e.status === 401 ? null : Promise.reject(e)));
     if (!user) {
       return Response.json({ error: 'Unauthorized' }, { status: 401 });
     }
-    
-    const { assessment_ids, include_recommendations = true, language = 'fr' } = await req.json();
-    
-    // Fetch assessments
-    let assessments;
-    if (assessment_ids && assessment_ids.length > 0) {
-      assessments = [];
-      for (const id of assessment_ids) {
-        const apt = await base44.entities.WellnessAssessment.filter({ id });
-        if (apt.length > 0) assessments.push(apt[0]);
+
+    const { assessment_ids, include_recommendations = true, language = 'fr' } = await req.json().catch(() => ({}));
+    const lang = language === 'en' ? 'en' : 'fr';
+
+    let assessments = [];
+    if (Array.isArray(assessment_ids) && assessment_ids.length > 0) {
+      const ids = assessment_ids.filter((id) => typeof id === 'string').slice(0, 20);
+      if (ids.length > 0) {
+        const found = await base44.entities.WellnessAssessment.filter({ id: { $in: ids } });
+        assessments = ids.map((id) => found.find((item) => item.id === id)).filter(Boolean);
       }
     } else {
       assessments = await base44.entities.WellnessAssessment.list('-date', 10);
     }
-    
+
     if (assessments.length === 0) {
       return Response.json({ error: 'No assessments found' }, { status: 404 });
     }
-    
-    const doc = new jsPDF();
-    const pageWidth = doc.internal.pageSize.getWidth();
-    
+
+    const pdf = await PDFDocument.create();
+    const font = await pdf.embedFont(StandardFonts.Helvetica);
+    const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
+
+    let page = pdf.addPage([PAGE_WIDTH, PAGE_HEIGHT]);
+    const newPage = () => {
+      page = pdf.addPage([PAGE_WIDTH, PAGE_HEIGHT]);
+    };
+
     // Header
-    doc.setFontSize(24);
-    doc.setTextColor(75, 85, 99);
-    doc.text(language === 'fr' ? 'Rapport d\'Évaluation' : 'Assessment Report', pageWidth / 2, 25, { align: 'center' });
-    
-    doc.setFontSize(12);
-    doc.setTextColor(107, 114, 128);
-    doc.text(`${user.full_name || user.email}`, pageWidth / 2, 35, { align: 'center' });
-    doc.text(`${language === 'fr' ? 'Généré le' : 'Generated on'}: ${new Date().toLocaleDateString(language === 'fr' ? 'fr-FR' : 'en-US')}`, pageWidth / 2, 42, { align: 'center' });
-    
-    // Line separator
-    doc.setDrawColor(209, 213, 219);
-    doc.line(20, 50, pageWidth - 20, 50);
-    
-    let yPos = 60;
-    
-    // Assessment type translations
-    const typeNames = {
-      'PHQ-9': 'Dépression (PHQ-9)',
-      'GAD-7': 'Anxiété (GAD-7)',
-      'PSS': 'Stress (PSS)',
-      'DASS': 'DASS-21',
-      'WHO-5': 'Bien-être (WHO-5)',
-      'K10': 'Détresse (K10)'
-    };
-    
-    const severityTranslations = {
-      fr: {
-        minimal: 'Minimal',
-        mild: 'Léger',
-        moderate: 'Modéré',
-        moderately_severe: 'Modérément sévère',
-        severe: 'Sévère'
-      },
-      en: {
-        minimal: 'Minimal',
-        mild: 'Mild',
-        moderate: 'Moderate',
-        moderately_severe: 'Moderately Severe',
-        severe: 'Severe'
-      }
-    };
-    
-    // Summary section
-    doc.setFontSize(16);
-    doc.setTextColor(31, 41, 55);
-    doc.text(language === 'fr' ? 'Résumé' : 'Summary', 20, yPos);
-    yPos += 10;
-    
-    doc.setFontSize(11);
-    doc.setTextColor(75, 85, 99);
-    doc.text(`${language === 'fr' ? 'Nombre d\'évaluations' : 'Number of assessments'}: ${assessments.length}`, 20, yPos);
-    yPos += 20;
-    
-    // Each assessment
+    drawText(page, lang === 'fr' ? "Rapport d'Évaluation" : 'Assessment Report', {
+      x: PAGE_WIDTH / 2,
+      top: 40,
+      font: bold,
+      size: 24,
+      color: COLORS.body,
+      align: 'center',
+    });
+    drawText(page, user.full_name || user.email, {
+      x: PAGE_WIDTH / 2,
+      top: 60,
+      font,
+      size: 12,
+      color: COLORS.muted,
+      align: 'center',
+    });
+    drawText(
+      page,
+      `${lang === 'fr' ? 'Généré le' : 'Generated on'}: ${new Date().toLocaleDateString(lang === 'fr' ? 'fr-FR' : 'en-US')}`,
+      { x: PAGE_WIDTH / 2, top: 76, font, size: 12, color: COLORS.muted, align: 'center' }
+    );
+    drawRule(page, { x: 20, top: 92, width: PAGE_WIDTH - 40, color: COLORS.rule });
+
+    let top = 120;
+
+    // Summary
+    drawText(page, lang === 'fr' ? 'Résumé' : 'Summary', { x: 20, top, font: bold, size: 16, color: COLORS.heading });
+    top += 22;
+    drawText(page, `${lang === 'fr' ? "Nombre d'évaluations" : 'Number of assessments'}: ${assessments.length}`, {
+      x: 20,
+      top,
+      font,
+      size: 11,
+      color: COLORS.body,
+    });
+    top += 34;
+
     for (const assessment of assessments) {
-      if (yPos > 250) {
-        doc.addPage();
-        yPos = 20;
+      if (top > 720) {
+        newPage();
+        top = 60;
       }
-      
-      const date = new Date(assessment.date).toLocaleDateString(language === 'fr' ? 'fr-FR' : 'en-US', {
+
+      const date = new Date(assessment.date).toLocaleDateString(lang === 'fr' ? 'fr-FR' : 'en-US', {
         year: 'numeric',
         month: 'long',
-        day: 'numeric'
+        day: 'numeric',
       });
-      
-      // Assessment header
-      doc.setFillColor(243, 244, 246);
-      doc.roundedRect(20, yPos - 5, pageWidth - 40, 35, 3, 3, 'F');
-      
-      doc.setFontSize(14);
-      doc.setTextColor(31, 41, 55);
-      doc.text(typeNames[assessment.assessment_type] || assessment.assessment_type, 25, yPos + 5);
-      
-      doc.setFontSize(10);
-      doc.setTextColor(107, 114, 128);
-      doc.text(date, 25, yPos + 13);
-      
-      // Score
-      doc.setFontSize(20);
-      doc.setTextColor(79, 70, 229);
-      doc.text(`${assessment.total_score}`, pageWidth - 45, yPos + 10);
-      
-      // Severity
-      const severity = severityTranslations[language][assessment.severity_level] || assessment.severity_level;
-      doc.setFontSize(10);
-      doc.setTextColor(107, 114, 128);
-      doc.text(severity, 25, yPos + 22);
-      
-      yPos += 45;
-      
-      // Recommendations
-      if (include_recommendations && assessment.recommendations && assessment.recommendations.length > 0) {
-        doc.setFontSize(11);
-        doc.setTextColor(31, 41, 55);
-        doc.text(language === 'fr' ? 'Recommandations:' : 'Recommendations:', 25, yPos);
-        yPos += 7;
-        
-        doc.setFontSize(10);
-        doc.setTextColor(75, 85, 99);
+
+      drawBox(page, { x: 20, top: top - 16, width: PAGE_WIDTH - 40, height: 54, color: COLORS.box });
+      drawText(page, TYPE_NAMES[assessment.assessment_type] || assessment.assessment_type, {
+        x: 28,
+        top,
+        font: bold,
+        size: 14,
+        color: COLORS.heading,
+      });
+      drawText(page, date, { x: 28, top: top + 16, font, size: 10, color: COLORS.muted });
+      drawText(page, assessment.total_score ?? '-', {
+        x: PAGE_WIDTH - 45,
+        top: top + 6,
+        font: bold,
+        size: 20,
+        color: COLORS.accent,
+      });
+      const severity = SEVERITY_LABELS[lang][assessment.severity_level] || assessment.severity_level;
+      drawText(page, severity, { x: 28, top: top + 32, font, size: 10, color: COLORS.muted });
+
+      top += 74;
+
+      if (include_recommendations && Array.isArray(assessment.recommendations) && assessment.recommendations.length > 0) {
+        drawText(page, lang === 'fr' ? 'Recommandations :' : 'Recommendations:', {
+          x: 20,
+          top,
+          font: bold,
+          size: 11,
+          color: COLORS.heading,
+        });
+        top += 18;
+
         for (const rec of assessment.recommendations.slice(0, 3)) {
-          if (yPos > 270) {
-            doc.addPage();
-            yPos = 20;
+          if (top > 790) {
+            newPage();
+            top = 60;
           }
-          const lines = doc.splitTextToSize(`• ${rec}`, pageWidth - 50);
-          doc.text(lines, 28, yPos);
-          yPos += lines.length * 5 + 3;
+          top = drawParagraph(page, `• ${rec}`, {
+            x: 26,
+            top,
+            font,
+            size: 10,
+            color: COLORS.body,
+            maxWidth: PAGE_WIDTH - 60,
+            lineHeight: 13,
+          });
+          top += 6;
         }
-        yPos += 10;
+        top += 14;
       }
     }
-    
-    // Footer
-    const pageCount = doc.internal.getNumberOfPages();
-    for (let i = 1; i <= pageCount; i++) {
-      doc.setPage(i);
-      doc.setFontSize(9);
-      doc.setTextColor(156, 163, 175);
-      doc.text(
-        `MonEspritSain - Page ${i}/${pageCount}`,
-        pageWidth / 2,
-        doc.internal.pageSize.getHeight() - 10,
-        { align: 'center' }
-      );
-    }
-    
-    const pdfBytes = doc.output('arraybuffer');
-    
+
+    // Footer on every page
+    const pages = pdf.getPages();
+    pages.forEach((current, index) => {
+      drawText(current, `Lueur - Page ${index + 1}/${pages.length}`, {
+        x: PAGE_WIDTH / 2,
+        top: PAGE_HEIGHT - 24,
+        font,
+        size: 9,
+        color: COLORS.footer,
+        align: 'center',
+      });
+    });
+
+    const pdfBytes = await pdf.save();
+
     return new Response(pdfBytes, {
       status: 200,
       headers: {
         'Content-Type': 'application/pdf',
-        'Content-Disposition': `attachment; filename=rapport-evaluation-${new Date().toISOString().split('T')[0]}.pdf`
-      }
+        'Content-Disposition': `attachment; filename=rapport-evaluation-${new Date().toISOString().split('T')[0]}.pdf`,
+      },
     });
-    
   } catch (error) {
     console.error('PDF generation error:', error);
     return Response.json({ error: error.message }, { status: 500 });
   }
-});
+}
