@@ -265,8 +265,6 @@ export default function Therapy() {
               >
                 <option value="all">{t.allTypes}</option>
                 <option value="video">{t.video}</option>
-                <option value="phone">{t.phone}</option>
-                <option value="chat">{t.chat}</option>
                 <option value="in_person">{t.inPerson}</option>
               </select>
             </div>

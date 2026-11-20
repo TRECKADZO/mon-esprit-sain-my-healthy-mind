@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { format, addDays } from "date-fns";
 import { fr, enUS } from "date-fns/locale";
+import { filterVisibleSessionTypes } from "@/lib/sessionTypes";
 import { motion, AnimatePresence } from "framer-motion";
 
 const translations = {
@@ -494,7 +495,7 @@ export default function EnhancedBookingModal({ open, onClose, language = "fr" })
                       {t.selectType}
                     </label>
                     <div className="grid grid-cols-2 gap-3">
-                      {selectedSpecialist?.session_types?.map(type => {
+                      {filterVisibleSessionTypes(selectedSpecialist?.session_types || []).map(type => {
                         const Icon = sessionTypeIcons[type];
                         const isSelected = selectedType === type;
                         

@@ -10,6 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { ArrowLeft, Video, Phone, MessageCircle, MapPin, Clock, CheckCircle } from "lucide-react";
 import { format, setHours, setMinutes } from "date-fns";
 import { fr, enUS } from "date-fns/locale";
+import { filterVisibleSessionTypes } from "@/lib/sessionTypes";
 import { motion } from "framer-motion";
 
 const sessionIcons = {
@@ -71,7 +72,7 @@ const translations = {
 export default function AppointmentBooking({ therapist, onBack, language, preselectedDate, preselectedTime }) {
   const [selectedDate, setSelectedDate] = useState(preselectedDate || new Date());
   const [selectedTime, setSelectedTime] = useState(preselectedTime || null);
-  const [sessionType, setSessionType] = useState(therapist.session_types?.[0] || "video");
+  const [sessionType, setSessionType] = useState(filterVisibleSessionTypes(therapist.session_types || [])[0] || "video");
   const [notes, setNotes] = useState("");
   const [showSuccess, setShowSuccess] = useState(false);
 
@@ -182,7 +183,7 @@ export default function AppointmentBooking({ therapist, onBack, language, presel
               </CardHeader>
               <CardContent>
                 <RadioGroup value={sessionType} onValueChange={setSessionType}>
-                  {therapist.session_types?.map((type) => {
+                  {filterVisibleSessionTypes(therapist.session_types || []).map((type) => {
                     const Icon = sessionIcons[type];
                     return (
                       <div key={type} className="flex items-center space-x-3 p-4 rounded-xl border-2 border-gray-200 hover:border-blue-300 hover:bg-blue-50 transition-all cursor-pointer">

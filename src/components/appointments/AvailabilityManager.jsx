@@ -540,7 +540,7 @@ export default function AvailabilityManager({ specialistEmail, language = "fr" }
                       )}
                     </Label>
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                      {['video', 'phone', 'chat', 'in_person'].map(type => {
+                      {['video', 'in_person'].map(type => {
                         const Icon = sessionTypeIcons[type];
                         const isSelected = formData.session_types_allowed.includes(type);
                         return (

@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -10,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Video, Phone, MessageCircle, MapPin, X, Sparkles } from "lucide-react"; // Added X and Sparkles
 import { format, addDays, setHours, setMinutes } from "date-fns";
 import { fr, enUS } from "date-fns/locale";
+import { isSessionTypeVisible } from "@/lib/sessionTypes";
 import { motion } from "framer-motion"; // Added framer-motion
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"; // Added Card components
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"; // Added Tabs components
@@ -266,7 +266,7 @@ export default function AppointmentBookingModal({ open, onClose, language, user 
                   <div>
                     <h3 className="font-bold text-gray-900 mb-3">{t.selectType}</h3>
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                      {Object.entries(t.sessionTypes).map(([type, label]) => {
+                      {Object.entries(t.sessionTypes).filter(([type]) => isSessionTypeVisible(type)).map(([type, label]) => {
                         const Icon = sessionTypeIcons[type];
                         return (
                           <Button

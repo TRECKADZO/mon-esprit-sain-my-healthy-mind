@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Calendar as CalendarIcon, Clock, Video, Phone, MessageCircle, MapPin, ChevronRight, ChevronLeft, CheckCircle, Loader2, X } from "lucide-react";
 import { format, addDays, parseISO, setHours, setMinutes } from "date-fns";
 import { fr, enUS } from "date-fns/locale";
+import { filterVisibleSessionTypes } from "@/lib/sessionTypes";
 import { motion, AnimatePresence } from "framer-motion";
 
 const translations = {
@@ -535,7 +536,7 @@ Mon Esprit Sain
             >
               <h3 className="font-bold text-base md:text-lg mb-3 md:mb-4">{t.step4}</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4">
-                {selectedTime?.sessionTypes.map(type => {
+                {filterVisibleSessionTypes(selectedTime?.sessionTypes || []).map(type => {
                   const Icon = sessionTypeIcons[type];
                   const price = getPrice(selectedSpecialist, type);
                   

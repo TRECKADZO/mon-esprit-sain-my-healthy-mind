@@ -306,8 +306,6 @@ export default function SpecialistProfileSetup() {
               <div className="grid grid-cols-2 gap-2 mt-2">
                 {[
                   { value: 'video', label: 'Vidéo' },
-                  { value: 'phone', label: 'Téléphone' },
-                  { value: 'chat', label: 'Chat' },
                   { value: 'in_person', label: 'En personne' }
                 ].map((type) => (
                   <div

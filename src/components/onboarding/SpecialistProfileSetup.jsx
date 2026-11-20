@@ -110,7 +110,7 @@ export default function SpecialistProfileSetup({ open, language = "fr", country 
         specialties: formData.specialty.split(',').map(s => s.trim()),
         price_per_session: parseFloat(formData.price),
         is_available: true,
-        session_types: ["video", "phone"],
+        session_types: ["video", "in_person"],
         languages: [language === "fr" ? "Français" : "English"]
       });
 

@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
+import { isSessionTypeVisible } from "@/lib/sessionTypes";
 import { Badge } from "@/components/ui/badge";
 import { 
   User, 
@@ -388,7 +389,7 @@ export default function ProfileManagement({ therapist, user, language = "fr" }) 
             <div>
               <Label>{t.sessionTypes}</Label>
               <div className="grid grid-cols-2 gap-2 mt-2">
-                {Object.keys(sessionTypeIcons).map(type => {
+                {Object.keys(sessionTypeIcons).filter(isSessionTypeVisible).map(type => {
                   const Icon = sessionTypeIcons[type];
                   const currentTypes = Array.isArray(formData.session_types) ? formData.session_types : [];
                   const isSelected = currentTypes.includes(type);
@@ -419,8 +420,8 @@ export default function ProfileManagement({ therapist, user, language = "fr" }) 
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              {Object.keys(sessionTypeIcons).map(type => {
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {Object.keys(sessionTypeIcons).filter(isSessionTypeVisible).map(type => {
                 const Icon = sessionTypeIcons[type];
                 const currentTypes = Array.isArray(formData.session_types) ? formData.session_types : [];
                 const isActive = currentTypes.includes(type);
