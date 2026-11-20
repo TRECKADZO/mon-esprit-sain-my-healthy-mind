@@ -9,7 +9,7 @@ import { useSoundEffects } from "@/components/cute/SoundEffects";
 
 const translations = {
   fr: {
-    welcome: "Bienvenue sur Lueur ! 🎉",
+    welcome: "Bienvenue sur MonEspritSain ! 🎉",
     skip: "Passer",
     next: "Suivant",
     prev: "Précédent",
@@ -55,7 +55,7 @@ const translations = {
     ]
   },
   en: {
-    welcome: "Welcome to Lueur! 🎉",
+    welcome: "Welcome to MonEspritSain! 🎉",
     skip: "Skip",
     next: "Next",
     prev: "Previous",

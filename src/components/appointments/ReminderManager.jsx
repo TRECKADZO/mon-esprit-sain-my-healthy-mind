@@ -83,7 +83,7 @@ Rappel de votre rendez-vous:
 💬 Type: ${appointment.session_type}
 
 À bientôt,
-Lueur
+MonEspritSain
         `
       });
 

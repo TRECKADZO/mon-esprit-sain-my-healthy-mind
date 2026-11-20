@@ -114,7 +114,7 @@ async function handleCreateInvoice(base44, body) {
       }
     },
     store: {
-      name: "Lueur",
+      name: "MonEspritSain",
       website_url: "https://monespritsain.app"
     }
   };
@@ -290,7 +290,7 @@ async function handleWebhook(base44, body, rawBody, req) {
     await base44.asServiceRole.integrations.Core.SendEmail({
       to: organization.company_email,
       subject: `Abonnement confirmé — ${organization.company_name}`,
-      body: `Bonjour,\n\nVotre abonnement au Forfait Entreprise a bien été confirmé.\n\nCode d'invitation: ${organization.invitation_code}\n\nVous pouvez commencer à inviter vos employés!\n\nLueur`
+      body: `Bonjour,\n\nVotre abonnement au Forfait Entreprise a bien été confirmé.\n\nCode d'invitation: ${organization.invitation_code}\n\nVous pouvez commencer à inviter vos employés!\n\nMonEspritSain`
     });
   } catch (error) {
     console.error("[Paydunya] Confirmation email failed:", error);

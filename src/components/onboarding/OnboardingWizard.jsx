@@ -38,7 +38,7 @@ const translations = {
       ready: "Prêt !"
     },
     welcome: {
-      title: "Bienvenue sur Lueur ! 🎉",
+      title: "Bienvenue sur MonEspritSain ! 🎉",
       subtitle: "Votre compagnon pour un bien-être mental équilibré",
       description: "Nous allons personnaliser votre expérience en quelques étapes simples.",
       start: "Commencer"
@@ -122,7 +122,7 @@ const translations = {
       ready: "Ready!"
     },
     welcome: {
-      title: "Welcome to Lueur! 🎉",
+      title: "Welcome to MonEspritSain! 🎉",
       subtitle: "Your companion for balanced mental wellness",
       description: "We'll personalize your experience in a few simple steps.",
       start: "Get Started"

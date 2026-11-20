@@ -185,7 +185,7 @@ export default function Support() {
 
     try {
       const response = await base44.integrations.Core.InvokeLLM({
-        prompt: `Tu es un assistant de support pour Lueur, une application de santé mentale.
+        prompt: `Tu es un assistant de support pour MonEspritSain, une application de santé mentale.
         
 Réponds de manière professionnelle, empathique et concise en ${language === 'fr' ? 'français' : 'anglais'}.
 
@@ -221,7 +221,7 @@ Question de l'utilisateur: ${userMessage}`,
 
     try {
       const response = await base44.integrations.Core.InvokeLLM({
-        prompt: `Tu es un assistant de support pour Lueur, une application de santé mentale.
+        prompt: `Tu es un assistant de support pour MonEspritSain, une application de santé mentale.
         
 Réponds de manière professionnelle, empathique et concise en ${language === 'fr' ? 'français' : 'anglais'}.
 

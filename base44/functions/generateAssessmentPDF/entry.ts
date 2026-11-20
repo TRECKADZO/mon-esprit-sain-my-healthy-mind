@@ -185,7 +185,7 @@ export default async function (req) {
     // Footer on every page
     const pages = pdf.getPages();
     pages.forEach((current, index) => {
-      drawText(current, `Lueur - Page ${index + 1}/${pages.length}`, {
+      drawText(current, `MonEspritSain - Page ${index + 1}/${pages.length}`, {
         x: PAGE_WIDTH / 2,
         top: PAGE_HEIGHT - 24,
         font,

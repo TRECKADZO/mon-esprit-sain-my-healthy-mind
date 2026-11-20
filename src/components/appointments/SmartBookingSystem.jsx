@@ -188,7 +188,7 @@ Votre rendez-vous a été confirmé:
 Vous recevrez des rappels automatiques 24h et 1h avant le rendez-vous.
 
 Cordialement,
-Lueur
+MonEspritSain
         `
       });
 
@@ -207,7 +207,7 @@ Nouveau rendez-vous confirmé:
 ${appointmentData.notes ? `\n📝 Motif: ${appointmentData.notes}` : ''}
 
 Cordialement,
-Lueur
+MonEspritSain
         `
       });
 

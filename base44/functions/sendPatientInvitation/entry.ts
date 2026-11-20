@@ -118,9 +118,9 @@ Deno.serve(async (req) => {
 
     // 5. Envoyer l'email via Resend
     const { data, error } = await resend.emails.send({
-      from: 'Lueur <invitations@monespritsain.com>',
+      from: 'MonEspritSain <invitations@monespritsain.com>',
       to: [patientEmail],
-      subject: `${therapistDisplayName.replace(/[\r\n]+/g, ' ')} vous invite à rejoindre Lueur`,
+      subject: `${therapistDisplayName.replace(/[\r\n]+/g, ' ')} vous invite à rejoindre MonEspritSain`,
       html: `
         <!DOCTYPE html>
         <html>
@@ -192,7 +192,7 @@ Deno.serve(async (req) => {
         <body>
           <div class="container">
             <div class="header">
-              <h1>💙 Lueur</h1>
+              <h1>💙 MonEspritSain</h1>
             </div>
             
             <div class="content">
@@ -201,7 +201,7 @@ Deno.serve(async (req) => {
               </div>
               
               <p style="font-size: 16px; line-height: 1.8;">
-                <strong>${therapistName}</strong> vous invite à le/la rejoindre sur <strong>Lueur</strong>, une plateforme de bien-être mental.
+                <strong>${therapistName}</strong> vous invite à le/la rejoindre sur <strong>MonEspritSain</strong>, une plateforme de bien-être mental.
               </p>
               
               ${message ? `<div class="message-box">
@@ -209,7 +209,7 @@ Deno.serve(async (req) => {
               </div>` : ''}
               
               <p style="font-size: 16px; margin: 25px 0;">
-                Lueur vous permet de :
+                MonEspritSain vous permet de :
               </p>
               
               <ul style="line-height: 2;">
@@ -254,12 +254,12 @@ Deno.serve(async (req) => {
             </div>
             
             <div class="footer">
-              <p style="margin: 0 0 10px 0;"><strong>Lueur</strong></p>
+              <p style="margin: 0 0 10px 0;"><strong>MonEspritSain</strong></p>
               <p style="margin: 0; font-size: 12px; color: #999;">
                 Cet email a été envoyé par ${therapistName}
               </p>
               <p style="margin: 10px 0 0 0; font-size: 12px; color: #999;">
-                © 2025 Lueur. Tous droits réservés.
+                © 2025 MonEspritSain. Tous droits réservés.
               </p>
             </div>
           </div>

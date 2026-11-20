@@ -36,7 +36,7 @@ const translations = {
       icon: Building2,
       content: `**Identité du développeur**
 Nom : e-Medicare
-Application : Lueur
+Application : MonEspritSain
 Type : Application de santé mentale et bien-être
 Contact développeur : infos@e-medicare.co
 
@@ -53,7 +53,7 @@ Disponibilité : Réponse sous 48 heures ouvrées`
     intro: {
       title: "Introduction",
       icon: Shield,
-      content: `Lueur ("nous", "notre", "nos") exploite l'application mobile Lueur (le "Service").
+      content: `MonEspritSain ("nous", "notre", "nos") exploite l'application mobile MonEspritSain (le "Service").
 
 Cette page vous informe de nos politiques concernant la collecte, l'utilisation et la divulgation des données personnelles lorsque vous utilisez notre Service et des choix dont vous disposez concernant ces données.
 
@@ -99,7 +99,7 @@ Nous collectons automatiquement :
     dataUsage: {
       title: "Utilisation des données",
       icon: Eye,
-      content: `Lueur utilise les données collectées pour diverses fins :
+      content: `MonEspritSain utilise les données collectées pour diverses fins :
 
 **Fourniture du Service**
 • Créer et gérer votre compte utilisateur
@@ -357,8 +357,8 @@ Notre application peut demander les permissions suivantes :
 
 **Comment gérer les permissions**
 Vous pouvez modifier les permissions à tout moment dans les paramètres de votre appareil :
-Android : Paramètres > Applications > Lueur > Autorisations
-iOS : Réglages > Lueur > Autorisations
+Android : Paramètres > Applications > MonEspritSain > Autorisations
+iOS : Réglages > MonEspritSain > Autorisations
 
 **Aucune permission abusive**
 Nous ne demandons que les permissions strictement nécessaires aux fonctionnalités que vous utilisez. Aucune permission n'est obligatoire sauf celle d'accès Internet.`
@@ -439,7 +439,7 @@ Votre utilisation continue du Service après la publication des modifications co
       title: "Suppression de compte et données",
       icon: Trash2,
       content: `**Comment supprimer votre compte**
-1. Ouvrez l'application Lueur
+1. Ouvrez l'application MonEspritSain
 2. Allez dans Paramètres > Profil
 3. Sélectionnez "Supprimer mon compte"
 4. Confirmez votre choix
@@ -472,7 +472,7 @@ Vous pouvez également demander la suppression par email à : infos@e-medicare.c
 Email : infos@e-medicare.co
 
 **Adresse postale**
-Lueur
+MonEspritSain
 Abidjan, Cocody
 Côte d'Ivoire
 
@@ -497,7 +497,7 @@ Cette politique est disponible en français et en anglais. En cas de divergence,
       icon: Building2,
       content: `**Developer Identity**
 Name: e-Medicare
-Application: Lueur
+Application: MonEspritSain
 Type: Mental health and wellness application
 Developer contact: infos@e-medicare.co
 
@@ -514,7 +514,7 @@ Availability: Response within 48 business hours`
     intro: {
       title: "Introduction",
       icon: Shield,
-      content: `Lueur ("we", "our", "us") operates the Lueur mobile application (the "Service").
+      content: `MonEspritSain ("we", "our", "us") operates the MonEspritSain mobile application (the "Service").
 
 This page informs you of our policies regarding the collection, use, and disclosure of personal data when you use our Service and the choices you have associated with that data.
 
@@ -560,7 +560,7 @@ We automatically collect:
     dataUsage: {
       title: "Use of Data",
       icon: Eye,
-      content: `Lueur uses the collected data for various purposes:
+      content: `MonEspritSain uses the collected data for various purposes:
 
 **Service Provision**
 • Create and manage your user account
@@ -818,8 +818,8 @@ Our application may request the following permissions:
 
 **How to Manage Permissions**
 You can change permissions anytime in your device settings:
-Android: Settings > Apps > Lueur > Permissions
-iOS: Settings > Lueur > Permissions
+Android: Settings > Apps > MonEspritSain > Permissions
+iOS: Settings > MonEspritSain > Permissions
 
 **No Abusive Permissions**
 We only request permissions strictly necessary for the features you use. No permission is mandatory except Internet access.`
@@ -900,7 +900,7 @@ Your continued use of the Service after the posting of changes constitutes your 
       title: "Account and Data Deletion",
       icon: Trash2,
       content: `**How to Delete Your Account**
-1. Open the Lueur app
+1. Open the MonEspritSain app
 2. Go to Settings > Profile
 3. Select "Delete my account"
 4. Confirm your choice
@@ -933,7 +933,7 @@ You can also request deletion by email at: infos@e-medicare.co`
 Email: infos@e-medicare.co
 
 **Postal Address**
-Lueur
+MonEspritSain
 Abidjan, Cocody
 Côte d'Ivoire
 
@@ -1117,7 +1117,7 @@ export default function Privacy() {
             {t.lastUpdate}: 5 {language === 'fr' ? 'décembre' : 'December'} 2024
           </p>
           <p className="text-sm text-gray-500">
-            © 2024 Lueur. {language === 'fr' ? 'Tous droits réservés.' : 'All rights reserved.'}
+            © 2024 MonEspritSain. {language === 'fr' ? 'Tous droits réservés.' : 'All rights reserved.'}
           </p>
         </div>
       </div>

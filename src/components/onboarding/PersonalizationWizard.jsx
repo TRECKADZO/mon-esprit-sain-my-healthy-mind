@@ -8,7 +8,7 @@ import confetti from "canvas-confetti";
 
 const translations = {
   fr: {
-    welcome: "Personnalisons Lueur pour toi !",
+    welcome: "Personnalisons MonEspritSain pour toi !",
     howCanWeHelp: "Comment pouvons-nous t'aider ?",
     selectAll: "Sélectionne tout ce qui s'applique",
     noted: "C'est noté !",
@@ -34,7 +34,7 @@ const translations = {
     ]
   },
   en: {
-    welcome: "Let's personalize Lueur for you!",
+    welcome: "Let's personalize MonEspritSain for you!",
     howCanWeHelp: "How can we help you?",
     selectAll: "Select all that apply",
     noted: "Got it!",

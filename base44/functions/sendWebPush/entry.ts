@@ -30,7 +30,7 @@ Deno.serve(async (req) => {
     }
 
     const payload = JSON.stringify({
-      title: title || 'Lueur',
+      title: title || 'MonEspritSain',
       body: message || 'Vous avez une nouvelle notification',
       url: url || '/',
       badge_count: badge_count || 0

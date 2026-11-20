@@ -73,7 +73,7 @@ Deno.serve(async (req) => {
       await base44.asServiceRole.integrations.Core.SendEmail({
         to: 'infos@e-medicare.co',
         subject: 'Account Deletion Request - Completed',
-        from_name: 'Lueur',
+        from_name: 'MonEspritSain',
         body: `User account deletion completed:\n\nEmail: ${user.email}\nName: ${user.full_name}\nDate: ${new Date().toISOString()}\n\nAll user data has been removed from the system.`
       });
     } catch (emailError) {

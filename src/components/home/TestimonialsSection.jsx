@@ -6,7 +6,7 @@ export default function TestimonialsSection({ language }) {
     fr: {
       tag: "Témoignages",
       title: "Ils ont choisi",
-      titleAccent: "Lueur",
+      titleAccent: "MonEspritSain",
       testimonials: [
         {
           text: "J'avais du mal à trouver un psy qui me comprend vraiment. Ici, les thérapeutes m'écoutent dans ma réalité. C'est un soulagement immense.",
@@ -61,7 +61,7 @@ export default function TestimonialsSection({ language }) {
     en: {
       tag: "Testimonials",
       title: "They chose",
-      titleAccent: "Lueur",
+      titleAccent: "MonEspritSain",
       testimonials: [
         {
           text: "I struggled to find a therapist who truly understands me. Here, therapists listen to my reality. It's an immense relief.",

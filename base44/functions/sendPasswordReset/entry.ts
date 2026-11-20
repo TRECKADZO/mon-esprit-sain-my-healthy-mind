@@ -66,7 +66,7 @@ Deno.serve(async (req) => {
 
     // Send email via Resend
     const emailResponse = await resend.emails.send({
-      from: 'Lueur <no-reply@monespritsain.com>',
+      from: 'MonEspritSain <no-reply@monespritsain.com>',
       to: email,
       subject: 'Réinitialisation de votre mot de passe',
       html: `
@@ -99,7 +99,7 @@ Deno.serve(async (req) => {
                           Bonjour,
                         </p>
                         <p style="margin: 0 0 30px; color: #374151; font-size: 16px; line-height: 1.6;">
-                          Vous avez demandé à réinitialiser votre mot de passe pour votre compte <strong>Lueur</strong>.
+                          Vous avez demandé à réinitialiser votre mot de passe pour votre compte <strong>MonEspritSain</strong>.
                         </p>
                         
                         <!-- CTA Button -->
@@ -140,7 +140,7 @@ Deno.serve(async (req) => {
                           Besoin d'aide ? Contactez-nous
                         </p>
                         <p style="margin: 0; color: #9ca3af; font-size: 12px;">
-                          © 2025 Lueur. Tous droits réservés.
+                          © 2025 MonEspritSain. Tous droits réservés.
                         </p>
                       </td>
                     </tr>

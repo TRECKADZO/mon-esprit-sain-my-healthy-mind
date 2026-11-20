@@ -177,8 +177,8 @@ export default function EnhancedBookingModal({ open, onClose, language = "fr" })
           ${appointmentData.notes ? `\n${language === 'fr' ? 'Motif' : 'Reason'}: ${appointmentData.notes}` : ''}
           
           ${language === 'fr' 
-            ? 'Cordialement,\nL\'équipe Lueur'
-            : 'Best regards,\nThe Lueur Team'}
+            ? 'Cordialement,\nL\'équipe MonEspritSain'
+            : 'Best regards,\nThe MonEspritSain Team'}
         `
       });
 

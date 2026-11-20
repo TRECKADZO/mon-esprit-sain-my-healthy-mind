@@ -50,7 +50,7 @@ export default function OnboardingInitializer() {
         },
         {
           id: "2",
-          title: "Utiliser la plateforme Lueur",
+          title: "Utiliser la plateforme MonEspritSain",
           description: "Guide complet des fonctionnalités",
           duration: 20,
           completed: false,
@@ -96,7 +96,7 @@ export default function OnboardingInitializer() {
       await base44.integrations.Core.SendEmail({
         to: member.user_email,
         subject: `Bienvenue chez ${organization.company_name} !`,
-        body: `Bonjour ${member.user_name},\n\nBienvenue dans le programme de bien-être mental de ${organization.company_name} !\n\nVotre parcours d'intégration personnalisé vous attend sur la plateforme Lueur.\n\nÀ bientôt,\nL'équipe ${organization.company_name}`
+        body: `Bonjour ${member.user_name},\n\nBienvenue dans le programme de bien-être mental de ${organization.company_name} !\n\nVotre parcours d'intégration personnalisé vous attend sur la plateforme MonEspritSain.\n\nÀ bientôt,\nL'équipe ${organization.company_name}`
       });
 
       return onboarding;
