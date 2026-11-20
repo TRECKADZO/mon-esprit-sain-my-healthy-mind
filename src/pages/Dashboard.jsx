@@ -53,42 +53,36 @@ export default function Dashboard() {
   const { play } = useSoundEffects();
   const t = translations[language];
 
-  const { data: settings, isLoading: loadingSettings } = useQuery({
+  const { data: settings = [], isLoading: loadingSettings } = useQuery({
     queryKey: ['userSettings'],
     queryFn: () => base44.entities.UserSettings.list(),
-    initialData: [],
   });
 
-  const { data: moodEntries, isLoading: loadingMood, refetch: refetchMood } = useQuery({
+  const { data: moodEntries = [], isLoading: loadingMood, refetch: refetchMood } = useQuery({
     queryKey: ['moodEntries'],
     queryFn: () => base44.entities.MoodEntry.list('-date', 30),
-    initialData: [],
   });
 
-  const { data: assessments, isLoading: loadingAssessments } = useQuery({
+  const { data: assessments = [], isLoading: loadingAssessments } = useQuery({
     queryKey: ['assessments'],
     queryFn: () => base44.entities.WellnessAssessment.list('-date', 10),
-    initialData: [],
   });
 
-  const { data: sessions, isLoading: loadingSessions } = useQuery({
+  const { data: sessions = [], isLoading: loadingSessions } = useQuery({
     queryKey: ['sessions'],
     queryFn: () => base44.entities.TherapySession.list('-session_date'),
-    initialData: [],
   });
 
-  const { data: treatmentPlans, isLoading: loadingPlans } = useQuery({
+  const { data: treatmentPlans = [], isLoading: loadingPlans } = useQuery({
     queryKey: ['treatmentPlans'],
     queryFn: () => base44.entities.TreatmentPlan.list('-created_date'),
-    initialData: [],
   });
 
 
 
-  const { data: organizations } = useQuery({
+  const { data: organizations = [] } = useQuery({
     queryKey: ['organizations'],
     queryFn: () => base44.entities.Organization.list(),
-    initialData: [],
   });
 
   const { data: employeeOnboarding } = useQuery({
@@ -106,11 +100,10 @@ export default function Dashboard() {
     enabled: !!user?.email,
   });
 
-  const { data: personalization } = useQuery({
+  const { data: personalization = [] } = useQuery({
     queryKey: ['userPersonalization'],
     queryFn: () => base44.entities.UserPersonalization.list(),
     enabled: !!user,
-    initialData: [],
   });
 
   useEffect(() => {
@@ -158,10 +151,9 @@ export default function Dashboard() {
   // Get display name from settings or fallback to user.full_name
   const displayName = settings?.[0]?.display_name || user?.full_name || "";
 
-  const { data: userProgress, isLoading: loadingProgress, refetch: refetchProgress } = useQuery({
+  const { data: userProgress = [], isLoading: loadingProgress, refetch: refetchProgress } = useQuery({
     queryKey: ['userProgress'],
     queryFn: () => base44.entities.UserProgress.list(),
-    initialData: [],
   });
 
   const handleRefresh = async () => {
