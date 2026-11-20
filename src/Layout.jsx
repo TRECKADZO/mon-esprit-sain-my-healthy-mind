@@ -430,7 +430,7 @@ function LayoutContent({ children, currentPageName }) {
       url: createPageUrl("Therapy"),
       icon: Stethoscope,
       show: !isSpecialist,
-      showInMobile: false
+      showInMobile: true
     },
     {
       title: 'SOS Panique',
@@ -502,13 +502,6 @@ function LayoutContent({ children, currentPageName }) {
       url: createPageUrl("MoodAnalytics"),
       icon: BarChart3,
       show: isPatient,
-      showInMobile: false
-    },
-    {
-      title: t.therapy,
-      url: createPageUrl("Therapy"),
-      icon: Stethoscope,
-      show: false,
       showInMobile: false
     },
     {
