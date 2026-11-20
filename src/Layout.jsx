@@ -429,7 +429,7 @@ function LayoutContent({ children, currentPageName }) {
       title: language === 'fr' ? 'Spécialistes' : 'Specialists',
       url: createPageUrl("Therapy"),
       icon: Stethoscope,
-      show: false,
+      show: !isSpecialist,
       showInMobile: false
     },
     {

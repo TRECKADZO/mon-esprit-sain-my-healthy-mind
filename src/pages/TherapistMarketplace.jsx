@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Search, MapPin, DollarSign, Star, Video, Phone, MessageCircle, User as UserIcon, Filter, X, ChevronDown } from "lucide-react";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
+import { COUNTRIES, getCountryName } from "@/lib/countries";
 
 const translations = {
   fr: {
@@ -74,12 +75,6 @@ const translations = {
       price_high: "Price: High to Low"
     }
   }
-};
-
-const countries = {
-  CI: "Côte d'Ivoire", SN: "Sénégal", CM: "Cameroun", BJ: "Bénin", BF: "Burkina Faso",
-  ML: "Mali", GN: "Guinée", TG: "Togo", NE: "Niger", GA: "Gabon",
-  CG: "Congo", CD: "RD Congo", FR: "France", CA: "Canada"
 };
 
 const specialties = [
@@ -229,8 +224,10 @@ export default function TherapistMarketplace() {
                     className="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                   >
                     <option value="">{t.country}</option>
-                    {Object.entries(countries).map(([code, name]) => (
-                      <option key={code} value={code}>{name}</option>
+                    {COUNTRIES.map((country) => (
+                      <option key={country.code} value={country.code}>
+                        {language === "fr" ? country.fr : country.en}
+                      </option>
                     ))}
                   </select>
                 </div>
@@ -328,7 +325,7 @@ export default function TherapistMarketplace() {
                   <p className="text-sm text-gray-600">{therapist.profession_type}</p>
                   <div className="flex items-center justify-center gap-2 mt-2">
                     <MapPin className="w-3 h-3 text-gray-400" />
-                    <span className="text-xs text-gray-600">{countries[therapist.country]}</span>
+                    <span className="text-xs text-gray-600">{getCountryName(therapist.country, language)}</span>
                   </div>
                 </div>
 

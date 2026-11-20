@@ -4,6 +4,7 @@ import { useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { motion, AnimatePresence } from "framer-motion";
+import { COUNTRIES } from "@/lib/countries";
 import {
   Users,
   Stethoscope,
@@ -196,24 +197,7 @@ const translations = {
   }
 };
 
-const countries = [
-  { code: "CI", name: "Côte d'Ivoire", flag: "🇨🇮" },
-  { code: "SN", name: "Sénégal", flag: "🇸🇳" },
-  { code: "CM", name: "Cameroun", flag: "🇨🇲" },
-  { code: "BJ", name: "Bénin", flag: "🇧🇯" },
-  { code: "BF", name: "Burkina Faso", flag: "🇧🇫" },
-  { code: "ML", name: "Mali", flag: "🇲🇱" },
-  { code: "GN", name: "Guinée", flag: "🇬🇳" },
-  { code: "TG", name: "Togo", flag: "🇹🇬" },
-  { code: "NE", name: "Niger", flag: "🇳🇪" },
-  { code: "GA", name: "Gabon", flag: "🇬🇦" },
-  { code: "CG", name: "Congo", flag: "🇨🇬" },
-  { code: "CD", name: "RD Congo", flag: "🇨🇩" },
-  { code: "FR", name: "France", flag: "🇫🇷" },
-  { code: "CA", name: "Canada", flag: "🇨🇦" },
-  { code: "BE", name: "Belgique", flag: "🇧🇪" },
-  { code: "CH", name: "Suisse", flag: "🇨🇭" }
-];
+const countries = COUNTRIES.map((c) => ({ code: c.code, name: c.fr, flag: c.flag }));
 
 export default function OnboardingWizard({ open, language = "fr", user }) {
   const [currentStep, setCurrentStep] = useState(0);

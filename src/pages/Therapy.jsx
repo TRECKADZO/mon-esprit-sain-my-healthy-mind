@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
 import { createPageUrl } from "@/utils";
+import { COUNTRIES, getCountryName } from "@/lib/countries";
 import {
   Search,
   MapPin,
@@ -70,23 +71,6 @@ const translations = {
     loading: "Loading...",
     back: "Back"
   }
-};
-
-const countryNames = {
-  CI: "Côte d'Ivoire",
-  BJ: "Bénin",
-  BF: "Burkina Faso",
-  GN: "Guinée",
-  ML: "Mali",
-  NE: "Niger",
-  SN: "Sénégal",
-  TG: "Togo",
-  CM: "Cameroun",
-  GA: "Gabon",
-  CG: "Congo",
-  CD: "RD Congo",
-  FR: "France",
-  CA: "Canada"
 };
 
 const sessionTypeIcons = {
@@ -262,8 +246,10 @@ export default function Therapy() {
                 className="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
               >
                 <option value="all">{t.allCountries}</option>
-                {Object.entries(countryNames).map(([code, name]) => (
-                  <option key={code} value={code}>{name}</option>
+                {COUNTRIES.map((country) => (
+                  <option key={country.code} value={country.code}>
+                    {language === "fr" ? country.fr : country.en}
+                  </option>
                 ))}
               </select>
             </div>
@@ -378,7 +364,7 @@ export default function Therapy() {
                     {/* Location */}
                     <div className="flex items-center gap-2 text-sm text-gray-600 mb-3">
                       <MapPin className="w-4 h-4" />
-                      <span>{therapist.city}, {countryNames[therapist.country]}</span>
+                      <span>{therapist.city}, {getCountryName(therapist.country, language)}</span>
                     </div>
 
                     {/* Specialties */}
@@ -442,7 +428,7 @@ export default function Therapy() {
                       </button>
                       <button
                         className="flex-1 px-4 py-2 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-lg hover:opacity-90 transition-opacity flex items-center justify-center gap-2"
-                        onClick={() => window.location.href = createPageUrl('BookAppointment') + '?therapist_email=' + therapist.user_email}
+                        onClick={() => window.location.href = createPageUrl('BookAppointment') + '?therapist=' + therapist.id}
                       >
                         <Calendar className="w-4 h-4" />
                         <span>{t.bookAppointment}</span>

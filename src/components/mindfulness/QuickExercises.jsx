@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Brain, Eye, Hand, Zap } from "lucide-react";
 import { motion } from "framer-motion";
 import { createPageUrl } from "@/utils";
+import { useSoundEffects } from "@/components/cute/SoundEffects";
 
 const translations = {
   fr: {
@@ -88,8 +89,10 @@ const translations = {
 
 export default function QuickExercises({ language = "fr" }) {
   const t = translations[language];
+  const { play } = useSoundEffects();
 
   const handleStartExercise = (exerciseId) => {
+    play("tap");
     window.location.href = createPageUrl(`MindfulnessExercise?type=${exerciseId}`);
   };
 

@@ -18,6 +18,7 @@ import {
 import { PageTransition, ScaleIn, ListItemTransition, PressableCard } from "../components/ui/page-transition";
 import { SkeletonCard } from "../components/ui/skeleton"; // Added but not used in the provided outline, kept for consistency with common patterns.
 import { PullToRefresh } from "../components/ui/pull-to-refresh";
+import { COUNTRIES, getCountryName } from "@/lib/countries";
 
 
 const translations = {
@@ -42,7 +43,8 @@ const translations = {
     yourCountry: "Votre pays",
     fromProfile: "Depuis votre profil",
     changeCountry: "Changer de pays",
-    setInProfile: "Définissez votre pays dans votre profil"
+    setInProfile: "Définissez votre pays dans votre profil",
+    noVerified: "Nous n'avons pas encore de numéros vérifiés pour ce pays. En cas d'urgence, appelez les services d'urgence locaux (police, pompiers, ambulance) ou rendez-vous aux urgences de l'hôpital le plus proche."
   },
   en: {
     title: "Emergency Help",
@@ -65,7 +67,8 @@ const translations = {
     yourCountry: "Your country",
     fromProfile: "From your profile",
     changeCountry: "Change country",
-    setInProfile: "Set your country in your profile"
+    setInProfile: "Set your country in your profile",
+    noVerified: "We don't have verified numbers for this country yet. In an emergency, call your local emergency services (police, fire, ambulance) or go to the nearest hospital emergency room."
   }
 };
 
@@ -654,6 +657,18 @@ export default function Emergency() {
   const queryClient = useQueryClient();
   const t = translations[language];
 
+  // Tous les pays sélectionnables : liste partagée + pays disposant déjà de numéros
+  const availableCountries = [
+    ...COUNTRIES.map((country) => ({
+      code: country.code,
+      name: getCountryName(country.code, language),
+      flag: country.flag,
+    })),
+    ...Object.entries(emergencyContacts)
+      .filter(([code]) => !COUNTRIES.some((country) => country.code === code))
+      .map(([code, data]) => ({ code, name: data.name, flag: data.flag })),
+  ];
+
   const { data: user, isLoading: isLoadingUser } = useQuery({
     queryKey: ['currentUser'],
     queryFn: () => base44.auth.me(),
@@ -671,9 +686,12 @@ export default function Emergency() {
     if (isLoadingUser) return;
     const profileCountry = user?.country;
     const savedCountry = settings?.[0]?.emergency_contact_country;
-    const country =
-      (profileCountry && emergencyContacts[profileCountry]) ? profileCountry
-      : (savedCountry && emergencyContacts[savedCountry]) ? savedCountry
+    const isKnown = (code) =>
+      !!code && (emergencyContacts[code] || COUNTRIES.some((c) => c.code === code));
+    const country = isKnown(profileCountry)
+      ? profileCountry
+      : isKnown(savedCountry)
+      ? savedCountry
       : 'FR';
     setSelectedCountry(country);
   }, [user, settings, isLoadingUser]);
@@ -756,7 +774,8 @@ export default function Emergency() {
                       <div>
                         <p className="text-xs text-gray-500 font-medium uppercase tracking-wide">{t.yourCountry}</p>
                         <p className="text-lg md:text-xl font-bold text-gray-900">
-                          {currentContacts?.name || t.setInProfile}
+                          {currentContacts?.name ||
+                            (selectedCountry ? getCountryName(selectedCountry, language) : t.setInProfile)}
                         </p>
                       </div>
                     </div>
@@ -769,18 +788,18 @@ export default function Emergency() {
                         {t.changeCountry}
                       </summary>
                       <div className="grid grid-cols-3 md:grid-cols-5 lg:grid-cols-6 gap-2 mt-3">
-                        {Object.entries(emergencyContacts).map(([code, data]) => (
+                        {availableCountries.map((country) => (
                           <button
-                            key={code}
-                            onClick={() => handleCountrySelect(code)}
+                            key={country.code}
+                            onClick={() => handleCountrySelect(country.code)}
                             className={`p-2 rounded-lg border-2 transition-all text-center ${
-                              selectedCountry === code
+                              selectedCountry === country.code
                                 ? 'border-blue-500 bg-blue-50 shadow'
                                 : 'border-gray-200 bg-white hover:border-blue-300'
                             }`}
                           >
-                            <div className="text-xl mb-1">{data.flag}</div>
-                            <p className="text-[10px] md:text-xs font-semibold text-gray-700 truncate">{data.name}</p>
+                            <div className="text-xl mb-1">{country.flag}</div>
+                            <p className="text-[10px] md:text-xs font-semibold text-gray-700 truncate">{country.name}</p>
                           </button>
                         ))}
                       </div>
@@ -913,13 +932,24 @@ export default function Emergency() {
               </ScaleIn>
             )}
 
-            {/* No Country Selected */}
+            {/* Aucun numéro vérifié pour ce pays / aucun pays sélectionné */}
             {!currentContacts && !isLoadingUser && (
               <ScaleIn delay={0.4}>
                 <Card className="border-none shadow-xl overflow-hidden">
                   <CardContent className="p-8 md:p-12 text-center empty-state">
                     <Globe className="w-12 h-12 md:w-16 md:h-16 text-gray-300 mx-auto mb-4" />
-                    <p className="text-base md:text-lg text-gray-400">{t.setInProfile}</p>
+                    {selectedCountry ? (
+                      <>
+                        <p className="text-base md:text-lg font-bold text-gray-800 mb-2">
+                          {getCountryName(selectedCountry, language)}
+                        </p>
+                        <p className="text-sm md:text-base text-gray-600 max-w-lg mx-auto">
+                          {t.noVerified}
+                        </p>
+                      </>
+                    ) : (
+                      <p className="text-base md:text-lg text-gray-400">{t.setInProfile}</p>
+                    )}
                   </CardContent>
                 </Card>
               </ScaleIn>

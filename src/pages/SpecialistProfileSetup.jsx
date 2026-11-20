@@ -9,29 +9,12 @@ import { Textarea } from "@/components/ui/textarea";
 import { Stethoscope, Check, Loader2, ArrowRight, AlertCircle } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { COUNTRIES } from "@/lib/countries";
 
 const countries = [
-  { code: "CI", name: "Côte d'Ivoire", flag: "🇨🇮" },
-  { code: "BJ", name: "Bénin", flag: "🇧🇯" },
-  { code: "BF", name: "Burkina Faso", flag: "🇧🇫" },
-  { code: "SN", name: "Sénégal", flag: "🇸🇳" },
-  { code: "ML", name: "Mali", flag: "🇲🇱" },
-  { code: "NE", name: "Niger", flag: "🇳🇪" },
-  { code: "TG", name: "Togo", flag: "🇹🇬" },
-  { code: "GN", name: "Guinée", flag: "🇬🇳" },
-  { code: "CM", name: "Cameroun", flag: "🇨🇲" },
-  { code: "GA", name: "Gabon", flag: "🇬🇦" },
-  { code: "CG", name: "Congo-Brazzaville", flag: "🇨🇬" },
-  { code: "CD", name: "RD Congo", flag: "🇨🇩" },
-  { code: "FR", name: "France", flag: "🇫🇷" },
-  { code: "CA", name: "Canada", flag: "🇨🇦" },
+  ...COUNTRIES.map((c) => ({ code: c.code, name: c.fr, flag: c.flag })),
   { code: "US", name: "United States", flag: "🇺🇸" },
   { code: "GB", name: "United Kingdom", flag: "🇬🇧" },
-  { code: "BE", name: "Belgique", flag: "🇧🇪" },
-  { code: "CH", name: "Suisse", flag: "🇨🇭" },
-  { code: "MA", name: "Maroc", flag: "🇲🇦" },
-  { code: "DZ", name: "Algérie", flag: "🇩🇿" },
-  { code: "TN", name: "Tunisie", flag: "🇹🇳" }
 ];
 
 const professions = [

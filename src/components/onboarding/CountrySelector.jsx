@@ -13,6 +13,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Globe, Search, MapPin, ArrowRight } from "lucide-react";
 import { motion } from "framer-motion";
+import { COUNTRIES } from "@/lib/countries";
 
 const translations = {
   fr: {
@@ -35,22 +36,12 @@ const translations = {
   }
 };
 
-const countries = [
-  { code: "CI", name_fr: "Côte d'Ivoire", name_en: "Ivory Coast", flag: "🇨🇮" },
-  { code: "BJ", name_fr: "Bénin", name_en: "Benin", flag: "🇧🇯" },
-  { code: "BF", name_fr: "Burkina Faso", name_en: "Burkina Faso", flag: "🇧🇫" },
-  { code: "GN", name_fr: "Guinée", name_en: "Guinea", flag: "🇬🇳" },
-  { code: "ML", name_fr: "Mali", name_en: "Mali", flag: "🇲🇱" },
-  { code: "NE", name_fr: "Niger", name_en: "Niger", flag: "🇳🇪" },
-  { code: "SN", name_fr: "Sénégal", name_en: "Senegal", flag: "🇸🇳" },
-  { code: "TG", name_fr: "Togo", name_en: "Togo", flag: "🇹🇬" },
-  { code: "CM", name_fr: "Cameroun", name_en: "Cameroon", flag: "🇨🇲" },
-  { code: "GA", name_fr: "Gabon", name_en: "Gabon", flag: "🇬🇦" },
-  { code: "CG", name_fr: "Congo-Brazzaville", name_en: "Congo-Brazzaville", flag: "🇨🇬" },
-  { code: "CD", name_fr: "RD Congo", name_en: "DR Congo", flag: "🇨🇩" },
-  { code: "FR", name_fr: "France", name_en: "France", flag: "🇫🇷" },
-  { code: "CA", name_fr: "Canada", name_en: "Canada", flag: "🇨🇦" }
-];
+const countries = COUNTRIES.map((c) => ({
+  code: c.code,
+  name_fr: c.fr,
+  name_en: c.en,
+  flag: c.flag,
+}));
 
 export default function CountrySelector({ open, language = "fr", profileType, onComplete }) {
   const [selectedCountry, setSelectedCountry] = useState(null);
