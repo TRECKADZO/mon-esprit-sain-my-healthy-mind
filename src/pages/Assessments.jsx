@@ -3,7 +3,7 @@ import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Brain, TrendingUp, FileText, ArrowLeft, Heart, Shield, Smile, Activity, Briefcase, Wine, Sparkles, Users, Zap, Target, BarChart3, Clock, Building2, Clipboard, HeartPulse, ListChecks, ChevronDown, ChevronUp } from "lucide-react";
+import { Brain, TrendingUp, FileText, ArrowLeft, Heart, Shield, Smile, Activity, Briefcase, Wine, Sparkles, Users, Zap, Target, BarChart3, Clock, Building2, Clipboard, HeartPulse, ListChecks, ChevronDown, ChevronUp, RefreshCw } from "lucide-react";
 import AssessmentCard from "../components/assessment/AssessmentCard";
 import AssessmentTest from "../components/assessment/AssessmentTest";
 import AssessmentResults from "../components/assessment/AssessmentResults";
@@ -139,6 +139,7 @@ const translations = {
       duration: "8-10 minutes"
     },
     history: "Historique des évaluations",
+    refresh: "Rafraîchir",
     back: "Retour"
   },
   en: {
@@ -264,6 +265,7 @@ const translations = {
       duration: "8-10 minutes"
     },
     history: "Assessment History",
+    refresh: "Refresh",
     back: "Back"
   }
 };
@@ -282,7 +284,7 @@ export default function Assessments() {
     initialData: [],
   });
 
-  const { data: assessments, refetch: refetchAssessments } = useQuery({
+  const { data: assessments, refetch: refetchAssessments, isFetching } = useQuery({
     queryKey: ['assessments'],
     queryFn: () => base44.entities.WellnessAssessment.list('-date'),
     initialData: [],
@@ -573,11 +575,24 @@ export default function Assessments() {
       <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50 safe-bottom">
         {/* Header sticky natif */}
         <div className="sticky top-0 z-20 bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50 px-4 pt-4 pb-2 md:px-8 md:pt-6">
-          <div className="max-w-7xl mx-auto">
-            <h1 className="text-2xl md:text-4xl font-bold text-gray-900">
-              {t.title}
-            </h1>
-            <p className="text-sm md:text-base text-gray-600 mt-1">{t.subtitle}</p>
+          <div className="max-w-7xl mx-auto flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <h1 className="text-2xl md:text-4xl font-bold text-gray-900">
+                {t.title}
+              </h1>
+              <p className="text-sm md:text-base text-gray-600 mt-1">{t.subtitle}</p>
+            </div>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => refetchAssessments()}
+              disabled={isFetching}
+              aria-label={t.refresh}
+              className="flex-shrink-0 bg-white/80 backdrop-blur-sm active:scale-95"
+            >
+              <RefreshCw className={`w-4 h-4 ${isFetching ? "animate-spin" : ""}`} />
+              <span className="hidden md:inline ml-2">{t.refresh}</span>
+            </Button>
           </div>
         </div>
 
