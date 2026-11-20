@@ -9,7 +9,7 @@ export default function FeaturesSection({ language }) {
       title: "Tout ce qu'il vous faut,",
       titleAccent: "dans une seule app.",
       features: [
-        { icon: Bot, color: "from-violet-500 to-purple-600", title: "Assistant IA 24/7", desc: "Un thérapeute IA disponible à toute heure pour vous écouter et vous guider.", badge: "IA" },
+        { icon: Bot, color: "from-violet-500 to-purple-600", title: "Assistant IA 24/7", desc: "Un coach bien-être IA disponible à toute heure pour vous écouter et vous guider.", badge: "IA" },
         { icon: Video, color: "from-blue-500 to-cyan-500", title: "Consultations vidéo", desc: "Consultez des thérapeutes certifiés par vidéo, téléphone ou chat sécurisé." },
         { icon: Heart, color: "from-pink-500 to-rose-500", title: "Journal d'humeur", desc: "Suivez votre bien-être quotidien avec des outils validés scientifiquement." },
         { icon: ClipboardCheck, color: "from-amber-500 to-orange-500", title: "20+ tests cliniques", desc: "PHQ-9, GAD-7, DASS, COPSOQ et bien d'autres protocoles reconnus." },
@@ -24,7 +24,7 @@ export default function FeaturesSection({ language }) {
       title: "Everything you need,",
       titleAccent: "in one app.",
       features: [
-        { icon: Bot, color: "from-violet-500 to-purple-600", title: "AI Assistant 24/7", desc: "An AI therapist available at any hour to listen and guide you.", badge: "AI" },
+        { icon: Bot, color: "from-violet-500 to-purple-600", title: "AI Assistant 24/7", desc: "An AI wellness coach available at any hour to listen and guide you.", badge: "AI" },
         { icon: Video, color: "from-blue-500 to-cyan-500", title: "Video consultations", desc: "Consult certified therapists by video, phone or secure chat." },
         { icon: Heart, color: "from-pink-500 to-rose-500", title: "Mood journal", desc: "Track your daily wellbeing with scientifically validated tools." },
         { icon: ClipboardCheck, color: "from-amber-500 to-orange-500", title: "20+ clinical tests", desc: "PHQ-9, GAD-7, DASS, COPSOQ and many other recognized protocols." },
