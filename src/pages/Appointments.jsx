@@ -59,10 +59,9 @@ export default function Appointments() {
     initialData: [],
   });
 
-  const { data: appointments, isLoading, refetch: refetchAppointments } = useQuery({
+  const { data: appointments = [], isLoading, refetch: refetchAppointments } = useQuery({
     queryKey: ['appointments'],
     queryFn: () => base44.entities.Appointment.list('-appointment_date'),
-    initialData: [],
   });
 
   useEffect(() => {

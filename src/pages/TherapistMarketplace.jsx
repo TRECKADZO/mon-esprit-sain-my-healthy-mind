@@ -104,10 +104,9 @@ export default function TherapistMarketplace() {
     initialData: [],
   });
 
-  const { data: therapists, isLoading } = useQuery({
+  const { data: therapists = [], isLoading } = useQuery({
     queryKey: ['therapists'],
     queryFn: () => base44.entities.Therapist.list(),
-    initialData: [],
   });
 
   useEffect(() => {

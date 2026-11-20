@@ -114,7 +114,6 @@ export default function Therapy() {
   const { data: therapists = [], isLoading } = useQuery({
     queryKey: ['therapists'],
     queryFn: () => base44.entities.Therapist.list(),
-    initialData: []
   });
 
   // Extract unique specialties

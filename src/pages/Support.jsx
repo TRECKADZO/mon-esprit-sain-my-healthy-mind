@@ -133,11 +133,10 @@ export default function Support() {
     initialData: [],
   });
 
-  const { data: feedbacks } = useQuery({
+  const { data: feedbacks = [], isLoading: loadingFeedbacks } = useQuery({
     queryKey: ['feedbacks', user?.email],
     queryFn: () => base44.entities.Feedback.filter({ created_by: user?.email }),
     enabled: !!user?.email,
-    initialData: [],
   });
 
   useEffect(() => {
@@ -464,7 +463,18 @@ L'utilisateur a envoyé un message vocal avec la transcription suivante: ${trans
 
           <TabsContent value="my-feedbacks">
             <div className="space-y-4">
-              {feedbacks.length === 0 ? (
+              {loadingFeedbacks ? (
+                <div className="space-y-3">
+                  {[0, 1, 2].map((i) => (
+                    <Card key={i} className="border-none shadow-lg">
+                      <CardContent className="p-6">
+                        <div className="h-4 w-1/3 bg-gray-200 rounded animate-pulse mb-3" />
+                        <div className="h-3 w-2/3 bg-gray-100 rounded animate-pulse" />
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              ) : feedbacks.length === 0 ? (
                 <Card className="border-none shadow-xl">
                   <CardContent className="p-12 text-center">
                     <AlertCircle className="w-16 h-16 text-gray-300 mx-auto mb-4" />

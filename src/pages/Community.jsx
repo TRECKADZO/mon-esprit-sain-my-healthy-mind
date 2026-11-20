@@ -174,10 +174,9 @@ export default function Community() {
     initialData: [],
   });
 
-  const { data: posts } = useQuery({
+  const { data: posts = [], isLoading: loadingPosts } = useQuery({
     queryKey: ['forumPosts'],
     queryFn: () => base44.entities.ForumPost.list('-created_date'),
-    initialData: [],
   });
 
   const postId = searchParams.get("post");
@@ -604,7 +603,18 @@ export default function Community() {
                   </Card>
                 </ScaleIn>
 
-                {filteredPosts.length === 0 ? (
+                {loadingPosts ? (
+                  <div className="space-y-3">
+                    {[0, 1, 2].map((i) => (
+                      <Card key={i} className="border-none shadow-lg">
+                        <CardContent className="p-6">
+                          <div className="h-4 w-1/3 bg-gray-200 rounded animate-pulse mb-3" />
+                          <div className="h-3 w-2/3 bg-gray-100 rounded animate-pulse" />
+                        </CardContent>
+                      </Card>
+                    ))}
+                  </div>
+                ) : filteredPosts.length === 0 ? (
                   <ScaleIn delay={0.2}>
                     <Card className="border-none shadow-xl overflow-hidden">
                       <CardContent className="p-12 text-center empty-state">

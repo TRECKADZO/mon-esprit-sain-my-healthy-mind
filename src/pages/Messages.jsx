@@ -93,7 +93,7 @@ export default function Messages() {
     initialData: [],
   });
 
-  const { data: conversations, refetch: refetchConversations, isLoading: loadingConversations } = useQuery({
+  const { data: conversations = [], refetch: refetchConversations, isLoading: loadingConversations } = useQuery({
     queryKey: ['conversations', user?.email],
     queryFn: async () => {
       if (!user?.email) return [];
@@ -103,15 +103,13 @@ export default function Messages() {
       );
     },
     enabled: !!user?.email,
-    initialData: [],
     refetchInterval: 15000,
   });
 
-  const { data: messages, refetch: refetchMessages, isLoading: loadingMessages } = useQuery({
+  const { data: messages = [], refetch: refetchMessages, isLoading: loadingMessages } = useQuery({
     queryKey: ['messages', selectedConversation?.id],
     queryFn: () => base44.entities.Message.filter({ conversation_id: selectedConversation.id }),
     enabled: !!selectedConversation,
-    initialData: [],
     refetchInterval: 10000,
   });
 
