@@ -44,13 +44,13 @@ export default function WHOPrograms() {
 
   // ── All hooks must be at the top level, before any early returns ──
 
-  const { data: enrollments = [], refetch: refetchEnrollments } = useQuery({
+  const { data: enrollments = [], refetch: refetchEnrollments, isLoading: enrollmentsLoading } = useQuery({
     queryKey: ["programEnrollments", user?.email],
     queryFn: () => base44.entities.UserProgramEnrollment.list("-enrolled_date"),
     enabled: !!user
   });
 
-  const { data: sessionLogs = [], refetch: refetchLogs } = useQuery({
+  const { data: sessionLogs = [], refetch: refetchLogs, isLoading: logsLoading } = useQuery({
     queryKey: ["sessionLogs", user?.email],
     queryFn: () => base44.entities.ProgramSessionLog.list("-completed_at"),
     enabled: !!user
@@ -119,6 +119,21 @@ export default function WHOPrograms() {
     setView("program");
   };
 
+  // Retour au programme en rafraîchissant toujours la progression
+  const backToProgram = () => {
+    refetchEnrollments();
+    refetchLogs();
+    setView("program");
+  };
+
+  // Rafraîchit la progression à chaque ouverture de la vue programme
+  useEffect(() => {
+    if (view === "program" && user) {
+      refetchEnrollments();
+      refetchLogs();
+    }
+  }, [view, activeProgram, user?.email]);
+
   // ----- VIEWS (early returns after all hooks) -----
 
   // Restrict to patients & employees only
@@ -165,16 +180,49 @@ export default function WHOPrograms() {
     const session = program.sessions.find(s => s.number === activeSession);
     const enrollment = getEnrollment(activeProgram);
 
-    if (!session) {
-      setView("program");
-      return null;
+    if (!user || enrollmentsLoading || logsLoading) {
+      return (
+        <div className="min-h-screen bg-gradient-to-br from-violet-50 to-purple-50 flex items-center justify-center">
+          <div className="w-8 h-8 border-4 border-violet-200 border-t-violet-600 rounded-full animate-spin" />
+        </div>
+      );
+    }
+
+    const logs = getSessionLogs(activeProgram);
+    const completedMax = logs.reduce((max, l) => (l.status === "completed" && l.session_number > max ? l.session_number : max), 0);
+    const unlockedSession = Math.max(enrollment?.current_session || 1, completedMax + 1);
+
+    if (!session || activeSession > unlockedSession) {
+      return (
+        <div className="min-h-screen bg-gradient-to-br from-violet-50 to-purple-50 flex items-center justify-center p-6">
+          <div className="text-center space-y-4 max-w-sm">
+            <div className="w-16 h-16 bg-violet-100 rounded-2xl flex items-center justify-center mx-auto">
+              <Lock className="w-8 h-8 text-violet-500" />
+            </div>
+            <h2 className="text-xl font-bold text-gray-800">
+              {language === "fr" ? "Séance verrouillée" : "Session locked"}
+            </h2>
+            <p className="text-sm text-gray-500">
+              {language === "fr"
+                ? `Terminez la séance ${unlockedSession} pour débloquer celle-ci.`
+                : `Complete session ${unlockedSession} to unlock this one.`}
+            </p>
+            <button
+              onClick={backToProgram}
+              className="mt-2 px-6 py-2 bg-violet-600 text-white rounded-xl text-sm font-medium hover:bg-violet-700 transition-colors"
+            >
+              {language === "fr" ? "Voir les séances" : "View sessions"}
+            </button>
+          </div>
+        </div>
+      );
     }
 
     return (
       <div className="min-h-screen bg-gradient-to-br from-violet-50 to-purple-50">
         <div className="max-w-lg mx-auto px-4 py-6">
           <div className={`h-2 rounded-full bg-gradient-to-r ${program.color} mb-6`} style={{ width: `${(activeSession / program.total_sessions) * 100}%` }} />
-          <button onClick={() => setView("program")} className="flex items-center gap-2 text-sm text-gray-500 mb-6 hover:text-gray-700">
+          <button onClick={backToProgram} className="flex items-center gap-2 text-sm text-gray-500 mb-6 hover:text-gray-700">
             <ArrowLeft className="w-4 h-4" /> {program[`title_${language}`]}
           </button>
           <SessionPlayer

@@ -188,7 +188,6 @@ export default function SessionPlayer({ session, programKey, enrollmentId, langu
       if (res?.data?.error) throw new Error(res.data.error);
 
       setPhase("complete");
-      onSessionComplete && onSessionComplete(session.number);
     } catch (e) {
       setSaveError(
         e?.response?.data?.error ||
