@@ -12,6 +12,8 @@ import QuickActions from "../components/dashboard/QuickActions";
 import WellnessTip from "../components/dashboard/WellnessTip";
 import RecentActivity from "../components/dashboard/RecentActivity";
 import ProgressTracking from "../components/dashboard/ProgressTracking";
+import EmergencyButton from "../components/dashboard/EmergencyButton";
+import ConcernedForLovedOneCard from "../components/dashboard/ConcernedForLovedOneCard";
 import GamificationWidget from "../components/gamification/GamificationWidget";
 import BadgeShowcase from "../components/gamification/BadgeShowcase";
 import CurrentPlan from "../components/treatment/CurrentPlan";
@@ -228,6 +230,12 @@ export default function Dashboard() {
               </div>
             </FadeIn>
 
+            <FadeIn>
+              <div className="mb-5">
+                <EmergencyButton language={language} />
+              </div>
+            </FadeIn>
+
             <div className="grid grid-cols-3 gap-3 mb-6">
               {isLoading ? (
                 <>
@@ -330,6 +338,10 @@ export default function Dashboard() {
 
                   <ScaleIn delay={0.34}>
                     <QuickExercises language={language} />
+                  </ScaleIn>
+
+                  <ScaleIn delay={0.35}>
+                    <ConcernedForLovedOneCard language={language} />
                   </ScaleIn>
                   
                   <ScaleIn delay={0.36}>

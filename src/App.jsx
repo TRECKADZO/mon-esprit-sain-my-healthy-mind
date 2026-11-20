@@ -21,6 +21,7 @@ import SecurityAudit from '@/pages/SecurityAudit';
 import PanicSOS from '@/pages/PanicSOS';
 import ThoughtJournal from '@/pages/ThoughtJournal';
 import HabitTracker from '@/pages/HabitTracker';
+import ConcernedForLovedOne from '@/pages/ConcernedForLovedOne';
 import AdminGate from '@/components/security/AdminGate';
 import AdminErrorBoundary from '@/components/admin/AdminErrorBoundary';
 import GlobalErrorBoundary from '@/components/GlobalErrorBoundary';
@@ -136,6 +137,11 @@ const AuthenticatedApp = () => {
       <Route path="/HabitTracker" element={
         <ProtectedRoute currentPageName="HabitTracker">
           <HabitTracker />
+        </ProtectedRoute>
+      } />
+      <Route path="/ConcernedForLovedOne" element={
+        <ProtectedRoute currentPageName="ConcernedForLovedOne">
+          <ConcernedForLovedOne />
         </ProtectedRoute>
       } />
       <Route path="*" element={<PageNotFound />} />
