@@ -49,26 +49,24 @@
       "description": "Pr\u00e9f\u00e9rences de notifications"
     }
   },
-  "required": [
-    "selected_goals"
-  ],
+  "required": [],
   "unique": [
     [
-      "created_by"
+      "created_by_id"
     ]
   ],
   "rls": {
     "create": {
-      "created_by": "{{user.email}}"
+      "created_by_id": "{{user.id}}"
     },
     "read": {
-      "created_by": "{{user.email}}"
+      "created_by_id": "{{user.id}}"
     },
     "update": {
-      "created_by": "{{user.email}}"
+      "created_by_id": "{{user.id}}"
     },
     "delete": {
-      "created_by": "{{user.email}}"
+      "created_by_id": "{{user.id}}"
     }
   }
 }
