@@ -477,7 +477,7 @@ function LayoutContent({ children, currentPageName }) {
       title: t.pathways,
       url: createPageUrl("TherapeuticPathways"),
       icon: Sparkles,
-      show: isPatient,
+      show: isPatient || isAdmin,
       showInMobile: false
     },
     {
