@@ -71,7 +71,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import ChatBotEnhanced from "@/components/chatbot/ChatBotEnhanced";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import useUnreadConversations from "@/hooks/useUnreadConversations";
 import useTabStacks from "@/hooks/useTabStacks";
 
@@ -979,18 +979,17 @@ function LayoutContent({ children, currentPageName }) {
                 </div>
               </div>
             )}
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.div
-                key={location.pathname}
-                initial={{ opacity: 0, x: 18 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -18 }}
-                transition={{ duration: 0.22, ease: 'easeOut' }}
-                className="min-h-full"
-              >
-                {children}
-              </motion.div>
-            </AnimatePresence>
+            {/* Une seule page montée à la fois : aucune animation de sortie,
+                sinon l'ancienne page peut rester affichée par-dessus la nouvelle. */}
+            <motion.div
+              key={location.pathname}
+              initial={{ opacity: 0, x: 12 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.2, ease: 'easeOut' }}
+              className="min-h-full"
+            >
+              {children}
+            </motion.div>
           </div>
 
           {/* Mobile Bottom Navigation - 5 fixed tabs */}
