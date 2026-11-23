@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { ArrowLeft, CheckCircle, Sparkles, Loader2 } from "lucide-react";
 import PathwayStepCard from "./PathwayStepCard.jsx";
+import PathwayContentSections from "./PathwayContentSections.jsx";
 import { buildStepPayload } from "@/lib/therapeuticPathways";
 
 const translations = {
@@ -116,6 +117,14 @@ export default function PathwayDetail({ pathway, language = "fr", onBack, defini
           )}
         </CardContent>
       </Card>
+
+      {definition && (
+        <Card className="border-none shadow-xl mb-6">
+          <CardContent className="p-6">
+            <PathwayContentSections pathway={definition} language={language} compact />
+          </CardContent>
+        </Card>
+      )}
 
       {pathway.ai_adjustments && pathway.ai_adjustments.length > 0 && (
         <Card className="border-none shadow-xl mb-6 bg-gradient-to-r from-blue-50 to-cyan-50">

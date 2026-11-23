@@ -2,7 +2,9 @@ import React from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, BookOpen, Clock, Play, CheckCircle } from "lucide-react";
+import { ArrowLeft, BookOpen, Clock, Play, CheckCircle, Dumbbell } from "lucide-react";
+import PathwayContentSections from "./PathwayContentSections.jsx";
+import { countPathwayExercises } from "@/lib/therapeuticPathways";
 
 const typeLabel = {
   exercise: "exercise",
@@ -16,6 +18,7 @@ const typeLabel = {
 export default function PathwayPreview({ pathway, language, labels, starting, onStart, onBack }) {
   const Icon = pathway.icon;
   const isFr = language !== "en";
+  const exerciseCount = countPathwayExercises(pathway);
 
   return (
     <div className="max-w-3xl mx-auto">
@@ -34,8 +37,8 @@ export default function PathwayPreview({ pathway, language, labels, starting, on
               <h1 className="text-2xl md:text-3xl font-bold mb-2">
                 {isFr ? pathway.title_fr : pathway.title_en}
               </h1>
-              <p className="text-white/90">
-                {isFr ? pathway.description_fr : pathway.description_en}
+              <p className="text-white/90 text-lg">
+                {isFr ? pathway.tagline_fr : pathway.tagline_en}
               </p>
             </div>
           </div>
@@ -50,35 +53,46 @@ export default function PathwayPreview({ pathway, language, labels, starting, on
               {pathway.steps.length} {labels.steps}
             </Badge>
             <Badge className="bg-white/20 text-white border-white/30">
+              <Dumbbell className="w-3 h-3 mr-1" />
+              {exerciseCount} {labels.exercises}
+            </Badge>
+            <Badge className="bg-white/20 text-white border-white/30">
               {labels.difficulty[pathway.difficulty]}
             </Badge>
           </div>
         </div>
 
-        <CardContent className="p-6 md:p-8">
-          <h2 className="text-xl font-bold text-gray-900 mb-4">{labels.program}</h2>
-          <div className="space-y-3 mb-8">
-            {pathway.steps.map((step, idx) => (
-              <div key={idx} className="flex items-start gap-4 p-4 bg-gray-50 rounded-xl">
-                <div className="w-9 h-9 bg-gradient-to-br from-purple-400 to-pink-500 rounded-lg flex items-center justify-center text-white font-bold flex-shrink-0">
-                  {idx + 1}
-                </div>
-                <div className="flex-1 min-w-0">
-                  <h3 className="font-semibold text-gray-900">
-                    {isFr ? step.title_fr : step.title_en}
-                  </h3>
-                  <div className="flex flex-wrap items-center gap-2 mt-1">
-                    <Badge variant="outline" className="text-xs">
-                      {labels.types[typeLabel[step.type]] || step.type}
-                    </Badge>
-                    <span className="text-xs text-gray-500 flex items-center gap-1">
-                      <Clock className="w-3 h-3" />
-                      {step.duration} min
-                    </span>
+        <CardContent className="p-6 md:p-8 space-y-8">
+          <PathwayContentSections pathway={pathway} language={language} />
+
+          <div>
+            <h2 className="text-xl font-bold text-gray-900 mb-4">{labels.program}</h2>
+            <div className="space-y-3">
+              {pathway.steps.map((step, idx) => (
+                <div key={idx} className="flex items-start gap-4 p-4 bg-gray-50 rounded-xl">
+                  <div className="w-9 h-9 bg-gradient-to-br from-purple-400 to-pink-500 rounded-lg flex items-center justify-center text-white font-bold flex-shrink-0">
+                    {idx + 1}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <h3 className="font-semibold text-gray-900">
+                      {isFr ? step.title_fr : step.title_en}
+                    </h3>
+                    <p className="text-sm text-gray-600 mt-0.5">
+                      {isFr ? step.description_fr : step.description_en}
+                    </p>
+                    <div className="flex flex-wrap items-center gap-2 mt-1.5">
+                      <Badge variant="outline" className="text-xs">
+                        {labels.types[typeLabel[step.type]] || step.type}
+                      </Badge>
+                      <span className="text-xs text-gray-500 flex items-center gap-1">
+                        <Clock className="w-3 h-3" />
+                        {step.duration} min
+                      </span>
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
 
           <Button

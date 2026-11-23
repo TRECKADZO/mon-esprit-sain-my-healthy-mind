@@ -25,7 +25,8 @@ const copy = {
     back: "Retour",
     program: "Programme",
     weeks: "semaines",
-    steps: "étapes",
+    steps: "séances",
+    exercises: "exercices",
     difficulty: { beginner: "Débutant", intermediate: "Intermédiaire", advanced: "Avancé" },
     status: {
       not_started: "Non démarré",
@@ -63,7 +64,8 @@ const copy = {
     back: "Back",
     program: "Programme",
     weeks: "weeks",
-    steps: "steps",
+    steps: "sessions",
+    exercises: "exercises",
     difficulty: { beginner: "Beginner", intermediate: "Intermediate", advanced: "Advanced" },
     status: {
       not_started: "Not started",
