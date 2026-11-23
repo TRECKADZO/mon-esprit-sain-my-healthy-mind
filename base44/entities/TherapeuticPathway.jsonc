@@ -2,6 +2,10 @@
   "name": "TherapeuticPathway",
   "type": "object",
   "properties": {
+    "pathway_key": {
+      "type": "string",
+      "description": "Identifiant du parcours pr\u00e9d\u00e9fini (ex: stress-management)"
+    },
     "title": {
       "type": "string",
       "description": "Pathway title"
@@ -23,6 +27,11 @@
         "beginner",
         "intermediate",
         "advanced"
+      ],
+      "enumColors": [
+        "green",
+        "yellow",
+        "red"
       ],
       "description": "Difficulty level"
     },
@@ -51,6 +60,12 @@
         "in_progress",
         "completed",
         "paused"
+      ],
+      "enumColors": [
+        "gray",
+        "blue",
+        "green",
+        "yellow"
       ],
       "default": "not_started",
       "description": "Pathway status"
@@ -86,7 +101,16 @@
       "created_by_id": "{{user.id}}"
     },
     "read": {
-      "created_by_id": "{{user.id}}"
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
     },
     "update": {
       "created_by_id": "{{user.id}}"

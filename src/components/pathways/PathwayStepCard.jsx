@@ -13,6 +13,8 @@ const translations = {
     start: "Commencer",
     complete: "Terminer l'étape",
     yourResponse: "Vos notes ou réflexions",
+    placeholder: "Notez vos réflexions, ce que vous avez appris, ou comment vous vous sentez...",
+    step: "Étape",
     minutes: "min",
     stepTypes: {
       exercise: "Exercice",
@@ -29,6 +31,8 @@ const translations = {
     start: "Start",
     complete: "Complete step",
     yourResponse: "Your notes or reflections",
+    placeholder: "Note your reflections, what you learned, or how you feel...",
+    step: "Step",
     minutes: "min",
     stepTypes: {
       exercise: "Exercise",
@@ -75,7 +79,7 @@ export default function PathwayStepCard({ step, index, isLocked, onComplete, lan
                 <Lock className="w-6 h-6 text-gray-500" />
               </div>
               <div>
-                <p className="font-bold text-gray-500">Étape {step.step_number}</p>
+                <p className="font-bold text-gray-500">{t.step} {step.step_number}</p>
                 <p className="text-sm text-gray-400">{step.title}</p>
               </div>
             </div>
@@ -98,7 +102,7 @@ export default function PathwayStepCard({ step, index, isLocked, onComplete, lan
                 <CheckCircle className="w-6 h-6 text-white" />
               </div>
               <div>
-                <p className="font-bold text-gray-900">Étape {step.step_number}</p>
+                <p className="font-bold text-gray-900">{t.step} {step.step_number}</p>
                 <p className="text-sm text-gray-700">{step.title}</p>
               </div>
             </div>
@@ -125,7 +129,7 @@ export default function PathwayStepCard({ step, index, isLocked, onComplete, lan
                 <StepIcon className="w-6 h-6 text-white" />
               </div>
               <div className="flex-1">
-                <p className="text-sm text-gray-600 mb-1">Étape {step.step_number}</p>
+                <p className="text-sm text-gray-600 mb-1">{t.step} {step.step_number}</p>
                 <CardTitle className="text-xl">{step.title}</CardTitle>
               </div>
             </div>
@@ -188,7 +192,7 @@ export default function PathwayStepCard({ step, index, isLocked, onComplete, lan
                 <Textarea
                   value={userResponse}
                   onChange={(e) => setUserResponse(e.target.value)}
-                  placeholder="Notez vos réflexions, ce que vous avez appris, ou comment vous vous sentez..."
+                  placeholder={t.placeholder}
                   className="min-h-[100px]"
                 />
               </div>
