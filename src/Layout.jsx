@@ -563,9 +563,6 @@ function LayoutContent({ children, currentPageName }) {
     }
   ].filter(item => item.show);
 
-  // Items pour le menu mobile (limités aux plus importants)
-  const mobileNavigationItems = navigationItems.filter(item => item.showInMobile);
-
   // Fixed bottom nav tabs: Home, Assessments, Messages, Emergency, More
   const fixedTabUrls = [createPageUrl("Dashboard"), createPageUrl("Assessments"), createPageUrl("Messages"), createPageUrl("Emergency")];
   const fixedTabs = [
@@ -574,7 +571,8 @@ function LayoutContent({ children, currentPageName }) {
     { title: t.messages, url: createPageUrl("Messages"), icon: MessageCircle, badge: unreadCount },
     { title: t.emergency, url: createPageUrl("Emergency"), icon: Phone },
   ];
-  const moreItems = mobileNavigationItems.filter(item => !fixedTabUrls.includes(item.url));
+  // Toutes les pages restantes sont accessibles depuis le menu « Plus » sur mobile
+  const moreItems = navigationItems.filter(item => !fixedTabUrls.includes(item.url));
   const { goToTab } = useTabStacks(fixedTabs);
 
   // Define pages where navigation should be hidden
