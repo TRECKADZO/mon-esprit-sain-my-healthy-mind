@@ -92,17 +92,6 @@ export default function Appointments() {
     apt.status === 'cancelled'
   );
 
-  if (showBooking) {
-    return (
-      <SmartBookingSystem
-        open={showBooking}
-        onClose={() => setShowBooking(false)}
-        language={language}
-        user={user}
-      />
-    );
-  }
-
   return (
     <PageTransition variant="fade">
       <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 p-4 md:p-8 pb-24 safe-bottom">
@@ -277,6 +266,14 @@ export default function Appointments() {
             </ScaleIn>
           </div>
         </PullToRefresh>
+
+        {showBooking && (
+          <SmartBookingSystem
+            open={showBooking}
+            onClose={() => setShowBooking(false)}
+            language={language}
+          />
+        )}
 
         {cancelTarget && (
           <CancelModal

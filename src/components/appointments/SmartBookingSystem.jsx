@@ -108,15 +108,21 @@ export default function SmartBookingSystem({ open, onClose, language = "fr", pre
 
   const { data: specialists } = useQuery({
     queryKey: ['specialists'],
-    queryFn: () => base44.entities.Therapist.filter({ is_available: true }),
+    queryFn: async () => {
+      const all = await base44.entities.Therapist.list();
+      return all.filter((s) => s.is_available !== false);
+    },
     initialData: [],
   });
+
+  useEffect(() => {
+    if (preSelectedSpecialist) setSelectedSpecialist(preSelectedSpecialist);
+  }, [preSelectedSpecialist]);
 
   const { data: availability } = useQuery({
     queryKey: ['availability', selectedSpecialist?.user_email],
     queryFn: () => base44.entities.SpecialistAvailability.filter({ 
-      specialist_email: selectedSpecialist.user_email,
-      is_active: true 
+      specialist_email: selectedSpecialist.user_email
     }),
     enabled: !!selectedSpecialist,
     initialData: [],
@@ -169,13 +175,17 @@ export default function SmartBookingSystem({ open, onClose, language = "fr", pre
         }
       ];
 
-      await Promise.all(reminders.map(r => base44.entities.AppointmentReminder.create(r)));
-      console.log("✅ Reminders created");
+      try {
+        await Promise.all(reminders.map(r => base44.entities.AppointmentReminder.create(r)));
+      } catch (error) {
+        console.warn("Rappels non créés:", error.message);
+      }
 
-      await base44.integrations.Core.SendEmail({
-        to: appointmentData.patient_email,
-        subject: `Confirmation de rendez-vous - ${format(appointmentDateTime, "d MMM yyyy 'à' HH:mm", { locale })}`,
-        body: `
+      try {
+        await base44.integrations.Core.SendEmail({
+          to: appointmentData.patient_email,
+          subject: `Confirmation de rendez-vous - ${format(appointmentDateTime, "d MMM yyyy 'à' HH:mm", { locale })}`,
+          body: `
 Bonjour ${appointmentData.patient_name},
 
 Votre rendez-vous a été confirmé:
@@ -190,12 +200,12 @@ Vous recevrez des rappels automatiques 24h et 1h avant le rendez-vous.
 Cordialement,
 MonEspritSain
         `
-      });
+        });
 
-      await base44.integrations.Core.SendEmail({
-        to: appointmentData.specialist_email,
-        subject: `Nouveau rendez-vous - ${format(appointmentDateTime, "d MMM yyyy 'à' HH:mm", { locale })}`,
-        body: `
+        await base44.integrations.Core.SendEmail({
+          to: appointmentData.specialist_email,
+          subject: `Nouveau rendez-vous - ${format(appointmentDateTime, "d MMM yyyy 'à' HH:mm", { locale })}`,
+          body: `
 Bonjour ${appointmentData.specialist_name},
 
 Nouveau rendez-vous confirmé:
@@ -209,9 +219,11 @@ ${appointmentData.notes ? `\n📝 Motif: ${appointmentData.notes}` : ''}
 Cordialement,
 MonEspritSain
         `
-      });
+        });
+      } catch (error) {
+        console.warn("Emails de confirmation non envoyés:", error.message);
+      }
 
-      console.log("✅ Emails sent");
       return appointment;
     },
     onSuccess: (appointment) => {
@@ -226,45 +238,82 @@ MonEspritSain
     }
   });
 
+  const defaultTypes = () => {
+    const types = selectedSpecialist?.session_types?.length
+      ? selectedSpecialist.session_types
+      : ["video"];
+    return filterVisibleSessionTypes(types);
+  };
+
+  // Créneaux du jour : horaires configurés par le spécialiste, sinon horaires du profil,
+  // sinon semaine standard 9h-17h (afin que la prise de rendez-vous reste possible)
+  const rulesForDate = (date) => {
+    if (!date || !selectedSpecialist) return [];
+    const dayName = format(date, "EEEE", { locale: enUS }).toLowerCase();
+    const duration = selectedSpecialist.consultation_duration || 60;
+    const all = availability || [];
+
+    const configured = all
+      .filter((a) => a.is_active !== false && a.day_of_week === dayName)
+      .map((a) => ({
+        start_time: a.start_time,
+        end_time: a.end_time,
+        duration: a.session_duration_minutes || duration,
+        buffer: a.buffer_time_minutes || 0,
+        types: a.session_types_allowed?.length ? a.session_types_allowed : defaultTypes(),
+      }));
+    if (configured.length > 0) return configured;
+    if (all.length > 0) return [];
+
+    const profileDay = (selectedSpecialist.availability || []).find(
+      (a) => (a.day || "").toLowerCase() === dayName
+    );
+    if (profileDay?.slots?.length) {
+      return profileDay.slots.map((time) => {
+        const [h, m] = time.split(":").map(Number);
+        const endMinutes = h * 60 + (m || 0) + duration;
+        const end = `${String(Math.floor(endMinutes / 60) % 24).padStart(2, "0")}:${String(endMinutes % 60).padStart(2, "0")}`;
+        return { start_time: time, end_time: end, duration, buffer: 0, types: defaultTypes() };
+      });
+    }
+
+    if (["monday", "tuesday", "wednesday", "thursday", "friday"].includes(dayName)) {
+      return [{ start_time: "09:00", end_time: "17:00", duration, buffer: 0, types: defaultTypes() }];
+    }
+
+    return [];
+  };
+
   const generateTimeSlots = () => {
-    if (!selectedDate || !availability || availability.length === 0) return [];
-
-    const dayName = format(selectedDate, 'EEEE', { locale: enUS }).toLowerCase();
-    const dayAvailability = availability.filter(a => a.day_of_week === dayName);
-
-    if (dayAvailability.length === 0) return [];
+    if (!selectedDate || !selectedSpecialist) return [];
 
     const slots = [];
-    dayAvailability.forEach(avail => {
-      const [startHour, startMin] = avail.start_time.split(':').map(Number);
-      const [endHour, endMin] = avail.end_time.split(':').map(Number);
-      
-      let currentTime = setMinutes(setHours(selectedDate, startHour), startMin);
-      const endTime = setMinutes(setHours(selectedDate, endHour), endMin);
+    const seen = new Set();
+
+    rulesForDate(selectedDate).forEach((rule) => {
+      const [startHour, startMin] = (rule.start_time || "09:00").split(":").map(Number);
+      const [endHour, endMin] = (rule.end_time || "17:00").split(":").map(Number);
+      const stepMinutes = (rule.duration || 60) + (rule.buffer || 0);
+
+      let currentTime = setMinutes(setHours(selectedDate, startHour), startMin || 0);
+      const endTime = setMinutes(setHours(selectedDate, endHour), endMin || 0);
 
       while (currentTime < endTime) {
-        const slotTime = format(currentTime, 'HH:mm');
-        
-        const isBooked = existingAppointments.some(apt => {
-          const aptTime = format(parseISO(apt.appointment_date), 'HH:mm');
-          return aptTime === slotTime;
-        });
+        const slotTime = format(currentTime, "HH:mm");
+        const isBooked = (existingAppointments || []).some(
+          (apt) => format(parseISO(apt.appointment_date), "HH:mm") === slotTime
+        );
 
-        const isFuture = currentTime > new Date();
-
-        if (isFuture && !isBooked) {
-          slots.push({
-            time: slotTime,
-            duration: avail.session_duration_minutes,
-            sessionTypes: avail.session_types_allowed || ['video']
-          });
+        if (currentTime > new Date() && !isBooked && !seen.has(slotTime)) {
+          seen.add(slotTime);
+          slots.push({ time: slotTime, duration: rule.duration || 60, sessionTypes: rule.types });
         }
 
-        currentTime = new Date(currentTime.getTime() + (avail.session_duration_minutes + avail.buffer_time_minutes) * 60 * 1000);
+        currentTime = new Date(currentTime.getTime() + stepMinutes * 60 * 1000);
       }
     });
 
-    return slots;
+    return slots.sort((a, b) => a.time.localeCompare(b.time));
   };
 
   const availableSlots = generateTimeSlots();
@@ -463,8 +512,7 @@ MonEspritSain
               <div className="grid grid-cols-3 md:grid-cols-4 gap-2 md:gap-3">
                 {[...Array(14)].map((_, i) => {
                   const date = addDays(new Date(), i + 1);
-                  const dayName = format(date, 'EEEE', { locale: enUS }).toLowerCase();
-                  const hasAvailability = availability.some(a => a.day_of_week === dayName);
+                  const hasAvailability = rulesForDate(date).length > 0;
                   
                   return (
                     <Button
@@ -558,7 +606,7 @@ MonEspritSain
                           {t.sessionTypes[type]}
                         </h4>
                         <Badge className="bg-green-100 text-green-800 text-xs md:text-sm">
-                          {price.toLocaleString()} FCFA
+                          {price.toLocaleString()} {selectedSpecialist?.currency || "FCFA"}
                         </Badge>
                       </CardContent>
                     </Card>
@@ -602,7 +650,7 @@ MonEspritSain
                   <div className="flex items-center justify-between">
                     <span className="text-gray-600">{t.price}:</span>
                     <span className="font-bold text-base md:text-lg text-green-600">
-                      {selectedSpecialist && selectedType && getPrice(selectedSpecialist, selectedType).toLocaleString()} FCFA
+                      {selectedSpecialist && selectedType && getPrice(selectedSpecialist, selectedType).toLocaleString()} {selectedSpecialist?.currency || "FCFA"}
                     </span>
                   </div>
                 </CardContent>
