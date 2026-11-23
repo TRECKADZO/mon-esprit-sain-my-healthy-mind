@@ -13,12 +13,20 @@ export default async function(req) {
       base44.asServiceRole.entities.User.list('-created_date', 1000),
     ]);
 
-    const activeEmails = new Set(
-      (users || []).map((u) => String(u.email || '').toLowerCase()).filter(Boolean)
-    );
+    const accounts = new Map();
+    (users || []).forEach((u) => {
+      const email = String(u.email || '').toLowerCase();
+      if (email) accounts.set(email, u);
+    });
 
     const items = (therapists || [])
-      .filter((t) => activeEmails.has(String(t.user_email || '').toLowerCase()))
+      .filter((t) => {
+        const account = accounts.get(String(t.user_email || '').toLowerCase());
+        if (!account) return false; // compte supprimé
+        if (account.role === 'admin') return false; // admin / super admin
+        if (account.profile_type && account.profile_type !== 'specialist') return false; // profil patient
+        return true;
+      })
       .map((t) => {
         const clean = { ...t };
         PRIVATE_FIELDS.forEach((field) => { delete clean[field]; });
