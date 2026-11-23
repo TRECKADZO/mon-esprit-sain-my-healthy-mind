@@ -1119,12 +1119,8 @@ function LayoutContent({ children, currentPageName }) {
       <ConsentBanner language={language} />
       <SessionTimeoutWarning isAuthenticated={!!user} language={language} />
 
-      {!isStandaloneMode && (
-        <>
-          <PWAManager />
-          <PWAUpdateNotification language={language} />
-        </>
-      )}
+      {!isStandaloneMode && <PWAManager />}
+      <PWAUpdateNotification language={language} />
       <PWAInstallPrompt language={language} />
       {user && <PushPermissionPrompt language={language} />}
       </SidebarProvider>

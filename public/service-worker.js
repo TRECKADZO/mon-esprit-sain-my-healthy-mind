@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mes-cache-v2';
+const CACHE_NAME = 'mes-cache-v3';
 // Never pre-cache the HTML shell: a stale shell points at build files that no
 // longer exist after an update, which leaves the app on a blank screen.
 const STATIC_ASSETS = [
@@ -16,7 +16,13 @@ self.addEventListener('install', (event) => {
         });
     })
   );
-  self.skipWaiting();
+  // Pas de prise de contrôle automatique : la nouvelle version attend que
+  // l'utilisateur clique « Mettre à jour » (sinon la page se rechargeait toute
+  // seule en pleine consultation et réaffichait l'ancienne version).
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data?.type === 'SKIP_WAITING') self.skipWaiting();
 });
 
 // Activate: clean old caches
