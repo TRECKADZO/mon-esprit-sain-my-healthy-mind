@@ -2,8 +2,7 @@ import React from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Clock, BookOpen, ChevronRight, Dumbbell } from "lucide-react";
-import { countPathwayExercises } from "@/lib/therapeuticPathways";
+import { Clock, BookOpen, ChevronRight } from "lucide-react";
 
 const difficultyColor = {
   beginner: "bg-green-100 text-green-700",
@@ -31,11 +30,7 @@ export default function PathwayCard({ pathway, language, labels, alreadyActive, 
           </div>
         </div>
 
-        <p className="text-xs font-semibold uppercase tracking-wide text-purple-600 mb-1">
-          {language === "en" ? pathway.tagline_en : pathway.tagline_fr}
-        </p>
-
-        <p className="text-sm text-gray-600 mb-4 line-clamp-3 flex-1">
+        <p className="text-sm text-gray-600 mb-4 line-clamp-2 flex-1">
           {language === "en" ? pathway.description_en : pathway.description_fr}
         </p>
 
@@ -47,10 +42,6 @@ export default function PathwayCard({ pathway, language, labels, alreadyActive, 
           <Badge variant="outline" className="text-xs">
             <BookOpen className="w-3 h-3 mr-1" />
             {pathway.steps.length} {labels.steps}
-          </Badge>
-          <Badge variant="outline" className="text-xs">
-            <Dumbbell className="w-3 h-3 mr-1" />
-            {countPathwayExercises(pathway)} {labels.exercises}
           </Badge>
         </div>
 
