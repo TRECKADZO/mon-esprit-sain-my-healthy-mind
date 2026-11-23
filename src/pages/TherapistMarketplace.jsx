@@ -106,7 +106,10 @@ export default function TherapistMarketplace() {
 
   const { data: therapists = [], isLoading } = useQuery({
     queryKey: ['therapists'],
-    queryFn: () => base44.entities.Therapist.list(),
+    queryFn: async () => {
+      const response = await base44.functions.invoke('getActiveSpecialists', {});
+      return response.data?.items || [];
+    },
   });
 
   useEffect(() => {

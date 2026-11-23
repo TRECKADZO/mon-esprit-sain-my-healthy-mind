@@ -113,7 +113,10 @@ export default function Therapy() {
   // Fetch therapists
   const { data: therapists = [], isLoading } = useQuery({
     queryKey: ['therapists'],
-    queryFn: () => base44.entities.Therapist.list(),
+    queryFn: async () => {
+      const response = await base44.functions.invoke('getActiveSpecialists', {});
+      return response.data?.items || [];
+    },
   });
 
   // Extract unique specialties
