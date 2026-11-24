@@ -8,6 +8,7 @@ import { Calendar as CalendarIcon, Clock, Video, Phone, MapPin, MessageCircle, C
 import { format, startOfMonth, endOfMonth, eachDayOfInterval, isSameDay, isSameMonth, addMonths, subMonths } from "date-fns";
 import { fr, enUS } from "date-fns/locale";
 import { motion } from "framer-motion";
+import AvailableSpecialistsForDate from "@/components/appointments/AvailableSpecialistsForDate";
 
 const translations = {
   fr: {
@@ -255,6 +256,7 @@ export default function PatientAppointmentCalendar({ language = "fr", onBookAppo
                 )}
               </div>
             )}
+            <AvailableSpecialistsForDate date={selectedDay} language={language} />
           </CardContent>
         </Card>
       </div>

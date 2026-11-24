@@ -3,8 +3,8 @@ import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { createPageUrl } from "@/utils";
+import { getAvailableTypesForDay } from "@/lib/availability";
 import { COUNTRIES, getCountryName } from "@/lib/countries";
-import { filterVisibleSessionTypes } from "@/lib/sessionTypes";
 import { format } from "date-fns";
 import { fr, enUS } from "date-fns/locale";
 import { Calendar } from "@/components/ui/calendar";
@@ -116,7 +116,13 @@ export default function Therapy() {
   const triageSeverity  = urlParams.get("severity") || "";
 
   const [selectedSpecialty, setSelectedSpecialty] = useState(triageSpecialty || "all");
-  const [selectedDate, setSelectedDate] = useState(null);
+  // Date pré-remplie depuis le calendrier (?date=YYYY-MM-DD)
+  const dateParam = urlParams.get("date");
+  const initialDate =
+    dateParam && !Number.isNaN(new Date(dateParam).getTime())
+      ? new Date(`${dateParam}T12:00:00`)
+      : null;
+  const [selectedDate, setSelectedDate] = useState(initialDate);
   const [datePickerOpen, setDatePickerOpen] = useState(false);
   const t = translations[language];
   const locale = language === "fr" ? fr : enUS;
@@ -145,27 +151,9 @@ export default function Therapy() {
     queryFn: () => base44.entities.SpecialistAvailability.list(),
   });
 
-  // Types de consultation réellement proposés un jour donné
-  const typesForDay = (therapist, date) => {
-    const day = format(date, "EEEE", { locale: enUS }).toLowerCase();
-    const own = availability.filter((a) => a.specialist_email === therapist.user_email);
-    const profileTypes = filterVisibleSessionTypes(therapist.session_types || []);
-    const configured = own.filter((a) => a.is_active !== false && a.day_of_week === day);
-
-    if (configured.length > 0) {
-      return filterVisibleSessionTypes([
-        ...new Set(
-          configured.flatMap((a) => (a.session_types_allowed?.length ? a.session_types_allowed : profileTypes))
-        )
-      ]);
-    }
-    if (own.length > 0) return [];
-
-    const profileDay = (therapist.availability || []).find((d) => (d.day || "").toLowerCase() === day);
-    if (profileDay?.slots?.length) return profileTypes;
-    if (["monday", "tuesday", "wednesday", "thursday", "friday"].includes(day)) return profileTypes;
-    return [];
-  };
+  // Types de consultation réellement proposés un jour donné (logique partagée)
+  const typesForDay = (therapist, date) =>
+    getAvailableTypesForDay(therapist, date, availability);
 
   const typeLabel = (type) => (type === "in_person" ? t.inPerson : t[type] || type);
 
