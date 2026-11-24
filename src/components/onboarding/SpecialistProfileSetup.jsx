@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { MobileSelect } from "@/components/ui/mobile-select";
 import { Stethoscope, ArrowRight, User } from "lucide-react";
 
 const translations = {
@@ -162,13 +162,13 @@ export default function SpecialistProfileSetup({ open, language = "fr", country 
           <div className="bg-blue-50 p-4 rounded-lg border-l-4 border-blue-500">
             <div className="flex items-center gap-2 mb-3">
               <User className="w-5 h-5 text-blue-600" />
-              <h3 className="font-bold text-gray-900">{t.basicInfo}</h3>
+              <h3 className="font-bold text-foreground">{t.basicInfo}</h3>
             </div>
             
             <div className="space-y-4">
               {/* Full Name */}
               <div>
-                <Label className="text-base font-semibold text-gray-900 mb-2 block">
+                <Label className="text-base font-semibold text-foreground mb-2 block">
                   {t.fullName} *
                 </Label>
                 <Input
@@ -182,31 +182,21 @@ export default function SpecialistProfileSetup({ open, language = "fr", country 
 
               {/* Profession - Now a Select */}
               <div>
-                <Label className="text-base font-semibold text-gray-900 mb-2 block">
+                <Label className="text-base font-semibold text-foreground mb-2 block">
                   {t.profession} *
                 </Label>
-                <Select 
-                  value={formData.profession} 
-                  onValueChange={(value) => setFormData({...formData, profession: value})}
-                >
-                  <SelectTrigger className={errors.profession ? "border-red-500" : ""}>
-                    <SelectValue placeholder={t.professionSelect} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="Psychologue">
-                      {t.professions.Psychologue}
-                    </SelectItem>
-                    <SelectItem value="Psychiatre">
-                      {t.professions.Psychiatre}
-                    </SelectItem>
-                    <SelectItem value="Thérapeute">
-                      {t.professions.Thérapeute}
-                    </SelectItem>
-                    <SelectItem value="Conseiller">
-                      {t.professions.Conseiller}
-                    </SelectItem>
-                  </SelectContent>
-                </Select>
+                <MobileSelect
+                  value={formData.profession}
+                  onValueChange={(value) => setFormData({ ...formData, profession: value })}
+                  placeholder={t.professionSelect}
+                  className={errors.profession ? "border-red-500" : ""}
+                  options={[
+                    { value: "Psychologue", label: t.professions.Psychologue },
+                    { value: "Psychiatre", label: t.professions.Psychiatre },
+                    { value: "Thérapeute", label: t.professions.Thérapeute },
+                    { value: "Conseiller", label: t.professions.Conseiller },
+                  ]}
+                />
                 {errors.profession && <p className="text-red-500 text-sm mt-1">{errors.profession}</p>}
               </div>
             </div>
@@ -214,7 +204,7 @@ export default function SpecialistProfileSetup({ open, language = "fr", country 
 
           {/* Specialty */}
           <div>
-            <Label className="text-base font-semibold text-gray-900 mb-2 block">
+            <Label className="text-base font-semibold text-foreground mb-2 block">
               {t.specialty} *
             </Label>
             <Input
@@ -228,7 +218,7 @@ export default function SpecialistProfileSetup({ open, language = "fr", country 
 
           {/* License - Now Optional */}
           <div>
-            <Label className="text-base font-semibold text-gray-900 mb-2 block">
+            <Label className="text-base font-semibold text-foreground mb-2 block">
               {t.license}
             </Label>
             <Input
@@ -240,7 +230,7 @@ export default function SpecialistProfileSetup({ open, language = "fr", country 
 
           {/* Bio - Now Optional */}
           <div>
-            <Label className="text-base font-semibold text-gray-900 mb-2 block">
+            <Label className="text-base font-semibold text-foreground mb-2 block">
               {t.bio}
             </Label>
             <Textarea
@@ -253,7 +243,7 @@ export default function SpecialistProfileSetup({ open, language = "fr", country 
 
           {/* Price */}
           <div>
-            <Label className="text-base font-semibold text-gray-900 mb-2 block">
+            <Label className="text-base font-semibold text-foreground mb-2 block">
               {t.price} *
             </Label>
             <Input

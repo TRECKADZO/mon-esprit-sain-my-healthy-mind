@@ -270,14 +270,14 @@ export default function Profile() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 flex items-center justify-center">
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 flex items-center justify-center">
         <Loader2 className="w-8 h-8 animate-spin text-blue-500" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 p-4 md:p-8 pb-24">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 p-4 md:p-8 pb-24">
       <div className="max-w-2xl mx-auto">
         {/* Header */}
         <div className="mb-6">
@@ -295,8 +295,8 @@ export default function Profile() {
               <User className="w-8 h-8 text-white" />
             </div>
             <div>
-              <h1 className="text-2xl font-bold text-gray-900">{t.pageTitle}</h1>
-              <p className="text-gray-600">{t.subtitle}</p>
+              <h1 className="text-2xl font-bold text-foreground">{t.pageTitle}</h1>
+              <p className="text-muted-foreground">{t.subtitle}</p>
             </div>
           </div>
         </div>
@@ -357,11 +357,11 @@ export default function Profile() {
                     id="email"
                     value={user?.email || ""}
                     disabled
-                    className="mt-1 bg-gray-50 cursor-not-allowed pr-10"
+                    className="mt-1 bg-muted cursor-not-allowed pr-10"
                   />
-                  <Mail className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 mt-0.5" />
+                  <Mail className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground mt-0.5" />
                 </div>
-                <p className="text-xs text-gray-500 mt-1">{t.emailReadOnly}</p>
+                <p className="text-sm text-muted-foreground mt-1">{t.emailReadOnly}</p>
               </div>
 
               {/* Reset Password */}
@@ -369,8 +369,8 @@ export default function Profile() {
                 <div className="flex items-start gap-3">
                   <Key className="w-5 h-5 text-purple-600 mt-0.5" />
                   <div className="flex-1">
-                    <p className="font-medium text-gray-900">{t.resetPassword}</p>
-                    <p className="text-sm text-gray-600 mt-1">{t.resetPasswordDesc}</p>
+                    <p className="font-medium text-foreground">{t.resetPassword}</p>
+                    <p className="text-sm text-muted-foreground mt-1">{t.resetPasswordDesc}</p>
                     {resetPasswordStatus && (
                       <div className={`mt-3 p-3 rounded-lg text-sm ${
                         resetPasswordStatus === 'success' 
@@ -448,9 +448,9 @@ export default function Profile() {
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="flex items-center justify-between p-4 bg-gray-50 rounded-xl">
+              <div className="flex items-center justify-between p-4 bg-muted rounded-xl">
                 <div>
-                  <p className="font-medium text-gray-900">{t.moodReminders}</p>
+                  <p className="font-medium text-foreground">{t.moodReminders}</p>
                 </div>
                 <Switch
                   checked={formData.mood_reminders}
@@ -458,9 +458,9 @@ export default function Profile() {
                 />
               </div>
 
-              <div className="flex items-center justify-between p-4 bg-gray-50 rounded-xl">
+              <div className="flex items-center justify-between p-4 bg-muted rounded-xl">
                 <div>
-                  <p className="font-medium text-gray-900">{t.wellnessTips}</p>
+                  <p className="font-medium text-foreground">{t.wellnessTips}</p>
                 </div>
                 <Switch
                   checked={formData.wellness_tips}
@@ -468,9 +468,9 @@ export default function Profile() {
                 />
               </div>
 
-              <div className="flex items-center justify-between p-4 bg-gray-50 rounded-xl">
+              <div className="flex items-center justify-between p-4 bg-muted rounded-xl">
                 <div>
-                  <p className="font-medium text-gray-900">{t.assessmentReminders}</p>
+                  <p className="font-medium text-foreground">{t.assessmentReminders}</p>
                 </div>
                 <Switch
                   checked={formData.assessment_reminders}
@@ -526,8 +526,8 @@ export default function Profile() {
               <div className="flex items-start gap-3">
                 <Download className="w-5 h-5 text-blue-600 mt-0.5" />
                 <div className="flex-1">
-                  <p className="font-medium text-gray-900">{t.exportData}</p>
-                  <p className="text-sm text-gray-600 mt-1">{t.exportDataDesc}</p>
+                  <p className="font-medium text-foreground">{t.exportData}</p>
+                  <p className="text-sm text-muted-foreground mt-1">{t.exportDataDesc}</p>
                   <div className="flex gap-2 mt-3 flex-wrap">
                      <FHIRExport language={language} />
                      <DHIS2Export language={language} />
@@ -549,7 +549,7 @@ export default function Profile() {
                 <div className="flex-1">
                   <p className="font-medium text-red-900">{t.deleteAccount}</p>
                   <p className="text-sm text-red-700 mt-1">{t.deleteAccountDesc}</p>
-                  <p className="text-xs text-red-500 mt-1">{t.deleteWarning}</p>
+                  <p className="text-sm text-red-500 mt-1">{t.deleteWarning}</p>
                   
                   <AlertDialog onOpenChange={(open) => { if (!open) setDeleteConfirmText(""); }}>
                     <AlertDialogTrigger asChild>
@@ -577,7 +577,7 @@ export default function Profile() {
                           <AlertTriangle className="w-5 h-5" />
                           {t.deleteConfirmTitle}
                         </AlertDialogTitle>
-                        <AlertDialogDescription className="text-gray-600 pt-2">
+                        <AlertDialogDescription className="text-muted-foreground pt-2">
                           {t.deleteConfirmDesc}
                         </AlertDialogDescription>
                       </AlertDialogHeader>
@@ -600,15 +600,15 @@ export default function Profile() {
                           value={deleteConfirmText}
                           onChange={(e) => setDeleteConfirmText(e.target.value)}
                           placeholder="DELETE"
-                          className="w-full border border-red-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-400 bg-white"
+                          className="w-full border border-red-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-400 bg-card"
                         />
                       </div>
 
                       <div className="p-3 bg-amber-50 rounded-lg border border-amber-200">
-                        <p className="text-xs text-gray-600 mb-2">{t.deleteViaEmailDesc}</p>
+                        <p className="text-sm text-muted-foreground mb-2">{t.deleteViaEmailDesc}</p>
                         <a 
                           href={`mailto:infos@e-medicare.co?subject=${encodeURIComponent(language === 'fr' ? 'Demande de suppression de compte' : 'Account deletion request')}&body=${encodeURIComponent(language === 'fr' ? `Bonjour,\n\nJe souhaite supprimer mon compte MonEspritSain.\n\nMon adresse email de connexion : ${user?.email || ''}\n\nCordialement` : `Hello,\n\nI would like to delete my MonEspritSain account.\n\nMy login email address: ${user?.email || ''}\n\nBest regards`)}`}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 text-white rounded-lg text-xs font-medium"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 text-white rounded-lg text-sm font-medium"
                         >
                           <Mail className="w-3.5 h-3.5" />
                           {language === 'fr' ? 'Contacter par email' : 'Contact via email'}

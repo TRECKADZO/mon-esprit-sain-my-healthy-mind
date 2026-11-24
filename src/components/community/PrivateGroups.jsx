@@ -30,13 +30,6 @@ import {
   SortDesc,
   Star
 } from "lucide-react";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import GroupNotifications from "./GroupNotifications";
 import { motion, AnimatePresence } from "framer-motion";
 import { format } from "date-fns";
@@ -377,34 +370,34 @@ export default function PrivateGroups({ language = "fr", user, onSelectGroup }) 
                 <Users className="w-5 h-5 text-white" />
               </div>
               <div>
-                <h3 className="font-bold text-gray-900">{group.name}</h3>
-                <Badge variant="secondary" className="text-xs">
+                <h3 className="font-bold text-foreground">{group.name}</h3>
+                <Badge variant="secondary" className="text-sm">
                   {t.categories[group.category]}
                 </Badge>
               </div>
             </div>
             {group.is_invite_only ? (
-              <Lock className="w-4 h-4 text-gray-400" />
+              <Lock className="w-4 h-4 text-muted-foreground" />
             ) : (
               <Unlock className="w-4 h-4 text-green-500" />
             )}
           </div>
 
-          <p className="text-sm text-gray-600 line-clamp-2 mb-3">{group.description}</p>
+          <p className="text-sm text-muted-foreground line-clamp-2 mb-3">{group.description}</p>
 
-          <div className="flex items-center gap-3 text-xs text-gray-500 mb-4">
+          <div className="flex items-center gap-3 text-sm text-muted-foreground mb-4">
             <div className="flex items-center gap-1">
               <Users className="w-3 h-3" />
               <span>{group.member_emails?.length || 0}/{group.max_members} {t.members}</span>
             </div>
             {isCreator && (
-              <Badge className="bg-yellow-100 text-yellow-800 text-xs">
+              <Badge className="bg-yellow-100 text-yellow-800 text-sm">
                 <Crown className="w-3 h-3 mr-1" />
                 Créateur
               </Badge>
             )}
             {isModerator && !isCreator && (
-              <Badge className="bg-purple-100 text-purple-800 text-xs">
+              <Badge className="bg-purple-100 text-purple-800 text-sm">
                 <Shield className="w-3 h-3 mr-1" />
                 Mod
               </Badge>
@@ -413,13 +406,13 @@ export default function PrivateGroups({ language = "fr", user, onSelectGroup }) 
 
           {isCreator && pendingRequests > 0 && (
             <div className="mb-3 p-2 bg-orange-50 rounded-lg">
-              <p className="text-xs text-orange-700 font-medium mb-2">
+              <p className="text-sm text-orange-700 font-medium mb-2">
                 {pendingRequests} {t.pendingRequests}
               </p>
               <div className="space-y-2">
                 {group.join_requests?.slice(0, 3).map((req) => (
-                  <div key={req.email} className="flex items-center justify-between bg-white p-2 rounded-lg">
-                    <span className="text-xs font-medium">{req.display_name}</span>
+                  <div key={req.email} className="flex items-center justify-between bg-card p-2 rounded-lg">
+                    <span className="text-sm font-medium">{req.display_name}</span>
                     <div className="flex gap-1">
                       <Button
                         size="sm"
@@ -492,11 +485,11 @@ export default function PrivateGroups({ language = "fr", user, onSelectGroup }) 
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
+          <h2 className="text-2xl font-bold text-foreground flex items-center gap-2">
             <Lock className="w-6 h-6 text-purple-500" />
             {t.title}
           </h2>
-          <p className="text-sm text-gray-600">{t.subtitle}</p>
+          <p className="text-sm text-muted-foreground">{t.subtitle}</p>
         </div>
         <div className="flex gap-2">
           <Button
@@ -506,7 +499,7 @@ export default function PrivateGroups({ language = "fr", user, onSelectGroup }) 
           >
             <Bell className="w-4 h-4" />
             {unreadNotificationsCount > 0 && (
-              <span className="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white text-xs rounded-full flex items-center justify-center">
+              <span className="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white text-sm rounded-full flex items-center justify-center">
                 {unreadNotificationsCount > 9 ? '9+' : unreadNotificationsCount}
               </span>
             )}
@@ -549,7 +542,7 @@ export default function PrivateGroups({ language = "fr", user, onSelectGroup }) 
                 <div className="flex flex-col gap-3">
                   {/* Search Bar */}
                   <div className="relative">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                     <Input
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
@@ -564,45 +557,58 @@ export default function PrivateGroups({ language = "fr", user, onSelectGroup }) 
                       variant="ghost"
                       size="sm"
                       onClick={() => setShowFilters(!showFilters)}
-                      className="text-gray-600"
+                      className="text-muted-foreground"
                     >
                       <Filter className="w-4 h-4 mr-2" />
                       {t.filters}
                     </Button>
                     
                     <div className="flex items-center gap-2">
-                      <span className="text-xs text-gray-500">{t.sortBy}:</span>
-                      <Select value={sortBy} onValueChange={setSortBy}>
-                        <SelectTrigger className="w-[140px] h-8 text-xs">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="recommended">
-                            <span className="flex items-center gap-1">
-                              <Sparkles className="w-3 h-3" />
-                              {t.recommended}
-                            </span>
-                          </SelectItem>
-                          <SelectItem value="popular">
-                            <span className="flex items-center gap-1">
-                              <TrendingUp className="w-3 h-3" />
-                              {t.mostPopular}
-                            </span>
-                          </SelectItem>
-                          <SelectItem value="newest">
-                            <span className="flex items-center gap-1">
-                              <Clock className="w-3 h-3" />
-                              {t.newest}
-                            </span>
-                          </SelectItem>
-                          <SelectItem value="active">
-                            <span className="flex items-center gap-1">
-                              <Users className="w-3 h-3" />
-                              {t.mostActive}
-                            </span>
-                          </SelectItem>
-                        </SelectContent>
-                      </Select>
+                      <span className="text-sm text-muted-foreground">{t.sortBy}:</span>
+                      <MobileSelect
+                        value={sortBy}
+                        onValueChange={setSortBy}
+                        placeholder={t.sortBy}
+                        className="w-[140px] h-8 text-sm"
+                        options={[
+                          {
+                            value: "recommended",
+                            label: (
+                              <span className="flex items-center gap-1">
+                                <Sparkles className="w-3 h-3" />
+                                {t.recommended}
+                              </span>
+                            ),
+                          },
+                          {
+                            value: "popular",
+                            label: (
+                              <span className="flex items-center gap-1">
+                                <TrendingUp className="w-3 h-3" />
+                                {t.mostPopular}
+                              </span>
+                            ),
+                          },
+                          {
+                            value: "newest",
+                            label: (
+                              <span className="flex items-center gap-1">
+                                <Clock className="w-3 h-3" />
+                                {t.newest}
+                              </span>
+                            ),
+                          },
+                          {
+                            value: "active",
+                            label: (
+                              <span className="flex items-center gap-1">
+                                <Users className="w-3 h-3" />
+                                {t.mostActive}
+                              </span>
+                            ),
+                          },
+                        ]}
+                      />
                     </div>
                   </div>
 
@@ -618,7 +624,7 @@ export default function PrivateGroups({ language = "fr", user, onSelectGroup }) 
                         variant={categoryFilter === "all" ? "default" : "outline"}
                         size="sm"
                         onClick={() => setCategoryFilter("all")}
-                        className="text-xs"
+                        className="text-sm"
                       >
                         {t.allCategories}
                       </Button>
@@ -628,7 +634,7 @@ export default function PrivateGroups({ language = "fr", user, onSelectGroup }) 
                           variant={categoryFilter === key ? "default" : "outline"}
                           size="sm"
                           onClick={() => setCategoryFilter(key)}
-                          className="text-xs"
+                          className="text-sm"
                         >
                           {label}
                         </Button>
@@ -645,8 +651,8 @@ export default function PrivateGroups({ language = "fr", user, onSelectGroup }) 
             <div className="mb-6">
               <div className="flex items-center gap-2 mb-3">
                 <Star className="w-5 h-5 text-yellow-500" />
-                <h3 className="font-bold text-gray-900">{t.forYou}</h3>
-                <Badge variant="secondary" className="text-xs">{t.similarToYours}</Badge>
+                <h3 className="font-bold text-foreground">{t.forYou}</h3>
+                <Badge variant="secondary" className="text-sm">{t.similarToYours}</Badge>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {recommendedGroups.map((group) => (
@@ -681,8 +687,8 @@ export default function PrivateGroups({ language = "fr", user, onSelectGroup }) 
           {(activeTab === "myGroups" ? myGroups : discoverGroups).length === 0 && (
             <Card className="border-none shadow-lg">
               <CardContent className="p-12 text-center">
-                <Users className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-                <p className="text-gray-400 mb-2">
+                <Users className="w-16 h-16 text-muted-foreground mx-auto mb-4" />
+                <p className="text-muted-foreground mb-2">
                   {activeTab === "discover" && (searchQuery || categoryFilter !== "all") 
                     ? t.noResults 
                     : t.noGroups}
@@ -743,7 +749,7 @@ export default function PrivateGroups({ language = "fr", user, onSelectGroup }) 
                   />
                   <div className="flex gap-4">
                     <div className="flex-1">
-                      <label className="text-sm text-gray-600 mb-1 block">{t.maxMembers}</label>
+                      <label className="text-sm text-muted-foreground mb-1 block">{t.maxMembers}</label>
                       <Input
                         type="number"
                         value={newGroup.max_members}

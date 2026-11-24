@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { MobileSelect } from "@/components/ui/mobile-select";
 import { TrendingUp, Heart, Target, Award, Calendar } from "lucide-react";
 import { LineChart, Line, AreaChart, Area, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts";
 import { format, subDays, subMonths } from "date-fns";
@@ -146,9 +146,9 @@ export default function PatientProgressTracker({ moodEntries, assessments, goals
     return (
       <Card className="border-none shadow-xl">
         <CardContent className="p-12 text-center">
-          <TrendingUp className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-          <p className="text-gray-400 text-lg mb-2">{t.noData}</p>
-          <p className="text-gray-500">{t.startTracking}</p>
+          <TrendingUp className="w-16 h-16 text-muted-foreground mx-auto mb-4" />
+          <p className="text-muted-foreground text-lg mb-2">{t.noData}</p>
+          <p className="text-muted-foreground">{t.startTracking}</p>
         </CardContent>
       </Card>
     );
@@ -164,19 +164,20 @@ export default function PatientProgressTracker({ moodEntries, assessments, goals
                 <TrendingUp className="w-6 h-6 text-blue-500" />
                 {t.title}
               </CardTitle>
-              <p className="text-sm text-gray-600 mt-1">{t.subtitle}</p>
+              <p className="text-sm text-muted-foreground mt-1">{t.subtitle}</p>
             </div>
-            <Select value={timeRange} onValueChange={setTimeRange}>
-              <SelectTrigger className="w-[180px]">
-                <SelectValue placeholder={t.timeRange} />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="7">{t.last7Days}</SelectItem>
-                <SelectItem value="30">{t.last30Days}</SelectItem>
-                <SelectItem value="90">{t.last3Months}</SelectItem>
-                <SelectItem value="180">{t.last6Months}</SelectItem>
-              </SelectContent>
-            </Select>
+            <MobileSelect
+              value={timeRange}
+              onValueChange={setTimeRange}
+              placeholder={t.timeRange}
+              className="w-[180px]"
+              options={[
+                { value: "7", label: t.last7Days },
+                { value: "30", label: t.last30Days },
+                { value: "90", label: t.last3Months },
+                { value: "180", label: t.last6Months },
+              ]}
+            />
           </div>
         </CardHeader>
 
@@ -186,11 +187,11 @@ export default function PatientProgressTracker({ moodEntries, assessments, goals
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              className="p-4 bg-gradient-to-br from-blue-50 to-cyan-50 rounded-xl"
+              className="p-4 bg-gradient-to-br from-blue-50 to-cyan-50 dark:from-slate-900 dark:to-slate-800 rounded-xl"
             >
               <div className="flex items-center gap-2 mb-2">
                 <Heart className="w-5 h-5 text-blue-600" />
-                <p className="text-sm text-gray-600">{t.averageMood}</p>
+                <p className="text-sm text-muted-foreground">{t.averageMood}</p>
               </div>
               <p className="text-3xl font-bold text-blue-600">{insights.avgMood}/10</p>
             </motion.div>
@@ -199,11 +200,11 @@ export default function PatientProgressTracker({ moodEntries, assessments, goals
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.1 }}
-              className="p-4 bg-gradient-to-br from-green-50 to-emerald-50 rounded-xl"
+              className="p-4 bg-gradient-to-br from-green-50 to-emerald-50 dark:from-slate-900 dark:to-slate-800 rounded-xl"
             >
               <div className="flex items-center gap-2 mb-2">
                 <TrendingUp className="w-5 h-5 text-green-600" />
-                <p className="text-sm text-gray-600">{t.moodImprovement}</p>
+                <p className="text-sm text-muted-foreground">{t.moodImprovement}</p>
               </div>
               <p className="text-3xl font-bold text-green-600">
                 {insights.moodImprovement > 0 ? '+' : ''}{insights.moodImprovement}
@@ -214,11 +215,11 @@ export default function PatientProgressTracker({ moodEntries, assessments, goals
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.2 }}
-              className="p-4 bg-gradient-to-br from-purple-50 to-pink-50 rounded-xl"
+              className="p-4 bg-gradient-to-br from-purple-50 to-pink-50 dark:from-slate-900 dark:to-slate-800 rounded-xl"
             >
               <div className="flex items-center gap-2 mb-2">
                 <Calendar className="w-5 h-5 text-purple-600" />
-                <p className="text-sm text-gray-600">{t.assessmentImprovement}</p>
+                <p className="text-sm text-muted-foreground">{t.assessmentImprovement}</p>
               </div>
               <p className="text-3xl font-bold text-purple-600">
                 {insights.assessmentImprovement > 0 ? '+' : ''}{insights.assessmentImprovement}
@@ -233,7 +234,7 @@ export default function PatientProgressTracker({ moodEntries, assessments, goals
             >
               <div className="flex items-center gap-2 mb-2">
                 <Target className="w-5 h-5 text-yellow-600" />
-                <p className="text-sm text-gray-600">{t.goalsAchieved}</p>
+                <p className="text-sm text-muted-foreground">{t.goalsAchieved}</p>
               </div>
               <p className="text-3xl font-bold text-yellow-600">{insights.goalsAchieved}</p>
             </motion.div>

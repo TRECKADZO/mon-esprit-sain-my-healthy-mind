@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { MobileSelect } from "@/components/ui/mobile-select";
 import { Badge } from "@/components/ui/badge";
 import { Shield } from "lucide-react";
 
@@ -60,19 +60,16 @@ export default function MemberRoleAssignment({ member, organization, language = 
           {currentRole.name}
         </Badge>
       )}
-      <Select value={selectedRole} onValueChange={handleRoleChange}>
-        <SelectTrigger className="w-40">
-          <SelectValue placeholder={t.noRole} />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value={null}>{t.noRole}</SelectItem>
-          {roles.map((role) => (
-            <SelectItem key={role.id} value={role.id}>
-              {role.name}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+      <MobileSelect
+        value={selectedRole}
+        onValueChange={handleRoleChange}
+        placeholder={t.noRole}
+        className="w-40"
+        options={[
+          { value: null, label: t.noRole },
+          ...roles.map((role) => ({ value: role.id, label: role.name })),
+        ]}
+      />
     </div>
   );
 }

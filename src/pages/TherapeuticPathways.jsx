@@ -82,7 +82,7 @@ const statusStyle = {
   completed: "bg-green-100 text-green-700",
   in_progress: "bg-blue-100 text-blue-700",
   paused: "bg-yellow-100 text-yellow-700",
-  not_started: "bg-gray-100 text-gray-700",
+  not_started: "bg-muted text-muted-foreground",
 };
 
 const difficultyStyle = {
@@ -149,7 +149,7 @@ export default function TherapeuticPathways() {
 
   if (activePathway) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50 p-4 md:p-8 pb-24 safe-bottom">
+      <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 p-4 md:p-8 pb-24 safe-bottom">
         <div className="max-w-5xl mx-auto">
           <PathwayDetailView
             activePathway={activePathway}
@@ -165,7 +165,7 @@ export default function TherapeuticPathways() {
   if (selectedDefinition) {
     const existing = userPathways.find((p) => p.pathway_key === selectedDefinition.key);
     return (
-      <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50 p-4 md:p-8 pb-24 safe-bottom">
+      <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 p-4 md:p-8 pb-24 safe-bottom">
         <div className="max-w-5xl mx-auto">
           <PathwayDetailView
             definition={selectedDefinition}
@@ -189,14 +189,14 @@ export default function TherapeuticPathways() {
       : predefinedPathways.filter((p) => p.category === filter);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50 p-4 md:p-8 pb-24 safe-bottom">
+    <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 p-4 md:p-8 pb-24 safe-bottom">
       <div className="max-w-7xl mx-auto">
         <div className="mb-8">
-          <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-2 flex items-center gap-3">
+          <h1 className="text-3xl md:text-4xl font-bold text-foreground mb-2 flex items-center gap-3">
             <Sparkles className="w-8 h-8 text-purple-500" />
             {t.title}
           </h1>
-          <p className="text-lg text-gray-600">{t.subtitle}</p>
+          <p className="text-lg text-muted-foreground">{t.subtitle}</p>
         </div>
 
         {userPathways.length > 0 && (
@@ -213,14 +213,14 @@ export default function TherapeuticPathways() {
                   <Card key={pathway.id} className="border-none shadow-lg">
                     <CardContent className="p-5">
                       <div className="flex items-start justify-between gap-2 mb-4">
-                        <h3 className="font-bold text-lg text-gray-900">{pathway.title}</h3>
+                        <h3 className="font-bold text-lg text-foreground">{pathway.title}</h3>
                         <Badge className={statusStyle[pathway.status] || statusStyle.not_started}>
                           {t.status[pathway.status] || pathway.status}
                         </Badge>
                       </div>
 
                       <div className="space-y-2 mb-4">
-                        <div className="flex items-center justify-between text-sm text-gray-600">
+                        <div className="flex items-center justify-between text-sm text-muted-foreground">
                           <span>
                             {pathway.current_step}/{pathway.total_steps} {t.steps}
                           </span>
@@ -281,7 +281,7 @@ export default function TherapeuticPathways() {
                       <Icon className="w-6 h-6 text-white" />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <h3 className="font-bold text-lg text-gray-900 mb-1 group-hover:text-purple-600 transition-colors">
+                      <h3 className="font-bold text-lg text-foreground mb-1 group-hover:text-purple-600 transition-colors">
                         {language === "en" ? pathway.title_en : pathway.title_fr}
                       </h3>
                       <Badge className={difficultyStyle[pathway.difficulty]}>
@@ -290,23 +290,23 @@ export default function TherapeuticPathways() {
                     </div>
                   </div>
 
-                  <p className="text-xs font-semibold uppercase tracking-wide text-purple-600 mb-1">
+                  <p className="text-sm font-semibold uppercase tracking-wide text-purple-600 mb-1">
                     {language === "en" ? pathway.tagline_en : pathway.tagline_fr}
                   </p>
-                  <p className="text-sm text-gray-600 mb-4 line-clamp-2">
+                  <p className="text-sm text-muted-foreground mb-4 line-clamp-2">
                     {language === "en" ? pathway.description_en : pathway.description_fr}
                   </p>
 
                   <div className="flex flex-wrap gap-2 mb-4">
-                    <Badge variant="outline" className="text-xs">
+                    <Badge variant="outline" className="text-sm">
                       <Clock className="w-3 h-3 mr-1" />
                       {pathway.duration_weeks} {t.weeks}
                     </Badge>
-                    <Badge variant="outline" className="text-xs">
+                    <Badge variant="outline" className="text-sm">
                       <BookOpen className="w-3 h-3 mr-1" />
                       {pathway.steps.length} {t.steps}
                     </Badge>
-                    <Badge variant="outline" className="text-xs">
+                    <Badge variant="outline" className="text-sm">
                       <Dumbbell className="w-3 h-3 mr-1" />
                       {countPathwayExercises(pathway)} {t.exercises}
                     </Badge>
