@@ -105,7 +105,7 @@ export default function TherapistMarketplace() {
   });
 
   const { data: therapists = [], isLoading } = useQuery({
-    queryKey: ['therapists'],
+    queryKey: ['activeSpecialists'],
     queryFn: async () => {
       const response = await base44.functions.invoke('getActiveSpecialists', {});
       return response.data?.items || [];

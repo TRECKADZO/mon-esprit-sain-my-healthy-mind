@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
+import { useNavigate } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import { COUNTRIES, getCountryName } from "@/lib/countries";
 import {
@@ -81,6 +82,7 @@ const sessionTypeIcons = {
 };
 
 export default function Therapy() {
+  const navigate = useNavigate();
   const [language, setLanguage] = useState("fr");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCountry, setSelectedCountry] = useState("all");
@@ -112,7 +114,7 @@ export default function Therapy() {
 
   // Fetch therapists
   const { data: therapists = [], isLoading } = useQuery({
-    queryKey: ['therapists'],
+    queryKey: ['activeSpecialists'],
     queryFn: async () => {
       const response = await base44.functions.invoke('getActiveSpecialists', {});
       return response.data?.items || [];
@@ -421,14 +423,14 @@ export default function Therapy() {
                     <div className="flex gap-2">
                       <button
                         className="flex-1 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors flex items-center justify-center gap-2"
-                        onClick={() => window.location.href = createPageUrl('TherapistProfile') + '?id=' + therapist.id}
+                        onClick={() => navigate(createPageUrl('TherapistProfile') + '?id=' + therapist.id)}
                       >
                         <User className="w-4 h-4" />
                         <span>{t.viewProfile}</span>
                       </button>
                       <button
                         className="flex-1 px-4 py-2 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-lg hover:opacity-90 transition-opacity flex items-center justify-center gap-2"
-                        onClick={() => window.location.href = createPageUrl('BookAppointment') + '?therapist=' + therapist.id}
+                        onClick={() => navigate(createPageUrl('BookAppointment') + '?therapist=' + therapist.id)}
                       >
                         <Calendar className="w-4 h-4" />
                         <span>{t.bookAppointment}</span>

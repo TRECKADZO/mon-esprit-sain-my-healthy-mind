@@ -41,16 +41,15 @@ export default function SmartBookingSystem({ open, onClose, language = "fr", pre
     if (preSelectedSpecialist) setSelectedSpecialist(preSelectedSpecialist);
   }, [preSelectedSpecialist]);
 
-  const { data: availability } = useQuery({
+  const { data: availability = [] } = useQuery({
     queryKey: ['availability', selectedSpecialist?.user_email],
     queryFn: () => base44.entities.SpecialistAvailability.filter({
       specialist_email: selectedSpecialist.user_email
     }),
     enabled: !!selectedSpecialist,
-    initialData: [],
   });
 
-  const { data: existingAppointments } = useQuery({
+  const { data: existingAppointments = [] } = useQuery({
     queryKey: ['existingAppointments', selectedSpecialist?.user_email, selectedDate],
     queryFn: async () => {
       if (!selectedSpecialist || !selectedDate) return [];
@@ -64,7 +63,6 @@ export default function SmartBookingSystem({ open, onClose, language = "fr", pre
       });
     },
     enabled: !!selectedSpecialist && !!selectedDate,
-    initialData: [],
   });
 
   const bookAppointmentMutation = useMutation({

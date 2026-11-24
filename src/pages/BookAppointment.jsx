@@ -16,14 +16,15 @@ export default function BookAppointment() {
     initialData: [],
   });
 
-  // Même source que l'annuaire, pour retrouver le spécialiste présélectionné
-  const { data: therapists, isFetching: isLoadingTherapists } = useQuery({
-    queryKey: ['therapists'],
+  // Même source que l'annuaire, pour retrouver le spécialiste présélectionné.
+  // Pas de initialData : sinon la liste est jugée « fraîche » et n'est jamais chargée
+  // (le cache mémoire est perdu au rechargement de la page de réservation).
+  const { data: therapists = [], isLoading: isLoadingTherapists } = useQuery({
+    queryKey: ['activeSpecialists'],
     queryFn: async () => {
       const response = await base44.functions.invoke('getActiveSpecialists', {});
       return response.data?.items || [];
     },
-    initialData: [],
   });
 
   useEffect(() => {
