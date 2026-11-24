@@ -566,12 +566,12 @@ function LayoutContent({ children, currentPageName }) {
     }
   ].filter(item => item.show);
 
-  // Fixed bottom nav tabs: Home, Assessments, Messages, Emergency, More
-  const fixedTabUrls = [createPageUrl("Dashboard"), createPageUrl("Assessments"), createPageUrl("Messages"), createPageUrl("Emergency")];
+  // Fixed bottom nav tabs: Home, Assessments, Spécialistes, Emergency, More
+  const fixedTabUrls = [createPageUrl("Dashboard"), createPageUrl("Assessments"), createPageUrl("Therapy"), createPageUrl("Emergency")];
   const fixedTabs = [
     { title: t.home, url: createPageUrl("Dashboard"), icon: Home },
     { title: t.assessments, url: createPageUrl("Assessments"), icon: ClipboardCheck, highlight: true },
-    { title: t.messages, url: createPageUrl("Messages"), icon: MessageCircle, badge: unreadCount },
+    { title: language === 'fr' ? 'Spécialistes' : 'Specialists', url: createPageUrl("Therapy"), icon: Stethoscope },
     { title: t.emergency, url: createPageUrl("Emergency"), icon: Phone },
   ];
   // Toutes les pages restantes sont accessibles depuis le menu « Plus » sur mobile
@@ -673,7 +673,7 @@ function LayoutContent({ children, currentPageName }) {
           justify-content: center;
           min-width: 64px;
           min-height: 48px;
-          padding: 8px;
+          padding: 8px 6px;
           border-radius: 12px;
           transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
           text-decoration: none;
@@ -723,7 +723,7 @@ function LayoutContent({ children, currentPageName }) {
           text-align: center;
           white-space: nowrap;
           color: hsl(var(--muted-foreground));
-          max-width: 76px;
+          max-width: 86px;
           overflow: hidden;
           text-overflow: ellipsis;
         }
