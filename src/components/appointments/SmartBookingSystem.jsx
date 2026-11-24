@@ -1,91 +1,19 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
-import { Label } from "@/components/ui/label";
-import { Badge } from "@/components/ui/badge";
-import { Calendar as CalendarIcon, Clock, Video, Phone, MessageCircle, MapPin, ChevronRight, ChevronLeft, CheckCircle, Loader2, X } from "lucide-react";
-import { format, addDays, parseISO, setHours, setMinutes } from "date-fns";
+import { CheckCircle, Loader2, ChevronLeft, ChevronRight } from "lucide-react";
+import { format, parseISO, setHours, setMinutes } from "date-fns";
 import { fr, enUS } from "date-fns/locale";
 import { filterVisibleSessionTypes } from "@/lib/sessionTypes";
 import { motion, AnimatePresence } from "framer-motion";
-
-const translations = {
-  fr: {
-    title: "Réserver un rendez-vous",
-    step1: "Sélectionner le spécialiste",
-    step2: "Choisir la date",
-    step3: "Choisir l'heure",
-    step4: "Type de consultation",
-    step5: "Confirmer",
-    next: "Suivant",
-    back: "Retour",
-    confirm: "Confirmer",
-    confirming: "Confirmation...",
-    cancel: "Annuler",
-    selectSpecialist: "Sélectionner un spécialiste",
-    noSpecialists: "Aucun spécialiste disponible pour le moment.",
-    noAvailability: "Aucune disponibilité",
-    selectDate: "Sélectionnez une date",
-    selectTime: "Sélectionnez un créneau",
-    reason: "Motif de consultation (optionnel)",
-    success: "Rendez-vous confirmé !",
-    confirmationSent: "Une confirmation a été envoyée par email",
-    viewAppointments: "Voir mes rendez-vous",
-    price: "Tarif",
-    duration: "Durée",
-    available: "Disponible",
-    booked: "Réservé",
-    sessionTypes: {
-      video: "Consultation vidéo",
-      phone: "Consultation téléphonique",
-      chat: "Consultation par chat",
-      in_person: "Consultation en présentiel"
-    }
-  },
-  en: {
-    title: "Book an appointment",
-    step1: "Select specialist",
-    step2: "Choose date",
-    step3: "Choose time",
-    step4: "Consultation type",
-    step5: "Confirm",
-    next: "Next",
-    back: "Back",
-    confirm: "Confirm",
-    confirming: "Confirming...",
-    cancel: "Cancel",
-    selectSpecialist: "Select a specialist",
-    noSpecialists: "No specialist available at the moment.",
-    noAvailability: "No availability",
-    selectDate: "Select a date",
-    selectTime: "Select a time slot",
-    reason: "Reason for consultation (optional)",
-    success: "Appointment confirmed!",
-    confirmationSent: "A confirmation has been sent by email",
-    viewAppointments: "View my appointments",
-    price: "Price",
-    duration: "Duration",
-    available: "Available",
-    booked: "Booked",
-    sessionTypes: {
-      video: "Video consultation",
-      phone: "Phone consultation",
-      chat: "Chat consultation",
-      in_person: "In-person consultation"
-    }
-  }
-};
-
-const sessionTypeIcons = {
-  video: Video,
-  phone: Phone,
-  chat: MessageCircle,
-  in_person: MapPin
-};
+import { bookingTranslations } from "@/components/appointments/booking/bookingConfig";
+import BookingSpecialist from "@/components/appointments/booking/BookingSpecialist";
+import BookingDateStrip from "@/components/appointments/booking/BookingDateStrip";
+import BookingSlots from "@/components/appointments/booking/BookingSlots";
+import BookingTypePicker from "@/components/appointments/booking/BookingTypePicker";
+import BookingSummary from "@/components/appointments/booking/BookingSummary";
 
 export default function SmartBookingSystem({ open, onClose, language = "fr", preSelectedSpecialist = null }) {
   const [step, setStep] = useState(1);
@@ -97,7 +25,7 @@ export default function SmartBookingSystem({ open, onClose, language = "fr", pre
   const [user, setUser] = useState(null);
   const [success, setSuccess] = useState(false);
   const queryClient = useQueryClient();
-  const t = translations[language];
+  const t = bookingTranslations[language] || bookingTranslations.fr;
   const locale = language === "fr" ? fr : enUS;
 
   useEffect(() => {
@@ -126,7 +54,7 @@ export default function SmartBookingSystem({ open, onClose, language = "fr", pre
 
   const { data: availability } = useQuery({
     queryKey: ['availability', selectedSpecialist?.user_email],
-    queryFn: () => base44.entities.SpecialistAvailability.filter({ 
+    queryFn: () => base44.entities.SpecialistAvailability.filter({
       specialist_email: selectedSpecialist.user_email
     }),
     enabled: !!selectedSpecialist,
@@ -138,8 +66,8 @@ export default function SmartBookingSystem({ open, onClose, language = "fr", pre
     queryFn: async () => {
       if (!selectedSpecialist || !selectedDate) return [];
       const dateStr = format(selectedDate, 'yyyy-MM-dd');
-      const all = await base44.entities.Appointment.filter({ 
-        specialist_email: selectedSpecialist.user_email 
+      const all = await base44.entities.Appointment.filter({
+        specialist_email: selectedSpecialist.user_email
       });
       return all.filter(apt => {
         const aptDate = format(parseISO(apt.appointment_date), 'yyyy-MM-dd');
@@ -152,13 +80,10 @@ export default function SmartBookingSystem({ open, onClose, language = "fr", pre
 
   const bookAppointmentMutation = useMutation({
     mutationFn: async (appointmentData) => {
-      console.log("📅 Creating appointment with data:", appointmentData);
-      
       const appointment = await base44.entities.Appointment.create(appointmentData);
-      console.log("✅ Appointment created:", appointment);
 
       const appointmentDateTime = new Date(appointmentData.appointment_date);
-      
+
       const reminders = [
         {
           appointment_id: appointment.id,
@@ -231,14 +156,11 @@ MonEspritSain
 
       return appointment;
     },
-    onSuccess: (appointment) => {
-      console.log("🎉 Booking successful! Appointment:", appointment);
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['appointments'] });
       setSuccess(true);
     },
     onError: (error) => {
-      console.error("❌ Erreur lors de la réservation:", error);
-      console.error("❌ Error details:", error.message, error.stack);
       alert("Erreur lors de la réservation: " + error.message);
     }
   });
@@ -323,59 +245,60 @@ MonEspritSain
 
   const availableSlots = generateTimeSlots();
 
-  const handleNext = () => {
-    if (step === 1 && selectedSpecialist) setStep(2);
-    if (step === 2 && selectedDate) setStep(3);
-    if (step === 3 && selectedTime) setStep(4);
-    if (step === 4 && selectedType) setStep(5);
+  // Types proposés pour le créneau choisi (sinon ceux du profil), filtrés comme le reste de l'app
+  const effectiveTypes = useMemo(() => {
+    if (!selectedSpecialist) return [];
+    const types = selectedTime?.sessionTypes?.length ? selectedTime.sessionTypes : defaultTypes();
+    return filterVisibleSessionTypes(types);
+  }, [selectedSpecialist, selectedTime]);
+
+  // Vidéo présélectionnée dès que le créneau est connu
+  useEffect(() => {
+    if (!selectedSpecialist || effectiveTypes.length === 0) return;
+    if (selectedType && effectiveTypes.includes(selectedType)) return;
+    setSelectedType(effectiveTypes.includes("video") ? "video" : effectiveTypes[0]);
+  }, [selectedSpecialist, effectiveTypes, selectedType]);
+
+  const handleSelectSpecialist = (specialist) => {
+    setSelectedSpecialist(specialist);
+    setSelectedDate(null);
+    setSelectedTime(null);
+    setSelectedType(null);
   };
 
-  const handleBack = () => {
-    setStep(step - 1);
+  const handleSelectDate = (date) => {
+    setSelectedDate(date);
+    setSelectedTime(null);
   };
+
+  const canContinue = !!(selectedSpecialist && selectedDate && selectedTime && selectedType);
 
   const handleConfirm = async () => {
-    console.log("🔵 Confirm clicked");
-    console.log("👤 User:", user);
-    console.log("🏥 Selected specialist:", selectedSpecialist);
-    console.log("📅 Selected date:", selectedDate);
-    console.log("⏰ Selected time:", selectedTime);
-    console.log("💬 Selected type:", selectedType);
-    
     if (!user || !selectedSpecialist || !selectedDate || !selectedTime || !selectedType) {
-      console.error("❌ Missing required fields");
       alert("Erreur: Veuillez remplir tous les champs requis");
       return;
     }
 
     if (!selectedSpecialist.user_email) {
-      console.error("❌ Specialist email is missing");
       alert("Erreur: L'email du spécialiste est manquant. Veuillez contacter le support.");
       return;
     }
 
-    try {
-      const appointmentDateTime = `${format(selectedDate, 'yyyy-MM-dd')}T${selectedTime.time}:00`;
-      
-      const appointmentData = {
-        patient_email: user.email,
-        patient_name: user.full_name,
-        specialist_email: selectedSpecialist.user_email,
-        specialist_name: selectedSpecialist.full_name,
-        appointment_date: appointmentDateTime,
-        duration_minutes: selectedTime.duration,
-        session_type: selectedType,
-        status: 'confirmed',
-        notes: reason || ""
-      };
-      
-      console.log("📤 Sending appointment data:", appointmentData);
-      
-      await bookAppointmentMutation.mutateAsync(appointmentData);
-    } catch (error) {
-      console.error("❌ Erreur catch:", error);
-      alert("Erreur: " + error.message);
-    }
+    const appointmentDateTime = `${format(selectedDate, 'yyyy-MM-dd')}T${selectedTime.time}:00`;
+
+    const appointmentData = {
+      patient_email: user.email,
+      patient_name: user.full_name,
+      specialist_email: selectedSpecialist.user_email,
+      specialist_name: selectedSpecialist.full_name,
+      appointment_date: appointmentDateTime,
+      duration_minutes: selectedTime.duration,
+      session_type: selectedType,
+      status: 'confirmed',
+      notes: reason || ""
+    };
+
+    await bookAppointmentMutation.mutateAsync(appointmentData);
   };
 
   const handleClose = () => {
@@ -384,13 +307,6 @@ MonEspritSain
     } else {
       window.location.href = '/Appointments';
     }
-  };
-
-  const getPrice = (specialist, sessionType) => {
-    if (specialist.session_prices && specialist.session_prices[sessionType]) {
-      return specialist.session_prices[sessionType];
-    }
-    return specialist.price_per_session || 0;
   };
 
   if (success) {
@@ -405,8 +321,8 @@ MonEspritSain
             <div className="w-16 h-16 md:w-20 md:h-20 bg-gradient-to-br from-green-400 to-emerald-500 rounded-full flex items-center justify-center mx-auto mb-4 md:mb-6">
               <CheckCircle className="w-8 h-8 md:w-10 md:h-10 text-white" />
             </div>
-            <h3 className="text-xl md:text-2xl font-bold text-gray-900 mb-2">{t.success}</h3>
-            <p className="text-sm md:text-base text-gray-600 mb-4 md:mb-6 px-2">{t.confirmationSent}</p>
+            <h3 className="text-xl md:text-2xl font-bold text-foreground mb-2">{t.success}</h3>
+            <p className="text-sm md:text-base text-muted-foreground mb-4 md:mb-6 px-2">{t.confirmationSent}</p>
             <Button
               onClick={handleClose}
               className="w-full bg-gradient-to-r from-blue-500 to-purple-500 text-white h-12 md:h-auto"
@@ -421,304 +337,146 @@ MonEspritSain
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="max-w-[95vw] md:max-w-4xl max-h-[90vh] overflow-y-auto mx-2 md:mx-auto p-4 md:p-6">
-        <DialogHeader className="pb-3 md:pb-4">
-          <div className="flex items-center justify-between">
-            <DialogTitle className="text-lg md:text-2xl">{t.title}</DialogTitle>
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={onClose}
-              className="h-8 w-8 md:hidden"
-            >
-              <X className="h-5 w-5" />
-            </Button>
-          </div>
-          
-          {/* Progress Steps - Optimized for mobile */}
-          <div className="flex items-center justify-between mt-3 md:mt-4 gap-1 md:gap-2">
-            {[1, 2, 3, 4, 5].map(s => (
-              <div key={s} className="flex items-center flex-1">
-                <div className={`w-7 h-7 md:w-10 md:h-10 rounded-full flex items-center justify-center font-bold text-xs md:text-base ${
-                  s < step ? 'bg-green-500 text-white' :
-                  s === step ? 'bg-blue-500 text-white' :
-                  'bg-gray-200 text-gray-400'
-                }`}>
-                  {s < step ? <CheckCircle className="w-4 h-4 md:w-5 md:h-5" /> : s}
-                </div>
-                {s < 5 && (
-                  <div className={`flex-1 h-1 mx-1 ${
-                    s < step ? 'bg-green-500' : 'bg-gray-200'
-                  }`} />
-                )}
+      <DialogContent className="max-w-[95vw] md:max-w-xl max-h-[92vh] overflow-y-auto mx-2 md:mx-auto p-4 md:p-6">
+        <DialogHeader className="pb-1">
+          <DialogTitle className="text-lg md:text-xl">{t.title}</DialogTitle>
+          <div className="flex items-center gap-2 mt-3">
+            {[t.stepSlot, t.stepConfirm].map((label, i) => (
+              <div key={label} className="flex-1">
+                <div
+                  className={`h-1.5 rounded-full ${
+                    i + 1 <= step ? "bg-gradient-to-r from-blue-500 to-purple-500" : "bg-muted"
+                  }`}
+                />
+                <p
+                  className={`mt-1 text-[11px] ${
+                    i + 1 === step ? "text-foreground font-semibold" : "text-muted-foreground"
+                  }`}
+                >
+                  {label}
+                </p>
               </div>
             ))}
           </div>
         </DialogHeader>
 
         <AnimatePresence mode="wait">
-          {/* Step 1: Select Specialist */}
           {step === 1 && (
             <motion.div
               key="step1"
-              initial={{ opacity: 0, x: 20 }}
+              initial={{ opacity: 0, x: 16 }}
               animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -20 }}
-              className="space-y-3 md:space-y-4"
+              exit={{ opacity: 0, x: -16 }}
+              className="space-y-4"
             >
-              <h3 className="font-bold text-base md:text-lg mb-3 md:mb-4">{t.step1}</h3>
-              <div className="grid grid-cols-1 gap-3 md:gap-4 max-h-[50vh] md:max-h-96 overflow-y-auto">
-                {specialists.map(spec => (
-                  <Card
-                    key={spec.id}
-                    className={`cursor-pointer transition-all active:scale-95 ${
-                      selectedSpecialist?.id === spec.id
-                        ? 'ring-2 ring-blue-500 shadow-lg'
-                        : 'hover:shadow-md'
-                    }`}
-                    onClick={() => setSelectedSpecialist(spec)}
-                  >
-                    <CardContent className="p-3 md:p-4">
-                      <div className="flex items-start gap-3 md:gap-4">
-                        <div className="w-12 h-12 md:w-16 md:h-16 bg-gradient-to-br from-blue-400 to-purple-500 rounded-full flex items-center justify-center flex-shrink-0">
-                          <span className="text-white font-bold text-base md:text-xl">
-                            {spec.full_name?.[0]?.toUpperCase()}
-                          </span>
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <h4 className="font-bold text-gray-900 text-sm md:text-base truncate">{spec.full_name}</h4>
-                          <p className="text-xs md:text-sm text-gray-600 mb-1 md:mb-2">{spec.profession_type}</p>
-                          {spec.specialties && (
-                            <div className="flex flex-wrap gap-1">
-                              {spec.specialties.slice(0, 2).map((s, i) => (
-                                <Badge key={i} variant="outline" className="text-xs">{s}</Badge>
-                              ))}
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
-                {specialists.length === 0 && (
-                  <p className="text-center text-sm text-gray-500 py-6">{t.noSpecialists}</p>
-                )}
-              </div>
-            </motion.div>
-          )}
+              <BookingSpecialist
+                specialists={specialists}
+                selectedSpecialist={selectedSpecialist}
+                onSelect={handleSelectSpecialist}
+                t={t}
+              />
 
-          {/* Step 2: Select Date */}
-          {step === 2 && (
-            <motion.div
-              key="step2"
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -20 }}
-              className="space-y-3 md:space-y-4"
-            >
-              <h3 className="font-bold text-base md:text-lg mb-3 md:mb-4">{t.step2}</h3>
-              <div className="grid grid-cols-3 md:grid-cols-4 gap-2 md:gap-3">
-                {[...Array(14)].map((_, i) => {
-                  const date = addDays(new Date(), i + 1);
-                  const hasAvailability = rulesForDate(date).length > 0;
-                  
-                  return (
-                    <Button
-                      key={i}
-                      variant={selectedDate && format(selectedDate, 'yyyy-MM-dd') === format(date, 'yyyy-MM-dd') ? "default" : "outline"}
-                      onClick={() => hasAvailability && setSelectedDate(date)}
-                      disabled={!hasAvailability}
-                      className="h-auto py-2 md:py-3 flex flex-col items-center active:scale-95 text-xs md:text-sm"
-                    >
-                      <span className="font-medium">
-                        {format(date, 'EEE', { locale })}
-                      </span>
-                      <span className="text-base md:text-lg font-bold">
-                        {format(date, 'd')}
-                      </span>
-                      <span className="text-xs">
-                        {format(date, 'MMM', { locale })}
-                      </span>
-                    </Button>
-                  );
-                })}
-              </div>
-            </motion.div>
-          )}
+              {selectedSpecialist && (
+                <>
+                  <div>
+                    <h3 className="text-sm font-semibold text-foreground mb-2">{t.selectDate}</h3>
+                    <BookingDateStrip
+                      selectedDate={selectedDate}
+                      onSelect={handleSelectDate}
+                      rulesForDate={rulesForDate}
+                      locale={locale}
+                      t={t}
+                    />
+                  </div>
 
-          {/* Step 3: Select Time */}
-          {step === 3 && (
-            <motion.div
-              key="step3"
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -20 }}
-              className="space-y-3 md:space-y-4"
-            >
-              <h3 className="font-bold text-base md:text-lg mb-3 md:mb-4">
-                {t.step3} - {format(selectedDate, "EEEE d MMMM", { locale })}
-              </h3>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-3 max-h-[50vh] md:max-h-96 overflow-y-auto">
-                {availableSlots.map((slot, i) => (
-                  <Button
-                    key={i}
-                    variant={selectedTime?.time === slot.time ? "default" : "outline"}
-                    onClick={() => setSelectedTime(slot)}
-                    className="h-auto py-3 md:py-4 flex flex-col active:scale-95"
-                  >
-                    <Clock className="w-4 h-4 mb-1" />
-                    <span className="font-bold text-sm md:text-base">{slot.time}</span>
-                    <span className="text-xs">{slot.duration} min</span>
-                  </Button>
-                ))}
-              </div>
-              {availableSlots.length === 0 && (
-                <div className="text-center py-6 md:py-8 text-gray-400">
-                  <CalendarIcon className="w-10 h-10 md:w-12 md:h-12 mx-auto mb-2" />
-                  <p className="text-sm md:text-base">{t.noAvailability}</p>
-                </div>
+                  {selectedDate && (
+                    <div>
+                      <h3 className="text-sm font-semibold text-foreground mb-2">
+                        {t.selectTime} · {format(selectedDate, "EEE d MMM", { locale })}
+                      </h3>
+                      <BookingSlots
+                        slots={availableSlots}
+                        selectedTime={selectedTime}
+                        onSelect={setSelectedTime}
+                        t={t}
+                      />
+                    </div>
+                  )}
+
+                  {selectedTime && effectiveTypes.length > 1 && (
+                    <div>
+                      <h3 className="text-sm font-semibold text-foreground mb-2">{t.consultationType}</h3>
+                      <BookingTypePicker
+                        types={effectiveTypes}
+                        selectedType={selectedType}
+                        specialist={selectedSpecialist}
+                        onSelect={setSelectedType}
+                        t={t}
+                      />
+                    </div>
+                  )}
+                </>
               )}
             </motion.div>
           )}
 
-          {/* Step 4: Select Type */}
-          {step === 4 && (
+          {step === 2 && (
             <motion.div
-              key="step4"
-              initial={{ opacity: 0, x: 20 }}
+              key="step2"
+              initial={{ opacity: 0, x: 16 }}
               animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -20 }}
-              className="space-y-3 md:space-y-4"
+              exit={{ opacity: 0, x: -16 }}
             >
-              <h3 className="font-bold text-base md:text-lg mb-3 md:mb-4">{t.step4}</h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4">
-                {filterVisibleSessionTypes(selectedTime?.sessionTypes || []).map(type => {
-                  const Icon = sessionTypeIcons[type];
-                  const price = getPrice(selectedSpecialist, type);
-                  
-                  return (
-                    <Card
-                      key={type}
-                      className={`cursor-pointer transition-all active:scale-95 ${
-                        selectedType === type
-                          ? 'ring-2 ring-blue-500 shadow-lg'
-                          : 'hover:shadow-md'
-                      }`}
-                      onClick={() => setSelectedType(type)}
-                    >
-                      <CardContent className="p-4 md:p-6 text-center">
-                        <div className="w-12 h-12 md:w-16 md:h-16 bg-gradient-to-br from-blue-400 to-purple-500 rounded-full flex items-center justify-center mx-auto mb-3 md:mb-4">
-                          <Icon className="w-6 h-6 md:w-8 md:h-8 text-white" />
-                        </div>
-                        <h4 className="font-bold text-gray-900 mb-2 text-sm md:text-base">
-                          {t.sessionTypes[type]}
-                        </h4>
-                        <Badge className="bg-green-100 text-green-800 text-xs md:text-sm">
-                          {price.toLocaleString()} {selectedSpecialist?.currency || "FCFA"}
-                        </Badge>
-                      </CardContent>
-                    </Card>
-                  );
-                })}
-              </div>
-            </motion.div>
-          )}
-
-          {/* Step 5: Confirm */}
-          {step === 5 && (
-            <motion.div
-              key="step5"
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -20 }}
-              className="space-y-3 md:space-y-4"
-            >
-              <h3 className="font-bold text-base md:text-lg mb-3 md:mb-4">{t.step5}</h3>
-              
-              <Card className="border-2 border-blue-500 bg-blue-50">
-                <CardContent className="p-4 md:p-6 space-y-3 md:space-y-4 text-sm md:text-base">
-                  <div className="flex items-center justify-between">
-                    <span className="text-gray-600">Spécialiste:</span>
-                    <span className="font-bold text-right">{selectedSpecialist?.full_name}</span>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-gray-600">Date:</span>
-                    <span className="font-bold text-right">{selectedDate && format(selectedDate, "d MMMM yyyy", { locale })}</span>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-gray-600">Heure:</span>
-                    <span className="font-bold">{selectedTime?.time}</span>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-gray-600">Type:</span>
-                    <Badge className="bg-blue-500 text-white text-xs md:text-sm">
-                      {selectedType && t.sessionTypes[selectedType]}
-                    </Badge>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-gray-600">{t.price}:</span>
-                    <span className="font-bold text-base md:text-lg text-green-600">
-                      {selectedSpecialist && selectedType && getPrice(selectedSpecialist, selectedType).toLocaleString()} {selectedSpecialist?.currency || "FCFA"}
-                    </span>
-                  </div>
-                </CardContent>
-              </Card>
-
-              <div>
-                <Label className="text-sm md:text-base">{t.reason}</Label>
-                <Textarea
-                  value={reason}
-                  onChange={(e) => setReason(e.target.value)}
-                  placeholder="Décrivez brièvement la raison de votre consultation..."
-                  rows={3}
-                  className="mt-2 text-sm md:text-base"
-                />
-              </div>
+              <BookingSummary
+                specialist={selectedSpecialist}
+                selectedDate={selectedDate}
+                selectedTime={selectedTime}
+                selectedType={selectedType}
+                reason={reason}
+                setReason={setReason}
+                t={t}
+                locale={locale}
+              />
             </motion.div>
           )}
         </AnimatePresence>
 
-        {/* Navigation Buttons - Optimized for mobile */}
-        <div className="flex gap-2 md:gap-3 mt-4 md:mt-6">
-          {step > 1 && (
+        <div className="flex gap-2 md:gap-3 mt-5">
+          {step === 2 && (
             <Button
               variant="outline"
-              onClick={handleBack}
+              onClick={() => setStep(1)}
               disabled={bookAppointmentMutation.isPending}
-              className="flex-1 h-12 md:h-auto text-sm md:text-base"
+              className="h-12 md:h-11"
             >
-              <ChevronLeft className="w-4 h-4 mr-1 md:mr-2" />
+              <ChevronLeft className="w-4 h-4 mr-1" />
               {t.back}
             </Button>
           )}
-          {step < 5 ? (
+
+          {step === 1 ? (
             <Button
-              onClick={handleNext}
-              disabled={
-                (step === 1 && !selectedSpecialist) ||
-                (step === 2 && !selectedDate) ||
-                (step === 3 && !selectedTime) ||
-                (step === 4 && !selectedType)
-              }
-              className="flex-1 bg-gradient-to-r from-blue-500 to-purple-500 text-white h-12 md:h-auto text-sm md:text-base"
+              onClick={() => setStep(2)}
+              disabled={!canContinue}
+              className="flex-1 bg-gradient-to-r from-blue-500 to-purple-500 text-white h-12 md:h-11"
             >
-              {t.next}
-              <ChevronRight className="w-4 h-4 ml-1 md:ml-2" />
+              {t.continue}
+              <ChevronRight className="w-4 h-4 ml-1" />
             </Button>
           ) : (
             <Button
               onClick={handleConfirm}
-              disabled={bookAppointmentMutation.isPending || !user || !selectedSpecialist || !selectedDate || !selectedTime || !selectedType}
-              className="flex-1 bg-gradient-to-r from-green-500 to-emerald-500 text-white disabled:opacity-50 h-12 md:h-auto text-sm md:text-base"
+              disabled={bookAppointmentMutation.isPending || !user || !canContinue}
+              className="flex-1 bg-gradient-to-r from-green-500 to-emerald-500 text-white disabled:opacity-50 h-12 md:h-11"
             >
               {bookAppointmentMutation.isPending ? (
                 <>
-                  <Loader2 className="w-4 h-4 mr-1 md:mr-2 animate-spin" />
+                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
                   {t.confirming}
                 </>
               ) : (
                 <>
-                  <CheckCircle className="w-4 h-4 mr-1 md:mr-2" />
+                  <CheckCircle className="w-4 h-4 mr-2" />
                   {t.confirm}
                 </>
               )}
