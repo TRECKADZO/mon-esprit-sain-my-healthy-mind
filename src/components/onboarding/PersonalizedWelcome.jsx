@@ -115,6 +115,7 @@ export default function PersonalizedWelcome({ language, onComplete }) {
             type="button"
             variant="ghost"
             size="icon"
+            aria-label="Fermer"
             onClick={handleSkip}
             className="absolute top-4 right-4"
           >

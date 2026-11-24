@@ -436,6 +436,7 @@ export default function GoalForm({ goal, onSubmit, onCancel, resources = [], lan
                     type="button"
                     variant="ghost"
                     size="icon"
+                    aria-label="Supprimer cette étape"
                     onClick={() => removeSubtask(index)}
                   >
                     <X className="w-4 h-4 text-red-500" />
@@ -495,6 +496,7 @@ export default function GoalForm({ goal, onSubmit, onCancel, resources = [], lan
                     type="button"
                     variant="ghost"
                     size="icon"
+                    aria-label="Supprimer cette ressource"
                     onClick={() => removeResource(index)}
                   >
                     <X className="w-4 h-4 text-red-500" />

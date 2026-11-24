@@ -214,6 +214,7 @@ Question de l'utilisateur: ${userMessage}`;
                 <Button
                   size="icon"
                   variant="ghost"
+                  aria-label="Réduire ou agrandir l'assistant"
                   onClick={() => setIsMinimized(!isMinimized)}
                   className="text-white hover:bg-white/20"
                 >
@@ -222,6 +223,7 @@ Question de l'utilisateur: ${userMessage}`;
                 <Button
                   size="icon"
                   variant="ghost"
+                  aria-label="Fermer l'assistant"
                   onClick={() => setIsOpen(false)}
                   className="text-white hover:bg-white/20"
                 >

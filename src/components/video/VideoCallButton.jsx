@@ -8,7 +8,8 @@ import {
   Clock,
   Loader2
 } from "lucide-react";
-import AgoraVideoCall from "./AgoraVideoCall";
+// Chargé à la demande : le SDK Agora reste hors du bundle initial
+const AgoraVideoCall = React.lazy(() => import("./AgoraVideoCall"));
 import VideoWaitingRoom from "./VideoWaitingRoom";
 import WaitingRoomHost from "./WaitingRoomHost";
 
@@ -225,13 +226,21 @@ export default function VideoCallButton({
 
       {/* Video Call */}
       {showCall && agoraConfig && (
-        <AgoraVideoCall
-          channelName={agoraConfig.channelName}
-          userName={agoraConfig.userName}
-          userRole={isHost ? 'therapist' : 'patient'}
-          language={language}
-          onClose={handleEndCall}
-        />
+        <React.Suspense
+          fallback={
+            <div className="flex items-center justify-center p-10">
+              <Loader2 className="w-6 h-6 animate-spin text-primary" />
+            </div>
+          }
+        >
+          <AgoraVideoCall
+            channelName={agoraConfig.channelName}
+            userName={agoraConfig.userName}
+            userRole={isHost ? 'therapist' : 'patient'}
+            language={language}
+            onClose={handleEndCall}
+          />
+        </React.Suspense>
       )}
     </>
   );

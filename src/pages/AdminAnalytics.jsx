@@ -1289,7 +1289,7 @@ export default function AdminAnalytics() {
                     <p className="text-sm opacity-90">Clinical-grade metrics for research, insurance & enterprise partners</p>
                   </div>
                 </div>
-                <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-4">
                   <div className="bg-white/10 backdrop-blur-sm p-4 rounded-xl">
                     <p className="text-3xl font-bold">{clinicalEfficiencyScore}%</p>
                     <p className="text-xs mt-1 opacity-90">Clinical Efficiency</p>
@@ -1314,14 +1314,14 @@ export default function AdminAnalytics() {
               </CardContent>
             </Card>
 
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
               <StatCard icon={Users} title={t.totalUsers} value={allUsers.length} color="indigo" />
               <StatCard icon={Heart} title={t.patients} value={patients.length} color="pink" />
               <StatCard icon={Brain} title={t.specialists} value={specialists.length} color="purple" />
               <StatCard icon={Activity} title={t.activeToday} value={activeToday} color="green" />
             </div>
 
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
               <StatCard icon={Heart} title={t.moodEntries} value={allMoodEntries.length} color="rose" />
               <StatCard icon={Target} title={t.assessments} value={allAssessments.length} color="blue" />
               <StatCard icon={Calendar} title={t.appointments} value={allAppointments.length} color="orange" />
@@ -1405,7 +1405,7 @@ export default function AdminAnalytics() {
 
           {/* Users Tab */}
           <TabsContent value="users" className="space-y-6">
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
               <StatCard icon={Users} title={t.totalUsers} value={allUsers.length} color="indigo" />
               <StatCard icon={Heart} title={t.patients} value={patients.length} color="pink" />
               <StatCard icon={Brain} title={t.specialists} value={allTherapists.length} color="purple" />
@@ -1433,7 +1433,7 @@ export default function AdminAnalytics() {
           {/* Wellness Tab */}
           <TabsContent value="wellness" className="space-y-6">
             {/* Premium Wellness Metrics */}
-            <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-4">
               <Card className="border-none shadow-lg bg-gradient-to-br from-green-50 to-emerald-50">
                 <CardContent className="p-4">
                   <div className="flex items-center justify-between mb-2">
@@ -1734,7 +1734,7 @@ export default function AdminAnalytics() {
                   </div>
 
                   {/* Key B2B Metrics */}
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
                     <StatCard 
                       icon={Building2} 
                       title={t.totalOrgs} 
@@ -1772,7 +1772,7 @@ export default function AdminAnalytics() {
                       </CardTitle>
                     </CardHeader>
                     <CardContent>
-                      <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
                         <div className="text-center">
                           <p className="text-4xl font-bold text-green-600">€{totalROI.toLocaleString()}</p>
                           <p className="text-sm text-gray-600 mt-1">{t.roiEstimate} / mois</p>
@@ -1794,7 +1794,7 @@ export default function AdminAnalytics() {
                   </Card>
 
                   {/* Gamification Metrics */}
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
                     <StatCard 
                       icon={Trophy} 
                       title={t.challengesCreated} 

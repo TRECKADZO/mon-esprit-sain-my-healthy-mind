@@ -24,7 +24,7 @@ export default function BookingTypePicker({ types, selectedType, specialist, onS
             <span className="flex-1 min-w-0">
               <span className="block text-xs font-semibold leading-tight">{t.sessionTypes[type]}</span>
               {price > 0 && (
-                <span className={`block text-[11px] ${active ? "text-white/80" : "text-muted-foreground"}`}>
+                <span className={`block text-xs ${active ? "text-white/80" : "text-muted-foreground"}`}>
                   {price.toLocaleString()} {specialist?.currency || "FCFA"}
                 </span>
               )}

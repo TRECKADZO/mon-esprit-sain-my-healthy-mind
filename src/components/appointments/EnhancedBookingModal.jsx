@@ -264,6 +264,7 @@ export default function EnhancedBookingModal({ open, onClose, language = "fr" })
               <Button
                 variant="ghost"
                 size="icon"
+                aria-label="Fermer"
                 onClick={onClose}
                 className="absolute right-4 top-4"
               >

@@ -64,6 +64,7 @@ export default function SpecialistInvitationCode({ invitationToken, language = "
               onClick={handleCopyCode}
               variant="outline"
               size="icon"
+              aria-label="Copier le code d'invitation"
               className="flex-shrink-0"
             >
               {codeCopied ? (

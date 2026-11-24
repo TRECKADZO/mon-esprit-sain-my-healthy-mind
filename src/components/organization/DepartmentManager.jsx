@@ -219,6 +219,7 @@ export default function DepartmentManager({ organization, language = "fr" }) {
                       <Button
                         variant="ghost"
                         size="icon"
+                        aria-label="Modifier le département"
                         onClick={() => handleEdit(dept)}
                       >
                         <Edit2 className="w-4 h-4" />
@@ -226,6 +227,7 @@ export default function DepartmentManager({ organization, language = "fr" }) {
                       <Button
                         variant="ghost"
                         size="icon"
+                        aria-label="Supprimer le département"
                         onClick={() => setShowDeleteConfirm(dept)}
                       >
                         <Trash2 className="w-4 h-4 text-red-500" />

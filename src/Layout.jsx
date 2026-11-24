@@ -1072,7 +1072,7 @@ function LayoutContent({ children, currentPageName }) {
                         <div className="relative">
                           <Icon className="w-6 h-6" />
                           {typeof item.badge === 'number' && item.badge > 0 && (
-                            <span className="absolute -top-2 -right-2 w-4 h-4 bg-red-500 text-white text-[9px] rounded-full flex items-center justify-center font-bold">
+                            <span className="absolute -top-2 -right-2 w-4 h-4 bg-red-500 text-white text-xs rounded-full flex items-center justify-center font-bold">
                               {item.badge > 9 ? '9+' : item.badge}
                             </span>
                           )}

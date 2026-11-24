@@ -298,14 +298,14 @@ export default function Resources() {
             </p>
             
             {resource.endorsed_by?.length > 0 && (
-              <div className="flex items-center gap-1 mb-2 text-[10px] text-gray-500">
+              <div className="flex items-center gap-1 mb-2 text-xs text-gray-500">
                 <Award className="w-3 h-3" />
                 {resource.endorsed_by.slice(0, 2).join(", ")}
               </div>
             )}
             
             {resource.expert_author?.name && (
-              <div className="flex items-center gap-1 mb-2 text-[10px] text-gray-500">
+              <div className="flex items-center gap-1 mb-2 text-xs text-gray-500">
                 <Users className="w-3 h-3" />
                 {resource.expert_author.name}
               </div>
@@ -314,7 +314,7 @@ export default function Resources() {
             {resource.tags && resource.tags.length > 0 && (
               <div className="flex flex-wrap gap-1 mb-3">
                 {resource.tags.slice(0, 3).map((tag, index) => (
-                  <span key={index} className="text-[10px] px-1.5 py-0.5 bg-gray-100 text-gray-600 rounded-full">
+                  <span key={index} className="text-xs px-1.5 py-0.5 bg-gray-100 text-gray-600 rounded-full">
                     {tag}
                   </span>
                 ))}

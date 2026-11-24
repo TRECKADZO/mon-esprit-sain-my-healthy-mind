@@ -239,7 +239,7 @@ export default function PracticeManagement() {
                       <p className="text-xl md:text-3xl font-bold text-gray-900">{stat.value}</p>
                       <p className="text-xs md:text-sm text-gray-600">{stat.label}</p>
                       {stat.subValue && (
-                        <p className="text-[10px] md:text-xs text-gray-500 mt-1 hidden md:block">{stat.subValue}</p>
+                        <p className="text-xs md:text-xs text-gray-500 mt-1 hidden md:block">{stat.subValue}</p>
                       )}
                     </div>
                   </div>

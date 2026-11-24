@@ -171,6 +171,7 @@ export default function MessageNotifications({ userEmail, language = "fr", posit
                     <Button
                       variant="ghost"
                       size="icon"
+                      aria-label="Fermer les notifications"
                       onClick={() => setIsOpen(false)}
                       className="text-white hover:bg-white/20"
                     >

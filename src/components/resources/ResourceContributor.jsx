@@ -243,7 +243,7 @@ export default function ResourceContributor({ language = "fr", user, onClose, on
             <p className="text-sm text-gray-500">{t.subtitle}</p>
           </div>
         </div>
-        <Button type="button" variant="ghost" size="icon" onClick={onClose}>
+        <Button type="button" variant="ghost" size="icon" aria-label="Fermer" onClick={onClose}>
           <X className="w-5 h-5" />
         </Button>
       </div>
@@ -380,9 +380,9 @@ export default function ResourceContributor({ language = "fr", user, onClose, on
                   <FileText className="w-4 h-4 text-gray-400 flex-shrink-0" />
                   <div className="flex-1 min-w-0">
                     <p className="text-xs font-medium truncate">{ref.title}</p>
-                    <p className="text-[10px] text-gray-500">{ref.authors} ({ref.year})</p>
+                    <p className="text-xs text-gray-500">{ref.authors} ({ref.year})</p>
                   </div>
-                  <Button type="button" variant="ghost" size="icon" onClick={() => handleRemoveReference(index)}>
+                  <Button type="button" variant="ghost" size="icon" aria-label="Supprimer cette référence" onClick={() => handleRemoveReference(index)}>
                     <X className="w-4 h-4" />
                   </Button>
                 </div>

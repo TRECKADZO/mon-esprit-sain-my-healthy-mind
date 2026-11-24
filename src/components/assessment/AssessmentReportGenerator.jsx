@@ -544,11 +544,11 @@ export default function AssessmentReportGenerator({ assessments, language }) {
               <div className="grid grid-cols-3 gap-2">
                 <div className="bg-gradient-to-br from-indigo-500 to-purple-500 rounded-2xl p-3 text-white text-center">
                   <div className="text-2xl md:text-3xl font-bold">{stats.total}</div>
-                  <div className="text-[10px] md:text-xs text-indigo-100 mt-0.5">{t.totalAssessments}</div>
+                  <div className="text-xs md:text-xs text-indigo-100 mt-0.5">{t.totalAssessments}</div>
                 </div>
                 <div className="bg-gradient-to-br from-blue-500 to-cyan-500 rounded-2xl p-3 text-white text-center">
                   <div className="text-2xl md:text-3xl font-bold">{stats.avgScore}</div>
-                  <div className="text-[10px] md:text-xs text-blue-100 mt-0.5">{t.averageScore}</div>
+                  <div className="text-xs md:text-xs text-blue-100 mt-0.5">{t.averageScore}</div>
                 </div>
                 <div className="bg-gradient-to-br from-emerald-500 to-teal-500 rounded-2xl p-3 text-white text-center">
                   <div className="flex items-center justify-center gap-1">
@@ -556,7 +556,7 @@ export default function AssessmentReportGenerator({ assessments, language }) {
                     {stats.trend === "stable" && <Minus className="w-5 h-5" />}
                     {stats.trend === "declining" && <TrendingUp className="w-5 h-5" />}
                   </div>
-                  <div className="text-[10px] md:text-xs text-emerald-100 mt-0.5">
+                  <div className="text-xs md:text-xs text-emerald-100 mt-0.5">
                     {stats.trend === "improving" ? t.improving : stats.trend === "declining" ? t.declining : t.stable}
                   </div>
                 </div>
@@ -636,7 +636,7 @@ export default function AssessmentReportGenerator({ assessments, language }) {
                           <div className="flex items-center gap-2">
                             <span className="text-xs font-medium text-gray-900">{assessment.assessment_type}</span>
                             <Badge 
-                              className="text-[10px] px-1.5 py-0"
+                              className="text-xs px-1.5 py-0"
                               style={{
                                 backgroundColor: (severityColors[assessment.severity_level] || "#6b7280") + "20",
                                 color: severityColors[assessment.severity_level] || "#6b7280"
@@ -645,7 +645,7 @@ export default function AssessmentReportGenerator({ assessments, language }) {
                               {t[assessment.severity_level] || assessment.severity_level}
                             </Badge>
                           </div>
-                          <div className="text-[11px] text-gray-500 mt-0.5">
+                          <div className="text-xs text-gray-500 mt-0.5">
                             {format(parseISO(assessment.date), "dd MMM yyyy", { locale })}
                           </div>
                         </div>

@@ -369,7 +369,7 @@ export default function SupportGroupDetail() {
                 <CardContent className="p-3 md:p-6">
                   <div className="flex items-center justify-between">
                     <div className="min-w-0 flex-1">
-                      <p className="text-[10px] md:text-sm text-gray-600 mb-1 truncate">{t.activeMembers}</p>
+                      <p className="text-xs md:text-sm text-gray-600 mb-1 truncate">{t.activeMembers}</p>
                       <p className="text-xl md:text-2xl font-bold text-gray-900">{members.length}</p>
                     </div>
                     <Users className="w-8 h-8 md:w-10 md:h-10 text-blue-500 flex-shrink-0" />
@@ -383,7 +383,7 @@ export default function SupportGroupDetail() {
                 <CardContent className="p-3 md:p-6">
                   <div className="flex items-center justify-between">
                     <div className="min-w-0 flex-1">
-                      <p className="text-[10px] md:text-sm text-gray-600 mb-1 truncate">{t.recentMessages}</p>
+                      <p className="text-xs md:text-sm text-gray-600 mb-1 truncate">{t.recentMessages}</p>
                       <p className="text-xl md:text-2xl font-bold text-gray-900">{messages.length}</p>
                     </div>
                     <MessageCircle className="w-8 h-8 md:w-10 md:h-10 text-purple-500 flex-shrink-0" />
@@ -397,7 +397,7 @@ export default function SupportGroupDetail() {
                 <CardContent className="p-3 md:p-6">
                   <div className="flex items-center justify-between">
                     <div className="min-w-0 flex-1">
-                      <p className="text-[10px] md:text-sm text-gray-600 mb-1 truncate">{t.upcomingEvents}</p>
+                      <p className="text-xs md:text-sm text-gray-600 mb-1 truncate">{t.upcomingEvents}</p>
                       <p className="text-xl md:text-2xl font-bold text-gray-900">{upcomingMeetings.length}</p>
                     </div>
                     <Calendar className="w-8 h-8 md:w-10 md:h-10 text-green-500 flex-shrink-0" />
@@ -411,7 +411,7 @@ export default function SupportGroupDetail() {
                 <CardContent className="p-3 md:p-6">
                   <div className="flex items-center justify-between">
                     <div className="min-w-0 flex-1">
-                      <p className="text-[10px] md:text-sm text-gray-600 mb-1 truncate">{t.moderators}</p>
+                      <p className="text-xs md:text-sm text-gray-600 mb-1 truncate">{t.moderators}</p>
                       <p className="text-xl md:text-2xl font-bold text-gray-900">{moderators.length}</p>
                     </div>
                     <Shield className="w-8 h-8 md:w-10 md:h-10 text-orange-500 flex-shrink-0" />
@@ -544,7 +544,7 @@ export default function SupportGroupDetail() {
                                 <div className="flex-1 min-w-0">
                                   <div className="flex items-center gap-2 mb-1">
                                     <p className="font-semibold text-sm md:text-base text-gray-900 truncate">{member.display_name}</p>
-                                    <Badge className={`text-[10px] ${
+                                    <Badge className={`text-xs ${
                                       member.role === 'admin' ? 'bg-red-100 text-red-800' : 
                                       member.role === 'moderator' ? 'bg-yellow-100 text-yellow-800' : 
                                       'bg-blue-100 text-blue-800'
@@ -552,7 +552,7 @@ export default function SupportGroupDetail() {
                                       {t[member.role]}
                                     </Badge>
                                   </div>
-                                  <p className="text-[10px] md:text-xs text-gray-500 truncate">
+                                  <p className="text-xs md:text-xs text-gray-500 truncate">
                                     {isOnline ? (
                                       <span className="text-green-600 font-medium">{t.online}</span>
                                     ) : lastActivity ? (

@@ -32,9 +32,9 @@ export default function BookingDateStrip({ selectedDate, onSelect, rulesForDate,
                     : "bg-muted/40 border-transparent text-muted-foreground/40"
               }`}
             >
-              <span className="text-[10px] uppercase tracking-wide">{format(date, "EEE", { locale })}</span>
+              <span className="text-xs uppercase tracking-wide">{format(date, "EEE", { locale })}</span>
               <span className="text-lg font-bold leading-tight">{format(date, "d")}</span>
-              <span className="text-[10px]">{format(date, "MMM", { locale })}</span>
+              <span className="text-xs">{format(date, "MMM", { locale })}</span>
             </button>
           );
         })}
@@ -46,7 +46,7 @@ export default function BookingDateStrip({ selectedDate, onSelect, rulesForDate,
               className="flex-shrink-0 w-16 py-2 rounded-xl border border-dashed border-border flex flex-col items-center justify-center gap-1 text-muted-foreground hover:border-blue-300 hover:text-foreground active:scale-95 transition-all"
             >
               <CalendarDays className="w-5 h-5" />
-              <span className="text-[10px] leading-tight text-center px-0.5">{t.calendarLabel}</span>
+              <span className="text-xs leading-tight text-center px-0.5">{t.calendarLabel}</span>
             </button>
           </PopoverTrigger>
           <PopoverContent className="w-auto p-0" align="end">

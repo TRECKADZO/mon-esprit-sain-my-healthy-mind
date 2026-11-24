@@ -117,6 +117,7 @@ export default function PatientAppointmentCalendar({ language = "fr", onBookAppo
               <Button
                 variant="outline"
                 size="icon"
+                aria-label="Mois précédent"
                 onClick={() => setCurrentMonth(subMonths(currentMonth, 1))}
               >
                 <ChevronLeft className="w-4 h-4" />
@@ -127,6 +128,7 @@ export default function PatientAppointmentCalendar({ language = "fr", onBookAppo
               <Button
                 variant="outline"
                 size="icon"
+                aria-label="Mois suivant"
                 onClick={() => setCurrentMonth(addMonths(currentMonth, 1))}
               >
                 <ChevronRight className="w-4 h-4" />

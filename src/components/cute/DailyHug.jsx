@@ -151,6 +151,7 @@ export default function DailyHug({ language = "fr" }) {
               <Button
                 variant="ghost"
                 size="icon"
+                aria-label="Fermer"
                 className="absolute top-2 right-2"
                 onClick={() => setIsVisible(false)}
               >

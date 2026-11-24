@@ -157,7 +157,7 @@ export default function AppointmentBookingModal({ open, onClose, language, user 
           <CardHeader>
             <div className="flex items-center justify-between">
               <CardTitle>{t.title}</CardTitle>
-              <Button variant="ghost" size="icon" onClick={onClose}>
+              <Button variant="ghost" size="icon" aria-label="Fermer" onClick={onClose}>
                 <X className="w-5 h-5" />
               </Button>
             </div>

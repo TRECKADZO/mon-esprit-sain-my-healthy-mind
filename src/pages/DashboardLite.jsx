@@ -239,7 +239,7 @@ export default function DashboardLite() {
           <Link key={item.page} to={createPageUrl(item.page)}>
             <LiteCard className="text-center py-3">
               <div className="text-xl mb-1">{item.emoji}</div>
-              <div className="text-[10px] text-gray-600">{item.label}</div>
+              <div className="text-xs text-gray-600">{item.label}</div>
             </LiteCard>
           </Link>
         ))}

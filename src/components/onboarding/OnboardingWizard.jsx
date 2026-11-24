@@ -459,7 +459,7 @@ export default function OnboardingWizard({ open, language = "fr", user }) {
                       <p className="text-gray-600 text-xs mb-2">{profile.data.description}</p>
                       <div className="flex flex-wrap gap-1.5">
                         {profile.data.features.map((feature, idx) => (
-                          <span key={idx} className="text-[10px] px-2 py-0.5 bg-gray-100 text-gray-600 rounded-full">
+                          <span key={idx} className="text-xs px-2 py-0.5 bg-gray-100 text-gray-600 rounded-full">
                             {feature}
                           </span>
                         ))}
@@ -496,7 +496,7 @@ export default function OnboardingWizard({ open, language = "fr", user }) {
                   }`}
                 >
                   <span className="text-2xl block mb-1">{c.flag}</span>
-                  <span className="text-[10px] font-medium text-gray-900 line-clamp-1">{c.name}</span>
+                  <span className="text-xs font-medium text-gray-900 line-clamp-1">{c.name}</span>
                 </motion.div>
               ))}
             </div>

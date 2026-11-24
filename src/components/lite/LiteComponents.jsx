@@ -81,9 +81,9 @@ export function LiteStat({ label, value, trend }) {
   return (
     <div className="text-center p-2">
       <div className="text-xl font-bold text-gray-900">{value}</div>
-      <div className="text-[10px] text-gray-500 uppercase">{label}</div>
+      <div className="text-xs text-gray-500 uppercase">{label}</div>
       {trend && (
-        <div className={`text-[10px] ${trend > 0 ? 'text-green-600' : trend < 0 ? 'text-red-600' : 'text-gray-400'}`}>
+        <div className={`text-xs ${trend > 0 ? 'text-green-600' : trend < 0 ? 'text-red-600' : 'text-gray-400'}`}>
           {trend > 0 ? '↑' : trend < 0 ? '↓' : '→'} {Math.abs(trend)}%
         </div>
       )}

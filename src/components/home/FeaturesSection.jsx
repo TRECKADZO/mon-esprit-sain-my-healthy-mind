@@ -63,7 +63,7 @@ export default function FeaturesSection({ language }) {
               className="group relative bg-white/5 hover:bg-white/8 border border-white/10 hover:border-violet-500/40 rounded-2xl p-6 transition-all duration-300"
             >
               {f.badge && (
-                <span className="absolute top-4 right-4 bg-gradient-to-r from-violet-500 to-cyan-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
+                <span className="absolute top-4 right-4 bg-gradient-to-r from-violet-500 to-cyan-500 text-white text-xs font-bold px-2 py-0.5 rounded-full">
                   {f.badge}
                 </span>
               )}

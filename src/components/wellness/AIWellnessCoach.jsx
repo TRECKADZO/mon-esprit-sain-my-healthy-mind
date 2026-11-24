@@ -617,6 +617,7 @@ Format JSON:
           <Button
             variant="ghost"
             size="icon"
+            aria-label="Générer de nouveaux conseils"
             onClick={() => generateCoachingMutation.mutate()}
             disabled={generateCoachingMutation.isPending}
             className="h-8 w-8 md:h-10 md:w-10"

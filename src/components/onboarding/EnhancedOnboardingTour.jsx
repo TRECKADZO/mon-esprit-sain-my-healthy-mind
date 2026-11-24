@@ -207,6 +207,7 @@ export default function EnhancedOnboardingTour({ language }) {
                 type="button"
                 variant="ghost"
                 size="icon"
+                aria-label="Fermer la visite guidée"
                 onClick={handleSkip}
                 className="text-gray-400 hover:text-gray-600 hover:bg-gray-100"
               >

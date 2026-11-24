@@ -236,7 +236,7 @@ export default function Dashboard() {
               </div>
             </FadeIn>
 
-            <div className="grid grid-cols-3 gap-3 mb-6">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
               {isLoading ? (
                 <>
                   <Skeleton variant="card" />
@@ -283,7 +283,7 @@ export default function Dashboard() {
                           <div className="w-12 h-12 mx-auto mb-2 bg-gradient-to-br from-green-500 to-emerald-500 rounded-2xl flex items-center justify-center shadow-lg">
                             <Sparkles className="w-6 h-6 text-white animate-pulse" />
                           </div>
-                          <p className="text-[11px] font-bold text-gray-900 line-clamp-2 leading-tight px-1">
+                          <p className="text-xs font-bold text-gray-900 line-clamp-2 leading-tight px-1">
                             {t.takeAssessment}
                           </p>
                         </div>

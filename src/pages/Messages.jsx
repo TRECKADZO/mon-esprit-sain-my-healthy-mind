@@ -346,6 +346,7 @@ export default function Messages() {
               <Button
                 variant="ghost"
                 size="icon"
+                aria-label="Retour aux conversations"
                 onClick={() => setSelectedConversation(null)}
                 className="h-8 w-8 flex-shrink-0 active:scale-95"
               >
@@ -418,7 +419,7 @@ export default function Messages() {
                       variant="outline"
                       size="sm"
                     />
-                    <Button variant="ghost" size="icon" className="h-9 w-9">
+                    <Button variant="ghost" size="icon" aria-label="Plus d'options" className="h-9 w-9">
                       <MoreVertical className="w-4 h-4" />
                     </Button>
                   </div>

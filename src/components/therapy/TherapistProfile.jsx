@@ -302,7 +302,7 @@ export default function TherapistProfile({ therapist, onBack, onBook, language }
                                 <div>
                                   <p className="font-semibold text-gray-900 text-sm">{testimonial.client_initials}</p>
                                   {testimonial.date && (
-                                    <p className="text-[10px] text-gray-500">
+                                    <p className="text-xs text-gray-500">
                                       {format(new Date(testimonial.date), "MMM yyyy", { locale })}
                                     </p>
                                   )}

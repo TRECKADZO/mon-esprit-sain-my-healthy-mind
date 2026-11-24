@@ -90,6 +90,7 @@ export default function EnhancedMessageInput({
             type="button" 
             variant="ghost" 
             size="icon" 
+            aria-label="Joindre un fichier"
             onClick={() => setShowFileSharing(!showFileSharing)}
             className={showFileSharing ? 'bg-blue-100 text-blue-600' : ''}
           >

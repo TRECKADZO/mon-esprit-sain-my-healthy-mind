@@ -248,7 +248,7 @@ export default function AgoraVideoCall({
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-white text-xs font-medium truncate">{userName}</p>
-                <p className="text-gray-400 text-[10px]">
+                <p className="text-gray-400 text-xs">
                   {userRole === "therapist" ? t.therapist : t.patient}
                 </p>
               </div>

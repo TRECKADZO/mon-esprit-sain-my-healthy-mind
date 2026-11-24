@@ -210,10 +210,10 @@ export default function PersonalizationWizard({ language = "fr", onComplete }) {
                         className="flex-1"
                         onKeyPress={(e) => e.key === 'Enter' && addCustomGoal()}
                       />
-                      <Button onClick={addCustomGoal} size="icon">
+                      <Button onClick={addCustomGoal} size="icon" aria-label="Ajouter cet objectif">
                         <CheckCircle2 className="w-5 h-5" />
                       </Button>
-                      <Button onClick={() => setShowCustomInput(false)} variant="ghost" size="icon">
+                      <Button onClick={() => setShowCustomInput(false)} variant="ghost" size="icon" aria-label="Annuler">
                         <X className="w-5 h-5" />
                       </Button>
                     </div>

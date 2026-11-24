@@ -104,7 +104,7 @@ export default function SnomedCTCoding({
           <div className="text-xs">
             <p className="font-bold">{t.code}</p>
             <p className="text-gray-600">{displayName}</p>
-            <p className="text-[10px] text-gray-500 mt-1">{t.description}</p>
+            <p className="text-xs text-gray-500 mt-1">{t.description}</p>
           </div>
         </TooltipContent>
       </Tooltip>

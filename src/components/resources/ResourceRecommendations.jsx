@@ -264,7 +264,7 @@ export default function ResourceRecommendations({ language = "fr" }) {
                     <div className="flex-1 min-w-0">
                       <h4 className="font-semibold text-sm text-gray-900 line-clamp-2">{title}</h4>
                       <div className="flex items-center gap-2 mt-1">
-                        <Badge className="text-[10px] bg-green-100 text-green-700">
+                        <Badge className="text-xs bg-green-100 text-green-700">
                           {t.matchScore}: {resource.matchScore}%
                         </Badge>
                       </div>
@@ -274,7 +274,7 @@ export default function ResourceRecommendations({ language = "fr" }) {
                   {resource.reasons?.length > 0 && (
                     <div className="flex flex-wrap gap-1 mb-3">
                       {resource.reasons.slice(0, 2).map((reason, idx) => (
-                        <span key={idx} className="text-[10px] px-2 py-0.5 bg-purple-50 text-purple-700 rounded-full">
+                        <span key={idx} className="text-xs px-2 py-0.5 bg-purple-50 text-purple-700 rounded-full">
                           {reason}
                         </span>
                       ))}
@@ -282,7 +282,7 @@ export default function ResourceRecommendations({ language = "fr" }) {
                   )}
 
                   {resource.endorsed_by?.length > 0 && (
-                    <div className="flex items-center gap-1 text-[10px] text-gray-500 mb-2">
+                    <div className="flex items-center gap-1 text-xs text-gray-500 mb-2">
                       <TrendingUp className="w-3 h-3" />
                       {resource.endorsed_by[0]}
                     </div>

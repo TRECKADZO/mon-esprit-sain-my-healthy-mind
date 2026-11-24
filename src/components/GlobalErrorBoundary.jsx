@@ -50,12 +50,12 @@ export default class GlobalErrorBoundary extends React.Component {
                   {this.state.error.message}
                 </pre>
                 {this.state.error.stack && (
-                  <pre className="text-[10px] text-left bg-gray-50 p-2 rounded-lg overflow-auto max-h-32 text-gray-600 border border-gray-100 whitespace-pre-wrap">
+                  <pre className="text-xs text-left bg-gray-50 p-2 rounded-lg overflow-auto max-h-32 text-gray-600 border border-gray-100 whitespace-pre-wrap">
                     {this.state.error.stack.split("\n").slice(0, 8).join("\n")}
                   </pre>
                 )}
                 {this.state.errorInfo?.componentStack && (
-                  <pre className="text-[10px] text-left bg-blue-50 p-2 rounded-lg overflow-auto max-h-24 text-blue-700 border border-blue-100 whitespace-pre-wrap">
+                  <pre className="text-xs text-left bg-blue-50 p-2 rounded-lg overflow-auto max-h-24 text-blue-700 border border-blue-100 whitespace-pre-wrap">
                     {this.state.errorInfo.componentStack.split("\n").slice(0, 6).join("\n")}
                   </pre>
                 )}

@@ -799,7 +799,7 @@ export default function Emergency() {
                             }`}
                           >
                             <div className="text-xl mb-1">{country.flag}</div>
-                            <p className="text-[10px] md:text-xs font-semibold text-gray-700 truncate">{country.name}</p>
+                            <p className="text-xs md:text-xs font-semibold text-gray-700 truncate">{country.name}</p>
                           </button>
                         ))}
                       </div>

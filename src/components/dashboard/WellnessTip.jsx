@@ -76,6 +76,7 @@ export default function WellnessTip({ language }) {
           <Button 
             variant="ghost" 
             size="icon"
+            aria-label="Afficher un nouveau conseil"
             onClick={getNewTip}
             className="hover:bg-amber-100"
           >

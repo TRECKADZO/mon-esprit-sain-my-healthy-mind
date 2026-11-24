@@ -168,6 +168,7 @@ export default function OnboardingTour({ language }) {
                 type="button"
                 variant="ghost"
                 size="icon"
+                aria-label="Fermer la visite guidée"
                 onClick={(e) => {
                   e.preventDefault();
                   e.stopPropagation();

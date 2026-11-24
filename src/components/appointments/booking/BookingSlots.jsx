@@ -22,7 +22,7 @@ export default function BookingSlots({ slots, selectedTime, onSelect, t }) {
             }`}
           >
             <span className="font-bold text-sm">{slot.time}</span>
-            <span className={`text-[10px] ${active ? "text-white/80" : "text-muted-foreground"}`}>
+            <span className={`text-xs ${active ? "text-white/80" : "text-muted-foreground"}`}>
               {slot.duration} {t.duration}
             </span>
           </button>

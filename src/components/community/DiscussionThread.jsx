@@ -417,7 +417,7 @@ export default function DiscussionThread({
                             
                             {/* Time & Status */}
                             <div className={`flex items-center justify-end gap-1 mt-1 ${isOwnMessage ? 'text-white/70' : 'text-gray-400'}`}>
-                              <span className="text-[10px]">{formatMessageDate(message.created_date)}</span>
+                              <span className="text-xs">{formatMessageDate(message.created_date)}</span>
                               {isOwnMessage && <CheckCheck className="w-3 h-3" />}
                             </div>
                           </div>

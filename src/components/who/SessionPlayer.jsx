@@ -41,7 +41,7 @@ function StepHeader({ step, sessionNumber, totalSessions, language, onBack }) {
         {labels.map((label, i) => (
           <div key={label} className="flex-1">
             <div className={`h-1.5 rounded-full ${i < step ? "bg-gradient-to-r from-violet-500 to-purple-600" : "bg-gray-200"}`} />
-            <p className={`mt-1 text-[10px] font-medium ${i === step - 1 ? "text-purple-700" : "text-gray-400"}`}>{label}</p>
+            <p className={`mt-1 text-xs font-medium ${i === step - 1 ? "text-purple-700" : "text-gray-400"}`}>{label}</p>
           </div>
         ))}
       </div>

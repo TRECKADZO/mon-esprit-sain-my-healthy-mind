@@ -190,7 +190,7 @@ export default function PaymentManager({
                 <DollarSign className="w-6 h-6 text-green-500" />
                 {t.title}
               </CardTitle>
-              <Button variant="ghost" size="icon" onClick={onClose}>
+              <Button variant="ghost" size="icon" aria-label="Fermer" onClick={onClose}>
                 <X className="w-5 h-5" />
               </Button>
             </div>

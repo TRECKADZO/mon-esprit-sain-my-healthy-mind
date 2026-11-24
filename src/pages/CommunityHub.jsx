@@ -362,7 +362,7 @@ export default function CommunityHub() {
             {group.tags && group.tags.length > 0 && (
               <div className="flex flex-wrap gap-1 mb-3">
                 {group.tags.slice(0, 3).map((tag, idx) => (
-                  <span key={idx} className="text-[10px] px-2 py-0.5 bg-gray-100 text-gray-600 rounded-full">
+                  <span key={idx} className="text-xs px-2 py-0.5 bg-gray-100 text-gray-600 rounded-full">
                     {tag}
                   </span>
                 ))}
@@ -533,7 +533,7 @@ export default function CommunityHub() {
                       <CardContent className="p-3 md:p-6">
                         <div className="flex items-center justify-between gap-2">
                           <div className="min-w-0 flex-1">
-                            <p className="text-[10px] md:text-sm text-gray-600 mb-0.5 truncate">{t.activeMembers}</p>
+                            <p className="text-xs md:text-sm text-gray-600 mb-0.5 truncate">{t.activeMembers}</p>
                             <p className="text-xl md:text-3xl font-bold text-gray-900">
                               {safeGroups.reduce((sum, g) => sum + (g.member_count || 0), 0)}
                             </p>
@@ -549,7 +549,7 @@ export default function CommunityHub() {
                       <CardContent className="p-3 md:p-6">
                         <div className="flex items-center justify-between gap-2">
                           <div className="min-w-0 flex-1">
-                            <p className="text-[10px] md:text-sm text-gray-600 mb-0.5 truncate">{t.benefits.community}</p>
+                            <p className="text-xs md:text-sm text-gray-600 mb-0.5 truncate">{t.benefits.community}</p>
                             <p className="text-xl md:text-3xl font-bold text-gray-900">{safeGroups.length}</p>
                           </div>
                           <Heart className="w-8 h-8 md:w-12 md:h-12 text-purple-500 flex-shrink-0" />
@@ -563,7 +563,7 @@ export default function CommunityHub() {
                       <CardContent className="p-3 md:p-6">
                         <div className="flex items-center justify-between gap-2">
                           <div className="min-w-0 flex-1">
-                            <p className="text-[10px] md:text-sm text-gray-600 mb-0.5 truncate">{t.myGroups}</p>
+                            <p className="text-xs md:text-sm text-gray-600 mb-0.5 truncate">{t.myGroups}</p>
                             <p className="text-xl md:text-3xl font-bold text-gray-900">{(memberships || []).length}</p>
                           </div>
                           <CheckCircle className="w-8 h-8 md:w-12 md:h-12 text-green-500 flex-shrink-0" />
@@ -577,7 +577,7 @@ export default function CommunityHub() {
                       <CardContent className="p-3 md:p-6">
                         <div className="flex items-center justify-between gap-2">
                           <div className="min-w-0 flex-1">
-                            <p className="text-[10px] md:text-sm text-gray-600 mb-0.5 truncate">{t.benefits.meetings}</p>
+                            <p className="text-xs md:text-sm text-gray-600 mb-0.5 truncate">{t.benefits.meetings}</p>
                             <p className="text-xl md:text-3xl font-bold text-gray-900">{upcomingMeetings.length}</p>
                           </div>
                           <Calendar className="w-8 h-8 md:w-12 md:h-12 text-orange-500 flex-shrink-0" />
@@ -711,22 +711,22 @@ export default function CommunityHub() {
                         <div className="text-center">
                           <Users className="w-8 h-8 md:w-12 h-12 mx-auto mb-2 md:mb-3" />
                           <h3 className="font-bold text-xs md:text-base mb-1 md:mb-2">{t.benefits.community}</h3>
-                          <p className="text-[10px] md:text-sm text-white/80 line-clamp-2">Connexions authentiques</p>
+                          <p className="text-xs md:text-sm text-white/80 line-clamp-2">Connexions authentiques</p>
                         </div>
                         <div className="text-center">
                           <Heart className="w-8 h-8 md:w-12 h-12 mx-auto mb-2 md:mb-3" />
                           <h3 className="font-bold text-xs md:text-base mb-1 md:mb-2">{t.benefits.support}</h3>
-                          <p className="text-[10px] md:text-sm text-white/80 line-clamp-2">Entraide 24/7</p>
+                          <p className="text-xs md:text-sm text-white/80 line-clamp-2">Entraide 24/7</p>
                         </div>
                         <div className="text-center">
                           <Shield className="w-8 h-8 md:w-12 h-12 mx-auto mb-2 md:mb-3" />
                           <h3 className="font-bold text-xs md:text-base mb-1 md:mb-2">{t.benefits.resources}</h3>
-                          <p className="text-[10px] md:text-sm text-white/80 line-clamp-2">Outils partagés</p>
+                          <p className="text-xs md:text-sm text-white/80 line-clamp-2">Outils partagés</p>
                         </div>
                         <div className="text-center">
                           <Calendar className="w-8 h-8 md:w-12 h-12 mx-auto mb-2 md:mb-3" />
                           <h3 className="font-bold text-xs md:text-base mb-1 md:mb-2">{t.benefits.meetings}</h3>
-                          <p className="text-[10px] md:text-sm text-white/80 line-clamp-2">Événements virtuels</p>
+                          <p className="text-xs md:text-sm text-white/80 line-clamp-2">Événements virtuels</p>
                         </div>
                       </div>
                     </CardContent>

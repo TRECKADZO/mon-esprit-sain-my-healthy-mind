@@ -439,10 +439,10 @@ export default function B2BOnboardingWizard({ organization, open, onComplete, la
         {/* Progress */}
         <div className="mb-3 md:mb-6">
           <div className="flex items-center justify-between mb-1 md:mb-2">
-            <span className="text-[10px] md:text-sm font-medium text-gray-700">
+            <span className="text-xs md:text-sm font-medium text-gray-700">
               {t.step} {currentStep} {t.of} {totalSteps}
             </span>
-            <span className="text-[10px] md:text-sm text-gray-500">{Math.round(progress)}%</span>
+            <span className="text-xs md:text-sm text-gray-500">{Math.round(progress)}%</span>
           </div>
           <Progress value={progress} className="h-1 md:h-2" />
         </div>
@@ -454,7 +454,7 @@ export default function B2BOnboardingWizard({ organization, open, onComplete, la
               <Building2 className="w-5 h-5 md:w-6 md:h-6 text-indigo-600 flex-shrink-0" />
               <div className="min-w-0 flex-1">
                 <h3 className="text-base md:text-xl font-bold leading-tight">{t.step1Title}</h3>
-                <p className="text-[10px] md:text-sm text-gray-600 leading-tight">{t.step1Desc}</p>
+                <p className="text-xs md:text-sm text-gray-600 leading-tight">{t.step1Desc}</p>
               </div>
             </div>
 
@@ -463,10 +463,10 @@ export default function B2BOnboardingWizard({ organization, open, onComplete, la
                 <div className="flex items-start gap-2">
                   <Info className="w-3 h-3 md:w-5 md:h-5 text-indigo-600 mt-0.5 flex-shrink-0" />
                   <div className="min-w-0 flex-1">
-                    <p className="font-semibold text-[10px] md:text-sm text-indigo-900 mb-0.5 md:mb-1">
+                    <p className="font-semibold text-xs md:text-sm text-indigo-900 mb-0.5 md:mb-1">
                       {language === 'fr' ? 'Métriques clés B2B' : 'Key B2B Metrics'}
                     </p>
-                    <div className="grid grid-cols-1 gap-0.5 md:gap-2 text-[9px] md:text-xs text-indigo-700 leading-tight">
+                    <div className="grid grid-cols-1 gap-0.5 md:gap-2 text-xs md:text-xs text-indigo-700 leading-tight">
                       <div>✓ {t.metricROI}</div>
                       <div>✓ {t.metricEngagement}</div>
                       <div>✓ {t.metricRetention}</div>
@@ -479,7 +479,7 @@ export default function B2BOnboardingWizard({ organization, open, onComplete, la
 
             <div className="space-y-2 md:space-y-4">
               <div>
-                <Label className="text-[10px] md:text-sm font-medium mb-1 block">{t.companyName}</Label>
+                <Label className="text-xs md:text-sm font-medium mb-1 block">{t.companyName}</Label>
                 <Input
                   value={formData.companyName}
                   onChange={(e) => setFormData({...formData, companyName: e.target.value})}
@@ -490,7 +490,7 @@ export default function B2BOnboardingWizard({ organization, open, onComplete, la
               </div>
 
               <div>
-                <Label className="flex items-center gap-1 text-[10px] md:text-sm font-medium mb-1">
+                <Label className="flex items-center gap-1 text-xs md:text-sm font-medium mb-1">
                   {t.industry}
                   <span className="text-red-500">*</span>
                   <InfoTooltip content={t.tooltipIndustry} />
@@ -513,7 +513,7 @@ export default function B2BOnboardingWizard({ organization, open, onComplete, la
               </div>
 
               <div>
-                <Label className="flex items-center gap-1 text-[10px] md:text-sm font-medium mb-1">
+                <Label className="flex items-center gap-1 text-xs md:text-sm font-medium mb-1">
                   {t.size}
                   <span className="text-red-500">*</span>
                   <InfoTooltip content={t.tooltipSize} />
@@ -533,7 +533,7 @@ export default function B2BOnboardingWizard({ organization, open, onComplete, la
               </div>
 
               <div>
-                <Label className="text-[10px] md:text-sm font-medium mb-1 block">{t.location}</Label>
+                <Label className="text-xs md:text-sm font-medium mb-1 block">{t.location}</Label>
                 <Input
                   value={formData.location}
                   onChange={(e) => setFormData({...formData, location: e.target.value})}
@@ -543,7 +543,7 @@ export default function B2BOnboardingWizard({ organization, open, onComplete, la
               </div>
 
               <div>
-                <Label className="flex items-center gap-1 text-[10px] md:text-sm font-medium mb-1">
+                <Label className="flex items-center gap-1 text-xs md:text-sm font-medium mb-1">
                   {t.welcomeMessage}
                   <InfoTooltip content={t.tooltipWelcome} />
                 </Label>
@@ -658,7 +658,7 @@ export default function B2BOnboardingWizard({ organization, open, onComplete, la
                     >
                       <CardContent className="p-2 md:p-4 text-center">
                         <Icon className="w-6 h-6 md:w-8 md:h-8 mx-auto mb-1 md:mb-2 text-purple-600" />
-                        <p className="text-[10px] md:text-xs font-semibold leading-tight">
+                        <p className="text-xs md:text-xs font-semibold leading-tight">
                           {t[`template${challengeTemplates.findIndex(t => t.id === template.id) + 1}`]}
                         </p>
                       </CardContent>

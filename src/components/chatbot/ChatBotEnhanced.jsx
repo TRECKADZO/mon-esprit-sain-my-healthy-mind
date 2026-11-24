@@ -555,6 +555,7 @@ Réponds en ${language === 'fr' ? 'français' : 'anglais'} de manière structur�
                     <Button
                       variant="ghost"
                       size="icon"
+                      aria-label="Réduire ou agrandir l'assistant"
                       onClick={() => setIsMinimized(!isMinimized)}
                       className="h-7 w-7 md:h-8 md:w-8 text-white hover:bg-white/20"
                     >
@@ -563,6 +564,7 @@ Réponds en ${language === 'fr' ? 'français' : 'anglais'} de manière structur�
                     <Button
                       variant="ghost"
                       size="icon"
+                      aria-label="Fermer l'assistant"
                       onClick={() => setIsOpen(false)}
                       className="h-7 w-7 md:h-8 md:w-8 text-white hover:bg-white/20"
                     >

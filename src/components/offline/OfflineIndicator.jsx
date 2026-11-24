@@ -44,7 +44,7 @@ export default function OfflineIndicator({ language = 'fr', showAlways = false }
               <WifiOff className="w-4 h-4" />
               <div className="flex flex-col">
                 <span className="text-xs font-bold">{t.offline}</span>
-                <span className="text-[10px] opacity-90">{t.offlineMessage}</span>
+                <span className="text-xs opacity-90">{t.offlineMessage}</span>
               </div>
             </>
           ) : isSlowConnection ? (

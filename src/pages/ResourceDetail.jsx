@@ -324,7 +324,7 @@ export default function ResourceDetail() {
                                 <p className="font-bold text-xs text-gray-900 line-clamp-2 mb-1">
                                   {relatedTitle}
                                 </p>
-                                <Badge className="text-[10px]">{t.types[related.type]}</Badge>
+                                <Badge className="text-xs">{t.types[related.type]}</Badge>
                               </div>
                             </div>
                           </CardContent>
