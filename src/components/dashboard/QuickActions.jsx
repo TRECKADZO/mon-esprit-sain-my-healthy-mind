@@ -1,83 +1,133 @@
 import React from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
-import { Heart, ClipboardCheck, BookOpen, Phone, Users } from "lucide-react";
+import { Heart, ClipboardCheck, BookOpen, Phone, Users, ChevronRight } from "lucide-react";
 
 const translations = {
   fr: {
     title: "Actions rapides",
     trackMood: "Noter mon humeur",
+    trackMoodHint: "En 30 secondes",
     takeTest: "Faire un test",
     findResources: "Ressources",
     emergency: "Aide urgente",
-    findTherapist: "Trouver un thérapeute"
+    emergencyHint: "Disponible 24 h/24",
+    findTherapist: "Trouver un thérapeute",
+    otherActions: "Autres actions"
   },
   en: {
     title: "Quick Actions",
     trackMood: "Track mood",
-    takeTest: "Take test",
+    trackMoodHint: "In 30 seconds",
+    takeTest: "Take a test",
     findResources: "Resources",
     emergency: "Emergency help",
-    findTherapist: "Find Therapist"
+    emergencyHint: "Available 24/7",
+    findTherapist: "Find a therapist",
+    otherActions: "Other actions"
   }
 };
+
+const focusRing =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-2";
 
 export default function QuickActions({ language }) {
   const t = translations[language];
 
-  const actions = [
-    {
-      label: t.trackMood,
-      icon: Heart,
-      url: createPageUrl("MoodJournal"),
-      gradient: "from-pink-500 to-rose-500"
-    },
+  const primary = {
+    label: t.trackMood,
+    hint: t.trackMoodHint,
+    icon: Heart,
+    url: createPageUrl("MoodJournal")
+  };
+
+  const secondary = [
     {
       label: t.takeTest,
       icon: ClipboardCheck,
       url: createPageUrl("Assessments"),
-      gradient: "from-blue-500 to-cyan-500"
+      tint: "bg-sky-50",
+      iconColor: "text-sky-700"
     },
     {
       label: t.findTherapist,
       icon: Users,
       url: createPageUrl("TherapistMarketplace"),
-      gradient: "from-indigo-500 to-purple-500",
-      highlight: true
+      tint: "bg-indigo-50",
+      iconColor: "text-indigo-700"
     },
     {
       label: t.findResources,
       icon: BookOpen,
       url: createPageUrl("Resources"),
-      gradient: "from-purple-500 to-pink-500"
-    },
-    {
-      label: t.emergency,
-      icon: Phone,
-      url: createPageUrl("Emergency"),
-      gradient: "from-red-500 to-orange-500"
+      tint: "bg-violet-50",
+      iconColor: "text-violet-700"
     }
   ];
 
+  const emergency = {
+    label: t.emergency,
+    hint: t.emergencyHint,
+    icon: Phone,
+    url: createPageUrl("Emergency")
+  };
+
   return (
-    <Card className="border-none shadow-xl">
-      <CardHeader>
-        <CardTitle className="text-xl font-bold text-gray-900">{t.title}</CardTitle>
+    <Card className="border border-gray-200 shadow-sm">
+      <CardHeader className="pb-3">
+        <CardTitle className="text-lg font-semibold text-gray-900">{t.title}</CardTitle>
       </CardHeader>
-      <CardContent className="space-y-3">
-        {actions.map((action) => (
-          <Link key={action.label} to={action.url}>
-            <Button 
-              className={`w-full bg-gradient-to-r ${action.gradient} hover:opacity-90 transition-opacity shadow-lg text-white border-none ${action.highlight ? 'ring-2 ring-purple-400 ring-offset-2' : ''}`}
-              size="lg"
-            >
-              <action.icon className="w-5 h-5 mr-2" />
-              {action.label}
-            </Button>
-          </Link>
-        ))}
+      <CardContent className="space-y-4">
+        <Link
+          to={primary.url}
+          className={`flex min-h-[56px] items-center gap-3 rounded-xl bg-primary px-4 py-3 text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 ${focusRing}`}
+        >
+          <primary.icon className="h-5 w-5 shrink-0" aria-hidden="true" />
+          <span className="flex-1 text-left">
+            <span className="block text-sm font-semibold">{primary.label}</span>
+            <span className="block text-xs opacity-85">{primary.hint}</span>
+          </span>
+          <ChevronRight className="h-4 w-4 shrink-0 opacity-80" aria-hidden="true" />
+        </Link>
+
+        <ul aria-label={t.otherActions} className="grid grid-cols-2 gap-2.5">
+          {secondary.map((action) => (
+            <li key={action.label}>
+              <Link
+                to={action.url}
+                className={`group flex h-full min-h-[92px] flex-col justify-between gap-3 rounded-xl border border-gray-200 bg-white p-3 transition-colors hover:border-gray-300 hover:bg-gray-50 ${focusRing}`}
+              >
+                <span
+                  className={`flex h-9 w-9 items-center justify-center rounded-lg ${action.tint} ${action.iconColor}`}
+                >
+                  <action.icon className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <span className="flex items-center justify-between gap-1">
+                  <span className="text-sm font-medium leading-tight text-gray-900">
+                    {action.label}
+                  </span>
+                  <ChevronRight
+                    className="h-4 w-4 shrink-0 text-gray-400 transition-transform group-hover:translate-x-0.5"
+                    aria-hidden="true"
+                  />
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+
+        <Link
+          to={emergency.url}
+          className={`flex min-h-[56px] items-center gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-red-700 transition-colors hover:bg-red-100 ${focusRing}`}
+        >
+          <emergency.icon className="h-5 w-5 shrink-0" aria-hidden="true" />
+          <span className="flex-1 text-left">
+            <span className="block text-sm font-semibold">{emergency.label}</span>
+            <span className="block text-xs text-red-600/90">{emergency.hint}</span>
+          </span>
+          <ChevronRight className="h-4 w-4 shrink-0 opacity-70" aria-hidden="true" />
+        </Link>
       </CardContent>
     </Card>
   );
