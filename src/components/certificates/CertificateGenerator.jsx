@@ -11,13 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { MobileSelect } from "@/components/ui/mobile-select";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -246,21 +240,13 @@ export default function CertificateGenerator({ open, onClose, language, user }) 
             <div>
               <Label>{t.selectPatient}</Label>
               {patients.length > 0 ? (
-                <Select value={selectedPatient} onValueChange={setSelectedPatient}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Sélectionner un patient" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {patients.map((patient) => (
-                      <SelectItem key={patient.email} value={patient.email}>
-                        <div className="flex items-center gap-2">
-                          <User className="w-4 h-4" />
-                          {patient.name}
-                        </div>
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <MobileSelect
+                  value={selectedPatient}
+                  onValueChange={setSelectedPatient}
+                  placeholder="Sélectionner un patient"
+                  options={patients.map((patient) => ({ value: patient.email, label: patient.name }))}
+                  className="w-full"
+                />
               ) : (
                 <div className="mt-1 p-3 bg-amber-50 rounded-lg">
                   <p className="text-sm text-amber-800">{t.noPatients}</p>
@@ -272,16 +258,13 @@ export default function CertificateGenerator({ open, onClose, language, user }) 
             {/* Certificate Type */}
             <div>
               <Label>{t.certificateType}</Label>
-              <Select value={type} onValueChange={setType}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Sélectionner le type" />
-                </SelectTrigger>
-                <SelectContent>
-                  {Object.entries(t.types).map(([key, label]) => (
-                    <SelectItem key={key} value={key}>{label}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <MobileSelect
+                value={type}
+                onValueChange={setType}
+                placeholder="Sélectionner le type"
+                options={Object.entries(t.types).map(([key, label]) => ({ value: key, label }))}
+                className="w-full"
+              />
             </div>
 
             {/* Dates */}

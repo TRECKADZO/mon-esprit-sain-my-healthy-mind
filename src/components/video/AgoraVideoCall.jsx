@@ -41,7 +41,9 @@ const translations = {
     remaining: "restantes",
     pilotEndedTitle: "Session terminée",
     pilotEndedMessage: "La phase pilote limite les consultations vidéo à 20 minutes.",
-    close: "Fermer"
+    close: "Fermer",
+    fullscreen: "Plein écran",
+    exitFullscreen: "Quitter le plein écran"
   },
   en: {
     connecting: "Connecting...",
@@ -66,7 +68,9 @@ const translations = {
     remaining: "left",
     pilotEndedTitle: "Session ended",
     pilotEndedMessage: "The pilot phase limits video consultations to 20 minutes.",
-    close: "Close"
+    close: "Close",
+    fullscreen: "Fullscreen",
+    exitFullscreen: "Exit fullscreen"
   }
 };
 
@@ -265,6 +269,7 @@ export default function AgoraVideoCall({
             size="lg"
             onClick={toggleMic}
             title={micOn ? t.mute : t.unmute}
+            aria-label={micOn ? t.mute : t.unmute}
             className={`w-12 h-12 md:w-14 md:h-14 rounded-full ${
               micOn ? "bg-gray-700/80 hover:bg-gray-600 border-gray-600" : "bg-red-500 hover:bg-red-600 border-red-500"
             }`}
@@ -277,6 +282,7 @@ export default function AgoraVideoCall({
             size="lg"
             onClick={toggleCam}
             title={camOn ? t.videoOff : t.videoOn}
+            aria-label={camOn ? t.videoOff : t.videoOn}
             className={`w-12 h-12 md:w-14 md:h-14 rounded-full ${
               camOn ? "bg-gray-700/80 hover:bg-gray-600 border-gray-600" : "bg-red-500 hover:bg-red-600 border-red-500"
             }`}
@@ -289,6 +295,7 @@ export default function AgoraVideoCall({
             size="lg"
             onClick={toggleScreenShare}
             title={sharing ? t.stopSharing : t.shareScreen}
+            aria-label={sharing ? t.stopSharing : t.shareScreen}
             className={`w-12 h-12 md:w-14 md:h-14 rounded-full ${
               sharing ? "bg-green-500 hover:bg-green-600 border-green-500" : "bg-gray-700/80 hover:bg-gray-600 border-gray-600"
             }`}
@@ -300,6 +307,7 @@ export default function AgoraVideoCall({
             size="lg"
             onClick={handleEndCall}
             title={t.endCall}
+            aria-label={t.endCall}
             className="w-14 h-14 md:w-16 md:h-16 rounded-full bg-red-500 hover:bg-red-600"
           >
             <PhoneOff className="w-6 h-6 md:w-7 md:h-7 text-white" />
@@ -309,6 +317,7 @@ export default function AgoraVideoCall({
             variant="outline"
             size="lg"
             onClick={toggleFullscreen}
+            aria-label={isFullscreen ? t.exitFullscreen : t.fullscreen}
             className="w-12 h-12 md:w-14 md:h-14 rounded-full bg-gray-700/80 hover:bg-gray-600 border-gray-600"
           >
             {isFullscreen ? (

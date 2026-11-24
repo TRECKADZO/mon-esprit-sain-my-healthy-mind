@@ -11,13 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { MobileSelect } from "@/components/ui/mobile-select";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -403,18 +397,13 @@ export default function CertificateUploader({ open, onClose, language, user }) {
               <div>
                 <Label>{t.selectPatient}</Label>
                 {patients.length > 0 ? (
-                  <Select value={selectedPatient} onValueChange={setSelectedPatient}>
-                    <SelectTrigger>
-                      <SelectValue placeholder={t.selectPatient} />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {patients.map((patient) => (
-                        <SelectItem key={patient.email} value={patient.email}>
-                          {patient.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <MobileSelect
+                    value={selectedPatient}
+                    onValueChange={setSelectedPatient}
+                    placeholder={t.selectPatient}
+                    options={patients.map((patient) => ({ value: patient.email, label: patient.name }))}
+                    className="w-full"
+                  />
                 ) : (
                   <p className="text-sm text-amber-700 mt-1">{t.noPatients}</p>
                 )}
@@ -432,16 +421,13 @@ export default function CertificateUploader({ open, onClose, language, user }) {
 
             <div>
               <Label>{t.certificateType}</Label>
-              <Select value={type} onValueChange={setType}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Sélectionner le type" />
-                </SelectTrigger>
-                <SelectContent>
-                  {Object.entries(t.types).map(([key, label]) => (
-                    <SelectItem key={key} value={key}>{label}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <MobileSelect
+                value={type}
+                onValueChange={setType}
+                placeholder="Sélectionner le type"
+                options={Object.entries(t.types).map(([key, label]) => ({ value: key, label }))}
+                className="w-full"
+              />
             </div>
 
             <div>

@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -8,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { MobileSelect } from "@/components/ui/mobile-select";
 import { 
   MessageSquare, 
   Plus, 
@@ -197,21 +196,16 @@ export default function SpecialistForum({ language = "fr", user }) {
 
             <div>
               <Label>{t.category} *</Label>
-              <Select 
+              <MobileSelect
                 value={formData.category}
                 onValueChange={(value) => setFormData({...formData, category: value})}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder={t.category} />
-                </SelectTrigger>
-                <SelectContent>
-                  {Object.keys(t.categories).map(key => (
-                    <SelectItem key={key} value={key}>
-                      {t.categories[key]}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+                placeholder={t.category}
+                options={Object.keys(t.categories).map(key => ({
+                  value: key,
+                  label: t.categories[key],
+                }))}
+                className="w-full"
+              />
             </div>
 
             <div>

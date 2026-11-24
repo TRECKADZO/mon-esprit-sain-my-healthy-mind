@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { MobileSelect } from "@/components/ui/mobile-select";
 import { 
   FileText, 
   Plus, 
@@ -275,59 +275,44 @@ export default function CaseStudySharing({ language = "fr", user }) {
 
               <div>
                 <Label>{t.specialty} *</Label>
-                <Select 
+                <MobileSelect
                   value={formData.specialty_area}
                   onValueChange={(value) => setFormData({...formData, specialty_area: value})}
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder={t.specialty} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {Object.keys(t.specialties).map(key => (
-                      <SelectItem key={key} value={key}>
-                        {t.specialties[key]}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                  placeholder={t.specialty}
+                  options={Object.keys(t.specialties).map(key => ({
+                    value: key,
+                    label: t.specialties[key],
+                  }))}
+                  className="w-full"
+                />
               </div>
 
               <div>
                 <Label>{t.ageRange} *</Label>
-                <Select 
+                <MobileSelect
                   value={formData.patient_age_range}
                   onValueChange={(value) => setFormData({...formData, patient_age_range: value})}
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder={t.ageRange} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {Object.keys(t.ageRanges).map(key => (
-                      <SelectItem key={key} value={key}>
-                        {t.ageRanges[key]}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                  placeholder={t.ageRange}
+                  options={Object.keys(t.ageRanges).map(key => ({
+                    value: key,
+                    label: t.ageRanges[key],
+                  }))}
+                  className="w-full"
+                />
               </div>
 
               <div>
                 <Label>{t.consent} *</Label>
-                <Select 
+                <MobileSelect
                   value={formData.consent_type}
                   onValueChange={(value) => setFormData({...formData, consent_type: value})}
-                >
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {Object.keys(t.consentTypes).map(key => (
-                      <SelectItem key={key} value={key}>
-                        {t.consentTypes[key]}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                  placeholder={t.consent}
+                  options={Object.keys(t.consentTypes).map(key => ({
+                    value: key,
+                    label: t.consentTypes[key],
+                  }))}
+                  className="w-full"
+                />
               </div>
             </div>
 

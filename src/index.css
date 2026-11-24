@@ -155,6 +155,16 @@ button:focus-visible {
   body {
     @apply bg-background text-foreground;
   }
+
+  /* Accessibilité : anneau de focus visible au clavier (souris et tactile inchangés) */
+  button:focus-visible,
+  a:focus-visible,
+  [role="button"]:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid hsl(var(--primary) / 0.6);
+    outline-offset: 2px;
+  }
 }
 
 /* ─── iOS WebView readiness ─────────────────────────────────────────────── */

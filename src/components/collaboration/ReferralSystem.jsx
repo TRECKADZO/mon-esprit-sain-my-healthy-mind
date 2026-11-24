@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { MobileSelect } from "@/components/ui/mobile-select";
 import { Checkbox } from "@/components/ui/checkbox";
 import { 
   UserPlus, 
@@ -243,40 +243,30 @@ MonEspritSain
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <Label>{t.selectPatient} *</Label>
-                <Select 
+                <MobileSelect
                   value={formData.patient_email}
                   onValueChange={(value) => setFormData({...formData, patient_email: value})}
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder={t.selectPatient} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {myPatients.map(patient => (
-                      <SelectItem key={patient.id} value={patient.patient_email}>
-                        {patient.patient_name || patient.patient_email}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                  placeholder={t.selectPatient}
+                  options={myPatients.map(patient => ({
+                    value: patient.patient_email,
+                    label: patient.patient_name || patient.patient_email,
+                  }))}
+                  className="w-full"
+                />
               </div>
 
               <div>
                 <Label>{t.selectSpecialist} *</Label>
-                <Select 
+                <MobileSelect
                   value={formData.referred_to_email}
                   onValueChange={(value) => setFormData({...formData, referred_to_email: value})}
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder={t.selectSpecialist} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {specialists.map(spec => (
-                      <SelectItem key={spec.id} value={spec.created_by}>
-                        {spec.full_name} - {spec.profession_type}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                  placeholder={t.selectSpecialist}
+                  options={specialists.map(spec => ({
+                    value: spec.created_by,
+                    label: `${spec.full_name} - ${spec.profession_type}`,
+                  }))}
+                  className="w-full"
+                />
               </div>
 
               <div>
@@ -291,21 +281,16 @@ MonEspritSain
 
               <div>
                 <Label>{t.urgency} *</Label>
-                <Select 
+                <MobileSelect
                   value={formData.urgency}
                   onValueChange={(value) => setFormData({...formData, urgency: value})}
-                >
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {Object.keys(t.urgencyLevels).map(key => (
-                      <SelectItem key={key} value={key}>
-                        {t.urgencyLevels[key]}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                  placeholder={t.urgency}
+                  options={Object.keys(t.urgencyLevels).map(key => ({
+                    value: key,
+                    label: t.urgencyLevels[key],
+                  }))}
+                  className="w-full"
+                />
               </div>
             </div>
 
