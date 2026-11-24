@@ -105,6 +105,10 @@ export default function WebRTCVideoCall({
   const containerRef = useRef(null);
   const isInitiatorRef = useRef(false);
   const pendingCandidatesRef = useRef([]);
+  // Le flux local est aussi gardé dans une ref : la négociation (offre/réponse)
+  // démarre juste après getUserMedia, avant que l'état React ne soit à jour.
+  const localStreamRef = useRef(null);
+  const screenStreamRef = useRef(null);
 
   const t = translations[language];
 
@@ -120,6 +124,7 @@ export default function WebRTCVideoCall({
           audio: { echoCancellation: true, noiseSuppression: true }
         });
         
+        localStreamRef.current = stream;
         setLocalStream(stream);
         if (localVideoRef.current) {
           localVideoRef.current.srcObject = stream;
@@ -161,12 +166,16 @@ export default function WebRTCVideoCall({
       peerConnectionRef.current = null;
     }
     
-    if (localStream) {
-      localStream.getTracks().forEach(track => track.stop());
+    const stream = localStreamRef.current;
+    if (stream) {
+      stream.getTracks().forEach(track => track.stop());
+      localStreamRef.current = null;
     }
-    
-    if (screenStream) {
-      screenStream.getTracks().forEach(track => track.stop());
+
+    const screen = screenStreamRef.current;
+    if (screen) {
+      screen.getTracks().forEach(track => track.stop());
+      screenStreamRef.current = null;
     }
 
     // Leave room
@@ -251,14 +260,15 @@ export default function WebRTCVideoCall({
   };
 
   const createOffer = async () => {
-    if (!localStream) return;
+    const stream = localStreamRef.current;
+    if (!stream) return;
 
     const pc = createPeerConnection();
     peerConnectionRef.current = pc;
 
     // Add local tracks
-    localStream.getTracks().forEach(track => {
-      pc.addTrack(track, localStream);
+    stream.getTracks().forEach(track => {
+      pc.addTrack(track, stream);
     });
 
     try {
@@ -278,14 +288,15 @@ export default function WebRTCVideoCall({
   };
 
   const handleIncomingOffer = async (offerData) => {
-    if (!localStream) return;
+    const stream = localStreamRef.current;
+    if (!stream) return;
 
     const pc = createPeerConnection();
     peerConnectionRef.current = pc;
 
     // Add local tracks
-    localStream.getTracks().forEach(track => {
-      pc.addTrack(track, localStream);
+    stream.getTracks().forEach(track => {
+      pc.addTrack(track, stream);
     });
 
     try {
@@ -343,6 +354,15 @@ export default function WebRTCVideoCall({
             await peerConnectionRef.current.setRemoteDescription(
               new RTCSessionDescription(pendingAnswer.sdp)
             );
+            // Les candidats ICE arrivés avant la réponse sont enfin applicables
+            for (const candidate of pendingCandidatesRef.current) {
+              try {
+                await peerConnectionRef.current.addIceCandidate(new RTCIceCandidate(candidate));
+              } catch (err) {
+                console.error('Add pending ICE candidate error:', err);
+              }
+            }
+            pendingCandidatesRef.current = [];
             console.log('Answer received and set');
           } catch (err) {
             console.error('Set remote description error:', err);
@@ -393,8 +413,10 @@ export default function WebRTCVideoCall({
 
   const toggleScreenShare = async () => {
     if (isScreenSharing) {
-      if (screenStream) {
-        screenStream.getTracks().forEach(track => track.stop());
+      const current = screenStreamRef.current;
+      if (current) {
+        current.getTracks().forEach(track => track.stop());
+        screenStreamRef.current = null;
         setScreenStream(null);
       }
       setIsScreenSharing(false);
@@ -405,6 +427,7 @@ export default function WebRTCVideoCall({
           audio: false
         });
         
+        screenStreamRef.current = stream;
         setScreenStream(stream);
         setIsScreenSharing(true);
         
@@ -422,6 +445,7 @@ export default function WebRTCVideoCall({
         }
         
         stream.getVideoTracks()[0].onended = () => {
+          screenStreamRef.current = null;
           setScreenStream(null);
           setIsScreenSharing(false);
           
