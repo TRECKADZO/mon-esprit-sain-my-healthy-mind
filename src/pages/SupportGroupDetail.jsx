@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { openExternalUrl } from "@/lib/safeUrl";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -485,7 +486,7 @@ export default function SupportGroupDetail() {
                               </div>
                               {meeting.meeting_link && isMember && (
                                 <Button
-                                  onClick={() => window.open(meeting.meeting_link, '_blank')}
+                                  onClick={() => openExternalUrl(meeting.meeting_link)}
                                   className="bg-gradient-to-r from-green-500 to-emerald-500 text-white w-full md:w-auto active:scale-95"
                                 >
                                   <Video className="w-4 h-4 mr-2" />

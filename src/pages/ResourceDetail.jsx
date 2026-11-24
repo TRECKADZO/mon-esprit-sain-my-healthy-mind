@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
+import { openExternalUrl } from "@/lib/safeUrl";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -248,7 +249,7 @@ export default function ResourceDetail() {
               <div className="flex flex-col sm:flex-row gap-2 md:gap-3 pt-4 border-t">
                 {actionButton && resource.media_url && (
                   <Button
-                    onClick={() => window.open(resource.media_url, '_blank')}
+                    onClick={() => openExternalUrl(resource.media_url)}
                     className="flex-1 bg-gradient-to-r from-green-500 to-emerald-500 hover:opacity-90 text-white h-11 md:h-12 text-sm md:text-lg active:scale-95"
                   >
                     <actionButton.icon className="w-4 h-4 md:w-5 md:h-5 mr-2" />

@@ -83,7 +83,13 @@ Deno.serve(async (req) => {
       details: 'Admin completed 2FA verification'
     });
 
-    return Response.json({ success: true, verified: true });
+    return Response.json({
+      success: true,
+      verified: true,
+      // Le journal ADMIN_2FA_VERIFIED ci-dessus sert de preuve serveur pour
+      // les fonctions privilégiées (base44/shared/adminTwoFactor.ts)
+      expires_at: new Date(now.getTime() + 8 * 60 * 60 * 1000).toISOString()
+    });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });
   }

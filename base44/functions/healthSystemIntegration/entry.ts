@@ -1,5 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.31';
 import { validateSafeUrl } from '../../shared/ssrfProtection.ts';
+import { isAdminTwoFactorVerified, twoFactorRequiredResponse } from '../../shared/adminTwoFactor.ts';
 
 const SYSTEMS = {
   openelis: { testPath: "/ws/rest/v1/labtest?limit=1" },
@@ -17,6 +18,8 @@ Deno.serve(async (req) => {
     const user = await base44.auth.me();
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
     if (user.role !== 'admin') return Response.json({ error: 'Forbidden' }, { status: 403 });
+    // Le second facteur est exigé côté serveur, pas seulement dans le navigateur
+    if (!(await isAdminTwoFactorVerified(base44, user))) return twoFactorRequiredResponse();
 
     const body = await req.json();
     const { system_key } = body;

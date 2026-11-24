@@ -6,6 +6,7 @@ import { Calendar, Video, Phone, MessageCircle, MapPin, Clock } from "lucide-rea
 import { format, formatDistanceToNow } from "date-fns";
 import { fr, enUS } from "date-fns/locale";
 import { motion } from "framer-motion";
+import { openExternalUrl } from "@/lib/safeUrl";
 
 const translations = {
   fr: {
@@ -152,7 +153,7 @@ export default function UpcomingAppointments({ appointments, language }) {
                     <div className="flex gap-2">
                       {appointment.session_type === 'video' && appointment.meeting_link && (
                         <Button
-                          onClick={() => window.open(appointment.meeting_link, '_blank')}
+                          onClick={() => openExternalUrl(appointment.meeting_link)}
                           size="sm"
                           className="bg-gradient-to-r from-blue-500 to-cyan-500 hover:opacity-90 text-white flex-1"
                         >

@@ -46,11 +46,18 @@ export function useAdmin2FA(user) {
 
   const verify = async (code) => {
     const response = await base44.functions.invoke('verifyAdmin2FACode', { code });
-    const expires_at = new Date(Date.now() + SESSION_DURATION).toISOString();
+    const data = response?.data || {};
+
+    // Le drapeau local ne doit être posé que si le serveur a validé le code
+    if (!data.success || !data.verified) {
+      throw new Error(data.error || 'Code invalide ou expiré');
+    }
+
+    const expires_at = data.expires_at || new Date(Date.now() + SESSION_DURATION).toISOString();
     sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ expires_at }));
     setIsVerified(true);
     setNeedsVerification(false);
-    return response.data;
+    return data;
   };
 
   const sendCode = async () => {

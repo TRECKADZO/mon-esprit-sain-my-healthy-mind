@@ -1,5 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.4';
 import { validateSafeUrl } from '../../shared/ssrfProtection.ts';
+import { isAdminTwoFactorVerified, twoFactorRequiredResponse } from '../../shared/adminTwoFactor.ts';
 
 Deno.serve(async (req) => {
   try {
@@ -29,6 +30,10 @@ Deno.serve(async (req) => {
         const user = await base44.auth.me();
         if (!user || user.role !== 'admin') {
           return Response.json({ error: 'Unauthorized: Admin access or valid webhook signature required' }, { status: 403 });
+        }
+        // Le second facteur est exigé côté serveur, pas seulement dans le navigateur
+        if (!(await isAdminTwoFactorVerified(base44, user))) {
+          return twoFactorRequiredResponse();
         }
       } catch (error) {
         return Response.json({ error: 'Unauthorized: Authentication required' }, { status: 401 });
