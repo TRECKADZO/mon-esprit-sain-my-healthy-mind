@@ -329,8 +329,9 @@ MonEspritSain
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="max-w-[95vw] md:max-w-xl max-h-[92vh] overflow-y-auto mx-2 md:mx-auto p-4 md:p-6">
-        <DialogHeader className="pb-1">
+      <DialogContent className="max-w-[95vw] md:max-w-xl overflow-hidden mx-2 md:mx-auto">
+        <div className="flex flex-col max-h-[calc(88dvh-2rem)] md:max-h-[85vh]">
+        <DialogHeader className="pb-2 pr-6 shrink-0">
           <DialogTitle className="text-lg md:text-xl">{t.title}</DialogTitle>
           <div className="flex items-center gap-2 mt-3">
             {[t.stepSlot, t.stepConfirm].map((label, i) => (
@@ -352,6 +353,7 @@ MonEspritSain
           </div>
         </DialogHeader>
 
+        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain -mx-1 px-1">
         <AnimatePresence mode="wait">
           {step === 1 && (
             <motion.div
@@ -439,8 +441,9 @@ MonEspritSain
             </motion.div>
           )}
         </AnimatePresence>
+        </div>
 
-        <div className="flex gap-2 md:gap-3 mt-5">
+        <div className="shrink-0 flex gap-2 md:gap-3 mt-3 pt-3 border-t border-border">
           {step === 2 && (
             <Button
               variant="outline"
@@ -481,6 +484,7 @@ MonEspritSain
               )}
             </Button>
           )}
+        </div>
         </div>
       </DialogContent>
     </Dialog>
