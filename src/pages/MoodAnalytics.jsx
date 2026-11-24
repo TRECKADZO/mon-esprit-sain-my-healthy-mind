@@ -196,7 +196,9 @@ export default function MoodAnalytics() {
     return allMoodEntries.filter(entry => new Date(entry.date) >= cutoffDate);
   }, [allMoodEntries, timeRange]);
 
-  const hasEnoughData = moodEntries.length >= 7;
+  // L'analyse s'affiche dès la première entrée : le seuil de 7 bloquait la page
+  const hasNoData = allMoodEntries.length === 0;
+  const rangeDays = timeRange === "all" ? Math.max(1, allMoodEntries.length) : parseInt(timeRange);
 
   const currentStreak = useMemo(() => {
     if (moodEntries.length === 0) return 0;
@@ -345,7 +347,7 @@ export default function MoodAnalytics() {
     );
   }
 
-  if (!hasEnoughData) {
+  if (hasNoData) {
     return (
       <PageTransition variant="fade">
         <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 p-4 md:p-8 safe-bottom">
@@ -360,26 +362,11 @@ export default function MoodAnalytics() {
 
             <Card className="border-none shadow-2xl">
               <CardContent className="p-12 text-center">
-                <motion.div
-                  animate={{ scale: [1, 1.1, 1] }}
-                  transition={{ duration: 2, repeat: Infinity }}
-                  className="w-20 h-20 bg-gradient-to-br from-blue-100 to-purple-100 rounded-full flex items-center justify-center mx-auto mb-6"
-                >
+                <div className="w-20 h-20 bg-gradient-to-br from-blue-100 to-purple-100 rounded-full flex items-center justify-center mx-auto mb-6">
                   <Brain className="w-10 h-10 text-blue-500" />
-                </motion.div>
+                </div>
                 <h2 className="text-3xl font-bold text-gray-900 mb-4">{t.insufficientData}</h2>
                 <p className="text-gray-600 text-lg mb-6">{t.needMoreData}</p>
-                <div className="flex items-center justify-center gap-4">
-                  <div className="text-center">
-                    <p className="text-4xl font-bold text-blue-600">{moodEntries.length}</p>
-                    <p className="text-sm text-gray-500">{t.entries}</p>
-                  </div>
-                  <span className="text-2xl text-gray-400">/</span>
-                  <div className="text-center">
-                    <p className="text-4xl font-bold text-gray-400">7</p>
-                    <p className="text-sm text-gray-500">{t.minEntries}</p>
-                  </div>
-                </div>
                 <Button
                   onClick={() => window.location.href = '/MoodJournal'}
                   className="mt-8 bg-gradient-to-r from-blue-500 to-purple-500 text-white"
@@ -490,7 +477,7 @@ export default function MoodAnalytics() {
                         <Calendar className="w-7 h-7 text-white" />
                       </div>
                       <div>
-                        <p className="text-3xl font-bold text-gray-900">{Math.round((currentStreak / parseInt(timeRange)) * 100)}%</p>
+                        <p className="text-3xl font-bold text-gray-900">{Math.min(100, Math.round((currentStreak / rangeDays) * 100))}%</p>
                         <p className="text-sm text-gray-600">Régularité</p>
                       </div>
                     </div>
