@@ -13,6 +13,7 @@ import WellnessTip from "../components/dashboard/WellnessTip";
 import RecentActivity from "../components/dashboard/RecentActivity";
 import ProgressTracking from "../components/dashboard/ProgressTracking";
 import EmergencyButton from "../components/dashboard/EmergencyButton";
+import RefreshButton from "../components/common/RefreshButton";
 import ConcernedForLovedOneCard from "../components/dashboard/ConcernedForLovedOneCard";
 import GamificationWidget from "../components/gamification/GamificationWidget";
 import BadgeShowcase from "../components/gamification/BadgeShowcase";
@@ -214,11 +215,18 @@ export default function Dashboard() {
         <FloatingParticles type="joy" count={8} intensity={0.2} />
           <div className="w-full max-w-7xl mx-auto px-4 pt-2 pb-28">
             <FadeIn>
-              <div className="mb-6 mt-2">
-                <h1 className="text-3xl md:text-2xl font-bold text-gray-900 mb-1.5 truncate tracking-tight">
-                  {t.welcome}{displayName ? `, ${displayName}` : ''} 👋
-                </h1>
-                <p className="text-base md:text-sm text-gray-600 truncate font-medium">{t.subtitle}</p>
+              <div className="mb-6 mt-2 flex items-start gap-3">
+                <div className="flex-1 min-w-0">
+                  <h1 className="text-3xl md:text-2xl font-bold text-gray-900 mb-1.5 truncate tracking-tight">
+                    {t.welcome}{displayName ? `, ${displayName}` : ''} 👋
+                  </h1>
+                  <p className="text-base md:text-sm text-gray-600 truncate font-medium">{t.subtitle}</p>
+                </div>
+                <RefreshButton
+                  label={language === "fr" ? "Rafraîchir" : "Refresh"}
+                  onRefresh={handleRefresh}
+                  className="flex-shrink-0"
+                />
               </div>
             </FadeIn>
 

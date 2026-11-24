@@ -8,6 +8,7 @@ import { filterVisibleSessionTypes } from "@/lib/sessionTypes";
 import { format } from "date-fns";
 import { fr, enUS } from "date-fns/locale";
 import { Calendar } from "@/components/ui/calendar";
+import RefreshButton from "@/components/common/RefreshButton";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
 import {
   Search,
@@ -244,6 +245,10 @@ export default function Therapy() {
               <h1 className="text-3xl font-bold text-gray-900">{t.pageTitle}</h1>
               <p className="text-gray-600">{t.subtitle}</p>
             </div>
+            <RefreshButton
+              className="ml-auto"
+              label={language === "fr" ? "Rafraîchir" : "Refresh"}
+            />
           </div>
 
           {/* Bannière triage — arrivée depuis une évaluation */}
