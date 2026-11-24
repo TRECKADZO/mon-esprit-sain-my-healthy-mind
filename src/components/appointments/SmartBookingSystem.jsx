@@ -329,8 +329,8 @@ MonEspritSain
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="md:max-w-xl overflow-hidden mobile-sheet">
-        <div className="flex flex-col md:max-h-[80vh]">
+      <DialogContent className="md:max-w-xl overflow-hidden max-h-[calc(100dvh-1rem)]">
+        <div className="flex flex-col max-h-[calc(100dvh-4rem)] md:max-h-[80vh]">
         <DialogHeader className="pb-2 pr-6 shrink-0">
           <DialogTitle className="text-lg md:text-xl">{t.title}</DialogTitle>
           <div className="flex items-center gap-2 mt-3">
