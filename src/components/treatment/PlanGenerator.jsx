@@ -6,8 +6,9 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
-import { Sparkles, Loader2, CheckCircle } from "lucide-react";
+import { Sparkles, Loader2, CheckCircle, AlertCircle } from "lucide-react";
 import { motion } from "framer-motion";
+import { Link } from "react-router-dom";
 
 const translations = {
   fr: {
@@ -25,7 +26,9 @@ const translations = {
     req2: "Historique d'humeur recommandé",
     req3: "Objectifs définis (optionnel)",
     noData: "Données insuffisantes",
-    needsData: "Veuillez compléter au moins une auto-évaluation pour générer un plan personnalisé."
+    needsData: "Veuillez compléter au moins une auto-évaluation pour générer un plan personnalisé.",
+    goToAssessments: "Faire une auto-évaluation",
+    error: "La génération du plan a échoué. Veuillez réessayer."
   },
   en: {
     title: "Generate Personalized Plan",
@@ -42,13 +45,16 @@ const translations = {
     req2: "Mood history recommended",
     req3: "Defined goals (optional)",
     noData: "Insufficient data",
-    needsData: "Please complete at least one self-assessment to generate a personalized plan."
+    needsData: "Please complete at least one self-assessment to generate a personalized plan.",
+    goToAssessments: "Take a self-assessment",
+    error: "Plan generation failed. Please try again."
   }
 };
 
 export default function PlanGenerator({ assessments, moodEntries, goals, language = "fr", onPlanGenerated }) {
   const [duration, setDuration] = useState("weekly");
   const [isGenerating, setIsGenerating] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
   const queryClient = useQueryClient();
   const t = translations[language];
 
@@ -98,10 +104,43 @@ Format JSON:
           properties: {
             title: { type: "string" },
             primary_focus: { type: "array", items: { type: "string" } },
-            daily_exercises: { type: "array" },
-            weekly_goals: { type: "array" },
+            daily_exercises: {
+              type: "array",
+              items: {
+                type: "object",
+                properties: {
+                  day: { type: "string" },
+                  exercises: {
+                    type: "array",
+                    items: {
+                      type: "object",
+                      properties: {
+                        title: { type: "string" },
+                        description: { type: "string" },
+                        duration_minutes: { type: "number" },
+                        type: {
+                          type: "string",
+                          enum: ["breathing", "meditation", "journaling", "physical", "social", "therapy"]
+                        }
+                      },
+                      required: ["title", "description", "duration_minutes", "type"]
+                    }
+                  }
+                },
+                required: ["day", "exercises"]
+              }
+            },
+            weekly_goals: {
+              type: "array",
+              items: {
+                type: "object",
+                properties: { goal: { type: "string" } },
+                required: ["goal"]
+              }
+            },
             ai_insights: { type: "string" }
-          }
+          },
+          required: ["title", "primary_focus", "daily_exercises", "weekly_goals", "ai_insights"]
         }
       });
 
@@ -121,8 +160,21 @@ Format JSON:
         primary_focus: aiResponse.primary_focus || [],
         wellness_baseline: assessments.length > 0 ? assessments[0].total_score : 0,
         current_wellness: assessments.length > 0 ? assessments[0].total_score : 0,
-        daily_exercises: aiResponse.daily_exercises || [],
-        weekly_goals: aiResponse.weekly_goals || [],
+        // Normalisation : garantit un plan affichable quel que soit le format renvoyé
+        daily_exercises: (aiResponse.daily_exercises || []).map((day) => ({
+          day: day.day || "",
+          exercises: (day.exercises || []).map((exercise) => ({
+            title: exercise.title || "",
+            description: exercise.description || "",
+            duration_minutes: exercise.duration_minutes || 10,
+            type: exercise.type || "breathing",
+            completed: false
+          }))
+        })),
+        weekly_goals: (aiResponse.weekly_goals || []).map((goal) => ({
+          goal: typeof goal === "string" ? goal : goal.goal || "",
+          completed: false
+        })),
         ai_insights: aiResponse.ai_insights || "",
         completion_percentage: 0,
         recommended_resources: [],
@@ -134,7 +186,7 @@ Format JSON:
             return acc;
           }, {}),
           mood_average: moodEntries.length > 0 
-            ? moodEntries.reduce((sum, m) => sum + m.intensity, 0) / moodEntries.length 
+            ? moodEntries.reduce((sum, m) => sum + (m.overall_intensity || 0), 0) / moodEntries.length 
             : 0,
           active_goals: goals.filter(g => g.status === 'active').map(g => g.title)
         }
@@ -154,13 +206,15 @@ Format JSON:
       setIsGenerating(false);
       if (onPlanGenerated) onPlanGenerated();
     },
-    onError: () => {
+    onError: (error) => {
       setIsGenerating(false);
+      setErrorMessage(error?.message || t.error);
     }
   });
 
   const handleGenerate = () => {
     setIsGenerating(true);
+    setErrorMessage("");
 
     const context = {
       assessments: assessments.slice(0, 3).map(a => ({
@@ -172,9 +226,9 @@ Format JSON:
       mood_summary: {
         entries_count: moodEntries.length,
         average_intensity: moodEntries.length > 0 
-          ? moodEntries.reduce((sum, m) => sum + m.intensity, 0) / moodEntries.length 
+          ? moodEntries.reduce((sum, m) => sum + (m.overall_intensity || 0), 0) / moodEntries.length 
           : 0,
-        common_moods: [...new Set(moodEntries.slice(0, 10).map(m => m.mood))]
+        common_moods: [...new Set(moodEntries.slice(0, 10).map(m => m.primary_mood))]
       },
       active_goals: goals.filter(g => g.status === 'active').map(g => ({
         title: g.title,
@@ -204,7 +258,12 @@ Format JSON:
               <Sparkles className="w-8 h-8 text-red-500" />
             </div>
             <h3 className="text-lg font-bold text-gray-900 mb-2">{t.noData}</h3>
-            <p className="text-gray-600">{t.needsData}</p>
+            <p className="text-gray-600 mb-5">{t.needsData}</p>
+            <Link to="/Assessments">
+              <Button className="bg-gradient-to-r from-purple-500 to-pink-500 hover:opacity-90 text-white">
+                {t.goToAssessments}
+              </Button>
+            </Link>
           </div>
         ) : (
           <>
@@ -247,6 +306,13 @@ Format JSON:
                 </div>
               </div>
             </div>
+
+            {errorMessage && (
+              <div className="mb-4 flex items-start gap-2 p-3 rounded-xl bg-red-50 text-red-700 text-sm">
+                <AlertCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />
+                <span>{errorMessage}</span>
+              </div>
+            )}
 
             <Button
               onClick={handleGenerate}

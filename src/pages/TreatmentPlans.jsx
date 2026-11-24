@@ -61,7 +61,7 @@ const statusColors = {
 
 export default function TreatmentPlans() {
   const [language, setLanguage] = useState("fr");
-  const [showGenerator, setShowGenerator] = useState(false);
+  const [activeTab, setActiveTab] = useState("current");
   const [user, setUser] = useState(null);
 
   const queryClient = useQueryClient();
@@ -118,12 +118,14 @@ export default function TreatmentPlans() {
   const locale = language === "fr" ? fr : enUS;
 
   const isPatient = user?.profile_type === 'patient';
+  // Les comptes sans profil défini et les administrateurs gardent l'accès
+  const isBlocked = !!user && !isPatient && user.role !== 'admin' && !!user.profile_type;
 
   const handleRefresh = async () => {
     await queryClient.invalidateQueries({ queryKey: ['treatmentPlans'] });
   };
 
-  if (user && !isPatient) {
+  if (isBlocked) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-red-50 via-orange-50 to-yellow-50 p-4 md:p-8">
         <div className="max-w-2xl mx-auto">
@@ -151,7 +153,7 @@ export default function TreatmentPlans() {
   const previousPlans = treatmentPlans.filter(plan => plan.status !== 'active');
 
   const handlePlanGenerated = () => {
-    setShowGenerator(false);
+    setActiveTab("current");
     queryClient.invalidateQueries({ queryKey: ['treatmentPlans'] });
   };
 
@@ -170,7 +172,7 @@ export default function TreatmentPlans() {
               </div>
             </ScaleIn>
 
-            <Tabs defaultValue="current" className="space-y-6">
+            <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
               <TabsList className="grid w-full max-w-md grid-cols-3 bg-white shadow-lg rounded-xl">
                 <TabsTrigger value="current" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-purple-500 data-[state=active]:to-pink-500 data-[state=active]:text-white">
                   <Target className="w-4 h-4 mr-2" />
@@ -190,7 +192,7 @@ export default function TreatmentPlans() {
                 <CurrentPlan
                   plan={activePlan}
                   language={language}
-                  onNoPlan={() => setShowGenerator(true)}
+                  onNoPlan={() => setActiveTab("generate")}
                 />
               </TabsContent>
 
