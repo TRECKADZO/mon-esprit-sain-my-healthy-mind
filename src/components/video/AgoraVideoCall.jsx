@@ -12,6 +12,7 @@ import {
   Minimize2,
   User,
   Shield,
+  Clock,
   Loader2
 } from "lucide-react";
 import useAgoraCall from "./agora/useAgoraCall";
@@ -35,7 +36,12 @@ const translations = {
     mute: "Couper le micro",
     unmute: "Activer le micro",
     videoOn: "Activer la caméra",
-    videoOff: "Couper la caméra"
+    videoOff: "Couper la caméra",
+    pilotLimit: "Pilote : 20 min",
+    remaining: "restantes",
+    pilotEndedTitle: "Session terminée",
+    pilotEndedMessage: "La phase pilote limite les consultations vidéo à 20 minutes.",
+    close: "Fermer"
   },
   en: {
     connecting: "Connecting...",
@@ -55,9 +61,17 @@ const translations = {
     mute: "Mute",
     unmute: "Unmute",
     videoOn: "Turn on camera",
-    videoOff: "Turn off camera"
+    videoOff: "Turn off camera",
+    pilotLimit: "Pilot: 20 min",
+    remaining: "left",
+    pilotEndedTitle: "Session ended",
+    pilotEndedMessage: "The pilot phase limits video consultations to 20 minutes.",
+    close: "Close"
   }
 };
+
+// Doit rester aligné sur la durée de validité du jeton côté serveur (agoraToken).
+const MAX_CALL_SECONDS = 20 * 60;
 
 export default function AgoraVideoCall({
   channelName,
@@ -86,12 +100,15 @@ export default function AgoraVideoCall({
   const containerRef = useRef(null);
   const [duration, setDuration] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [pilotEnded, setPilotEnded] = useState(false);
 
   useEffect(() => {
-    if (status !== "connected") return undefined;
+    if (status !== "connected" || pilotEnded) return undefined;
     const interval = setInterval(() => setDuration((value) => value + 1), 1000);
     return () => clearInterval(interval);
-  }, [status]);
+  }, [status, pilotEnded]);
+
+  const remaining = Math.max(MAX_CALL_SECONDS - duration, 0);
 
   useEffect(() => {
     if (!localTrack || !localRef.current) return undefined;
@@ -128,6 +145,28 @@ export default function AgoraVideoCall({
     onClose?.();
   };
 
+  // Fin automatique à 20 minutes : l'appel est coupé et un écran de fin s'affiche
+  useEffect(() => {
+    if (status !== "connected" || pilotEnded || duration < MAX_CALL_SECONDS) return;
+    hangUp();
+    setPilotEnded(true);
+  }, [duration, status, pilotEnded, hangUp]);
+
+  if (pilotEnded) {
+    return (
+      <div className="fixed inset-0 z-50 bg-gray-900 flex items-center justify-center px-6">
+        <div className="text-center max-w-sm">
+          <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-amber-500/20 flex items-center justify-center">
+            <Clock className="w-8 h-8 text-amber-400" />
+          </div>
+          <p className="text-white font-semibold mb-2">{t.pilotEndedTitle}</p>
+          <p className="text-gray-400 text-sm mb-5">{t.pilotEndedMessage}</p>
+          <Button onClick={() => onClose?.()}>{t.close}</Button>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div ref={containerRef} className="fixed inset-0 z-50 bg-gray-900 flex flex-col">
       <div className="absolute top-0 left-0 right-0 z-10 p-4 bg-gradient-to-b from-black/80 to-transparent">
@@ -136,7 +175,16 @@ export default function AgoraVideoCall({
             <Shield className="w-4 h-4 text-green-400" />
             <span className="text-green-400 text-sm font-medium">{t.secureCall}</span>
           </div>
-          <span className="text-white font-mono text-lg">{formatDuration(duration)}</span>
+          <div className="flex items-center gap-2">
+            <span
+              className={`px-2.5 py-1 rounded-full text-xs font-semibold ${
+                remaining <= 120 ? "bg-red-500/20 text-red-300" : "bg-white/10 text-white/80"
+              }`}
+            >
+              {t.pilotLimit} · {formatDuration(remaining)} {t.remaining}
+            </span>
+            <span className="text-white font-mono text-lg">{formatDuration(duration)}</span>
+          </div>
         </div>
       </div>
 

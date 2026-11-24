@@ -3,7 +3,8 @@ import { RtcTokenBuilder, RtcRole } from 'npm:agora-token@2.0.7';
 import { secrets } from 'base44:runtime';
 import { canAccessRoom } from '../../shared/roomAccess.ts';
 
-const TOKEN_TTL_SECONDS = 3600;
+// Phase pilote : un appel vidéo est limité à 20 minutes.
+const TOKEN_TTL_SECONDS = 1200;
 
 // Délivre l'identifiant Agora et un jeton d'appel, uniquement aux deux parties
 // du rendez-vous ou de la conversation concernés.
@@ -40,7 +41,7 @@ export default async function (req) {
         )
       : null;
 
-    return Response.json({ appId, token });
+    return Response.json({ appId, token, maxDurationSeconds: TOKEN_TTL_SECONDS });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });
   }
