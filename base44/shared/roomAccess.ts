@@ -1,6 +1,17 @@
 // Un identifiant de salle vidéo est dérivé d'un rendez-vous ou d'une conversation :
 // "consultation-<appointmentId>" ou "conversation-<conversationId>".
 // Seules les deux parties de cet enregistrement peuvent rejoindre la salle.
+
+async function findRecord(entity, recordId) {
+  try {
+    const records = await entity.filter({ id: recordId });
+    return (records && records[0]) || null;
+  } catch (err) {
+    // Identifiant de salle invalide : la salle n'existe pas.
+    return null;
+  }
+}
+
 export async function canAccessRoom(base44, user, roomId) {
   if (!roomId || typeof roomId !== "string") return false;
 
@@ -12,8 +23,7 @@ export async function canAccessRoom(base44, user, roomId) {
   if (!recordId) return false;
 
   if (kind === "consultation") {
-    const appointments = await base44.asServiceRole.entities.Appointment.filter({ id: recordId });
-    const appointment = appointments && appointments[0];
+    const appointment = await findRecord(base44.asServiceRole.entities.Appointment, recordId);
     return !!appointment && (
       appointment.patient_email === user.email ||
       appointment.specialist_email === user.email
@@ -21,8 +31,7 @@ export async function canAccessRoom(base44, user, roomId) {
   }
 
   if (kind === "conversation") {
-    const conversations = await base44.asServiceRole.entities.Conversation.filter({ id: recordId });
-    const conversation = conversations && conversations[0];
+    const conversation = await findRecord(base44.asServiceRole.entities.Conversation, recordId);
     return !!conversation && (
       conversation.patient_email === user.email ||
       conversation.specialist_email === user.email
