@@ -69,7 +69,6 @@ import EmployeeSignup from './pages/EmployeeSignup';
 import ForgotPassword from './pages/ForgotPassword';
 import Goals from './pages/Goals';
 import Home from './pages/Home';
-import Invite from './pages/Invite';
 import InviteSignup from './pages/InviteSignup';
 import JoinOrganization from './pages/JoinOrganization';
 import Legal from './pages/Legal';
@@ -81,7 +80,6 @@ import MoodInsights from './pages/MoodInsights';
 import MoodJournal from './pages/MoodJournal';
 import OrganizationDashboard from './pages/OrganizationDashboard';
 import OrganizationSignup from './pages/OrganizationSignup';
-import PWASetup from './pages/PWASetup';
 import PatientPortal from './pages/PatientPortal';
 import PatientProfileSetup from './pages/PatientProfileSetup';
 import PatientSignup from './pages/PatientSignup';
@@ -103,7 +101,6 @@ import TherapeuticPathways from './pages/TherapeuticPathways';
 import TherapistProfile from './pages/TherapistProfile';
 import Therapy from './pages/Therapy';
 import TreatmentPlans from './pages/TreatmentPlans';
-import UserManagement from './pages/UserManagement';
 import __Layout from './Layout.jsx';
 
 
@@ -130,7 +127,6 @@ export const PAGES = {
     "ForgotPassword": ForgotPassword,
     "Goals": Goals,
     "Home": Home,
-    "Invite": Invite,
     "InviteSignup": InviteSignup,
     "JoinOrganization": JoinOrganization,
     "Legal": Legal,
@@ -142,7 +138,6 @@ export const PAGES = {
     "MoodJournal": MoodJournal,
     "OrganizationDashboard": OrganizationDashboard,
     "OrganizationSignup": OrganizationSignup,
-    "PWASetup": PWASetup,
     "PatientPortal": PatientPortal,
     "PatientProfileSetup": PatientProfileSetup,
     "PatientSignup": PatientSignup,
@@ -164,7 +159,6 @@ export const PAGES = {
     "TherapistProfile": TherapistProfile,
     "Therapy": Therapy,
     "TreatmentPlans": TreatmentPlans,
-    "UserManagement": UserManagement,
 }
 
 export const pagesConfig = {

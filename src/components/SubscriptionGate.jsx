@@ -53,7 +53,6 @@ const ROUTE_REQUIREMENTS = {
 
   // Admin routes
   "/AdminAnalytics": { type: "admin", minPlan: "free" },
-  "/UserManagement": { type: "admin", minPlan: "free" },
   "/IntegrationsConfig": { type: "admin", minPlan: "free" },
   "/SuperAdminMetrics": { type: "admin", minPlan: "free" },
   "/AdminFeedback": { type: "admin", minPlan: "free" },

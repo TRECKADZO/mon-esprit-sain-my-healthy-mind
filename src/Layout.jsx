@@ -55,6 +55,8 @@ import {
   ScrollText,
   LifeBuoy,
   Flame,
+  TrendingUp,
+  Zap,
   Trash2
 } from "lucide-react";
 import {
@@ -446,6 +448,42 @@ function LayoutContent({ children, currentPageName }) {
       icon: Flame,
       show: isPatient,
       showInMobile: false
+    },
+    {
+      title: language === 'fr' ? 'Progression' : 'Progress',
+      url: createPageUrl("ProgressTracking"),
+      icon: TrendingUp,
+      show: isPatient,
+      showInMobile: false
+    },
+    {
+      title: language === 'fr' ? 'Pleine conscience' : 'Mindfulness',
+      url: createPageUrl("MindfulnessExercise"),
+      icon: Sparkles,
+      show: isPatient,
+      showInMobile: false
+    },
+    {
+      title: language === 'fr' ? 'Personnalisation' : 'Personalization',
+      url: createPageUrl("Personalization"),
+      icon: Settings,
+      show: isPatient,
+      showInMobile: false
+    },
+    {
+      title: language === 'fr' ? 'Mode léger' : 'Lite mode',
+      url: createPageUrl("LiteSettings"),
+      icon: Zap,
+      show: true,
+      showInMobile: false
+    },
+    {
+      title: language === 'fr' ? 'Avis utilisateurs' : 'User feedback',
+      url: createPageUrl("AdminFeedback"),
+      icon: MessageCircle,
+      show: isAdmin,
+      showInMobile: false,
+      badge: "ADMIN"
     },
     {
       title: t.moodJournal,

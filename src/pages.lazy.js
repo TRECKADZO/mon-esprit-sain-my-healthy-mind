@@ -28,7 +28,6 @@ export const lazyPages = {
   ForgotPassword: lazy(() => import("@/pages/ForgotPassword")),
   Goals: lazy(() => import("@/pages/Goals")),
   Home: lazy(() => import("@/pages/Home")),
-  Invite: lazy(() => import("@/pages/Invite")),
   InviteSignup: lazy(() => import("@/pages/InviteSignup")),
   JoinOrganization: lazy(() => import("@/pages/JoinOrganization")),
   Legal: lazy(() => import("@/pages/Legal")),
@@ -40,7 +39,6 @@ export const lazyPages = {
   MoodJournal: lazy(() => import("@/pages/MoodJournal")),
   OrganizationDashboard: lazy(() => import("@/pages/OrganizationDashboard")),
   OrganizationSignup: lazy(() => import("@/pages/OrganizationSignup")),
-  PWASetup: lazy(() => import("@/pages/PWASetup")),
   PatientPortal: lazy(() => import("@/pages/PatientPortal")),
   PatientProfileSetup: lazy(() => import("@/pages/PatientProfileSetup")),
   PatientSignup: lazy(() => import("@/pages/PatientSignup")),
@@ -62,7 +60,6 @@ export const lazyPages = {
   TherapistProfile: lazy(() => import("@/pages/TherapistProfile")),
   Therapy: lazy(() => import("@/pages/Therapy")),
   TreatmentPlans: lazy(() => import("@/pages/TreatmentPlans")),
-  UserManagement: lazy(() => import("@/pages/UserManagement")),
 };
 
 export default lazyPages;
