@@ -9,6 +9,7 @@ import { format } from "date-fns";
 import { fr, enUS } from "date-fns/locale";
 import { Calendar } from "@/components/ui/calendar";
 import RefreshButton from "@/components/common/RefreshButton";
+import { MobileSelect } from "@/components/ui/mobile-select";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
 import {
   Search,
@@ -307,18 +308,19 @@ export default function Therapy() {
                 <MapPin className="w-4 h-4" />
                 <span>{t.country}</span>
               </label>
-              <select
+              <MobileSelect
                 value={selectedCountry}
-                onChange={(e) => setSelectedCountry(e.target.value)}
-                className="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-              >
-                <option value="all">{t.allCountries}</option>
-                {COUNTRIES.map((country) => (
-                  <option key={country.code} value={country.code}>
-                    {language === "fr" ? country.fr : country.en}
-                  </option>
-                ))}
-              </select>
+                onValueChange={setSelectedCountry}
+                placeholder={t.country}
+                options={[
+                  { value: "all", label: t.allCountries },
+                  ...COUNTRIES.map((country) => ({
+                    value: country.code,
+                    label: language === "fr" ? country.fr : country.en,
+                  })),
+                ]}
+                className="w-full"
+              />
             </div>
 
             <div>
@@ -326,15 +328,17 @@ export default function Therapy() {
                 <Video className="w-4 h-4" />
                 <span>{t.sessionType}</span>
               </label>
-              <select
+              <MobileSelect
                 value={selectedSessionType}
-                onChange={(e) => setSelectedSessionType(e.target.value)}
-                className="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-              >
-                <option value="all">{t.allTypes}</option>
-                <option value="video">{t.video}</option>
-                <option value="in_person">{t.inPerson}</option>
-              </select>
+                onValueChange={setSelectedSessionType}
+                placeholder={t.sessionType}
+                options={[
+                  { value: "all", label: t.allTypes },
+                  { value: "video", label: t.video },
+                  { value: "in_person", label: t.inPerson },
+                ]}
+                className="w-full"
+              />
             </div>
 
             <div>
@@ -342,16 +346,16 @@ export default function Therapy() {
                 <Award className="w-4 h-4" />
                 <span>{t.specialty}</span>
               </label>
-              <select
+              <MobileSelect
                 value={selectedSpecialty}
-                onChange={(e) => setSelectedSpecialty(e.target.value)}
-                className="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-              >
-                <option value="all">{t.allSpecialties}</option>
-                {allSpecialties.map((specialty) => (
-                  <option key={specialty} value={specialty}>{specialty}</option>
-                ))}
-              </select>
+                onValueChange={setSelectedSpecialty}
+                placeholder={t.specialty}
+                options={[
+                  { value: "all", label: t.allSpecialties },
+                  ...allSpecialties.map((specialty) => ({ value: specialty, label: specialty })),
+                ]}
+                className="w-full"
+              />
             </div>
 
             <div>

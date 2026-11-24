@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
+import { MobileSelect } from "@/components/ui/mobile-select";
 import {
   Building2,
   Mail,
@@ -344,20 +345,13 @@ export default function OrganizationSignup() {
                   {t.form.industry}
                 </Label>
                 <FieldWithIcon icon={Briefcase}>
-                  <select
+                  <MobileSelect
                     value={formData.industry}
-                    onChange={(e) =>
-                      setFormData({ ...formData, industry: e.target.value })
-                    }
-                    className="flex h-11 w-full rounded-md border border-gray-200 bg-white pl-10 pr-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
-                    required
-                  >
-                    {Object.entries(t.industries).map(([key, value]) => (
-                      <option key={key} value={key}>
-                        {value}
-                      </option>
-                    ))}
-                  </select>
+                    onValueChange={(value) => setFormData({ ...formData, industry: value })}
+                    placeholder={t.form.industry}
+                    options={Object.entries(t.industries).map(([key, label]) => ({ value: key, label }))}
+                    className="h-11 w-full bg-white pl-10 text-left"
+                  />
                 </FieldWithIcon>
               </div>
 
@@ -366,20 +360,13 @@ export default function OrganizationSignup() {
                   {t.form.country}
                 </Label>
                 <FieldWithIcon icon={Globe}>
-                  <select
+                  <MobileSelect
                     value={formData.country}
-                    onChange={(e) =>
-                      setFormData({ ...formData, country: e.target.value })
-                    }
-                    className="flex h-11 w-full rounded-md border border-gray-200 bg-white pl-10 pr-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
-                    required
-                  >
-                    {countries.map((country) => (
-                      <option key={country.code} value={country.code}>
-                        {country.name}
-                      </option>
-                    ))}
-                  </select>
+                    onValueChange={(value) => setFormData({ ...formData, country: value })}
+                    placeholder={t.form.country}
+                    options={countries.map((country) => ({ value: country.code, label: country.name }))}
+                    className="h-11 w-full bg-white pl-10 text-left"
+                  />
                 </FieldWithIcon>
               </div>
             </div>

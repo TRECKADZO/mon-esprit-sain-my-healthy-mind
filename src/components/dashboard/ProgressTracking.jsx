@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { MobileSelect } from "@/components/ui/mobile-select";
 import { 
   LineChart, 
   Line, 
@@ -153,16 +154,16 @@ export default function ProgressTracking({ assessments, sessions, language }) {
           <div className="flex items-center justify-between">
             <CardTitle className="text-2xl font-bold text-gray-900">{t.title}</CardTitle>
             <div className="flex gap-2">
-              <select
+              <MobileSelect
                 value={selectedTest}
-                onChange={(e) => setSelectedTest(e.target.value)}
-                className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-              >
-                <option value="all">{t.allTests}</option>
-                {availableTests.map(test => (
-                  <option key={test} value={test}>{test}</option>
-                ))}
-              </select>
+                onValueChange={setSelectedTest}
+                placeholder={t.allTests}
+                options={[
+                  { value: "all", label: t.allTests },
+                  ...availableTests.map((test) => ({ value: test, label: test })),
+                ]}
+                className="w-44"
+              />
             </div>
           </div>
         </CardHeader>

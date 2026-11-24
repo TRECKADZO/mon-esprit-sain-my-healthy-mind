@@ -9,6 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Stethoscope, Check, Loader2, ArrowRight, AlertCircle } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { MobileSelect } from "@/components/ui/mobile-select";
 import { COUNTRIES } from "@/lib/countries";
 
 const countries = [
@@ -155,6 +156,14 @@ export default function SpecialistProfileSetup() {
       setErrorMsg('Veuillez accepter les conditions d\'utilisation');
       return;
     }
+    if (!formData.profession_type) {
+      setErrorMsg('Veuillez sélectionner votre type de professionnel');
+      return;
+    }
+    if (!formData.country) {
+      setErrorMsg('Veuillez sélectionner votre pays');
+      return;
+    }
     if (formData.session_types.length === 0) {
       setErrorMsg('Veuillez sélectionner au moins un type de consultation');
       return;
@@ -219,35 +228,24 @@ export default function SpecialistProfileSetup() {
 
               <div>
                 <Label>Type de professionnel *</Label>
-                <select
+                <MobileSelect
                   value={formData.profession_type}
-                  onChange={(e) => setFormData({ ...formData, profession_type: e.target.value })}
-                  className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                  required
-                >
-                  <option value="">Sélectionner...</option>
-                  {professions.map((prof) => (
-                    <option key={prof} value={prof}>
-                      {prof}
-                    </option>
-                  ))}
-                </select>
+                  onValueChange={(value) => setFormData({ ...formData, profession_type: value })}
+                  placeholder="Sélectionner..."
+                  options={professions.map((prof) => ({ value: prof, label: prof }))}
+                  className="w-full"
+                />
               </div>
 
               <div>
                 <Label>Pays *</Label>
-                <select
+                <MobileSelect
                   value={formData.country}
-                  onChange={(e) => setFormData({ ...formData, country: e.target.value })}
-                  className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                  required
-                >
-                  {countries.map((c) => (
-                    <option key={c.code} value={c.code}>
-                      {c.flag} {c.name}
-                    </option>
-                  ))}
-                </select>
+                  onValueChange={(value) => setFormData({ ...formData, country: value })}
+                  placeholder="Sélectionner un pays"
+                  options={countries.map((c) => ({ value: c.code, label: `${c.flag} ${c.name}` }))}
+                  className="w-full"
+                />
               </div>
 
               <div>

@@ -5,6 +5,7 @@ import { Search, MapPin, DollarSign, Star, Video, Phone, MessageCircle, User as 
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import { COUNTRIES, getCountryName } from "@/lib/countries";
+import { MobileSelect } from "@/components/ui/mobile-select";
 
 const translations = {
   fr: {
@@ -220,46 +221,47 @@ export default function TherapistMarketplace() {
               <div className="grid md:grid-cols-3 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">{t.country}</label>
-                  <select
+                  <MobileSelect
                     value={filters.country}
-                    onChange={(e) => setFilters({ ...filters, country: e.target.value })}
-                    className="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                  >
-                    <option value="">{t.country}</option>
-                    {COUNTRIES.map((country) => (
-                      <option key={country.code} value={country.code}>
-                        {language === "fr" ? country.fr : country.en}
-                      </option>
-                    ))}
-                  </select>
+                    onValueChange={(value) => setFilters({ ...filters, country: value === "all" ? "" : value })}
+                    placeholder={t.country}
+                    options={[
+                      { value: "all", label: language === "fr" ? "Tous les pays" : "All countries" },
+                      ...COUNTRIES.map((country) => ({
+                        value: country.code,
+                        label: language === "fr" ? country.fr : country.en,
+                      })),
+                    ]}
+                    className="w-full"
+                  />
                 </div>
 
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">{t.specialty}</label>
-                  <select
+                  <MobileSelect
                     value={filters.specialty}
-                    onChange={(e) => setFilters({ ...filters, specialty: e.target.value })}
-                    className="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                  >
-                    <option value="">{t.specialty}</option>
-                    {specialties.map(spec => (
-                      <option key={spec} value={spec}>{spec}</option>
-                    ))}
-                  </select>
+                    onValueChange={(value) => setFilters({ ...filters, specialty: value === "all" ? "" : value })}
+                    placeholder={t.specialty}
+                    options={[
+                      { value: "all", label: language === "fr" ? "Toutes les spécialités" : "All specialties" },
+                      ...specialties.map((spec) => ({ value: spec, label: spec })),
+                    ]}
+                    className="w-full"
+                  />
                 </div>
 
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">{t.sessionType}</label>
-                  <select
+                  <MobileSelect
                     value={filters.sessionType}
-                    onChange={(e) => setFilters({ ...filters, sessionType: e.target.value })}
-                    className="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                  >
-                    <option value="">{t.sessionType}</option>
-                    {Object.entries(t.sessionTypes).map(([key, value]) => (
-                      <option key={key} value={key}>{value}</option>
-                    ))}
-                  </select>
+                    onValueChange={(value) => setFilters({ ...filters, sessionType: value === "all" ? "" : value })}
+                    placeholder={t.sessionType}
+                    options={[
+                      { value: "all", label: language === "fr" ? "Tous les types" : "All types" },
+                      ...Object.entries(t.sessionTypes).map(([key, label]) => ({ value: key, label })),
+                    ]}
+                    className="w-full"
+                  />
                 </div>
               </div>
 
@@ -281,15 +283,13 @@ export default function TherapistMarketplace() {
           <p className="text-sm text-gray-600">
             {filteredTherapists.length} {t.results}
           </p>
-          <select
+          <MobileSelect
             value={sortBy}
-            onChange={(e) => setSortBy(e.target.value)}
-            className="w-48 p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-          >
-            {Object.entries(t.sortOptions).map(([key, value]) => (
-              <option key={key} value={key}>{value}</option>
-            ))}
-          </select>
+            onValueChange={setSortBy}
+            placeholder={t.sortBy}
+            options={Object.entries(t.sortOptions).map(([key, label]) => ({ value: key, label }))}
+            className="w-48"
+          />
         </div>
 
         {/* Results */}
