@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { MobileSelect } from "@/components/ui/mobile-select";
 import { 
   DollarSign, 
   TrendingUp, 
@@ -305,15 +306,12 @@ export default function RevenueTracking({ appointments = [], therapist, language
               <label className="text-sm font-medium text-gray-700 mb-2 block">
                 {t.period}
               </label>
-              <select
+              <MobileSelect
                 value={selectedPeriod}
-                onChange={(e) => setSelectedPeriod(e.target.value)}
-                className="w-full p-2 border rounded-md"
-              >
-                {Object.keys(t.periods).map(period => (
-                  <option key={period} value={period}>{t.periods[period]}</option>
-                ))}
-              </select>
+                onValueChange={setSelectedPeriod}
+                options={Object.keys(t.periods).map((period) => ({ value: period, label: t.periods[period] }))}
+                className="w-full"
+              />
             </div>
 
             {selectedPeriod === 'custom' && (

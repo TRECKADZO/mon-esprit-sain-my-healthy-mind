@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
+import { MobileSelect } from '@/components/ui/mobile-select';
 import { Loader2 } from 'lucide-react';
 
 const ICONS = ['✅', '❤️', '⭐', '🌙', '☀️', '💧', '🏃', '📖', '🧘', '🥗', '💊', '📝'];
@@ -82,14 +83,15 @@ export default function HabitForm({ user, onSaved }) {
       <div className="grid grid-cols-2 gap-3">
         <div>
           <Label>Fréquence</Label>
-          <select
+          <MobileSelect
             value={form.frequency}
-            onChange={(e) => setForm({ ...form, frequency: e.target.value })}
-            className="w-full mt-1 px-3 py-2 rounded-lg border border-gray-200 bg-white"
-          >
-            <option value="daily">Quotidienne</option>
-            <option value="weekly">Hebdomadaire</option>
-          </select>
+            onValueChange={(value) => setForm({ ...form, frequency: value })}
+            options={[
+              { value: "daily", label: "Quotidienne" },
+              { value: "weekly", label: "Hebdomadaire" },
+            ]}
+            className="mt-1"
+          />
         </div>
         <div>
           <Label>Objectif / semaine</Label>

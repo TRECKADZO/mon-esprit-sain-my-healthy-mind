@@ -130,15 +130,15 @@ export default function ExerciseProgress({ language, treatmentPlan, userProgress
           <div className="grid grid-cols-3 gap-3 text-center">
             <div>
               <p className="text-2xl font-bold text-gray-900">{completedExercises}</p>
-              <p className="text-[10px] text-gray-600">{t.totalCompleted}</p>
+              <p className="text-xs text-gray-600">{t.totalCompleted}</p>
             </div>
             <div>
               <p className="text-2xl font-bold text-gray-900">{weekProgress}%</p>
-              <p className="text-[10px] text-gray-600">{t.weekProgress}</p>
+              <p className="text-xs text-gray-600">{t.weekProgress}</p>
             </div>
             <div>
               <Award className="w-8 h-8 text-yellow-600 mx-auto" />
-              <p className="text-[10px] text-gray-600">{completedExercises * 10} pts</p>
+              <p className="text-xs text-gray-600">{completedExercises * 10} pts</p>
             </div>
           </div>
         </CardContent>
@@ -180,10 +180,10 @@ export default function ExerciseProgress({ language, treatmentPlan, userProgress
                       </p>
                       <p className="text-xs text-gray-600 line-clamp-1">{exercise.description}</p>
                       <div className="flex items-center gap-2 mt-1">
-                        <Badge variant="outline" className="text-[9px] h-4 px-1">
+                        <Badge variant="outline" className="text-xs h-5 px-1.5">
                           {exercise.duration_minutes} min
                         </Badge>
-                        <Badge className="bg-yellow-100 text-yellow-800 text-[9px] h-4 px-1">
+                        <Badge className="bg-yellow-100 text-yellow-800 text-xs h-5 px-1.5">
                           +10 {t.points}
                         </Badge>
                       </div>
@@ -197,7 +197,7 @@ export default function ExerciseProgress({ language, treatmentPlan, userProgress
                           exerciseIndex: index
                         })}
                         disabled={completeExerciseMutation.isPending}
-                        className="bg-gradient-to-r from-green-500 to-emerald-500 text-white h-7 px-3 text-[10px] flex-shrink-0"
+                        className="bg-gradient-to-r from-green-500 to-emerald-500 text-white h-8 px-3 text-xs flex-shrink-0"
                       >
                         {t.complete}
                       </Button>

@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { MobileSelect } from "@/components/ui/mobile-select";
 import { 
   MessageSquare, 
   Plus, 
@@ -321,15 +322,12 @@ export default function DiscussionBoards({ language = "fr", user }) {
                     className="min-h-[150px] md:min-h-[200px] text-sm md:text-base"
                     required
                   />
-                  <select
+                  <MobileSelect
                     value={newTopic.category}
-                    onChange={(e) => setNewTopic({ ...newTopic, category: e.target.value })}
-                    className="w-full p-2 border rounded-lg text-sm md:text-base"
-                  >
-                    {Object.entries(t.categories).map(([key, value]) => (
-                      <option key={key} value={key}>{value}</option>
-                    ))}
-                  </select>
+                    onValueChange={(value) => setNewTopic({ ...newTopic, category: value })}
+                    options={Object.entries(t.categories).map(([key, value]) => ({ value: key, label: value }))}
+                    className="w-full"
+                  />
                   <div className="flex gap-3">
                     <Button 
                       type="button" 

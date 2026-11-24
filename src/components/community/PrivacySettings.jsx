@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { MobileSelect } from "@/components/ui/mobile-select";
 import { Badge } from "@/components/ui/badge";
 import { 
   Shield, 
@@ -167,15 +168,16 @@ export default function PrivacySettings({ language = "fr", user }) {
                   <Users className="w-4 h-4" />
                   {t.messagesFrom}
                 </label>
-                <select
+                <MobileSelect
                   value={settings.allow_messages_from}
-                  onChange={(e) => setSettings({ ...settings, allow_messages_from: e.target.value })}
-                  className="w-full p-2 border rounded-lg text-sm"
-                >
-                  <option value="everyone">{t.everyone}</option>
-                  <option value="group_members_only">{t.groupMembersOnly}</option>
-                  <option value="nobody">{t.nobody}</option>
-                </select>
+                  onValueChange={(value) => setSettings({ ...settings, allow_messages_from: value })}
+                  options={[
+                    { value: "everyone", label: t.everyone },
+                    { value: "group_members_only", label: t.groupMembersOnly },
+                    { value: "nobody", label: t.nobody },
+                  ]}
+                  className="w-full"
+                />
               </div>
             )}
 

@@ -343,7 +343,7 @@ export default function PersonalizedDashboard({
               onClick={() => window.location.href = '/MoodJournal'}
             >
               <Heart className="w-5 h-5" />
-              <span className="text-[10px] text-center leading-tight">{t.trackMood}</span>
+              <span className="text-xs text-center leading-tight">{t.trackMood}</span>
             </Button>
             <Button 
               size="sm"
@@ -351,7 +351,7 @@ export default function PersonalizedDashboard({
               onClick={() => window.location.href = '/Assessments'}
             >
               <CheckCircle className="w-5 h-5" />
-              <span className="text-[10px] text-center leading-tight">{t.takeAssessment}</span>
+              <span className="text-xs text-center leading-tight">{t.takeAssessment}</span>
             </Button>
             <Button 
               size="sm"
@@ -359,7 +359,7 @@ export default function PersonalizedDashboard({
               onClick={() => window.location.href = '/Therapy'}
             >
               <Calendar className="w-5 h-5" />
-              <span className="text-[10px] text-center leading-tight">{t.bookSession}</span>
+              <span className="text-xs text-center leading-tight">{t.bookSession}</span>
             </Button>
           </div>
         </CardContent>

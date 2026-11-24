@@ -1,0 +1,102 @@
+{
+  "name": "VideoWaitingRoom",
+  "type": "object",
+  "properties": {
+    "channel_name": {
+      "type": "string",
+      "description": "Salle vid\u00e9o concern\u00e9e (identifiant d'appel)"
+    },
+    "patient_email": {
+      "type": "string",
+      "format": "email",
+      "description": "Email du patient en attente"
+    },
+    "patient_name": {
+      "type": "string",
+      "description": "Nom du patient en attente"
+    },
+    "specialist_email": {
+      "type": "string",
+      "format": "email",
+      "description": "Email du th\u00e9rapeute qui doit admettre le patient"
+    },
+    "appointment_id": {
+      "type": "string",
+      "description": "Rendez-vous li\u00e9 (optionnel)"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "waiting",
+        "admitted",
+        "declined",
+        "left"
+      ],
+      "enumColors": [
+        "yellow",
+        "green",
+        "red",
+        "gray"
+      ],
+      "default": "waiting",
+      "description": "\u00c9tat du patient dans la salle d'attente"
+    },
+    "joined_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Arriv\u00e9e dans la salle d'attente"
+    },
+    "admitted_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Moment o\u00f9 le th\u00e9rapeute a admis le patient"
+    }
+  },
+  "required": [
+    "channel_name",
+    "patient_email",
+    "specialist_email"
+  ],
+  "rls": {
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "data.specialist_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "data.specialist_email": "{{user.email}}"
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

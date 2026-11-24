@@ -193,6 +193,8 @@ export default function AppointmentCard({
                 roomId={`consultation-${appointment.id}`}
                 userName={user?.full_name}
                 userEmail={user?.email}
+                patientEmail={appointment.patient_email}
+                specialistEmail={appointment.specialist_email}
                 isHost={userType === "specialist"}
                 language={language}
                 className={`w-full text-white h-12 md:h-auto text-sm md:text-base ${

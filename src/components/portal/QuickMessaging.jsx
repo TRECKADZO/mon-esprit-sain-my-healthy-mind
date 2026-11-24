@@ -136,7 +136,7 @@ export default function QuickMessaging({ language, user, conversations }) {
           <Bell className="w-4 h-4 text-blue-500 flex-shrink-0" />
           <div className="flex-1 min-w-0">
             <p className="text-xs text-blue-900 font-medium">{t.notificationEnabled}</p>
-            <p className="text-[10px] text-blue-700">{t.responseTime}</p>
+            <p className="text-xs text-blue-700">{t.responseTime}</p>
           </div>
         </div>
 
@@ -169,7 +169,7 @@ export default function QuickMessaging({ language, user, conversations }) {
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-1 text-xs text-gray-500">
               <AlertCircle className="w-3 h-3" />
-              <span className="text-[10px]">{t.urgent}</span>
+              <span className="text-xs">{t.urgent}</span>
             </div>
             <Button
               onClick={handleSend}

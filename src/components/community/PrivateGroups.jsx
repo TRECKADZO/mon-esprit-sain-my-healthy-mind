@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { MobileSelect } from "@/components/ui/mobile-select";
 import { Badge } from "@/components/ui/badge";
 import { 
   Users, 
@@ -734,15 +735,12 @@ export default function PrivateGroups({ language = "fr", user, onSelectGroup }) 
                     className="min-h-[100px]"
                     required
                   />
-                  <select
+                  <MobileSelect
                     value={newGroup.category}
-                    onChange={(e) => setNewGroup({ ...newGroup, category: e.target.value })}
-                    className="w-full p-2 border rounded-lg"
-                  >
-                    {Object.entries(t.categories).map(([key, value]) => (
-                      <option key={key} value={key}>{value}</option>
-                    ))}
-                  </select>
+                    onValueChange={(value) => setNewGroup({ ...newGroup, category: value })}
+                    options={Object.entries(t.categories).map(([key, value]) => ({ value: key, label: value }))}
+                    className="w-full"
+                  />
                   <div className="flex gap-4">
                     <div className="flex-1">
                       <label className="text-sm text-gray-600 mb-1 block">{t.maxMembers}</label>

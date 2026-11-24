@@ -194,19 +194,19 @@ export default function HealthMetricsTracker({ language, moodEntries }) {
         <div className="grid grid-cols-4 gap-2 mb-4">
           <div className="p-2 bg-purple-50 rounded-lg text-center">
             <p className="text-lg font-bold text-gray-900">{avgMood}</p>
-            <p className="text-[9px] text-gray-600 truncate">{t.average}</p>
+            <p className="text-xs text-gray-600 truncate">{t.average}</p>
           </div>
           <div className="p-2 bg-blue-50 rounded-lg text-center">
             <p className="text-lg font-bold text-gray-900">{avgSleep}</p>
-            <p className="text-[9px] text-gray-600 truncate">{t.avgSleep}</p>
+            <p className="text-xs text-gray-600 truncate">{t.avgSleep}</p>
           </div>
           <div className="p-2 bg-green-50 rounded-lg text-center">
             <p className="text-lg font-bold text-gray-900">{avgEnergy}</p>
-            <p className="text-[9px] text-gray-600 truncate">{t.avgEnergy}</p>
+            <p className="text-xs text-gray-600 truncate">{t.avgEnergy}</p>
           </div>
           <div className="p-2 bg-orange-50 rounded-lg text-center flex flex-col items-center justify-center">
             <TrendIcon className={`w-5 h-5 ${trendColor}`} />
-            <p className="text-[9px] text-gray-600 truncate">{t.trend}</p>
+            <p className="text-xs text-gray-600 truncate">{t.trend}</p>
           </div>
         </div>
 

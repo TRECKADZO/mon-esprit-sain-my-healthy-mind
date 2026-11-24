@@ -9,6 +9,8 @@ import {
   Loader2
 } from "lucide-react";
 import AgoraVideoCall from "./AgoraVideoCall";
+import VideoWaitingRoom from "./VideoWaitingRoom";
+import WaitingRoomHost from "./WaitingRoomHost";
 
 const translations = {
   fr: {
@@ -52,6 +54,8 @@ export default function VideoCallButton({
   roomId,
   userName,
   userEmail,
+  patientEmail: patientEmailProp,
+  specialistEmail,
   isHost = false,
   language = "fr",
   duration = 60,
@@ -62,26 +66,34 @@ export default function VideoCallButton({
   onCallEnd
 }) {
   const [showPreCall, setShowPreCall] = useState(false);
+  const [showWaiting, setShowWaiting] = useState(false);
   const [showCall, setShowCall] = useState(false);
   const [agoraConfig, setAgoraConfig] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
   
   const t = translations[language];
 
+  // Salle d'appel : identifiant de conversation, sinon identifiant du rendez-vous
+  const channelName = roomId || (appointmentId ? `consultation-${appointmentId}` : "consultation-direct");
+  const patientEmail = patientEmailProp || userEmail;
+  // Le patient passe par la salle d'attente ; le thérapeute (hôte) admet
+  const useWaitingRoom = !isHost && !!specialistEmail;
+
   const handleStartCall = async () => {
     setIsLoading(true);
     try {
-      // Generate channel name from appointment or room ID
-      const channelName = roomId || `consultation-${appointmentId || Date.now()}`;
-      
       setAgoraConfig({
         channelName,
         userName: userName || 'Participant'
       });
       
       setShowPreCall(false);
-      setShowCall(true);
-      onCallStart?.();
+      if (useWaitingRoom) {
+        setShowWaiting(true);
+      } else {
+        setShowCall(true);
+        onCallStart?.();
+      }
     } catch (error) {
       console.error("Error starting call:", error);
       alert(language === 'fr' ? "Erreur de connexion. Veuillez réessayer." : "Connection error. Please try again.");
@@ -93,6 +105,13 @@ export default function VideoCallButton({
   const handleEndCall = () => {
     setShowCall(false);
     onCallEnd?.();
+  };
+
+  // Le thérapeute admet un patient : l'appel démarre pour lui
+  const handleAdmitted = () => {
+    setShowWaiting(false);
+    setShowCall(true);
+    onCallStart?.();
   };
 
   return (
@@ -119,6 +138,11 @@ export default function VideoCallButton({
           </DialogHeader>
 
           <div className="space-y-4 py-4">
+            {/* Salle d'attente : le thérapeute voit les patients qui attendent */}
+            {isHost && (
+              <WaitingRoomHost channelName={channelName} language={language} onAdmit={handleAdmitted} />
+            )}
+
             {/* Security Badge */}
             <div className="flex items-center gap-2 p-3 bg-yellow-50 rounded-lg border border-yellow-200">
               <Shield className="w-5 h-5 text-yellow-600" />
@@ -181,6 +205,23 @@ export default function VideoCallButton({
           </div>
         </DialogContent>
       </Dialog>
+
+      {/* Salle d'attente (patient) */}
+      {showWaiting && agoraConfig && (
+        <VideoWaitingRoom
+          channelName={agoraConfig.channelName}
+          patientName={userName || "Patient"}
+          patientEmail={patientEmail}
+          specialistEmail={specialistEmail}
+          appointmentId={appointmentId}
+          language={language}
+          onAdmitted={handleAdmitted}
+          onCancel={() => {
+            setShowWaiting(false);
+            setAgoraConfig(null);
+          }}
+        />
+      )}
 
       {/* Video Call */}
       {showCall && agoraConfig && (
