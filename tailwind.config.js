@@ -9,6 +9,10 @@ module.exports = {
   			md: 'calc(var(--radius) - 2px)',
   			sm: 'calc(var(--radius) - 4px)'
   		},
+  		// Plancher d'accessibilité : plus aucun texte sous 14 px
+  		fontSize: {
+  			xs: ['0.875rem', { lineHeight: '1.25rem' }]
+  		},
   		colors: {
   			background: 'hsl(var(--background))',
   			foreground: 'hsl(var(--foreground))',
