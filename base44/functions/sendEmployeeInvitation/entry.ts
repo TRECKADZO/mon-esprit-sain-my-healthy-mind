@@ -44,6 +44,18 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'Only organization admins can send invitations' }, { status: 403 });
     }
 
+    // Anti-relais : toute personne peut créer sa propre organisation, donc
+    // l'invitation vers une adresse externe exige un abonnement réellement
+    // actif. Les admins de l'application restent autorisés.
+    const hasActiveSubscription =
+      organization.status === 'active' && !!organization.subscription_starts_at;
+
+    if (user.role !== 'admin' && !hasActiveSubscription) {
+      return Response.json({
+        error: 'Employee invitations require an active organization subscription'
+      }, { status: 403 });
+    }
+
     // Rate limit: max 50 employee invitations per admin per 24h
     const invitationQuota = await consumeEmailQuota(base44, {
       key: user.email,
@@ -55,8 +67,12 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'Invitation limit reached. Please try again tomorrow.' }, { status: 429 });
     }
 
+    // L'identité affichée est celle de l'organisation enregistrée, jamais un nom
+    // fourni par l'appelant (empêche l'usurpation de marque dans l'email).
+    const serverOrgName = organization.company_name || rawOrgName;
+
     // Escape user-supplied values to prevent HTML injection in email body
-    const organization_name = escapeHtml(rawOrgName);
+    const organization_name = escapeHtml(serverOrgName);
     const role = escapeHtml(rawRole);
     const department_id = rawDept ? escapeHtml(rawDept) : null;
     const invited_name = rawInvitedName ? escapeHtml(rawInvitedName) : null;
@@ -72,7 +88,7 @@ Deno.serve(async (req) => {
     const invitation = await base44.asServiceRole.entities.EmployeeInvitationLink.create({
       token: token,
       organization_id: organization_id,
-      organization_name: rawOrgName,
+      organization_name: serverOrgName,
       role: rawRole,
       department_id: rawDept || null,
       invited_name: rawInvitedName || null,
@@ -87,7 +103,7 @@ Deno.serve(async (req) => {
     const { data, error } = await resend.emails.send({
       from: 'MonEspritSain <invitations@monespritsain.com>',
       to: [invited_email],
-      subject: `Invitation à rejoindre ${rawOrgName} sur MonEspritSain`,
+      subject: `Invitation à rejoindre ${serverOrgName.replace(/[\r\n]+/g, ' ')} sur MonEspritSain`,
       html: `
         <!DOCTYPE html>
         <html>

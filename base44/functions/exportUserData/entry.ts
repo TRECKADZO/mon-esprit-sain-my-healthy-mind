@@ -1,5 +1,14 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.4';
 
+// Cellule CSV sûre : neutralise les formules (=, +, -, @, tabulation, retour
+// chariot) et échappe les guillemets, pour qu'une valeur saisie par
+// l'utilisateur ne s'exécute pas à l'ouverture du fichier dans un tableur.
+function csvCell(value: unknown): string {
+  const raw = value === null || value === undefined ? '' : String(value);
+  const safe = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
+  return `"${safe.replace(/"/g, '""')}"`;
+}
+
 Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
@@ -133,25 +142,52 @@ Deno.serve(async (req) => {
       csv += 'JOURNAL D\'HUMEUR\n';
       csv += 'Date,Humeur,Intensité,Sommeil (h),Qualité sommeil,Énergie,Activités,Déclencheurs\n';
       moodEntries.forEach(entry => {
-        csv += `"${entry.date}","${entry.primary_mood}",${entry.overall_intensity || ''},${entry.sleep_hours || ''},${entry.sleep_quality || ''},${entry.energy_level || ''},"${(entry.activities || []).join('; ')}","${(entry.triggers || []).join('; ')}"\n`;
+        csv += [
+          csvCell(entry.date),
+          csvCell(entry.primary_mood),
+          csvCell(entry.overall_intensity),
+          csvCell(entry.sleep_hours),
+          csvCell(entry.sleep_quality),
+          csvCell(entry.energy_level),
+          csvCell((entry.activities || []).join('; ')),
+          csvCell((entry.triggers || []).join('; '))
+        ].join(',') + '\n';
       });
       
       csv += '\nÉVALUATIONS\n';
       csv += 'Date,Type,Score,Sévérité\n';
       assessments.forEach(a => {
-        csv += `"${a.date}","${a.assessment_type}",${a.total_score},"${a.severity_level}"\n`;
+        csv += [
+          csvCell(a.date),
+          csvCell(a.assessment_type),
+          csvCell(a.total_score),
+          csvCell(a.severity_level)
+        ].join(',') + '\n';
       });
       
       csv += '\nOBJECTIFS\n';
       csv += 'Titre,Catégorie,Statut,Progression,Date début,Date cible\n';
       goals.forEach(g => {
-        csv += `"${g.title}","${g.category}","${g.status}",${g.progress_percentage || 0}%,"${g.start_date || ''}","${g.target_date || ''}"\n`;
+        csv += [
+          csvCell(g.title),
+          csvCell(g.category),
+          csvCell(g.status),
+          csvCell(`${g.progress_percentage || 0}%`),
+          csvCell(g.start_date),
+          csvCell(g.target_date)
+        ].join(',') + '\n';
       });
       
       csv += '\nSESSIONS\n';
       csv += 'Date,Type,Statut,Durée,Thérapeute\n';
       sessions.forEach(s => {
-        csv += `"${s.session_date}","${s.session_type}","${s.status}",${s.duration_minutes || ''},"${s.therapist_name || ''}"\n`;
+        csv += [
+          csvCell(s.session_date),
+          csvCell(s.session_type),
+          csvCell(s.status),
+          csvCell(s.duration_minutes),
+          csvCell(s.therapist_name)
+        ].join(',') + '\n';
       });
       
       return new Response(csv, {

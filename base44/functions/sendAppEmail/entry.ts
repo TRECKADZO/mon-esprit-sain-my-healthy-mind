@@ -1,6 +1,23 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.46';
 import { consumeEmailQuota } from '../../shared/emailRateLimit.ts';
 
+// Réduit un corps HTML fourni par le navigateur à du texte brut : aucun balisage
+// n'est transmis, donc aucun email ne peut imiter l'habillage de la plateforme.
+function toPlainText(input: string): string {
+  return String(input || '')
+    .replace(/<\s*(br|\/p|\/div|\/li|\/tr|\/h[1-6])\s*\/?\s*>/gi, '\n')
+    .replace(/<[^>]*>/g, '')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#0?39;/gi, "'")
+    .replace(/&amp;/gi, '&')
+    .replace(/[ \t]+\n/g, '\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
+
 /**
  * Vérifie que le destinataire est légitimement lié à l'expéditeur
  * (soi-même, patient/praticien, correspondant, confrère référent, membre de son organisation).
@@ -18,8 +35,20 @@ async function isRelatedToSender(base44: any, user: any, recipientEmail: string)
       svc.Appointment.filter({ patient_email: user.email, specialist_email: recipientEmail }),
       svc.PatientTherapistLink.filter({ patient_email: recipientEmail, therapist_email: user.email }),
       svc.PatientTherapistLink.filter({ patient_email: user.email, therapist_email: recipientEmail }),
-      svc.Message.filter({ sender_email: user.email, recipient_email: recipientEmail }),
-      svc.Message.filter({ sender_email: recipientEmail, recipient_email: user.email }),
+      // A Message row is only proof when the OTHER party created it: rows the
+      // caller created himself prove nothing, since sender_email and
+      // recipient_email are caller-chosen (Message.create RLS only checks
+      // created_by_id).
+      svc.Message.filter({
+        sender_email: user.email,
+        recipient_email: recipientEmail,
+        created_by_id: { $ne: user.id },
+      }),
+      svc.Message.filter({
+        sender_email: recipientEmail,
+        recipient_email: user.email,
+        created_by_id: { $ne: user.id },
+      }),
       svc.PatientReferral.filter({ referring_specialist_email: user.email, referred_to_email: recipientEmail }),
       svc.Organization.filter({ $or: [{ admin_email: user.email }, { created_by_id: user.id }] }),
       svc.OrganizationMember.filter({ user_email: recipientEmail }),
@@ -84,7 +113,20 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'Too many emails sent. Please try again later.' }, { status: 429 });
     }
 
-    await base44.asServiceRole.integrations.Core.SendEmail({ to, subject, body });
+    // Plain text only, plus a fixed footer naming the real sender account:
+    // even a forged relationship cannot produce a platform-branded email.
+    const plainBody = toPlainText(body).slice(0, 5000);
+    if (!plainBody) {
+      return Response.json({ error: 'Body is empty' }, { status: 400 });
+    }
+    const senderLabel = user.full_name ? `${user.full_name} (${user.email})` : user.email;
+    const plainText = `${plainBody}\n\n---\nMessage envoyé via MonEspritSain par ${senderLabel}. Ne communiquez jamais vos identifiants ni vos informations bancaires par email.`;
+
+    await base44.asServiceRole.integrations.Core.SendEmail({
+      to,
+      subject: toPlainText(subject).replace(/\s+/g, ' ').slice(0, 150),
+      text: plainText,
+    });
 
     return Response.json({ success: true });
   } catch (error) {

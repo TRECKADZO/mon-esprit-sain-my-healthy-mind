@@ -41,6 +41,16 @@ Deno.serve(async (req) => {
       return Response.json({ success: false, error: 'Only registered specialists can invite patients' }, { status: 403 });
     }
 
+    // Anti-relais : un profil thérapeute peut être créé par n'importe quel
+    // utilisateur. Seuls les profils vérifiés par l'équipe peuvent écrire à des
+    // adresses externes.
+    if (therapistRecord.is_verified !== true && user.role !== 'admin') {
+      return Response.json({
+        success: false,
+        error: 'Votre profil doit être vérifié avant de pouvoir inviter des patients.'
+      }, { status: 403 });
+    }
+
     // Rate limit: max 10 invitations per specialist per 24h (anti-spam relay)
     const invitationQuota = await consumeEmailQuota(base44, {
       key: user.email,
@@ -56,7 +66,10 @@ Deno.serve(async (req) => {
     }
 
     // Use the name on the specialist's profile rather than a caller-supplied one
-    const therapistDisplayName = therapistRecord.full_name || rawTherapistName;
+    const therapistDisplayName = therapistRecord.full_name || '';
+    if (!therapistDisplayName) {
+      return Response.json({ success: false, error: 'Therapist profile is missing a name' }, { status: 400 });
+    }
 
     // Escape user-supplied values to prevent HTML injection in email body
     const patientName = rawPatientName ? escapeHtml(rawPatientName) : null;
