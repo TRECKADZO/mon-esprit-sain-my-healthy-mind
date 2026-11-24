@@ -53,7 +53,7 @@ export default function QuickActions({ language }) {
     {
       label: t.findTherapist,
       icon: Users,
-      url: createPageUrl("TherapistMarketplace"),
+      url: createPageUrl("Therapy"),
       tint: "bg-indigo-50",
       iconColor: "text-indigo-700"
     },
