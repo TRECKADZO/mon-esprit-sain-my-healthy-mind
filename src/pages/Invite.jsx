@@ -92,7 +92,7 @@ export default function Invite() {
         }
 
         // Redirect to JoinOrganization
-        window.location.href = `#/JoinOrganization?${redirectParams.toString()}`;
+        window.location.href = `/JoinOrganization?${redirectParams.toString()}`;
 
       } catch (error) {
         console.error("Error validating invitation:", error);
@@ -131,7 +131,7 @@ export default function Invite() {
               </h2>
               <p className="text-gray-600 mb-6">{message}</p>
               <Button
-                onClick={() => window.location.href = '#/Home'}
+                onClick={() => window.location.href = '/'}
                 className="bg-gradient-to-r from-blue-500 to-purple-500"
               >
                 {t.backHome}

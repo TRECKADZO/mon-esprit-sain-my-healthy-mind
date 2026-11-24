@@ -80,7 +80,7 @@ Deno.serve(async (req) => {
 
     // Générer l'URL complète
     const origin = req.headers.get('origin') || req.headers.get('referer')?.split('#')[0] || 'https://monespritsain.com';
-    const inviteUrl = `${origin}/#/InviteSignup?token=${token}`;
+    const inviteUrl = `${origin}/InviteSignup?token=${token}`;
 
     return Response.json({
       success: true,

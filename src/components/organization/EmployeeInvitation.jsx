@@ -112,7 +112,7 @@ export default function EmployeeInvitation({ organization, language = "fr" }) {
   };
 
   const getInvitationLink = (departmentName = null) => {
-    const baseUrl = `${window.location.origin}/#/JoinOrganization`;
+    const baseUrl = `${window.location.origin}/JoinOrganization`;
     const params = new URLSearchParams({
       org: organization.id,
       code: organization.invitation_code

@@ -510,7 +510,7 @@ export default function InvitationLinkGenerator({ organization, language = "fr" 
                     </div>
                     <div className="flex gap-2">
                       <Input 
-                        value={`${window.location.origin}/#/InviteSignup?token=${link.token}`} 
+                        value={`${window.location.origin}/InviteSignup?token=${link.token}`} 
                         readOnly 
                         className="font-mono text-xs"
                       />
@@ -518,7 +518,7 @@ export default function InvitationLinkGenerator({ organization, language = "fr" 
                         size="sm" 
                         variant="outline"
                         onClick={() => {
-                          navigator.clipboard.writeText(`${window.location.origin}/#/InviteSignup?token=${link.token}`);
+                          navigator.clipboard.writeText(`${window.location.origin}/InviteSignup?token=${link.token}`);
                           toast.success(t.linkCopied);
                         }}
                       >
