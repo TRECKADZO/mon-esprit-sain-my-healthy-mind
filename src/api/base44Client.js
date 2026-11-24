@@ -12,16 +12,24 @@ export const base44 = createClient({
   requiresAuth: false
 });
 
-// Protect integration credits: route restricted Core integration calls through
-// authenticated backend functions instead of calling them directly from the client.
-// UploadFile and UploadPrivateFile remain client-side (not restricted).
-try {
-  const _proxy = (fnName) => async (params) => base44.functions.invoke(fnName, params);
-  base44.integrations.Core.InvokeLLM = _proxy('generateAiInsight');
-  base44.integrations.Core.SendEmail = _proxy('sendAppEmail');
-  base44.integrations.Core.ExtractDataFromUploadedFile = _proxy('extractFileData');
-  base44.integrations.Core.CreateFileSignedUrl = _proxy('createSignedFileUrl');
-} catch (_e) {
-  // Core object may be read-only in some SDK versions; override silently skipped
-  console.warn('Core integration proxy could not be applied:', _e?.message);
-}
+/**
+ * Intégrations consommatrices de crédits (IA, email, extraction de fichiers,
+ * liens signés) : jamais appelées depuis le navigateur. Chaque appel passe par
+ * une fonction backend qui vérifie le compte, applique un plafond horaire et
+ * garde les secrets côté serveur. Les composants utilisent `ai.*` ci-dessous.
+ */
+const callBackend = async (functionName, params) => {
+  const res = await base44.functions.invoke(functionName, params);
+  const data = res?.data ?? res;
+  if (data && typeof data === 'object' && data.error) {
+    throw new Error(data.error);
+  }
+  return data;
+};
+
+export const ai = {
+  InvokeLLM: (params) => callBackend('generateAiInsight', params),
+  SendEmail: (params) => callBackend('sendAppEmail', params),
+  ExtractDataFromUploadedFile: (params) => callBackend('extractFileData', params),
+  CreateFileSignedUrl: (params) => callBackend('createSignedFileUrl', params)
+};

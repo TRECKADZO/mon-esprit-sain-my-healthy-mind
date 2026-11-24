@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { base44 } from "@/api/base44Client";
+import { base44, ai } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -159,7 +159,7 @@ export default function EnhancedBookingModal({ open, onClose, language = "fr" })
       const appointment = await base44.entities.Appointment.create(appointmentData);
       
       // Send confirmation email
-      await base44.integrations.Core.SendEmail({
+      await ai.SendEmail({
         to: user.email,
         subject: language === 'fr' 
           ? `Confirmation de rendez-vous - ${format(new Date(appointmentData.appointment_date), "d MMMM yyyy 'à' HH:mm", { locale })}`
@@ -183,7 +183,7 @@ export default function EnhancedBookingModal({ open, onClose, language = "fr" })
       });
 
       // Send email to specialist too
-      await base44.integrations.Core.SendEmail({
+      await ai.SendEmail({
         to: appointmentData.specialist_email,
         subject: language === 'fr'
           ? `Nouveau rendez-vous - ${appointmentData.patient_name}`

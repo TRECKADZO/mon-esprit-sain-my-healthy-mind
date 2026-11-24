@@ -23,7 +23,7 @@ import {
 } from "lucide-react";
 import { format } from "date-fns";
 import { fr, enUS } from "date-fns/locale";
-import { base44 } from "@/api/base44Client";
+import { base44, ai } from "@/api/base44Client";
 
 const translations = {
   fr: {
@@ -141,7 +141,7 @@ export default function CertificateViewer({ open, onClose, certificate, language
     }
 
     let cancelled = false;
-    base44.integrations.Core.CreateFileSignedUrl({ file_uri: raw, expires_in: 3600 })
+    ai.CreateFileSignedUrl({ file_uri: raw, expires_in: 3600 })
       .then((res) => { if (!cancelled) setFileUrl(res?.signed_url || null); })
       .catch(() => { if (!cancelled) setFileUrl(null); });
 

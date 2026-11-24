@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from "react";
-import { base44 } from "@/api/base44Client";
+import { base44, ai } from "@/api/base44Client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -240,7 +240,7 @@ export default function DiscussionThread({
       let transcription = language === 'fr' ? "Message vocal" : "Voice message";
       
       try {
-        const transcriptionResult = await base44.integrations.Core.InvokeLLM({
+        const transcriptionResult = await ai.InvokeLLM({
           prompt: `Transcris ce message vocal en texte. Si tu ne peux pas transcrire, retourne "Message vocal". Retourne uniquement la transcription.`,
           file_urls: [file_url],
           response_json_schema: {

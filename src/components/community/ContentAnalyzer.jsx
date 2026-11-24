@@ -1,4 +1,4 @@
-import { base44 } from "@/api/base44Client";
+import { base44, ai } from "@/api/base44Client";
 
 /**
  * AI-powered content analyzer for proactive moderation
@@ -93,7 +93,7 @@ Critères de sévérité:
 
 RÉPONDS UNIQUEMENT AVEC LE JSON, RIEN D'AUTRE.`;
 
-    const result = await base44.integrations.Core.InvokeLLM({
+    const result = await ai.InvokeLLM({
       prompt: analysisPrompt,
       response_json_schema: {
         type: "object",

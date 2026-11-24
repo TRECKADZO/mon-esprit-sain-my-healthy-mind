@@ -1,5 +1,5 @@
 import React, { useState, useRef } from "react";
-import { base44 } from "@/api/base44Client";
+import { base44, ai } from "@/api/base44Client";
 import useSpecialistPatients from "@/hooks/useSpecialistPatients";
 import {
   Dialog,
@@ -146,13 +146,13 @@ export default function CertificateUploader({ open, onClose, language, user }) {
     try {
       // Upload to private storage, then analyze a short-lived signed URL
       const { file_uri } = await base44.integrations.Core.UploadPrivateFile({ file: selectedFile });
-      const { signed_url } = await base44.integrations.Core.CreateFileSignedUrl({
+      const { signed_url } = await ai.CreateFileSignedUrl({
         file_uri,
         expires_in: 300
       });
 
       // Extract data using AI
-      const result = await base44.integrations.Core.ExtractDataFromUploadedFile({
+      const result = await ai.ExtractDataFromUploadedFile({
         file_url: signed_url,
         json_schema: {
           type: "object",

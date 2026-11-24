@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { base44 } from "@/api/base44Client";
+import { base44, ai } from "@/api/base44Client";
 import { useMutation } from "@tanstack/react-query";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -52,7 +52,7 @@ export default function FileAttachment({ fileUri, fileName, fileType, fileSize, 
       setIsDownloading(true);
       
       // Create signed URL for private file
-      const { signed_url } = await base44.integrations.Core.CreateFileSignedUrl({
+      const { signed_url } = await ai.CreateFileSignedUrl({
         file_uri: fileUri,
         expires_in: 3600 // 1 hour
       });

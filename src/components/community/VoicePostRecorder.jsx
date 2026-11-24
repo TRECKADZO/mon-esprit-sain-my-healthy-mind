@@ -6,7 +6,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Mic, Square, Loader, Send, Trash2, Volume2, Edit } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { base44 } from "@/api/base44Client";
+import { base44, ai } from "@/api/base44Client";
 
 const translations = {
   fr: {
@@ -144,7 +144,7 @@ export default function VoicePostRecorder({ onSubmit, language = "fr", disabled 
         ? "Transcris précisément cet audio en français. Retourne uniquement le texte transcrit, sans introduction ni conclusion. Ajoute la ponctuation et les paragraphes appropriés."
         : "Transcribe this audio accurately in English. Return only the transcribed text, without introduction or conclusion. Add appropriate punctuation and paragraphs.";
 
-      const transcriptResult = await base44.integrations.Core.InvokeLLM({
+      const transcriptResult = await ai.InvokeLLM({
         prompt: transcriptPrompt,
         file_urls: [uploadResult.file_url]
       });
@@ -159,7 +159,7 @@ export default function VoicePostRecorder({ onSubmit, language = "fr", disabled 
           ? `Génère un titre court et accrocheur (max 80 caractères) pour ce post de forum basé sur le contenu suivant:\n\n${transcriptResult}\n\nRetourne uniquement le titre, sans guillemets ni introduction.`
           : `Generate a short and catchy title (max 80 characters) for this forum post based on the following content:\n\n${transcriptResult}\n\nReturn only the title, without quotes or introduction.`;
 
-        const titleResult = await base44.integrations.Core.InvokeLLM({
+        const titleResult = await ai.InvokeLLM({
           prompt: titlePrompt
         });
 

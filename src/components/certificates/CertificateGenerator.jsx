@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { base44 } from "@/api/base44Client";
+import { base44, ai } from "@/api/base44Client";
 import useSpecialistPatients from "@/hooks/useSpecialistPatients";
 import {
   Dialog,
@@ -137,7 +137,7 @@ export default function CertificateGenerator({ open, onClose, language, user }) 
            The document should be formal, professional and comply with medical standards.
            Include all necessary legal elements.`;
 
-      const result = await base44.integrations.Core.InvokeLLM({
+      const result = await ai.InvokeLLM({
         prompt,
         response_json_schema: {
           type: "object",

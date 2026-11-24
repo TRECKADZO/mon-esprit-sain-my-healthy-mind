@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { base44 } from "@/api/base44Client";
+import { base44, ai } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -115,7 +115,7 @@ Format JSON exact:
   ]
 }`;
 
-      const response = await base44.integrations.Core.InvokeLLM({
+      const response = await ai.InvokeLLM({
         prompt: prompt,
         add_context_from_internet: false,
         response_json_schema: {
@@ -188,7 +188,7 @@ Pour chaque étape, génère:
 
 Format JSON exact avec array de ${recommendation.total_steps} étapes.`;
 
-      const stepsResponse = await base44.integrations.Core.InvokeLLM({
+      const stepsResponse = await ai.InvokeLLM({
         prompt: stepsPrompt,
         response_json_schema: {
           type: "object",

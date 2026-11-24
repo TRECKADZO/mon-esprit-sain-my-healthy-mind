@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { base44 } from "@/api/base44Client";
+import { base44, ai } from "@/api/base44Client";
 import { motion, AnimatePresence } from "framer-motion";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -388,7 +388,7 @@ function AITip({ testType, severity, score, language }) {
   const load = async () => {
     setLoading(true);
     try {
-      const res = await base44.integrations.Core.InvokeLLM({
+      const res = await ai.InvokeLLM({
         prompt: `Tu es un expert en santé mentale bienveillant. Un utilisateur vient de compléter le test ${testType} avec un score de ${score} (niveau : ${severity}).
 Génère UNE seule phrase d'encouragement personnalisée (max 2 phrases), chaleureuse, positive et adaptée au niveau de sévérité.
 Ne mentionne pas de diagnostic. Ne donne pas de conseil médical. En ${language === 'fr' ? 'français' : 'English'}.`,

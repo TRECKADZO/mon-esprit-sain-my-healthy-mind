@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { base44 } from "@/api/base44Client";
+import { base44, ai } from "@/api/base44Client";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -173,7 +173,7 @@ Format de réponse JSON STRICT:
   }
 }`;
 
-      const aiResponse = await base44.integrations.Core.InvokeLLM({
+      const aiResponse = await ai.InvokeLLM({
         prompt: analysisPrompt,
         add_context_from_internet: false,
         response_json_schema: {

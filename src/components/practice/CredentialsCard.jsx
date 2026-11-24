@@ -1,5 +1,5 @@
 import React, { useRef, useState } from "react";
-import { base44 } from "@/api/base44Client";
+import { base44, ai } from "@/api/base44Client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -62,7 +62,7 @@ function DocumentSlot({ label, value, onChange, language }) {
   };
 
   const openFile = async () => {
-    const { signed_url } = await base44.integrations.Core.CreateFileSignedUrl({ file_uri: value });
+    const { signed_url } = await ai.CreateFileSignedUrl({ file_uri: value });
     window.open(signed_url, "_blank");
   };
 

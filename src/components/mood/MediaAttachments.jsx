@@ -7,7 +7,7 @@ import {
   Upload, Loader, Check
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { base44 } from "@/api/base44Client";
+import { base44, ai } from "@/api/base44Client";
 
 const translations = {
   fr: {
@@ -72,7 +72,7 @@ export default function MediaAttachments({
     Promise.all(
       pending.map(async (uri) => {
         try {
-          const { signed_url } = await base44.integrations.Core.CreateFileSignedUrl({
+          const { signed_url } = await ai.CreateFileSignedUrl({
             file_uri: uri,
             expires_in: 3600
           });

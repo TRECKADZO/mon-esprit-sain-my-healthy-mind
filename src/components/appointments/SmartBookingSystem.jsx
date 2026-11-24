@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from "react";
-import { base44 } from "@/api/base44Client";
+import { base44, ai } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -99,7 +99,7 @@ export default function SmartBookingSystem({ open, onClose, language = "fr", pre
       }
 
       try {
-        await base44.integrations.Core.SendEmail({
+        await ai.SendEmail({
           to: appointmentData.patient_email,
           subject: `Confirmation de rendez-vous - ${format(appointmentDateTime, "d MMM yyyy 'à' HH:mm", { locale })}`,
           body: `
@@ -119,7 +119,7 @@ MonEspritSain
         `
         });
 
-        await base44.integrations.Core.SendEmail({
+        await ai.SendEmail({
           to: appointmentData.specialist_email,
           subject: `Nouveau rendez-vous - ${format(appointmentDateTime, "d MMM yyyy 'à' HH:mm", { locale })}`,
           body: `

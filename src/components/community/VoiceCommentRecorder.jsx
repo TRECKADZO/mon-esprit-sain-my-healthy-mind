@@ -4,7 +4,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Mic, Square, Play, Pause, Trash2, Send, Volume2, Loader2, Edit } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { base44 } from "@/api/base44Client";
+import { base44, ai } from "@/api/base44Client";
 
 const translations = {
   fr: {
@@ -158,7 +158,7 @@ export default function VoiceCommentRecorder({ onSend, language = "fr", disabled
         ? "Transcris précisément cet audio en français. Retourne uniquement le texte transcrit, sans introduction ni conclusion. Ajoute la ponctuation appropriée."
         : "Transcribe this audio accurately in English. Return only the transcribed text, without introduction or conclusion. Add appropriate punctuation.";
 
-      const transcriptResult = await base44.integrations.Core.InvokeLLM({
+      const transcriptResult = await ai.InvokeLLM({
         prompt: transcriptPrompt,
         file_urls: [uploadResult.file_url]
       });

@@ -1,5 +1,5 @@
 import React from "react";
-import { base44 } from "@/api/base44Client";
+import { base44, ai } from "@/api/base44Client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 /**
@@ -93,7 +93,7 @@ export default function OnboardingInitializer() {
       });
 
       // Send welcome email
-      await base44.integrations.Core.SendEmail({
+      await ai.SendEmail({
         to: member.user_email,
         subject: `Bienvenue chez ${organization.company_name} !`,
         body: `Bonjour ${member.user_name},\n\nBienvenue dans le programme de bien-être mental de ${organization.company_name} !\n\nVotre parcours d'intégration personnalisé vous attend sur la plateforme MonEspritSain.\n\nÀ bientôt,\nL'équipe ${organization.company_name}`

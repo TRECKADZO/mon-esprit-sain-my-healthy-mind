@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { base44 } from "@/api/base44Client";
+import { base44, ai } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -171,7 +171,7 @@ export default function ReferralSystem({ language = "fr", user }) {
       });
 
       // Send notification email to receiving specialist
-      await base44.integrations.Core.SendEmail({
+      await ai.SendEmail({
         to: data.referred_to_email,
         subject: `Nouvelle référence patient de ${user.full_name}`,
         body: `

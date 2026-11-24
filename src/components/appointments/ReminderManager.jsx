@@ -1,5 +1,5 @@
 import React, { useEffect } from "react";
-import { base44 } from "@/api/base44Client";
+import { base44, ai } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -69,7 +69,7 @@ export default function ReminderManager({ language = "fr" }) {
 
       const aptDateTime = parseISO(appointment.appointment_date);
 
-      await base44.integrations.Core.SendEmail({
+      await ai.SendEmail({
         to: reminder.patient_email,
         subject: `Rappel: Rendez-vous ${t.reminderTypes[reminder.reminder_type]}`,
         body: `

@@ -1,5 +1,5 @@
 import React from "react";
-import { base44 } from "@/api/base44Client";
+import { base44, ai } from "@/api/base44Client";
 
 // Liste de mots inappropriés à filtrer (exemple basique)
 const inappropriateWords = {
@@ -83,7 +83,7 @@ export async function analyzeContent(content, language = 'fr') {
   // Analyse AI pour contenu plus complexe (si le contenu est long et a des flags)
   if (flags.length > 0 && content.length > 100) {
     try {
-      const aiAnalysis = await base44.integrations.Core.InvokeLLM({
+      const aiAnalysis = await ai.InvokeLLM({
         prompt: `Analyse ce contenu pour détecter :
 1. Harcèlement ou intimidation
 2. Discours haineux

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { base44 } from "@/api/base44Client";
+import { base44, ai } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -184,7 +184,7 @@ export default function Support() {
     setIsChatLoading(true);
 
     try {
-      const response = await base44.integrations.Core.InvokeLLM({
+      const response = await ai.InvokeLLM({
         prompt: `Tu es un assistant de support pour MonEspritSain, une application de santé mentale.
         
 Réponds de manière professionnelle, empathique et concise en ${language === 'fr' ? 'français' : 'anglais'}.
@@ -220,7 +220,7 @@ Question de l'utilisateur: ${userMessage}`,
     setIsChatLoading(true);
 
     try {
-      const response = await base44.integrations.Core.InvokeLLM({
+      const response = await ai.InvokeLLM({
         prompt: `Tu es un assistant de support pour MonEspritSain, une application de santé mentale.
         
 Réponds de manière professionnelle, empathique et concise en ${language === 'fr' ? 'français' : 'anglais'}.
