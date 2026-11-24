@@ -12,7 +12,7 @@ export default function BookingDateStrip({ selectedDate, onSelect, rulesForDate,
 
   return (
     <div className="space-y-2">
-      <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1 no-scrollbar">
+      <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1 no-scrollbar sm:mx-0 sm:grid sm:grid-cols-6 sm:gap-2 sm:overflow-visible sm:px-0 sm:pb-0 md:grid-cols-8">
         {days.map((date, i) => {
           const enabled = rulesForDate(date).length > 0;
           const active =
@@ -24,7 +24,7 @@ export default function BookingDateStrip({ selectedDate, onSelect, rulesForDate,
               type="button"
               disabled={!enabled}
               onClick={() => onSelect(date)}
-              className={`flex-shrink-0 w-16 py-2 rounded-xl border flex flex-col items-center transition-all active:scale-95 ${
+              className={`flex-shrink-0 w-16 sm:w-full py-2 rounded-xl border flex flex-col items-center transition-all active:scale-95 ${
                 active
                   ? "bg-gradient-to-br from-blue-500 to-purple-500 text-white border-transparent shadow-md"
                   : enabled
@@ -43,7 +43,7 @@ export default function BookingDateStrip({ selectedDate, onSelect, rulesForDate,
           <PopoverTrigger asChild>
             <button
               type="button"
-              className="flex-shrink-0 w-16 py-2 rounded-xl border border-dashed border-border flex flex-col items-center justify-center gap-1 text-muted-foreground hover:border-blue-300 hover:text-foreground active:scale-95 transition-all"
+              className="flex-shrink-0 w-16 sm:w-full py-2 rounded-xl border border-dashed border-border flex flex-col items-center justify-center gap-1 text-muted-foreground hover:border-blue-300 hover:text-foreground active:scale-95 transition-all"
             >
               <CalendarDays className="w-5 h-5" />
               <span className="text-xs leading-tight text-center px-0.5">{t.calendarLabel}</span>

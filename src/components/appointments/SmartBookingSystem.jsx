@@ -329,7 +329,7 @@ MonEspritSain
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="md:max-w-xl overflow-hidden max-h-[calc(100dvh-1rem)]">
+      <DialogContent className="md:max-w-2xl overflow-hidden max-h-[calc(100dvh-1rem)]">
         <div className="flex flex-col max-h-[calc(100dvh-4rem)] md:max-h-[80vh]">
         <DialogHeader className="pb-2 pr-6 shrink-0">
           <DialogTitle className="text-lg md:text-xl">{t.title}</DialogTitle>
@@ -443,13 +443,13 @@ MonEspritSain
         </AnimatePresence>
         </div>
 
-        <div className="shrink-0 flex gap-2 md:gap-3 mt-3 pt-3 border-t border-border">
+        <div className="shrink-0 flex gap-2 md:gap-3 md:justify-end mt-3 pt-3 border-t border-border">
           {step === 2 && (
             <Button
               variant="outline"
               onClick={() => setStep(1)}
               disabled={bookAppointmentMutation.isPending}
-              className="h-12 md:h-11"
+              className="h-12 md:h-11 md:min-w-[140px]"
             >
               <ChevronLeft className="w-4 h-4 mr-1" />
               {t.back}
@@ -460,7 +460,7 @@ MonEspritSain
             <Button
               onClick={() => setStep(2)}
               disabled={!canContinue}
-              className="flex-1 bg-gradient-to-r from-blue-500 to-purple-500 text-white h-12 md:h-11"
+              className="flex-1 md:flex-none md:min-w-[180px] bg-gradient-to-r from-blue-500 to-purple-500 text-white h-12 md:h-11"
             >
               {t.continue}
               <ChevronRight className="w-4 h-4 ml-1" />
@@ -469,7 +469,7 @@ MonEspritSain
             <Button
               onClick={handleConfirm}
               disabled={bookAppointmentMutation.isPending || !user || !canContinue}
-              className="flex-1 bg-gradient-to-r from-green-500 to-emerald-500 text-white disabled:opacity-50 h-12 md:h-11"
+              className="flex-1 md:flex-none md:min-w-[180px] bg-gradient-to-r from-green-500 to-emerald-500 text-white disabled:opacity-50 h-12 md:h-11"
             >
               {bookAppointmentMutation.isPending ? (
                 <>

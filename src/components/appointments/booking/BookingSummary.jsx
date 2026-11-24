@@ -27,7 +27,7 @@ export default function BookingSummary({
   const price = getPrice(specialist, selectedType);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 md:grid md:grid-cols-2 md:items-start md:gap-5 md:space-y-0">
       <div className="rounded-2xl border border-blue-200 bg-blue-50/60 p-4 space-y-2.5">
         <Row label={t.specialist}>{specialist?.full_name}</Row>
         <Row label={t.date}>{selectedDate && format(selectedDate, "d MMMM yyyy", { locale })}</Row>
