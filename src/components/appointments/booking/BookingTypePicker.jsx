@@ -3,7 +3,7 @@ import { getPrice, sessionTypeIcons } from "./bookingConfig";
 
 export default function BookingTypePicker({ types, selectedType, specialist, onSelect, t }) {
   return (
-    <div className="grid grid-cols-2 gap-2">
+    <div className={`grid gap-2 ${types.length > 1 ? "grid-cols-2" : "grid-cols-1"}`}>
       {types.map((type) => {
         const Icon = sessionTypeIcons[type] || sessionTypeIcons.video;
         const price = getPrice(specialist, type);

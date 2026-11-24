@@ -230,21 +230,33 @@ MonEspritSain
     return slots.sort((a, b) => a.time.localeCompare(b.time));
   };
 
-  const availableSlots = generateTimeSlots();
+  const allSlots = generateTimeSlots();
 
-  // Types proposés pour le créneau choisi (sinon ceux du profil), filtrés comme le reste de l'app
-  const effectiveTypes = useMemo(() => {
-    if (!selectedSpecialist) return [];
-    const types = selectedTime?.sessionTypes?.length ? selectedTime.sessionTypes : defaultTypes();
-    return filterVisibleSessionTypes(types);
-  }, [selectedSpecialist, selectedTime]);
+  // Types de consultation proposés pour la journée choisie
+  // (union des types autorisés par les disponibilités du jour, sinon ceux du profil)
+  const dayTypes = selectedSpecialist && selectedDate
+    ? filterVisibleSessionTypes([...new Set(rulesForDate(selectedDate).flatMap((rule) => rule.types || []))])
+    : [];
 
-  // Vidéo présélectionnée dès que le créneau est connu
+  // Seuls les créneaux qui acceptent le type choisi sont proposés
+  const availableSlots = allSlots.filter(
+    (slot) => !selectedType || !slot.sessionTypes?.length || slot.sessionTypes.includes(selectedType)
+  );
+
+  // Type présélectionné (vidéo en priorité) dès qu'une date est choisie
   useEffect(() => {
-    if (!selectedSpecialist || effectiveTypes.length === 0) return;
-    if (selectedType && effectiveTypes.includes(selectedType)) return;
-    setSelectedType(effectiveTypes.includes("video") ? "video" : effectiveTypes[0]);
-  }, [selectedSpecialist, effectiveTypes, selectedType]);
+    if (dayTypes.length === 0) return;
+    if (selectedType && dayTypes.includes(selectedType)) return;
+    setSelectedType(dayTypes.includes("video") ? "video" : dayTypes[0]);
+  }, [selectedDate, selectedType, dayTypes.join(",")]);
+
+  // Changer de type désélectionne un créneau qui ne l'accepte pas
+  useEffect(() => {
+    if (!selectedTime || !selectedType) return;
+    if (selectedTime.sessionTypes?.length && !selectedTime.sessionTypes.includes(selectedType)) {
+      setSelectedTime(null);
+    }
+  }, [selectedType, selectedTime]);
 
   const handleSelectDate = (date) => {
     setSelectedDate(date);
@@ -376,6 +388,19 @@ MonEspritSain
                     />
                   </div>
 
+                  {selectedDate && dayTypes.length > 0 && (
+                    <div>
+                      <h3 className="text-sm font-semibold text-foreground mb-2">{t.consultationType}</h3>
+                      <BookingTypePicker
+                        types={dayTypes}
+                        selectedType={selectedType}
+                        specialist={selectedSpecialist}
+                        onSelect={setSelectedType}
+                        t={t}
+                      />
+                    </div>
+                  )}
+
                   {selectedDate && (
                     <div>
                       <h3 className="text-sm font-semibold text-foreground mb-2">
@@ -385,19 +410,6 @@ MonEspritSain
                         slots={availableSlots}
                         selectedTime={selectedTime}
                         onSelect={setSelectedTime}
-                        t={t}
-                      />
-                    </div>
-                  )}
-
-                  {selectedTime && effectiveTypes.length > 1 && (
-                    <div>
-                      <h3 className="text-sm font-semibold text-foreground mb-2">{t.consultationType}</h3>
-                      <BookingTypePicker
-                        types={effectiveTypes}
-                        selectedType={selectedType}
-                        specialist={selectedSpecialist}
-                        onSelect={setSelectedType}
                         t={t}
                       />
                     </div>
