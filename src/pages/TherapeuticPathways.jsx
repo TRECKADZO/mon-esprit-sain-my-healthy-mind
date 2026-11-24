@@ -1,93 +1,94 @@
-import React, { useEffect, useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Sparkles, TrendingUp } from "lucide-react";
-import { predefinedPathways, findPathwayDefinition, buildStepPayload } from "@/lib/therapeuticPathways";
-import PathwayCard from "@/components/pathways/PathwayCard";
-import ActivePathwayCard from "@/components/pathways/ActivePathwayCard";
-import PathwayPreview from "@/components/pathways/PathwayPreview";
-import PathwayDetail from "@/components/pathways/PathwayDetail";
+import { Badge } from "@/components/ui/badge";
+import { Progress } from "@/components/ui/progress";
+import { Sparkles, Clock, BookOpen, Dumbbell, TrendingUp, ChevronRight } from "lucide-react";
+import {
+  predefinedPathways,
+  findPathwayDefinition,
+  buildStepPayload,
+  countPathwayExercises,
+} from "@/lib/therapeuticPathways";
+import PathwayDetailView from "@/components/pathways/PathwayDetailView";
 
-const copy = {
+const translations = {
   fr: {
     title: "Parcours Thérapeutiques",
     subtitle: "Programmes guidés pour atteindre vos objectifs",
     myPathways: "Mes parcours",
     allPathways: "Tous les parcours",
-    start: "Commencer ce parcours",
-    starting: "Démarrage...",
-    continueLabel: "Continuer",
-    review: "Revoir",
-    viewDetails: "Voir les détails",
-    back: "Retour",
-    program: "Programme",
     weeks: "semaines",
-    steps: "étapes",
-    difficulty: { beginner: "Débutant", intermediate: "Intermédiaire", advanced: "Avancé" },
+    steps: "séances",
+    exercises: "exercices",
+    viewDetails: "Voir les détails",
+    continue: "Continuer",
     status: {
-      not_started: "Non démarré",
-      in_progress: "En cours",
       completed: "Complété",
+      in_progress: "En cours",
       paused: "En pause",
+      not_started: "Non démarré",
+    },
+    difficulty: {
+      beginner: "Débutant",
+      intermediate: "Intermédiaire",
+      advanced: "Avancé",
     },
     categories: {
       stress: "Gestion du stress",
-      sleep: "Sommeil",
+      sleep: "Amélioration du sommeil",
       anxiety: "Anxiété",
       confidence: "Confiance en soi",
       mindfulness: "Pleine conscience",
       productivity: "Productivité",
     },
-    types: {
-      exercise: "Exercice",
-      education: "Éducatif",
-      checkin: "Point d'étape",
-      reflection: "Réflexion",
-      practice: "Pratique",
-      assessment: "Évaluation",
-    },
   },
   en: {
     title: "Therapeutic Pathways",
-    subtitle: "Guided programmes to achieve your goals",
+    subtitle: "Guided programs to achieve your goals",
     myPathways: "My pathways",
     allPathways: "All pathways",
-    start: "Start this pathway",
-    starting: "Starting...",
-    continueLabel: "Continue",
-    review: "Review",
-    viewDetails: "View details",
-    back: "Back",
-    program: "Programme",
     weeks: "weeks",
-    steps: "steps",
-    difficulty: { beginner: "Beginner", intermediate: "Intermediate", advanced: "Advanced" },
+    steps: "sessions",
+    exercises: "exercises",
+    viewDetails: "View details",
+    continue: "Continue",
     status: {
-      not_started: "Not started",
-      in_progress: "In progress",
       completed: "Completed",
+      in_progress: "In progress",
       paused: "Paused",
+      not_started: "Not started",
+    },
+    difficulty: {
+      beginner: "Beginner",
+      intermediate: "Intermediate",
+      advanced: "Advanced",
     },
     categories: {
       stress: "Stress management",
-      sleep: "Sleep",
+      sleep: "Sleep improvement",
       anxiety: "Anxiety",
       confidence: "Self-confidence",
       mindfulness: "Mindfulness",
       productivity: "Productivity",
     },
-    types: {
-      exercise: "Exercise",
-      education: "Educational",
-      checkin: "Check-in",
-      reflection: "Reflection",
-      practice: "Practice",
-      assessment: "Assessment",
-    },
   },
+};
+
+const statusStyle = {
+  completed: "bg-green-100 text-green-700",
+  in_progress: "bg-blue-100 text-blue-700",
+  paused: "bg-yellow-100 text-yellow-700",
+  not_started: "bg-gray-100 text-gray-700",
+};
+
+const difficultyStyle = {
+  beginner: "bg-green-100 text-green-700",
+  intermediate: "bg-yellow-100 text-yellow-700",
+  advanced: "bg-red-100 text-red-700",
 };
 
 export default function TherapeuticPathways() {
@@ -95,44 +96,47 @@ export default function TherapeuticPathways() {
   const [filter, setFilter] = useState("all");
   const [searchParams, setSearchParams] = useSearchParams();
   const queryClient = useQueryClient();
-  const t = copy[language] || copy.fr;
+  const t = translations[language] || translations.fr;
 
-  const previewKey = searchParams.get("pathway");
+  const pathwayKey = searchParams.get("pathway");
   const activeId = searchParams.get("active");
+  const selectedDefinition = pathwayKey
+    ? predefinedPathways.find((p) => p.key === pathwayKey) || null
+    : null;
 
-  useEffect(() => {
-    const loadLanguage = async () => {
-      const settings = await base44.entities.UserSettings.list();
-      if (settings[0]?.language) setLanguage(settings[0].language);
-    };
-    loadLanguage();
-  }, []);
+  const { data: settings = [] } = useQuery({
+    queryKey: ["userSettings"],
+    queryFn: () => base44.entities.UserSettings.list(),
+    initialData: [],
+  });
 
   const { data: userPathways = [] } = useQuery({
     queryKey: ["therapeuticPathways"],
     queryFn: () => base44.entities.TherapeuticPathway.list("-created_date"),
+    initialData: [],
   });
 
-  const preview = predefinedPathways.find((p) => p.key === previewKey) || null;
-  const activePathway = activeId ? userPathways.find((p) => p.id === activeId) : null;
-
-  const activeFor = (key) => userPathways.find((p) => findPathwayDefinition(p)?.key === key) || null;
+  useEffect(() => {
+    if (settings[0]?.language) setLanguage(settings[0].language);
+  }, [settings]);
 
   const startMutation = useMutation({
-    mutationFn: async (pathway) => {
+    mutationFn: async (definition) => {
       const created = await base44.entities.TherapeuticPathway.create({
-        pathway_key: pathway.key,
-        title: language === "en" ? pathway.title_en : pathway.title_fr,
-        description: language === "en" ? pathway.description_en : pathway.description_fr,
-        target_goals: [t.categories[pathway.category] || pathway.category],
-        difficulty_level: pathway.difficulty,
-        estimated_duration_weeks: pathway.duration_weeks,
-        total_steps: pathway.steps.length,
+        pathway_key: definition.key,
+        title: language === "en" ? definition.title_en : definition.title_fr,
+        description: language === "en" ? definition.description_en : definition.description_fr,
+        target_goals: [t.categories[definition.category] || definition.category],
+        difficulty_level: definition.difficulty,
+        estimated_duration_weeks: definition.duration_weeks,
+        total_steps: definition.steps.length,
         current_step: 0,
         completion_percentage: 0,
         status: "in_progress",
       });
-      await base44.entities.PathwayStep.bulkCreate(buildStepPayload(pathway, created.id, language));
+      await base44.entities.PathwayStep.bulkCreate(
+        buildStepPayload(definition, created.id, language)
+      );
       return created;
     },
     onSuccess: (created) => {
@@ -141,42 +145,52 @@ export default function TherapeuticPathways() {
     },
   });
 
+  const activePathway = activeId ? userPathways.find((p) => p.id === activeId) || null : null;
+
   if (activePathway) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50 p-4 md:p-8">
-        <PathwayDetail
-          pathway={activePathway}
-          definition={findPathwayDefinition(activePathway)}
-          language={language}
-          onBack={() => setSearchParams({})}
-        />
+      <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50 p-4 md:p-8 pb-24 safe-bottom">
+        <div className="max-w-5xl mx-auto">
+          <PathwayDetailView
+            activePathway={activePathway}
+            definition={findPathwayDefinition(activePathway)}
+            language={language}
+            onBack={() => setSearchParams({})}
+          />
+        </div>
       </div>
     );
   }
 
-  if (preview) {
-    const existing = activeFor(preview.key);
+  if (selectedDefinition) {
+    const existing = userPathways.find((p) => p.pathway_key === selectedDefinition.key);
     return (
-      <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50 p-4 md:p-8">
-        <PathwayPreview
-          pathway={preview}
-          language={language}
-          labels={t}
-          starting={startMutation.isPending}
-          onStart={() => (existing ? setSearchParams({ active: existing.id }) : startMutation.mutate(preview))}
-          onBack={() => setSearchParams({})}
-        />
+      <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50 p-4 md:p-8 pb-24 safe-bottom">
+        <div className="max-w-5xl mx-auto">
+          <PathwayDetailView
+            definition={selectedDefinition}
+            language={language}
+            starting={startMutation.isPending}
+            onBack={() => setSearchParams({})}
+            onStart={() =>
+              existing
+                ? setSearchParams({ active: existing.id })
+                : startMutation.mutate(selectedDefinition)
+            }
+          />
+        </div>
       </div>
     );
   }
 
-  const categories = [...new Set(predefinedPathways.map((p) => p.category))];
-  const visiblePathways =
-    filter === "all" ? predefinedPathways : predefinedPathways.filter((p) => p.category === filter);
+  const filteredPredefined =
+    filter === "all"
+      ? predefinedPathways
+      : predefinedPathways.filter((p) => p.category === filter);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50 p-4 md:p-8 pb-24">
-      <div className="max-w-6xl mx-auto">
+    <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50 p-4 md:p-8 pb-24 safe-bottom">
+      <div className="max-w-7xl mx-auto">
         <div className="mb-8">
           <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-2 flex items-center gap-3">
             <Sparkles className="w-8 h-8 text-purple-500" />
@@ -196,12 +210,33 @@ export default function TherapeuticPathways() {
             <CardContent>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {userPathways.map((pathway) => (
-                  <ActivePathwayCard
-                    key={pathway.id}
-                    pathway={pathway}
-                    labels={t}
-                    onOpen={() => setSearchParams({ active: pathway.id })}
-                  />
+                  <Card key={pathway.id} className="border-none shadow-lg">
+                    <CardContent className="p-5">
+                      <div className="flex items-start justify-between gap-2 mb-4">
+                        <h3 className="font-bold text-lg text-gray-900">{pathway.title}</h3>
+                        <Badge className={statusStyle[pathway.status] || statusStyle.not_started}>
+                          {t.status[pathway.status] || pathway.status}
+                        </Badge>
+                      </div>
+
+                      <div className="space-y-2 mb-4">
+                        <div className="flex items-center justify-between text-sm text-gray-600">
+                          <span>
+                            {pathway.current_step}/{pathway.total_steps} {t.steps}
+                          </span>
+                          <span>{pathway.completion_percentage}%</span>
+                        </div>
+                        <Progress value={pathway.completion_percentage} className="h-2" />
+                      </div>
+
+                      <Button
+                        onClick={() => setSearchParams({ active: pathway.id })}
+                        className="w-full bg-gradient-to-r from-purple-500 to-pink-500 text-white"
+                      >
+                        {t.continue}
+                      </Button>
+                    </CardContent>
+                  </Card>
                 ))}
               </div>
             </CardContent>
@@ -216,32 +251,73 @@ export default function TherapeuticPathways() {
           >
             {t.allPathways}
           </Button>
-          {categories.map((key) => (
+          {Object.entries(t.categories).map(([key, label]) => (
             <Button
               key={key}
               variant={filter === key ? "default" : "outline"}
               onClick={() => setFilter(key)}
               className={filter === key ? "bg-gradient-to-r from-purple-500 to-pink-500 text-white" : ""}
             >
-              {t.categories[key] || key}
+              {label}
             </Button>
           ))}
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {visiblePathways.map((pathway) => {
-            const existing = activeFor(pathway.key);
+          {filteredPredefined.map((pathway) => {
+            const Icon = pathway.icon;
             return (
-              <PathwayCard
+              <Card
                 key={pathway.key}
-                pathway={pathway}
-                language={language}
-                labels={t}
-                alreadyActive={!!existing}
-                onOpen={() =>
-                  setSearchParams(existing ? { active: existing.id } : { pathway: pathway.key })
-                }
-              />
+                onClick={() => setSearchParams({ pathway: pathway.key })}
+                className="border-none shadow-lg hover:shadow-xl transition-all group overflow-hidden cursor-pointer h-full"
+              >
+                <div className={`h-2 bg-gradient-to-r ${pathway.gradient}`} />
+                <CardContent className="p-6">
+                  <div className="flex items-start gap-4 mb-4">
+                    <div
+                      className={`w-12 h-12 bg-gradient-to-br ${pathway.gradient} rounded-xl flex items-center justify-center shadow-lg flex-shrink-0`}
+                    >
+                      <Icon className="w-6 h-6 text-white" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <h3 className="font-bold text-lg text-gray-900 mb-1 group-hover:text-purple-600 transition-colors">
+                        {language === "en" ? pathway.title_en : pathway.title_fr}
+                      </h3>
+                      <Badge className={difficultyStyle[pathway.difficulty]}>
+                        {t.difficulty[pathway.difficulty]}
+                      </Badge>
+                    </div>
+                  </div>
+
+                  <p className="text-xs font-semibold uppercase tracking-wide text-purple-600 mb-1">
+                    {language === "en" ? pathway.tagline_en : pathway.tagline_fr}
+                  </p>
+                  <p className="text-sm text-gray-600 mb-4 line-clamp-2">
+                    {language === "en" ? pathway.description_en : pathway.description_fr}
+                  </p>
+
+                  <div className="flex flex-wrap gap-2 mb-4">
+                    <Badge variant="outline" className="text-xs">
+                      <Clock className="w-3 h-3 mr-1" />
+                      {pathway.duration_weeks} {t.weeks}
+                    </Badge>
+                    <Badge variant="outline" className="text-xs">
+                      <BookOpen className="w-3 h-3 mr-1" />
+                      {pathway.steps.length} {t.steps}
+                    </Badge>
+                    <Badge variant="outline" className="text-xs">
+                      <Dumbbell className="w-3 h-3 mr-1" />
+                      {countPathwayExercises(pathway)} {t.exercises}
+                    </Badge>
+                  </div>
+
+                  <Button className="w-full bg-gradient-to-r from-purple-500 to-pink-500 text-white group-hover:opacity-90 transition-opacity">
+                    {t.viewDetails}
+                    <ChevronRight className="w-4 h-4 ml-2" />
+                  </Button>
+                </CardContent>
+              </Card>
             );
           })}
         </div>
