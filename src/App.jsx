@@ -29,6 +29,7 @@ const PanicSOS = lazy(() => import('@/pages/PanicSOS'));
 const ThoughtJournal = lazy(() => import('@/pages/ThoughtJournal'));
 const HabitTracker = lazy(() => import('@/pages/HabitTracker'));
 const ConcernedForLovedOne = lazy(() => import('@/pages/ConcernedForLovedOne'));
+const DeleteAccount = lazy(() => import('@/pages/DeleteAccount'));
 const DashboardSwitch = lazy(() => import('@/pages/DashboardSwitch'));
 
 // "/" is the landing page (source of truth for the main page)
@@ -59,8 +60,8 @@ const AuthenticatedApp = () => {
   // Show loading spinner while checking app public settings or auth
   if (isLoadingPublicSettings || isLoadingAuth) {
     return (
-      <div className="fixed inset-0 flex flex-col items-center justify-center bg-white">
-        <div className="w-8 h-8 border-4 border-slate-200 border-t-slate-800 rounded-full animate-spin"></div>
+      <div className="fixed inset-0 flex flex-col items-center justify-center bg-background">
+        <div className="w-8 h-8 border-4 border-border border-t-primary rounded-full animate-spin"></div>
         <p className="mt-4 text-sm text-gray-600">Chargement de l'application...</p>
       </div>
     );
@@ -153,6 +154,11 @@ const AuthenticatedApp = () => {
       <Route path="/ConcernedForLovedOne" element={
         <ProtectedRoute currentPageName="ConcernedForLovedOne">
           <ConcernedForLovedOne />
+        </ProtectedRoute>
+      } />
+      <Route path="/DeleteAccount" element={
+        <ProtectedRoute currentPageName="DeleteAccount">
+          <DeleteAccount />
         </ProtectedRoute>
       } />
       <Route path="*" element={<PageNotFound />} />

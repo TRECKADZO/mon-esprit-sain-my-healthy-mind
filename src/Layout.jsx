@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from "react";
+import React, { useState, useEffect, useRef, useCallback, lazy, Suspense } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import ConsentBanner from "@/components/security/ConsentBanner";
 import SuperAdminBanner from "@/components/admin/SuperAdminBanner";
@@ -9,16 +9,18 @@ import { base44 } from "@/api/base44Client";
 import { logoutToLanding } from "@/lib/logout";
 import { useQuery } from "@tanstack/react-query";
 import PWAUpdateNotification from "@/components/pwa/PWAUpdateNotification";
-import OfflineManager from "@/components/offline/OfflineManager";
-import PWAManager from "@/components/pwa/PWAManager";
 import PWAInstallButton from "@/components/pwa/PWAInstallButton";
-import PWAInstallPrompt from "@/components/pwa/PWAInstallPrompt";
-import PushPermissionPrompt from "@/components/pwa/PushPermissionPrompt";
+
+// Composants secondaires chargés à la demande (performance au démarrage)
+const OfflineManager = lazy(() => import("@/components/offline/OfflineManager"));
+const PWAManager = lazy(() => import("@/components/pwa/PWAManager"));
+const PWAInstallPrompt = lazy(() => import("@/components/pwa/PWAInstallPrompt"));
+const PushPermissionPrompt = lazy(() => import("@/components/pwa/PushPermissionPrompt"));
 import PushNotificationManager, { PushNotificationToggle } from "@/components/pwa/PushNotificationManager";
 import { useQueryClient } from "@tanstack/react-query";
 import { LiteModeProvider, useLiteMode, LiteModeToggle } from "@/components/lite/LiteMode";
 import { useTheme } from "@/lib/ThemeContext";
-import DailyHug from "@/components/cute/DailyHug";
+const DailyHug = lazy(() => import("@/components/cute/DailyHug"));
 import { CozyThemeProvider, CozyToggle } from "@/components/cute/CozyTheme";
 import { SoundEffectsProvider, SoundToggle } from "@/components/cute/SoundEffects";
 import {
@@ -52,7 +54,8 @@ import {
   Shield,
   ScrollText,
   LifeBuoy,
-  Flame
+  Flame,
+  Trash2
 } from "lucide-react";
 import {
   Sidebar,
@@ -70,7 +73,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import ChatBotEnhanced from "@/components/chatbot/ChatBotEnhanced";
+const ChatBotEnhanced = lazy(() => import("@/components/chatbot/ChatBotEnhanced"));
 import { motion } from "framer-motion";
 import useUnreadConversations from "@/hooks/useUnreadConversations";
 import useTabStacks from "@/hooks/useTabStacks";
@@ -875,6 +878,13 @@ function LayoutContent({ children, currentPageName }) {
               <Globe className="w-4 h-4" />
               {language === "fr" ? "English" : "Français"}
             </Button>
+            <Link
+              to="/DeleteAccount"
+              className="w-full inline-flex items-center justify-start gap-2 rounded-md px-3 h-11 md:h-9 text-sm font-medium text-muted-foreground hover:text-red-600 hover:bg-accent transition-colors"
+            >
+              <Trash2 className="w-4 h-4" />
+              {language === "fr" ? "Supprimer mon compte" : "Delete account"}
+            </Link>
             <Button
               variant="ghost"
               size="sm"
@@ -888,7 +898,13 @@ function LayoutContent({ children, currentPageName }) {
         </Sidebar>
         )}
 
-        <main className="flex-1 flex flex-col w-full overflow-hidden relative" style={{ minHeight: 0, height: '100%' }}>
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-primary focus:text-primary-foreground"
+        >
+          {language === "fr" ? "Aller au contenu principal" : "Skip to main content"}
+        </a>
+        <main id="main-content" className="flex-1 flex flex-col w-full overflow-hidden relative" style={{ minHeight: 0, height: '100%' }}>
           {/* Mobile Header - Ultra compact */}
           {showNavigation && (
             <header className="bg-card text-card-foreground border-b border-border px-3 py-2 md:hidden glass-effect sticky top-0 z-30 flex-shrink-0 safe-top" style={{ paddingTop: 'max(env(safe-area-inset-top), 0.5rem)' }}>
@@ -1090,6 +1106,14 @@ function LayoutContent({ children, currentPageName }) {
                     );
                   })}
                 </div>
+                <Link
+                  to="/DeleteAccount"
+                  onClick={() => setMoreMenuOpen(false)}
+                  className="w-full flex items-center justify-center gap-2 py-3 rounded-2xl border border-border text-muted-foreground font-semibold text-sm active:bg-accent mb-2"
+                >
+                  <Trash2 className="w-4 h-4" />
+                  {language === "fr" ? "Supprimer mon compte" : "Delete account"}
+                </Link>
                 <button
                   type="button"
                   onClick={() => {
@@ -1109,19 +1133,23 @@ function LayoutContent({ children, currentPageName }) {
         </div>
       </div>
 
-      <OfflineManager language={language} />
+      <Suspense fallback={null}>
+        <OfflineManager language={language} />
+        {user && currentPageName !== "AIAssistant" && <ChatBotEnhanced language={language} />}
+        {user && <DailyHug language={language} />}
+      </Suspense>
       {user && <PushNotificationManager user={user} language={language} />}
-      {user && currentPageName !== "AIAssistant" && <ChatBotEnhanced language={language} />}
-      {user && <DailyHug language={language} />}
 
       {/* ─── RGSSI 2025 : Composants de sécurité ─── */}
       <ConsentBanner language={language} />
       <SessionTimeoutWarning isAuthenticated={!!user} language={language} />
 
-      {!isStandaloneMode && <PWAManager />}
+      <Suspense fallback={null}>
+        {!isStandaloneMode && <PWAManager />}
+        <PWAInstallPrompt language={language} />
+        {user && <PushPermissionPrompt language={language} />}
+      </Suspense>
       <PWAUpdateNotification language={language} />
-      <PWAInstallPrompt language={language} />
-      {user && <PushPermissionPrompt language={language} />}
       </SidebarProvider>
       );
       }
