@@ -76,6 +76,9 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 const ChatBotEnhanced = lazy(() => import("@/components/chatbot/ChatBotEnhanced"));
+
+// Coach IA masqué temporairement (mettre à true pour le réafficher)
+const SHOW_AI_COACH = false;
 import { motion } from "framer-motion";
 import useUnreadConversations from "@/hooks/useUnreadConversations";
 import useTabStacks from "@/hooks/useTabStacks";
@@ -394,7 +397,7 @@ function LayoutContent({ children, currentPageName }) {
       title: t.aiAssistant,
       url: createPageUrl("AIAssistant"),
       icon: Bot,
-      show: true,
+      show: SHOW_AI_COACH,
       badge: "NEW",
       showInMobile: true
     },
@@ -1173,7 +1176,7 @@ function LayoutContent({ children, currentPageName }) {
 
       <Suspense fallback={null}>
         <OfflineManager language={language} />
-        {user && currentPageName !== "AIAssistant" && <ChatBotEnhanced language={language} />}
+        {SHOW_AI_COACH && user && currentPageName !== "AIAssistant" && <ChatBotEnhanced language={language} />}
         {user && <DailyHug language={language} />}
       </Suspense>
       {user && <PushNotificationManager user={user} language={language} />}
