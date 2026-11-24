@@ -20,7 +20,8 @@ import {
   DollarSign,
   Shield,
   Clock,
-  Users
+  Users,
+  ArrowLeft
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
@@ -45,6 +46,10 @@ const translations = {
     insurance: "Assurances acceptées",
     verified: "Vérifié",
     available: "Disponible",
+    notFound: "Profil introuvable",
+    notFoundDesc: "Ce profil de spécialiste n'est plus disponible.",
+    backToDirectory: "Retour aux spécialistes",
+    loading: "Chargement du profil...",
     sessionType: {
       video: "Vidéo",
       phone: "Téléphone",
@@ -70,6 +75,10 @@ const translations = {
     insurance: "Accepted Insurance",
     verified: "Verified",
     available: "Available",
+    notFound: "Profile not found",
+    notFoundDesc: "This specialist profile is no longer available.",
+    backToDirectory: "Back to specialists",
+    loading: "Loading profile...",
     sessionType: {
       video: "Video",
       phone: "Phone",
@@ -81,7 +90,7 @@ const translations = {
 
 export default function TherapistProfile() {
   const [language, setLanguage] = useState("fr");
-  const [therapistId, setTherapistId] = useState(null);
+  const therapistId = new URLSearchParams(window.location.search).get('id');
   const t = translations[language];
 
   const { data: settings } = useQuery({
@@ -90,28 +99,48 @@ export default function TherapistProfile() {
     initialData: [],
   });
 
-  const { data: therapists } = useQuery({
-    queryKey: ['therapists'],
-    queryFn: () => base44.entities.Therapist.list(),
-    initialData: [],
+  // Le profil est lu depuis la même source que l'annuaire : un spécialiste
+  // affiché dans la liste s'ouvre donc toujours ici.
+  const { data: therapist, isLoading } = useQuery({
+    queryKey: ['therapist', therapistId],
+    queryFn: async () => {
+      const response = await base44.functions.invoke('getActiveSpecialists', {});
+      const items = response.data?.items || [];
+      return items.find(item => item.id === therapistId) || null;
+    },
+    enabled: !!therapistId,
   });
 
   useEffect(() => {
     if (settings?.[0]?.language) {
       setLanguage(settings[0].language);
     }
-
-    const params = new URLSearchParams(window.location.search);
-    const id = params.get('id');
-    setTherapistId(id);
   }, [settings]);
 
-  const therapist = therapists.find(t => t.id === therapistId);
+  if (!therapistId || (!isLoading && !therapist)) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-purple-50 flex items-center justify-center p-4">
+        <Card className="max-w-md w-full border-none shadow-xl">
+          <CardContent className="p-8 text-center">
+            <UserIcon className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+            <h1 className="text-xl font-bold text-gray-900 mb-2">{t.notFound}</h1>
+            <p className="text-gray-600 mb-6">{t.notFoundDesc}</p>
+            <Link to="/Therapy">
+              <Button className="w-full bg-gradient-to-r from-blue-500 to-purple-500">
+                <ArrowLeft className="w-4 h-4 mr-2" />
+                {t.backToDirectory}
+              </Button>
+            </Link>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
 
   if (!therapist) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-blue-50 to-purple-50 flex items-center justify-center">
-        <p className="text-gray-600">Chargement...</p>
+        <p className="text-gray-600">{t.loading}</p>
       </div>
     );
   }
@@ -156,7 +185,7 @@ export default function TherapistProfile() {
                   </div>
                   <div className="flex items-center gap-2">
                     <Star className="w-4 h-4 text-yellow-500 fill-yellow-500" />
-                    <span className="font-bold">{therapist.rating?.toFixed(1) || "N/A"}</span>
+                    <span className="font-bold">{therapist.rating ? Number(therapist.rating).toFixed(1) : "N/A"}</span>
                     <span className="text-sm text-gray-500">({therapist.total_reviews || 0})</span>
                   </div>
                   {therapist.is_available && (
