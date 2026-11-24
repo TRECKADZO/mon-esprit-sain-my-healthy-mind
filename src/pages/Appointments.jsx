@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
+import { useNavigate } from "react-router-dom";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Calendar, CalendarDays, Clock, User, Plus } from "lucide-react";
-import SmartBookingSystem from "../components/appointments/SmartBookingSystem";
 import PatientAppointmentCalendar from "../components/appointments/PatientAppointmentCalendar";
 import AppointmentCard from "../components/appointments/AppointmentCard";
 import CancelModal from "../components/appointments/CancelModal";
@@ -42,9 +42,9 @@ const translations = {
 };
 
 export default function Appointments() {
+  const navigate = useNavigate();
   const [language, setLanguage] = useState("fr");
   const [user, setUser] = useState(null);
-  const [showBooking, setShowBooking] = useState(false);
   const [cancelTarget, setCancelTarget] = useState(null);
   const [rescheduleTarget, setRescheduleTarget] = useState(null);
 
@@ -109,7 +109,7 @@ export default function Appointments() {
                 
                 {isPatient && (
                   <Button
-                    onClick={() => setShowBooking(true)}
+                    onClick={() => navigate('/Therapy')}
                     className="bg-gradient-to-r from-blue-500 to-purple-500 text-white hover:opacity-90 active:scale-95"
                   >
                     <Plus className="w-5 h-5 mr-2" />
@@ -154,7 +154,7 @@ export default function Appointments() {
                 <TabsContent value="calendar">
                   <PatientAppointmentCalendar
                     language={language}
-                    onBookAppointment={isPatient ? () => setShowBooking(true) : undefined}
+                    onBookAppointment={isPatient ? () => navigate('/Therapy') : undefined}
                   />
                 </TabsContent>
 
@@ -187,7 +187,7 @@ export default function Appointments() {
                         <p className="text-lg text-gray-400">{t.noUpcoming}</p>
                         {isPatient && (
                           <Button
-                            onClick={() => setShowBooking(true)}
+                            onClick={() => navigate('/Therapy')}
                             className="mt-4 bg-gradient-to-r from-blue-500 to-purple-500 text-white hover:opacity-90"
                           >
                             <Plus className="w-4 h-4 mr-2" />
@@ -266,14 +266,6 @@ export default function Appointments() {
             </ScaleIn>
           </div>
         </PullToRefresh>
-
-        {showBooking && (
-          <SmartBookingSystem
-            open={showBooking}
-            onClose={() => setShowBooking(false)}
-            language={language}
-          />
-        )}
 
         {cancelTarget && (
           <CancelModal

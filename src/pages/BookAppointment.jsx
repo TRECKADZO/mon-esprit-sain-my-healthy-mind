@@ -3,6 +3,7 @@ import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
 import SmartBookingSystem from "@/components/appointments/SmartBookingSystem";
 import { useNavigate } from "react-router-dom";
+import { Loader2 } from "lucide-react";
 
 export default function BookAppointment() {
   const [language, setLanguage] = useState("fr");
@@ -16,7 +17,7 @@ export default function BookAppointment() {
   });
 
   // Même source que l'annuaire, pour retrouver le spécialiste présélectionné
-  const { data: therapists } = useQuery({
+  const { data: therapists, isFetching: isLoadingTherapists } = useQuery({
     queryKey: ['therapists'],
     queryFn: async () => {
       const response = await base44.functions.invoke('getActiveSpecialists', {});
@@ -44,6 +45,17 @@ export default function BookAppointment() {
   const handleClose = () => {
     navigate(-1);
   };
+
+  // Le spécialiste vient de l'annuaire : on attend de le retrouver avant
+  // d'ouvrir le formulaire, pour ne pas afficher « choisissez un spécialiste ».
+  const therapistId = new URLSearchParams(window.location.search).get("therapist");
+  if (therapistId && isLoadingTherapists) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <Loader2 className="w-6 h-6 animate-spin text-blue-500" />
+      </div>
+    );
+  }
 
   return (
     <SmartBookingSystem

@@ -212,7 +212,7 @@ export default function TherapistProfile() {
                 </div>
 
                 <div className="flex gap-3 justify-center md:justify-start">
-                  <Link to="/Appointments">
+                  <Link to={createPageUrl('BookAppointment') + '?therapist=' + therapist.id}>
                     <Button className="bg-gradient-to-r from-blue-500 to-purple-500">
                       <Calendar className="w-4 h-4 mr-2" />
                       {t.book}

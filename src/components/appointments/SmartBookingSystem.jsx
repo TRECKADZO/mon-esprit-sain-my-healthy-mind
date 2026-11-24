@@ -3,13 +3,14 @@ import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { CheckCircle, Loader2, ChevronLeft, ChevronRight } from "lucide-react";
+import { CheckCircle, Loader2, ChevronLeft, ChevronRight, UserSearch } from "lucide-react";
+import { Link } from "react-router-dom";
 import { format, parseISO, setHours, setMinutes } from "date-fns";
 import { fr, enUS } from "date-fns/locale";
 import { filterVisibleSessionTypes } from "@/lib/sessionTypes";
 import { motion, AnimatePresence } from "framer-motion";
-import { bookingTranslations, isSpecialistBookable } from "@/components/appointments/booking/bookingConfig";
-import BookingSpecialist from "@/components/appointments/booking/BookingSpecialist";
+import { bookingTranslations } from "@/components/appointments/booking/bookingConfig";
+import ChosenSpecialist from "@/components/appointments/booking/ChosenSpecialist";
 import BookingDateStrip from "@/components/appointments/booking/BookingDateStrip";
 import BookingSlots from "@/components/appointments/booking/BookingSlots";
 import BookingTypePicker from "@/components/appointments/booking/BookingTypePicker";
@@ -35,19 +36,6 @@ export default function SmartBookingSystem({ open, onClose, language = "fr", pre
     };
     loadUser();
   }, []);
-
-  // Même source que l'annuaire : un spécialiste visible dans la liste
-  // peut donc toujours être sélectionné ici. En phase de test, aucun
-  // abonnement du spécialiste n'est requis (voir isSpecialistBookable).
-  const { data: specialists = [] } = useQuery({
-    queryKey: ['specialists'],
-    queryFn: async () => {
-      const response = await base44.functions.invoke('getActiveSpecialists', {});
-      const items = response.data?.items || [];
-      return items.filter((s) => s.is_available !== false && isSpecialistBookable(s));
-    },
-    initialData: [],
-  });
 
   useEffect(() => {
     if (preSelectedSpecialist) setSelectedSpecialist(preSelectedSpecialist);
@@ -260,13 +248,6 @@ MonEspritSain
     setSelectedType(effectiveTypes.includes("video") ? "video" : effectiveTypes[0]);
   }, [selectedSpecialist, effectiveTypes, selectedType]);
 
-  const handleSelectSpecialist = (specialist) => {
-    setSelectedSpecialist(specialist);
-    setSelectedDate(null);
-    setSelectedTime(null);
-    setSelectedType(null);
-  };
-
   const handleSelectDate = (date) => {
     setSelectedDate(date);
     setSelectedTime(null);
@@ -370,12 +351,19 @@ MonEspritSain
               exit={{ opacity: 0, x: -16 }}
               className="space-y-4"
             >
-              <BookingSpecialist
-                specialists={specialists}
-                selectedSpecialist={selectedSpecialist}
-                onSelect={handleSelectSpecialist}
-                t={t}
-              />
+              {selectedSpecialist ? (
+                <ChosenSpecialist specialist={selectedSpecialist} t={t} />
+              ) : (
+                <div className="text-center py-8 px-2 space-y-3">
+                  <UserSearch className="w-10 h-10 text-muted-foreground mx-auto" />
+                  <p className="text-sm text-muted-foreground">{t.needSpecialist}</p>
+                  <Link to="/Therapy">
+                    <Button className="bg-gradient-to-r from-blue-500 to-purple-500 text-white h-11">
+                      {t.goToSpecialists}
+                    </Button>
+                  </Link>
+                </div>
+              )}
 
               {selectedSpecialist && (
                 <>
