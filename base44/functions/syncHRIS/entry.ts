@@ -57,8 +57,16 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'Integration not found' }, { status: 404 });
     }
 
-    // Get API key from environment
-    const apiKey = Deno.env.get(`HRIS_${integration.provider.toUpperCase()}_API_KEY`);
+    // Get API key from environment. Noms de secrets littéraux (déclarés côté plateforme) :
+    // aucune construction dynamique de nom de variable d'environnement.
+    const hrisApiKeys = {
+      bamboohr: Deno.env.get('HRIS_BAMBOOHR_API_KEY'),
+      workday: Deno.env.get('HRIS_WORKDAY_API_KEY'),
+      adp: Deno.env.get('HRIS_ADP_API_KEY'),
+      gusto: Deno.env.get('HRIS_GUSTO_API_KEY'),
+      rippling: Deno.env.get('HRIS_RIPPLING_API_KEY'),
+    };
+    const apiKey = hrisApiKeys[integration.provider];
     
     if (!apiKey) {
       throw new Error(`API key not configured for ${integration.provider}`);
