@@ -99,6 +99,7 @@ export default function SupportGroupDetail() {
   const [language, setLanguage] = useState("fr");
   const [user, setUser] = useState(null);
   const [groupId, setGroupId] = useState(null);
+  const [joinError, setJoinError] = useState("");
   const queryClient = useQueryClient();
   const t = translations[language];
   const locale = language === "fr" ? fr : enUS;
@@ -180,24 +181,28 @@ export default function SupportGroupDetail() {
 
   const joinGroupMutation = useMutation({
     mutationFn: async () => {
-      await base44.entities.GroupMembership.create({
-        group_id: groupId,
-        user_email: user.email,
-        display_name: user.full_name || `Membre${Math.floor(Math.random() * 10000)}`,
-        role: 'member',
-        joined_date: new Date().toISOString(),
-        last_activity: new Date().toISOString(),
-        status: 'active'
-      });
-
-      await base44.entities.SupportGroup.update(groupId, {
-        member_count: (group.member_count || 0) + 1
-      });
+      const response = await base44.functions.invoke('joinGroup', { group_id: groupId });
+      if (response.data?.error) {
+        throw new Error(response.data.error);
+      }
+      return response.data?.membership;
     },
     onSuccess: () => {
+      setJoinError("");
       queryClient.invalidateQueries({ queryKey: ['groupMembership'] });
       queryClient.invalidateQueries({ queryKey: ['supportGroup'] });
       queryClient.invalidateQueries({ queryKey: ['groupMembers'] });
+    },
+    onError: (error) => {
+      const messages = {
+        approval_required: language === 'fr'
+          ? "Ce groupe demande l'accord d'un modérateur."
+          : "This group requires a moderator's approval.",
+        group_full: language === 'fr' ? "Ce groupe est complet." : "This group is full.",
+        group_inactive: language === 'fr' ? "Ce groupe n'est plus actif." : "This group is no longer active.",
+        already_member: language === 'fr' ? "Vous êtes déjà membre de ce groupe." : "You are already a member of this group.",
+      };
+      setJoinError(messages[error.message] || (language === 'fr' ? "Impossible de rejoindre ce groupe." : "Unable to join this group."));
     },
   });
 
@@ -347,15 +352,20 @@ export default function SupportGroupDetail() {
                         </Button>
                       </>
                     ) : (
-                      <Button
-                        onClick={() => joinGroupMutation.mutate()}
-                        disabled={joinGroupMutation.isPending}
-                        size="lg"
-                        className="bg-white text-blue-600 hover:bg-gray-100 w-full md:w-auto active:scale-95"
-                      >
-                        <UserPlus className="w-4 h-4 mr-2" />
-                        {t.join}
-                      </Button>
+                      <>
+                        <Button
+                          onClick={() => joinGroupMutation.mutate()}
+                          disabled={joinGroupMutation.isPending}
+                          size="lg"
+                          className="bg-white text-blue-600 hover:bg-gray-100 w-full md:w-auto active:scale-95"
+                        >
+                          <UserPlus className="w-4 h-4 mr-2" />
+                          {t.join}
+                        </Button>
+                        {joinError && (
+                          <p className="mt-2 text-sm text-white bg-black/25 rounded-lg px-3 py-2">{joinError}</p>
+                        )}
+                      </>
                     )}
                   </div>
                 </div>
