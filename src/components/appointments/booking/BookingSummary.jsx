@@ -7,9 +7,9 @@ import { getPrice } from "./bookingConfig";
 
 function Row({ label, children }) {
   return (
-    <div className="flex items-center justify-between gap-3">
-      <span className="text-muted-foreground text-sm">{label}</span>
-      <span className="font-semibold text-foreground text-right text-sm">{children}</span>
+    <div className="flex items-start justify-between gap-3">
+      <span className="text-muted-foreground text-sm shrink-0">{label}</span>
+      <span className="font-semibold text-foreground text-right text-sm min-w-0 break-words">{children}</span>
     </div>
   );
 }
