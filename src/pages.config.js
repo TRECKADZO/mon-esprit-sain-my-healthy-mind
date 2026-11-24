@@ -55,7 +55,6 @@ import AdminFeedback from './pages/AdminFeedback';
 import Agenda from './pages/Agenda';
 import Appointments from './pages/Appointments';
 import Assessments from './pages/Assessments';
-import AssessmentsLite from './pages/AssessmentsLite';
 import BookAppointment from './pages/BookAppointment';
 import Certificates from './pages/Certificates';
 import Collaboration from './pages/Collaboration';
@@ -101,7 +100,6 @@ import Support from './pages/Support';
 import SupportGroupDetail from './pages/SupportGroupDetail';
 import Terms from './pages/Terms';
 import TherapeuticPathways from './pages/TherapeuticPathways';
-import TherapistMarketplace from './pages/TherapistMarketplace';
 import TherapistProfile from './pages/TherapistProfile';
 import Therapy from './pages/Therapy';
 import TreatmentPlans from './pages/TreatmentPlans';
@@ -118,7 +116,6 @@ export const PAGES = {
     "Agenda": Agenda,
     "Appointments": Appointments,
     "Assessments": Assessments,
-    "AssessmentsLite": AssessmentsLite,
     "BookAppointment": BookAppointment,
     "Certificates": Certificates,
     "Collaboration": Collaboration,
@@ -164,7 +161,6 @@ export const PAGES = {
     "SupportGroupDetail": SupportGroupDetail,
     "Terms": Terms,
     "TherapeuticPathways": TherapeuticPathways,
-    "TherapistMarketplace": TherapistMarketplace,
     "TherapistProfile": TherapistProfile,
     "Therapy": Therapy,
     "TreatmentPlans": TreatmentPlans,
