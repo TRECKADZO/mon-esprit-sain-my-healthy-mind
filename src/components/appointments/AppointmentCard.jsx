@@ -190,7 +190,7 @@ export default function AppointmentCard({
             <div className="mb-3 md:mb-4">
               <VideoCallButton
                 appointmentId={appointment.id}
-                roomId={`appointment-${appointment.id}`}
+                roomId={`consultation-${appointment.id}`}
                 userName={user?.full_name}
                 userEmail={user?.email}
                 isHost={userType === "specialist"}

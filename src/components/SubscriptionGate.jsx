@@ -5,10 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Lock, Heart } from "lucide-react";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
-
-// Phase de lancement : aucun abonnement requis, tout le monde peut essayer l'outil.
-// Repasser à true pour réactiver les contrôles de forfait et de statut.
-const SUBSCRIPTIONS_ENABLED = false;
+import { SUBSCRIPTIONS_ENABLED } from "@/lib/launchMode";
 
 // Routes toujours accessibles (onboarding, profil, etc.)
 const PUBLIC_ROUTES = new Set([

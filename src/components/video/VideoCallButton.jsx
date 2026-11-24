@@ -8,14 +8,14 @@ import {
   Clock,
   Loader2
 } from "lucide-react";
-import WebRTCVideoCall from "./WebRTCVideoCall";
+import AgoraVideoCall from "./AgoraVideoCall";
 
 const translations = {
   fr: {
     startCall: "Démarrer la consultation vidéo",
     joinCall: "Rejoindre la consultation",
     secureCall: "Appel sécurisé",
-    simulation: "Mode simulation",
+    simulation: "Vidéo sécurisée Agora",
     participants: "Participants",
     duration: "Durée estimée",
     minutes: "minutes",
@@ -32,7 +32,7 @@ const translations = {
     startCall: "Start video consultation",
     joinCall: "Join consultation",
     secureCall: "Secure call",
-    simulation: "Simulation mode",
+    simulation: "Secure Agora video",
     participants: "Participants",
     duration: "Estimated duration",
     minutes: "minutes",
@@ -184,8 +184,8 @@ export default function VideoCallButton({
 
       {/* Video Call */}
       {showCall && agoraConfig && (
-        <WebRTCVideoCall
-          roomId={agoraConfig.channelName}
+        <AgoraVideoCall
+          channelName={agoraConfig.channelName}
           userName={agoraConfig.userName}
           userRole={isHost ? 'therapist' : 'patient'}
           language={language}
