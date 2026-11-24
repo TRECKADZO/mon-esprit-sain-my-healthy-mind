@@ -9,6 +9,7 @@ import { format } from "date-fns";
 import { fr, enUS } from "date-fns/locale";
 import { Calendar } from "@/components/ui/calendar";
 import RefreshButton from "@/components/common/RefreshButton";
+import useActiveSpecialists from "@/hooks/useActiveSpecialists";
 import { MobileSelect } from "@/components/ui/mobile-select";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
 import {
@@ -136,13 +137,7 @@ export default function Therapy() {
   }, []);
 
   // Fetch therapists
-  const { data: therapists = [], isLoading } = useQuery({
-    queryKey: ['activeSpecialists'],
-    queryFn: async () => {
-      const response = await base44.functions.invoke('getActiveSpecialists', {});
-      return response.data?.items || [];
-    },
-  });
+  const { data: therapists = [], isLoading } = useActiveSpecialists();
 
   // Disponibilités déclarées par les spécialistes (jour + types autorisés)
   const { data: availability = [] } = useQuery({

@@ -6,6 +6,7 @@ import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import { COUNTRIES, getCountryName } from "@/lib/countries";
 import { MobileSelect } from "@/components/ui/mobile-select";
+import useActiveSpecialists from "@/hooks/useActiveSpecialists";
 
 const translations = {
   fr: {
@@ -105,13 +106,7 @@ export default function TherapistMarketplace() {
     initialData: [],
   });
 
-  const { data: therapists = [], isLoading } = useQuery({
-    queryKey: ['activeSpecialists'],
-    queryFn: async () => {
-      const response = await base44.functions.invoke('getActiveSpecialists', {});
-      return response.data?.items || [];
-    },
-  });
+  const { data: therapists = [], isLoading } = useActiveSpecialists();
 
   useEffect(() => {
     if (settings?.[0]?.language) {

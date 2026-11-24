@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import useActiveSpecialists from "@/hooks/useActiveSpecialists";
 import {
   User as UserIcon,
   MapPin,
@@ -101,15 +102,8 @@ export default function TherapistProfile() {
 
   // Le profil est lu depuis la même source que l'annuaire : un spécialiste
   // affiché dans la liste s'ouvre donc toujours ici.
-  const { data: therapist, isLoading } = useQuery({
-    queryKey: ['therapist', therapistId],
-    queryFn: async () => {
-      const response = await base44.functions.invoke('getActiveSpecialists', {});
-      const items = response.data?.items || [];
-      return items.find(item => item.id === therapistId) || null;
-    },
-    enabled: !!therapistId,
-  });
+  const { data: specialists = [], isLoading } = useActiveSpecialists();
+  const therapist = specialists.find(item => item.id === therapistId) || null;
 
   useEffect(() => {
     if (settings?.[0]?.language) {

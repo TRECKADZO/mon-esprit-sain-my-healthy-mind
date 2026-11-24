@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import SmartBookingSystem from "@/components/appointments/SmartBookingSystem";
 import { useNavigate } from "react-router-dom";
 import { Loader2 } from "lucide-react";
+import useActiveSpecialists from "@/hooks/useActiveSpecialists";
 
 export default function BookAppointment() {
   const [language, setLanguage] = useState("fr");
@@ -19,13 +20,7 @@ export default function BookAppointment() {
   // Même source que l'annuaire, pour retrouver le spécialiste présélectionné.
   // Pas de initialData : sinon la liste est jugée « fraîche » et n'est jamais chargée
   // (le cache mémoire est perdu au rechargement de la page de réservation).
-  const { data: therapists = [], isLoading: isLoadingTherapists } = useQuery({
-    queryKey: ['activeSpecialists'],
-    queryFn: async () => {
-      const response = await base44.functions.invoke('getActiveSpecialists', {});
-      return response.data?.items || [];
-    },
-  });
+  const { data: therapists = [], isLoading: isLoadingTherapists } = useActiveSpecialists();
 
   useEffect(() => {
     if (settings?.[0]?.language) {

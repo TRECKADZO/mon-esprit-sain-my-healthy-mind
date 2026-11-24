@@ -5,8 +5,11 @@ const PRIVATE_FIELDS = ['license_number', 'diploma_url', 'license_url'];
 export default async function(req) {
   try {
     const base44 = createClientFromRequest(req);
-    const user = await base44.auth.me().catch((e) => (e.status === 401 ? null : Promise.reject(e)));
-    if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
+
+    // Annuaire public : il doit s'afficher aussi pour un visiteur non connecté
+    // (ou dont la session a expiré), sinon la page des thérapeutes reste vide.
+    // Aucune donnée privée n'est exposée : les champs sensibles sont retirés plus bas.
+    await base44.auth.me().catch((e) => (e?.status === 401 ? null : Promise.reject(e)));
 
     const [therapists, users] = await Promise.all([
       base44.asServiceRole.entities.Therapist.list('-created_date', 500),
