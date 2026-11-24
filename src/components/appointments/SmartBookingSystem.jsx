@@ -15,6 +15,7 @@ import BookingDateStrip from "@/components/appointments/booking/BookingDateStrip
 import BookingSlots from "@/components/appointments/booking/BookingSlots";
 import BookingTypePicker from "@/components/appointments/booking/BookingTypePicker";
 import BookingSummary from "@/components/appointments/booking/BookingSummary";
+import useMediaQuery from "@/hooks/useMediaQuery";
 
 export default function SmartBookingSystem({ open, onClose, language = "fr", preSelectedSpecialist = null }) {
   const [step, setStep] = useState(1);
@@ -28,6 +29,28 @@ export default function SmartBookingSystem({ open, onClose, language = "fr", pre
   const queryClient = useQueryClient();
   const t = bookingTranslations[language] || bookingTranslations.fr;
   const locale = language === "fr" ? fr : enUS;
+  // Sous 1024px (mobile + tablette) le parcours occupe tout l'écran :
+  // plus aucun risque de contenu coupé ou mal centré.
+  const isCompact = useMediaQuery("(max-width: 1023px)");
+  const compactPanelStyle = {
+    inset: 0,
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    transform: "none",
+    width: "100%",
+    maxWidth: "100%",
+    height: "100dvh",
+    maxHeight: "100dvh",
+    borderRadius: 0,
+    border: "none",
+    padding: 0,
+    margin: 0,
+    gap: 0,
+    display: "flex",
+    flexDirection: "column",
+  };
 
   useEffect(() => {
     const loadUser = async () => {
@@ -329,9 +352,29 @@ MonEspritSain
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="md:max-w-2xl overflow-hidden max-h-[calc(100dvh-1rem)]">
-        <div className="flex flex-col max-h-[calc(100dvh-4rem)] md:max-h-[80vh]">
-        <DialogHeader className="pb-2 pr-6 shrink-0">
+      <DialogContent
+        style={isCompact ? compactPanelStyle : undefined}
+        className={
+          isCompact
+            ? "overflow-hidden bg-card"
+            : "md:max-w-2xl overflow-hidden max-h-[calc(100dvh-1rem)]"
+        }
+      >
+        <div
+          style={isCompact ? { flex: "1 1 auto", minHeight: 0 } : undefined}
+          className={
+            isCompact
+              ? "flex flex-col h-full min-h-0"
+              : "flex flex-col max-h-[calc(100dvh-4rem)] md:max-h-[80vh]"
+          }
+        >
+        <DialogHeader
+          className={
+            isCompact
+              ? "shrink-0 border-b border-border pt-[max(env(safe-area-inset-top),1rem)] pr-12 pb-3 pl-4"
+              : "pb-2 pr-6 shrink-0"
+          }
+        >
           <DialogTitle className="text-lg md:text-xl">{t.title}</DialogTitle>
           <div className="flex items-center gap-2 mt-3">
             {[t.stepSlot, t.stepConfirm].map((label, i) => (
@@ -353,7 +396,13 @@ MonEspritSain
           </div>
         </DialogHeader>
 
-        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain -mx-1 px-1">
+        <div
+          className={
+            isCompact
+              ? "flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 py-4 mx-auto w-full max-w-2xl"
+              : "flex-1 min-h-0 overflow-y-auto overscroll-contain -mx-1 px-1"
+          }
+        >
         <AnimatePresence mode="wait">
           {step === 1 && (
             <motion.div
@@ -443,13 +492,19 @@ MonEspritSain
         </AnimatePresence>
         </div>
 
-        <div className="shrink-0 flex gap-2 md:gap-3 md:justify-end mt-3 pt-3 border-t border-border">
+        <div
+          className={
+            isCompact
+              ? "shrink-0 flex gap-2 border-t border-border pt-3 pb-[max(env(safe-area-inset-bottom),0.75rem)] px-4"
+              : "shrink-0 flex gap-2 md:gap-3 md:justify-end mt-3 pt-3 border-t border-border"
+          }
+        >
           {step === 2 && (
             <Button
               variant="outline"
               onClick={() => setStep(1)}
               disabled={bookAppointmentMutation.isPending}
-              className="h-12 md:h-11 md:min-w-[140px]"
+              className="h-12 lg:h-11 lg:min-w-[140px]"
             >
               <ChevronLeft className="w-4 h-4 mr-1" />
               {t.back}
@@ -460,7 +515,7 @@ MonEspritSain
             <Button
               onClick={() => setStep(2)}
               disabled={!canContinue}
-              className="flex-1 md:flex-none md:min-w-[180px] bg-gradient-to-r from-blue-500 to-purple-500 text-white h-12 md:h-11"
+              className="flex-1 lg:flex-none lg:min-w-[180px] bg-gradient-to-r from-blue-500 to-purple-500 text-white h-12 lg:h-11"
             >
               {t.continue}
               <ChevronRight className="w-4 h-4 ml-1" />
@@ -469,7 +524,7 @@ MonEspritSain
             <Button
               onClick={handleConfirm}
               disabled={bookAppointmentMutation.isPending || !user || !canContinue}
-              className="flex-1 md:flex-none md:min-w-[180px] bg-gradient-to-r from-green-500 to-emerald-500 text-white disabled:opacity-50 h-12 md:h-11"
+              className="flex-1 lg:flex-none lg:min-w-[180px] bg-gradient-to-r from-green-500 to-emerald-500 text-white disabled:opacity-50 h-12 lg:h-11"
             >
               {bookAppointmentMutation.isPending ? (
                 <>
