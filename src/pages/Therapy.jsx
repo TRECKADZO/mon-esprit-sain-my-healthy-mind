@@ -4,6 +4,11 @@ import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import { COUNTRIES, getCountryName } from "@/lib/countries";
+import { filterVisibleSessionTypes } from "@/lib/sessionTypes";
+import { format } from "date-fns";
+import { fr, enUS } from "date-fns/locale";
+import { Calendar } from "@/components/ui/calendar";
+import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
 import {
   Search,
   MapPin,
@@ -14,7 +19,8 @@ import {
   Home,
   User,
   Award,
-  Calendar,
+  Calendar as CalendarIcon,
+  ChevronDown,
   Filter,
   ArrowLeft
 } from "lucide-react";
@@ -44,7 +50,12 @@ const translations = {
     available: "Disponible",
     from: "À partir de",
     loading: "Chargement...",
-    back: "Retour"
+    back: "Retour",
+    availabilityDay: "Jour souhaité",
+    anyDay: "Tous les jours",
+    clear: "Effacer",
+    availableOn: "Disponible ce jour",
+    noOneThatDay: "Aucun spécialiste disponible ce jour pour ce type de consultation"
   },
   en: {
     pageTitle: "Find a therapist",
@@ -70,7 +81,12 @@ const translations = {
     available: "Available",
     from: "From",
     loading: "Loading...",
-    back: "Back"
+    back: "Back",
+    availabilityDay: "Preferred day",
+    anyDay: "Any day",
+    clear: "Clear",
+    availableOn: "Available that day",
+    noOneThatDay: "No specialist available that day for this consultation type"
   }
 };
 
@@ -95,7 +111,9 @@ export default function Therapy() {
   const triageSeverity  = urlParams.get("severity") || "";
 
   const [selectedSpecialty, setSelectedSpecialty] = useState(triageSpecialty || "all");
+  const [selectedDate, setSelectedDate] = useState(null);
   const t = translations[language];
+  const locale = language === "fr" ? fr : enUS;
 
   // Load user language
   useEffect(() => {
@@ -121,6 +139,36 @@ export default function Therapy() {
     },
   });
 
+  // Disponibilités déclarées par les spécialistes (jour + types autorisés)
+  const { data: availability = [] } = useQuery({
+    queryKey: ['specialistAvailabilityAll'],
+    queryFn: () => base44.entities.SpecialistAvailability.list(),
+  });
+
+  // Types de consultation réellement proposés un jour donné
+  const typesForDay = (therapist, date) => {
+    const day = format(date, "EEEE", { locale: enUS }).toLowerCase();
+    const own = availability.filter((a) => a.specialist_email === therapist.user_email);
+    const profileTypes = filterVisibleSessionTypes(therapist.session_types || []);
+    const configured = own.filter((a) => a.is_active !== false && a.day_of_week === day);
+
+    if (configured.length > 0) {
+      return filterVisibleSessionTypes([
+        ...new Set(
+          configured.flatMap((a) => (a.session_types_allowed?.length ? a.session_types_allowed : profileTypes))
+        )
+      ]);
+    }
+    if (own.length > 0) return [];
+
+    const profileDay = (therapist.availability || []).find((d) => (d.day || "").toLowerCase() === day);
+    if (profileDay?.slots?.length) return profileTypes;
+    if (["monday", "tuesday", "wednesday", "thursday", "friday"].includes(day)) return profileTypes;
+    return [];
+  };
+
+  const typeLabel = (type) => (type === "in_person" ? t.inPerson : t[type] || type);
+
   // Extract unique specialties
   const allSpecialties = [...new Set(
     therapists.flatMap(t => t.specialties || [])
@@ -145,7 +193,14 @@ export default function Therapy() {
       selectedSpecialty === "all" || 
       therapist.specialties?.includes(selectedSpecialty);
 
-    return matchesSearch && matchesCountry && matchesSessionType && matchesSpecialty;
+    // Jour choisi : le spécialiste doit être disponible ce jour-là pour le type demandé
+    const dayTypes = selectedDate ? typesForDay(therapist, selectedDate) : [];
+    const matchesDay =
+      !selectedDate ||
+      (dayTypes.length > 0 &&
+        (selectedSessionType === "all" || dayTypes.includes(selectedSessionType)));
+
+    return matchesSearch && matchesCountry && matchesSessionType && matchesSpecialty && matchesDay;
   });
 
   const getMinPrice = (therapist) => {
@@ -238,7 +293,7 @@ export default function Therapy() {
           </div>
 
           {/* Filters */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
             <div>
               <label className="text-sm font-medium text-gray-700 mb-2 flex items-center gap-1">
                 <MapPin className="w-4 h-4" />
@@ -290,7 +345,51 @@ export default function Therapy() {
                 ))}
               </select>
             </div>
+
+            <div>
+              <label className="text-sm font-medium text-gray-700 mb-2 flex items-center gap-1">
+                <CalendarIcon className="w-4 h-4" />
+                <span>{t.availabilityDay}</span>
+              </label>
+              <Popover>
+                <PopoverTrigger asChild>
+                  <button
+                    type="button"
+                    className="w-full p-2 border border-gray-300 rounded-lg bg-white text-left flex items-center justify-between gap-2 focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                  >
+                    <span className={selectedDate ? "text-gray-900" : "text-gray-500"}>
+                      {selectedDate
+                        ? format(selectedDate, "EEE d MMM yyyy", { locale })
+                        : t.anyDay}
+                    </span>
+                    <ChevronDown className="w-4 h-4 text-gray-400 flex-shrink-0" />
+                  </button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0" align="start">
+                  <Calendar
+                    mode="single"
+                    selected={selectedDate}
+                    onSelect={(date) => setSelectedDate(date || null)}
+                    locale={locale}
+                    disabled={{ before: new Date() }}
+                  />
+                  {selectedDate && (
+                    <button
+                      type="button"
+                      onClick={() => setSelectedDate(null)}
+                      className="w-full py-2 text-sm text-gray-500 border-t border-gray-100 hover:text-gray-800"
+                    >
+                      {t.clear}
+                    </button>
+                  )}
+                </PopoverContent>
+              </Popover>
+            </div>
           </div>
+
+          {selectedDate && filteredTherapists.length === 0 && (
+            <p className="mt-3 text-sm text-amber-600">{t.noOneThatDay}</p>
+          )}
         </div>
 
         {/* Results */}
@@ -306,6 +405,7 @@ export default function Therapy() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {filteredTherapists.map((therapist) => {
               const minPrice = getMinPrice(therapist);
+              const dayTypes = selectedDate ? typesForDay(therapist, selectedDate) : [];
               
               return (
                 <div key={therapist.id} className="bg-white rounded-xl shadow-xl hover:shadow-2xl transition-all">
@@ -405,6 +505,15 @@ export default function Therapy() {
                       </div>
                     )}
 
+                    {selectedDate && dayTypes.length > 0 && (
+                      <div className="flex items-center gap-2 mb-3 px-2 py-1.5 bg-green-50 border border-green-200 rounded-lg text-xs text-green-700">
+                        <CalendarIcon className="w-3.5 h-3.5 flex-shrink-0" />
+                        <span>
+                          {t.availableOn} : {dayTypes.map(typeLabel).join(", ")}
+                        </span>
+                      </div>
+                    )}
+
                     {/* Experience and Price */}
                     <div className="flex items-center justify-between mb-4 text-sm">
                       {therapist.years_experience && (
@@ -432,7 +541,7 @@ export default function Therapy() {
                         className="flex-1 px-4 py-2 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-lg hover:opacity-90 transition-opacity flex items-center justify-center gap-2"
                         onClick={() => navigate(createPageUrl('BookAppointment') + '?therapist=' + therapist.id)}
                       >
-                        <Calendar className="w-4 h-4" />
+                        <CalendarIcon className="w-4 h-4" />
                         <span>{t.bookAppointment}</span>
                       </button>
                     </div>
