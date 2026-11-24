@@ -27,6 +27,7 @@ const translations = {
     confirming: "Confirmation...",
     cancel: "Annuler",
     selectSpecialist: "Sélectionner un spécialiste",
+    noSpecialists: "Aucun spécialiste disponible pour le moment.",
     noAvailability: "Aucune disponibilité",
     selectDate: "Sélectionnez une date",
     selectTime: "Sélectionnez un créneau",
@@ -58,6 +59,7 @@ const translations = {
     confirming: "Confirming...",
     cancel: "Cancel",
     selectSpecialist: "Select a specialist",
+    noSpecialists: "No specialist available at the moment.",
     noAvailability: "No availability",
     selectDate: "Select a date",
     selectTime: "Select a time slot",
@@ -106,11 +108,14 @@ export default function SmartBookingSystem({ open, onClose, language = "fr", pre
     loadUser();
   }, []);
 
-  const { data: specialists } = useQuery({
+  // Même source que l'annuaire : un spécialiste visible dans la liste
+  // peut donc toujours être sélectionné ici.
+  const { data: specialists = [] } = useQuery({
     queryKey: ['specialists'],
     queryFn: async () => {
-      const all = await base44.entities.Therapist.list();
-      return all.filter((s) => s.is_available !== false);
+      const response = await base44.functions.invoke('getActiveSpecialists', {});
+      const items = response.data?.items || [];
+      return items.filter((s) => s.is_available !== false);
     },
     initialData: [],
   });
@@ -495,6 +500,9 @@ MonEspritSain
                     </CardContent>
                   </Card>
                 ))}
+                {specialists.length === 0 && (
+                  <p className="text-center text-sm text-gray-500 py-6">{t.noSpecialists}</p>
+                )}
               </div>
             </motion.div>
           )}

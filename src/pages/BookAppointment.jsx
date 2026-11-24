@@ -15,9 +15,13 @@ export default function BookAppointment() {
     initialData: [],
   });
 
+  // Même source que l'annuaire, pour retrouver le spécialiste présélectionné
   const { data: therapists } = useQuery({
     queryKey: ['therapists'],
-    queryFn: () => base44.entities.Therapist.list(),
+    queryFn: async () => {
+      const response = await base44.functions.invoke('getActiveSpecialists', {});
+      return response.data?.items || [];
+    },
     initialData: [],
   });
 
