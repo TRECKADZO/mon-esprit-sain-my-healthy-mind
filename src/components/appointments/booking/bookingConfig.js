@@ -1,4 +1,15 @@
 import { Video, Phone, MessageCircle, MapPin } from "lucide-react";
+import { SUBSCRIPTIONS_ENABLED } from "@/lib/launchMode";
+
+// Phase de test : aucun abonnement du spécialiste n'est requis, un spécialiste
+// listé dans l'annuaire est donc toujours réservable. Une fois le modèle
+// d'affaires actif, seuls les profils explicitement marqués comme non abonnés
+// sont exclus.
+export const isSpecialistBookable = (specialist) => {
+  if (!specialist) return false;
+  if (!SUBSCRIPTIONS_ENABLED) return true;
+  return specialist.is_subscribed !== false;
+};
 
 export const bookingTranslations = {
   fr: {

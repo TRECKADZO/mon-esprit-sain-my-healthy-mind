@@ -8,7 +8,7 @@ import { format, parseISO, setHours, setMinutes } from "date-fns";
 import { fr, enUS } from "date-fns/locale";
 import { filterVisibleSessionTypes } from "@/lib/sessionTypes";
 import { motion, AnimatePresence } from "framer-motion";
-import { bookingTranslations } from "@/components/appointments/booking/bookingConfig";
+import { bookingTranslations, isSpecialistBookable } from "@/components/appointments/booking/bookingConfig";
 import BookingSpecialist from "@/components/appointments/booking/BookingSpecialist";
 import BookingDateStrip from "@/components/appointments/booking/BookingDateStrip";
 import BookingSlots from "@/components/appointments/booking/BookingSlots";
@@ -37,13 +37,14 @@ export default function SmartBookingSystem({ open, onClose, language = "fr", pre
   }, []);
 
   // Même source que l'annuaire : un spécialiste visible dans la liste
-  // peut donc toujours être sélectionné ici.
+  // peut donc toujours être sélectionné ici. En phase de test, aucun
+  // abonnement du spécialiste n'est requis (voir isSpecialistBookable).
   const { data: specialists = [] } = useQuery({
     queryKey: ['specialists'],
     queryFn: async () => {
       const response = await base44.functions.invoke('getActiveSpecialists', {});
       const items = response.data?.items || [];
-      return items.filter((s) => s.is_available !== false);
+      return items.filter((s) => s.is_available !== false && isSpecialistBookable(s));
     },
     initialData: [],
   });
