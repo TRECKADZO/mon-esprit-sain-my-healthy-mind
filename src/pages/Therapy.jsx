@@ -56,7 +56,8 @@ const translations = {
     anyDay: "Tous les jours",
     clear: "Effacer",
     availableOn: "Disponible ce jour",
-    noOneThatDay: "Aucun spécialiste disponible ce jour pour ce type de consultation"
+    noOneThatDay: "Aucun spécialiste disponible ce jour pour ce type de consultation",
+    validate: "Valider"
   },
   en: {
     pageTitle: "Find a therapist",
@@ -87,7 +88,8 @@ const translations = {
     anyDay: "Any day",
     clear: "Clear",
     availableOn: "Available that day",
-    noOneThatDay: "No specialist available that day for this consultation type"
+    noOneThatDay: "No specialist available that day for this consultation type",
+    validate: "Confirm"
   }
 };
 
@@ -113,6 +115,7 @@ export default function Therapy() {
 
   const [selectedSpecialty, setSelectedSpecialty] = useState(triageSpecialty || "all");
   const [selectedDate, setSelectedDate] = useState(null);
+  const [datePickerOpen, setDatePickerOpen] = useState(false);
   const t = translations[language];
   const locale = language === "fr" ? fr : enUS;
 
@@ -356,7 +359,7 @@ export default function Therapy() {
                 <CalendarIcon className="w-4 h-4" />
                 <span>{t.availabilityDay}</span>
               </label>
-              <Popover>
+              <Popover open={datePickerOpen} onOpenChange={setDatePickerOpen}>
                 <PopoverTrigger asChild>
                   <button
                     type="button"
@@ -378,15 +381,27 @@ export default function Therapy() {
                     locale={locale}
                     disabled={{ before: new Date() }}
                   />
-                  {selectedDate && (
+                  <div className="flex items-center gap-2 border-t border-gray-100 p-2">
+                    {selectedDate && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedDate(null);
+                          setDatePickerOpen(false);
+                        }}
+                        className="px-3 py-2 text-sm text-gray-500 hover:text-gray-800"
+                      >
+                        {t.clear}
+                      </button>
+                    )}
                     <button
                       type="button"
-                      onClick={() => setSelectedDate(null)}
-                      className="w-full py-2 text-sm text-gray-500 border-t border-gray-100 hover:text-gray-800"
+                      onClick={() => setDatePickerOpen(false)}
+                      className="ml-auto px-4 py-2 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-lg text-sm font-semibold"
                     >
-                      {t.clear}
+                      {t.validate}
                     </button>
-                  )}
+                  </div>
                 </PopoverContent>
               </Popover>
             </div>
