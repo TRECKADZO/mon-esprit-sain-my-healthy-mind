@@ -75,6 +75,11 @@
         },
         {
           "user_condition": {
+            "data.profile_type": "specialist"
+          }
+        },
+        {
+          "user_condition": {
             "role": "admin"
           }
         }

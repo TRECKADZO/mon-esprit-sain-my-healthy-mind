@@ -90,6 +90,16 @@
       "default": "anonymized",
       "description": "Type de consentement patient"
     },
+    "consent_recorded_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Horodatage de la d\u00e9claration de consentement"
+    },
+    "consent_declared_by": {
+      "type": "string",
+      "format": "email",
+      "description": "Professionnel ayant d\u00e9clar\u00e9 le consentement"
+    },
     "is_published": {
       "type": "boolean",
       "default": false,
@@ -132,6 +142,11 @@
       "$or": [
         {
           "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "data.profile_type": "specialist"
+          }
         },
         {
           "user_condition": {

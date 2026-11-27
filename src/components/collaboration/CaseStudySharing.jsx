@@ -23,6 +23,7 @@ import {
 import { format } from "date-fns";
 import { fr, enUS } from "date-fns/locale";
 import { motion, AnimatePresence } from "framer-motion";
+import CaseStudyDetailDialog from "./CaseStudyDetailDialog";
 
 const translations = {
   fr: {
@@ -50,6 +51,7 @@ const translations = {
     helpful: "utile",
     addComment: "Ajouter un avis",
     viewCase: "Voir le cas",
+    consentRecorded: "Consentement consigné le",
     noCases: "Aucun cas partagé",
     consentRequired: "Assurez-vous d'avoir le consentement approprié",
     anonymized: "Toutes les données doivent être anonymisées",
@@ -112,6 +114,7 @@ const translations = {
     helpful: "helpful",
     addComment: "Add feedback",
     viewCase: "View case",
+    consentRecorded: "Consent recorded on",
     noCases: "No shared cases",
     consentRequired: "Ensure you have appropriate consent",
     anonymized: "All data must be anonymized",
@@ -170,6 +173,7 @@ export default function CaseStudySharing({ language = "fr", user }) {
   });
   const [newSymptom, setNewSymptom] = useState("");
   const [newQuestion, setNewQuestion] = useState("");
+  const [selectedCase, setSelectedCase] = useState(null);
   const queryClient = useQueryClient();
   const t = translations[language];
   const locale = language === "fr" ? fr : enUS;
@@ -185,6 +189,8 @@ export default function CaseStudySharing({ language = "fr", user }) {
       return await base44.entities.CaseStudy.create({
         ...caseData,
         case_id: `CASE-${Date.now()}`,
+        consent_recorded_at: new Date().toISOString(),
+        consent_declared_by: user?.email,
         is_published: true,
         view_count: 0,
         comment_count: 0,
@@ -466,6 +472,11 @@ export default function CaseStudySharing({ language = "fr", user }) {
                     <Lock className="w-3 h-3 mr-1" />
                     {t.consentTypes[caseStudy.consent_type]}
                   </Badge>
+                  {caseStudy.consent_recorded_at && (
+                    <Badge variant="outline" className="text-xs">
+                      {t.consentRecorded} {format(new Date(caseStudy.consent_recorded_at), "d MMM yyyy", { locale })}
+                    </Badge>
+                  )}
                   {caseStudy.outcome && (
                     <Badge className="bg-green-100 text-green-800 text-xs">
                       {t.outcomes[caseStudy.outcome]}
@@ -517,7 +528,7 @@ export default function CaseStudySharing({ language = "fr", user }) {
                   <Button
                     size="sm"
                     variant="outline"
-                    onClick={() => window.location.href = `/Collaboration?caseId=${caseStudy.id}`}
+                    onClick={() => setSelectedCase(caseStudy)}
                   >
                     {t.viewCase}
                   </Button>
@@ -536,6 +547,13 @@ export default function CaseStudySharing({ language = "fr", user }) {
           </CardContent>
         </Card>
       )}
+
+      <CaseStudyDetailDialog
+        caseStudy={selectedCase}
+        open={!!selectedCase}
+        onOpenChange={(open) => !open && setSelectedCase(null)}
+        language={language}
+      />
     </div>
   );
 }
