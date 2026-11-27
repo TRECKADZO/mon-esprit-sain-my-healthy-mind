@@ -32,8 +32,8 @@ export default function ThoughtJournal() {
               <Brain className="w-6 h-6 text-white" />
             </div>
             <div>
-              <h1 className="text-xl font-bold text-gray-900">Journal TCC</h1>
-              <p className="text-sm text-gray-500">Restructuration cognitive</p>
+              <h1 className="text-xl font-bold text-gray-900">Journal de pensées</h1>
+              <p className="text-sm text-gray-500">Mes pensées, mises à l'épreuve</p>
             </div>
           </div>
           <Button

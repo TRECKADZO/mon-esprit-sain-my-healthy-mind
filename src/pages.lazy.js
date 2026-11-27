@@ -20,6 +20,7 @@ export const lazyPages = {
   Collaboration: lazy(() => import("@/pages/Collaboration")),
   Community: lazy(() => import("@/pages/Community")),
   CommunityHub: lazy(() => import("@/pages/CommunityHub")),
+  ComprendrePensees: lazy(() => import("@/pages/ComprendrePensees")),
   Dashboard: lazy(() => import("@/pages/Dashboard")),
   DashboardLite: lazy(() => import("@/pages/DashboardLite")),
   Emergency: lazy(() => import("@/pages/Emergency")),

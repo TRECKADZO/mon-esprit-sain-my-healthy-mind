@@ -455,7 +455,14 @@ function LayoutContent({ children, currentPageName }) {
       highlight: true
     },
     {
-      title: 'Journal TCC',
+      title: language === 'fr' ? 'Comprendre mes pensées' : 'Understanding thoughts',
+      url: createPageUrl("ComprendrePensees"),
+      icon: Brain,
+      show: isPatient || !user?.profile_type,
+      showInMobile: false
+    },
+    {
+      title: language === 'fr' ? 'Journal de pensées' : 'Thought journal',
       url: createPageUrl("ThoughtJournal"),
       icon: Brain,
       show: isPatient,
