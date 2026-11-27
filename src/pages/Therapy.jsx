@@ -5,6 +5,8 @@ import { useNavigate } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import { getAvailableTypesForDay } from "@/lib/availability";
 import { COUNTRIES, getCountryName } from "@/lib/countries";
+import { SPECIALTY_VALUES, getSpecialtyLabel, normalizeSpecialties } from "@/lib/specialties";
+import SpecialtyTags from "@/components/specialist/SpecialtyTags";
 import { format } from "date-fns";
 import { fr, enUS } from "date-fns/locale";
 import { Calendar } from "@/components/ui/calendar";
@@ -157,17 +159,23 @@ export default function Therapy() {
 
   const typeLabel = (type) => (type === "in_person" ? t.inPerson : t[type] || type);
 
-  // Extract unique specialties
-  const allSpecialties = [...new Set(
-    therapists.flatMap(t => t.specialties || [])
-  )];
+  // Spécialités de référence + celles déjà renseignées par des professionnels
+  const allSpecialties = [...new Set([
+    ...SPECIALTY_VALUES,
+    ...therapists.flatMap(t => normalizeSpecialties(t.specialties))
+  ])];
 
   // Filter therapists
   const filteredTherapists = therapists.filter(therapist => {
+    const query = searchQuery.toLowerCase();
+    const therapistSpecialties = normalizeSpecialties(therapist.specialties);
     const matchesSearch = 
       searchQuery === "" ||
-      therapist.full_name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      therapist.specialties?.some(s => s.toLowerCase().includes(searchQuery.toLowerCase()));
+      therapist.full_name?.toLowerCase().includes(query) ||
+      therapistSpecialties.some(s =>
+        s.toLowerCase().includes(query) ||
+        getSpecialtyLabel(s, language).toLowerCase().includes(query)
+      );
 
     const matchesCountry = 
       selectedCountry === "all" || 
@@ -179,7 +187,7 @@ export default function Therapy() {
 
     const matchesSpecialty = 
       selectedSpecialty === "all" || 
-      therapist.specialties?.includes(selectedSpecialty);
+      therapistSpecialties.includes(selectedSpecialty);
 
     // Jour choisi : le spécialiste doit être disponible ce jour-là pour le type demandé
     const dayTypes = selectedDate ? typesForDay(therapist, selectedDate) : [];
@@ -335,7 +343,7 @@ export default function Therapy() {
                 placeholder={t.specialty}
                 options={[
                   { value: "all", label: t.allSpecialties },
-                  ...allSpecialties.map((specialty) => ({ value: specialty, label: specialty })),
+                  ...allSpecialties.map((specialty) => ({ value: specialty, label: getSpecialtyLabel(specialty, language) })),
                 ]}
                 className="w-full"
               />
@@ -477,20 +485,12 @@ export default function Therapy() {
                     </div>
 
                     {/* Specialties */}
-                    {therapist.specialties && therapist.specialties.length > 0 && (
-                      <div className="flex flex-wrap gap-2 mb-3">
-                        {therapist.specialties.slice(0, 3).map((specialty) => (
-                          <span key={specialty} className="inline-block px-3 py-1 bg-purple-50 border border-purple-200 text-purple-700 rounded-lg text-sm">
-                            {specialty}
-                          </span>
-                        ))}
-                        {therapist.specialties.length > 3 && (
-                          <span className="inline-block px-3 py-1 bg-gray-50 border border-gray-200 text-gray-700 rounded-lg text-sm">
-                            +{therapist.specialties.length - 3}
-                          </span>
-                        )}
-                      </div>
-                    )}
+                    <SpecialtyTags
+                      specialties={therapist.specialties}
+                      language={language}
+                      max={3}
+                      className="mb-3"
+                    />
 
                     {/* Session Types */}
                     {therapist.session_types && therapist.session_types.length > 0 && (

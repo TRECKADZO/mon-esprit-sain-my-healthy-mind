@@ -14,7 +14,8 @@ import {
   isPriceInRange
 } from "@/lib/consultationPricing";
 import CredentialsCard from "@/components/practice/CredentialsCard";
-import { Badge } from "@/components/ui/badge";
+import SpecialtyChecklist from "@/components/specialist/SpecialtyChecklist";
+import { normalizeSpecialties } from "@/lib/specialties";
 import { 
   User, 
   Save, 
@@ -36,6 +37,7 @@ const translations = {
     fullName: "Nom complet",
     profession: "Profession",
     specialties: "Spécialités",
+    specialtiesHint: "Cochez vos spécialités : elles apparaîtront sur votre profil et dans les filtres de recherche.",
     titleFr: "Titre (Français)",
     titleEn: "Titre (Anglais)",
     bioFr: "Biographie (Français)",
@@ -67,6 +69,7 @@ const translations = {
     fullName: "Full name",
     profession: "Profession",
     specialties: "Specialties",
+    specialtiesHint: "Check your specialties: they appear on your profile and in the search filters.",
     titleFr: "Title (French)",
     titleEn: "Title (English)",
     bioFr: "Biography (French)",
@@ -127,7 +130,6 @@ export default function ProfileManagement({ therapist, user, language = "fr" }) 
   });
   const [saveStatus, setSaveStatus] = useState(null);
   const [priceError, setPriceError] = useState("");
-  const [newSpecialty, setNewSpecialty] = useState("");
   const queryClient = useQueryClient();
   const t = translations[language];
 
@@ -141,7 +143,7 @@ export default function ProfileManagement({ therapist, user, language = "fr" }) 
           title_en: therapist.title_en || "",
           bio_fr: therapist.bio_fr || "",
           bio_en: therapist.bio_en || "",
-          specialties: Array.isArray(therapist.specialties) ? therapist.specialties : [],
+          specialties: normalizeSpecialties(therapist.specialties),
           years_experience: Number(therapist.years_experience) || 0,
           session_prices: {
             video: therapist.session_prices?.video ?? "",
@@ -222,23 +224,6 @@ export default function ProfileManagement({ therapist, user, language = "fr" }) 
         ...prev.session_prices,
         [sessionType]: value
       }
-    }));
-  };
-
-  const addSpecialty = () => {
-    if (newSpecialty && newSpecialty.trim()) {
-      setFormData(prev => ({
-        ...prev,
-        specialties: [...(Array.isArray(prev.specialties) ? prev.specialties : []), newSpecialty.trim()]
-      }));
-      setNewSpecialty("");
-    }
-  };
-
-  const removeSpecialty = (index) => {
-    setFormData(prev => ({
-      ...prev,
-      specialties: Array.isArray(prev.specialties) ? prev.specialties.filter((_, i) => i !== index) : []
     }));
   };
 
@@ -376,46 +361,34 @@ export default function ProfileManagement({ therapist, user, language = "fr" }) 
           </CardContent>
         </Card>
 
-        {/* Specialties & Session Types */}
+        {/* Specialties */}
+        <Card className="border-none shadow-lg lg:col-span-2">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Award className="w-5 h-5 text-purple-500" />
+              {t.specialties}
+            </CardTitle>
+            <p className="text-sm text-muted-foreground mt-1">{t.specialtiesHint}</p>
+          </CardHeader>
+          <CardContent>
+            <SpecialtyChecklist
+              value={formData.specialties}
+              onChange={(specialties) => handleChange('specialties', specialties)}
+              language={language}
+              extras={normalizeSpecialties(therapist.specialties)}
+            />
+          </CardContent>
+        </Card>
+
+        {/* Session Types */}
         <Card className="border-none shadow-lg">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Award className="w-5 h-5 text-purple-500" />
-              {t.specialties} & {t.sessionTypes}
+              {t.sessionTypes}
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div>
-              <Label>{t.specialties}</Label>
-              <div className="flex gap-2 mb-2">
-                <Input
-                  value={newSpecialty}
-                  onChange={(e) => setNewSpecialty(e.target.value)}
-                  placeholder="Anxiété, Dépression..."
-                  onKeyPress={(e) => {
-                    if (e.key === 'Enter') {
-                      e.preventDefault();
-                      addSpecialty();
-                    }
-                  }}
-                />
-                <Button type="button" onClick={addSpecialty} size="sm">
-                  {t.addSpecialty}
-                </Button>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {Array.isArray(formData.specialties) && formData.specialties.map((specialty, index) => (
-                  <Badge 
-                    key={index}
-                    className="bg-purple-100 text-purple-800 cursor-pointer hover:bg-purple-200"
-                    onClick={() => removeSpecialty(index)}
-                  >
-                    {specialty} ×
-                  </Badge>
-                ))}
-              </div>
-            </div>
-
             <div>
               <Label>{t.sessionTypes}</Label>
               <div className="grid grid-cols-2 gap-2 mt-2">

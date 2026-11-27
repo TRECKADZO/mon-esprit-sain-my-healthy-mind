@@ -10,6 +10,7 @@ import { Stethoscope, Check, Loader2, ArrowRight, AlertCircle } from "lucide-rea
 import { Checkbox } from "@/components/ui/checkbox";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { MobileSelect } from "@/components/ui/mobile-select";
+import SpecialtyChecklist from "@/components/specialist/SpecialtyChecklist";
 import { COUNTRIES } from "@/lib/countries";
 
 const countries = [
@@ -98,7 +99,7 @@ export default function SpecialistProfileSetup() {
         title_en: formData.title_en || formData.title_fr,
         bio_fr: formData.bio_fr,
         bio_en: formData.bio_en || formData.bio_fr,
-        specialties: [],
+        specialties: formData.specialties,
         session_types: formData.session_types,
         is_available: formData.is_available,
         rating: 0,
@@ -166,6 +167,10 @@ export default function SpecialistProfileSetup() {
     }
     if (formData.session_types.length === 0) {
       setErrorMsg('Veuillez sélectionner au moins un type de consultation');
+      return;
+    }
+    if (formData.specialties.length === 0) {
+      setErrorMsg('Veuillez cocher au moins une spécialité');
       return;
     }
     setIsProcessing(true);
@@ -296,6 +301,18 @@ export default function SpecialistProfileSetup() {
                 onChange={(e) => setFormData({ ...formData, bio_en: e.target.value })}
                 placeholder="Tell about your experience and therapeutic approach..."
                 rows={4}
+              />
+            </div>
+
+            <div>
+              <Label>Spécialités *</Label>
+              <p className="text-xs text-gray-500 mb-2">
+                Cochez vos spécialités : elles apparaîtront sur votre profil et dans les filtres de recherche.
+              </p>
+              <SpecialtyChecklist
+                value={formData.specialties}
+                onChange={(specialties) => setFormData({ ...formData, specialties })}
+                language="fr"
               />
             </div>
 

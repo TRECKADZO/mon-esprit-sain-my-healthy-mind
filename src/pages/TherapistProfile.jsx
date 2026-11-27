@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import useActiveSpecialists from "@/hooks/useActiveSpecialists";
+import { getSpecialtyLabel, normalizeSpecialties } from "@/lib/specialties";
 import {
   User as UserIcon,
   MapPin,
@@ -248,8 +249,8 @@ export default function TherapistProfile() {
               </CardHeader>
               <CardContent>
                 <div className="flex flex-wrap gap-2">
-                  {therapist.specialties?.map(spec => (
-                    <Badge key={spec} variant="secondary">{spec}</Badge>
+                  {normalizeSpecialties(therapist.specialties).map(spec => (
+                    <Badge key={spec} variant="secondary">{getSpecialtyLabel(spec, language)}</Badge>
                   ))}
                 </div>
               </CardContent>
