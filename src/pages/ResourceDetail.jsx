@@ -23,6 +23,7 @@ import {
 import { motion } from "framer-motion";
 import { createPageUrl } from "@/utils";
 import { useNavigate, useSearchParams } from "react-router-dom";
+import ResourceContent from "@/components/resources/ResourceContent";
 
 const translations = {
   fr: {
@@ -255,13 +256,7 @@ export default function ResourceDetail() {
 
             <CardContent className="space-y-4 px-3 md:px-6 pb-4 md:pb-6">
               {/* Content */}
-              {content && (
-                <div className="prose prose-sm md:prose-lg max-w-none">
-                  <div className="text-gray-700 whitespace-pre-wrap leading-relaxed text-xs md:text-base">
-                    {content}
-                  </div>
-                </div>
-              )}
+              {content && <ResourceContent content={content} title={title} />}
 
               {/* Action Buttons */}
               <div className="flex flex-col sm:flex-row gap-2 md:gap-3 pt-4 border-t">
