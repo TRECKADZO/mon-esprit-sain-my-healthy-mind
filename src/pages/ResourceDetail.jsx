@@ -1,29 +1,33 @@
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
 import { openExternalUrl } from "@/lib/safeUrl";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { 
-  BookOpen, 
-  Video, 
-  Headphones, 
-  ArrowLeft,
-  Clock,
-  Star,
-  ExternalLink,
-  Play,
-  Heart,
-  Share2,
-  Activity,
-  FileText,
-  Loader2
-} from "lucide-react";
-import { motion } from "framer-motion";
-import { createPageUrl } from "@/utils";
+import { BookOpen, Loader2, Play, ExternalLink, ArrowLeft } from "lucide-react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import ResourceContent from "@/components/resources/ResourceContent";
+import ResourceHero from "@/components/resources/ResourceHero";
+import ResourceFacts from "@/components/resources/ResourceFacts";
+import ResourcePullQuote from "@/components/resources/ResourcePullQuote";
+import ResourceSourcesFigure from "@/components/resources/ResourceSourcesFigure";
+import ResourceActions from "@/components/resources/ResourceActions";
+import ResourceTagList from "@/components/resources/ResourceTagList";
+import RelatedResourcesGrid from "@/components/resources/RelatedResourcesGrid";
+
+const HERO_FALLBACK =
+  "https://media.base44.com/images/public/69111aa5f800dc723a275a26/399d3a8b8ba35f78a7ece38207bc02c2_generated_49505043.jpg";
+const FIGURE_IMAGE =
+  "https://media.base44.com/images/public/69111aa5f800dc723a275a26/bde380c85fe6d9ab235d2031f930caa4_generated_154b3c7e.jpg";
+const RELATED_IMAGES = [
+  "https://media.base44.com/images/public/69111aa5f800dc723a275a26/fba22ea73ddbdb6ef727bc8dfca96a29_generated_f8db3fe9.jpg",
+  "https://media.base44.com/images/public/69111aa5f800dc723a275a26/86445837a868209c0d30b499dc772119_generated_9146ac61.jpg",
+  "https://media.base44.com/images/public/69111aa5f800dc723a275a26/751fe605e2ec2c482362380c7d6c22fc_generated_6aabb373.jpg"
+];
+
+const editorialKeyframes = `
+@keyframes ed-zoom { from { transform: scale(1.14); } to { transform: scale(1); } }
+@keyframes ed-rise { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
+@keyframes ed-pop { from { opacity: 0; transform: translateY(14px) scale(.92); } to { opacity: 1; transform: none; } }
+`;
 
 const translations = {
   fr: {
@@ -31,12 +35,14 @@ const translations = {
     readFullArticle: "Lire l'article",
     watchVideo: "Regarder",
     listenAudio: "Écouter",
-    openResource: "Ouvrir",
     share: "Partager",
-    duration: "Durée",
     minutes: "min",
-    difficulty: "Niveau",
+    keywords: "Mots-clés",
     relatedResources: "Ressources similaires",
+    scientificSources: "Sources scientifiques",
+    readingFacts: "Repères de lecture",
+    effectiveness: "Note d'efficacité",
+    endorsed: "Cautionné par",
     resourceNotFound: "Ressource non trouvée",
     difficulties: {
       beginner: "Débutant",
@@ -51,14 +57,20 @@ const translations = {
       breathing_exercises: "Exercices respiration",
       sleep_improvement: "Amélioration sommeil",
       self_care: "Soin de soi",
-      crisis_support: "Soutien de crise"
+      crisis_support: "Soutien de crise",
+      trauma_healing: "Guérison du trauma",
+      emotional_regulation: "Régulation émotionnelle",
+      cognitive_therapy: "Thérapie cognitive",
+      relationships: "Relations"
     },
     types: {
       article: "Article",
       video: "Vidéo",
       audio: "Audio",
       exercise: "Exercice",
-      meditation: "Méditation"
+      meditation: "Méditation",
+      guide: "Guide",
+      infographic: "Infographie"
     }
   },
   en: {
@@ -66,12 +78,14 @@ const translations = {
     readFullArticle: "Read article",
     watchVideo: "Watch",
     listenAudio: "Listen",
-    openResource: "Open",
     share: "Share",
-    duration: "Duration",
     minutes: "min",
-    difficulty: "Level",
+    keywords: "Keywords",
     relatedResources: "Related resources",
+    scientificSources: "Scientific sources",
+    readingFacts: "Key facts",
+    effectiveness: "Effectiveness rating",
+    endorsed: "Endorsed by",
     resourceNotFound: "Resource not found",
     difficulties: {
       beginner: "Beginner",
@@ -86,24 +100,28 @@ const translations = {
       breathing_exercises: "Breathing exercises",
       sleep_improvement: "Sleep improvement",
       self_care: "Self-care",
-      crisis_support: "Crisis support"
+      crisis_support: "Crisis support",
+      trauma_healing: "Trauma healing",
+      emotional_regulation: "Emotional regulation",
+      cognitive_therapy: "Cognitive therapy",
+      relationships: "Relationships"
     },
     types: {
       article: "Article",
       video: "Video",
       audio: "Audio",
       exercise: "Exercise",
-      meditation: "Meditation"
+      meditation: "Meditation",
+      guide: "Guide",
+      infographic: "Infographic"
     }
   }
 };
 
-const typeIcons = {
-  article: FileText,
-  video: Video,
-  audio: Headphones,
-  exercise: Activity,
-  meditation: Heart
+const joinList = (values, language) => {
+  if (values.length <= 1) return values.join("");
+  const last = values[values.length - 1];
+  return `${values.slice(0, -1).join(", ")} ${language === "fr" ? "et" : "and"} ${last}`;
 };
 
 export default function ResourceDetail() {
@@ -113,23 +131,23 @@ export default function ResourceDetail() {
   const resourceId = searchParams.get("id");
 
   const { data: settings } = useQuery({
-    queryKey: ['userSettings'],
+    queryKey: ["userSettings"],
     queryFn: () => base44.entities.UserSettings.list(),
-    initialData: [],
+    initialData: []
   });
 
   // La ressource est chargée directement par son identifiant : plus de dépendance
   // à la liste complète (vide ou pas encore chargée au premier affichage).
   const { data: resource, isLoading: isLoadingResource, isError: isResourceError } = useQuery({
-    queryKey: ['resource', resourceId],
+    queryKey: ["resource", resourceId],
     queryFn: () => base44.entities.Resource.get(resourceId),
     enabled: Boolean(resourceId),
-    retry: false,
+    retry: false
   });
 
   const { data: resources = [] } = useQuery({
-    queryKey: ['resources'],
-    queryFn: () => base44.entities.Resource.list(),
+    queryKey: ["resources"],
+    queryFn: () => base44.entities.Resource.list()
   });
 
   useEffect(() => {
@@ -142,28 +160,29 @@ export default function ResourceDetail() {
 
   if (!resourceId || isLoadingResource) {
     return (
-      <div className="w-full min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50">
-        <Loader2 className="w-8 h-8 animate-spin text-blue-500" />
+      <div className="w-full min-h-screen flex items-center justify-center bg-[#fbf7f2]">
+        <Loader2 className="w-8 h-8 animate-spin text-[#b4553a]" />
       </div>
     );
   }
 
   if (isResourceError || !resource) {
     return (
-      <div className="w-full max-w-full overflow-x-hidden min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 p-4 md:p-8 flex items-center justify-center">
-        <Card className="border-none shadow-lg max-w-md overflow-hidden">
-          <CardContent className="p-8 md:p-12 text-center">
-            <BookOpen className="w-12 h-12 md:w-16 md:h-16 text-gray-300 mx-auto mb-3 md:mb-4" />
-            <h2 className="text-xl md:text-2xl font-bold text-gray-900 mb-2">{t.resourceNotFound}</h2>
-            <Button
-              onClick={() => navigate('/Resources')}
-              className="mt-4 bg-gradient-to-r from-blue-500 to-purple-500 text-white h-10 md:h-auto"
-            >
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              {t.backToResources}
-            </Button>
-          </CardContent>
-        </Card>
+      <div className="w-full max-w-full overflow-x-hidden min-h-screen bg-[#fbf7f2] p-4 md:p-8 flex items-center justify-center">
+        <div className="bg-white border border-[#e8ddcd] shadow-[0_18px_40px_rgba(43,39,36,.12)] max-w-md w-full p-8 md:p-12 text-center">
+          <BookOpen className="w-12 h-12 md:w-16 md:h-16 text-[#e8ddcd] mx-auto mb-4" />
+          <h2 className="font-serif text-2xl md:text-3xl font-bold text-[#2b2724] mb-2">
+            {t.resourceNotFound}
+          </h2>
+          <button
+            type="button"
+            onClick={() => navigate("/Resources")}
+            className="mt-4 inline-flex items-center gap-2 bg-[#b4553a] text-[#fbf7f2] border-0 rounded-[2px] px-6 py-3 text-[14px] font-bold tracking-[.1em] uppercase cursor-pointer transition-colors duration-200 hover:bg-[#9a432b]"
+          >
+            <ArrowLeft className="w-4 h-4" strokeWidth={2.5} />
+            {t.backToResources}
+          </button>
+        </div>
       </div>
     );
   }
@@ -171,187 +190,140 @@ export default function ResourceDetail() {
   const title = language === "fr" ? resource.title_fr : resource.title_en;
   const description = language === "fr" ? resource.description_fr : resource.description_en;
   const content = language === "fr" ? resource.content_fr : resource.content_en;
-  const Icon = typeIcons[resource.type] || BookOpen;
 
   const relatedResources = resources
-    .filter(r => 
-      r.id !== resource.id && 
-      (r.category === resource.category || 
-       r.tags?.some(tag => resource.tags?.includes(tag)))
+    .filter(
+      (r) =>
+        r.id !== resource.id &&
+        (r.category === resource.category ||
+          r.tags?.some((tag) => resource.tags?.includes(tag)))
     )
     .slice(0, 3);
 
-  const getActionButton = () => {
-    if (resource.media_url) {
-      switch (resource.type) {
-        case 'video':
-          return { text: t.watchVideo, icon: Play };
-        case 'audio':
-          return { text: t.listenAudio, icon: Headphones };
-        case 'meditation':
-          return { text: t.listenAudio, icon: Play };
-        case 'exercise':
-          return { text: t.watchVideo, icon: Play };
-        default:
-          return { text: t.readFullArticle, icon: ExternalLink };
-      }
+  const badges = [
+    { label: t.types[resource.type], filled: true },
+    resource.category && { label: t.categories[resource.category] },
+    resource.difficulty && { label: t.difficulties[resource.difficulty] },
+    resource.duration_minutes && { label: `${resource.duration_minutes} ${t.minutes}` }
+  ].filter(Boolean);
+
+  const facts = [
+    resource.duration_minutes && { value: String(resource.duration_minutes), label: t.minutes },
+    resource.difficulty && { value: t.difficulties[resource.difficulty] },
+    resource.effectiveness_rating && { value: `${resource.effectiveness_rating}/5` }
+  ].filter(Boolean);
+
+  const endorsers = resource.endorsed_by || [];
+  const pullQuote = endorsers.length
+    ? `${t.endorsed} ${joinList(endorsers, language)}.`
+    : null;
+
+  const sources = (resource.scientific_references || [])
+    .filter((ref) => ref?.title)
+    .map((ref) => ({ label: ref.title, value: ref.year ? String(ref.year) : "" }));
+
+  const figureRows = sources.length > 0 ? sources : facts.slice(0, 2);
+
+  const actionLabel = () => {
+    if (!resource.media_url) return null;
+    switch (resource.type) {
+      case "video":
+        return t.watchVideo;
+      case "audio":
+      case "meditation":
+        return t.listenAudio;
+      case "exercise":
+        return t.watchVideo;
+      default:
+        return t.readFullArticle;
     }
-    return null;
   };
 
-  const actionButton = getActionButton();
+  const label = actionLabel();
+  const action =
+    label && resource.media_url
+      ? {
+          label,
+          icon: label === t.readFullArticle ? ExternalLink : Play,
+          onClick: () => openExternalUrl(resource.media_url)
+        }
+      : null;
+
+  const relatedItems = relatedResources.map((item, index) => ({
+    id: item.id,
+    title: language === "fr" ? item.title_fr : item.title_en,
+    typeLabel: t.types[item.type] || item.type,
+    image: item.thumbnail_url || RELATED_IMAGES[index % RELATED_IMAGES.length]
+  }));
 
   return (
-    <div className="w-full max-w-full overflow-x-hidden min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 p-3 md:p-8 pb-24 md:pb-8">
-      <div className="max-w-5xl mx-auto">
-        <Button
-          variant="ghost"
-          onClick={() => navigate('/Resources')}
-          className="mb-4 h-9 text-xs md:text-sm"
-          size="sm"
-        >
-          <ArrowLeft className="w-3 h-3 md:w-4 md:h-4 mr-2" />
-          {t.backToResources}
-        </Button>
+    <div
+      className="w-full max-w-full overflow-x-hidden min-h-screen bg-[#fbf7f2] text-[#2b2724] border border-[#e8ddcd]"
+      style={{ fontFamily: '"Helvetica Neue",Avenir,"Segoe UI",system-ui,sans-serif' }}
+    >
+      <style>{editorialKeyframes}</style>
 
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-          <Card className="border-none shadow-lg mb-4 md:mb-6 overflow-hidden">
-            {resource.thumbnail_url && (
-              <div className="w-full h-48 md:h-96 overflow-hidden">
-                <img 
-                  src={resource.thumbnail_url}
-                  alt={title}
-                  className="w-full h-full object-cover"
-                />
-              </div>
-            )}
-            <CardHeader className="pb-3">
-              <div className="flex flex-col gap-3 mb-3">
-                <div className="flex flex-wrap gap-1.5">
-                  <Badge className="bg-gradient-to-r from-blue-500 to-purple-500 text-white text-xs">
-                    <Icon className="w-2.5 h-2.5 mr-1" />
-                    {t.types[resource.type]}
-                  </Badge>
-                  <Badge variant="outline" className="text-xs">
-                    {t.categories[resource.category]}
-                  </Badge>
-                  {resource.difficulty && (
-                    <Badge variant="secondary" className="text-xs">
-                      {t.difficulties[resource.difficulty]}
-                    </Badge>
-                  )}
-                  {resource.duration_minutes && (
-                    <Badge variant="outline" className="text-xs flex items-center gap-1">
-                      <Clock className="w-2.5 h-2.5" />
-                      {resource.duration_minutes} {t.minutes}
-                    </Badge>
-                  )}
-                </div>
-              </div>
-              <CardTitle className="text-xl md:text-4xl font-bold text-gray-900 mb-2">
-                {title}
-              </CardTitle>
-              <p className="text-sm md:text-lg text-gray-600">{description}</p>
-            </CardHeader>
+      <ResourceHero
+        image={resource.thumbnail_url || HERO_FALLBACK}
+        title={title}
+        badges={badges}
+        backLabel={t.backToResources}
+        onBack={() => navigate("/Resources")}
+      />
 
-            <CardContent className="space-y-4 px-3 md:px-6 pb-4 md:pb-6">
-              {/* Content */}
-              {content && <ResourceContent content={content} title={title} />}
+      <ResourceFacts cells={facts} />
 
-              {/* Action Buttons */}
-              <div className="flex flex-col sm:flex-row gap-2 md:gap-3 pt-4 border-t">
-                {actionButton && resource.media_url && (
-                  <Button
-                    onClick={() => openExternalUrl(resource.media_url)}
-                    className="flex-1 bg-gradient-to-r from-green-500 to-emerald-500 hover:opacity-90 text-white h-11 md:h-12 text-sm md:text-lg active:scale-95"
-                  >
-                    <actionButton.icon className="w-4 h-4 md:w-5 md:h-5 mr-2" />
-                    {actionButton.text}
-                  </Button>
-                )}
-                <Button
-                  variant="outline"
-                  onClick={() => {
-                    if (navigator.share) {
-                      navigator.share({
-                        title: title,
-                        text: description,
-                        url: window.location.href
-                      });
-                    }
-                  }}
-                  className="h-11 md:h-12 text-sm active:scale-95"
-                >
-                  <Share2 className="w-4 h-4 md:w-5 md:h-5 mr-2" />
-                  {t.share}
-                </Button>
-              </div>
+      <div className="w-full md:w-[760px] mx-auto px-5 md:px-0 pt-14 md:pt-[84px] pb-5">
+        {description && (
+          <p className="font-serif text-[20px] md:text-[27px] leading-[1.5] text-[#2b2724] m-0 mb-10 md:mb-14 pb-8 md:pb-10 border-b-2 border-[#e8ddcd]">
+            {description}
+          </p>
+        )}
 
-              {/* Tags */}
-              {resource.tags && resource.tags.length > 0 && (
-                <div>
-                  <h3 className="font-bold text-gray-900 mb-2 text-sm md:text-base">Mots-clés</h3>
-                  <div className="flex flex-wrap gap-1.5">
-                    {resource.tags.map((tag, index) => (
-                      <Badge key={index} variant="outline" className="text-xs">
-                        {tag}
-                      </Badge>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </CardContent>
-          </Card>
+        <ResourceContent content={content} title={title} variant="editorial" />
 
-          {/* Related Resources */}
-          {relatedResources.length > 0 && (
-            <Card className="border-none shadow-lg overflow-hidden">
-              <CardHeader className="pb-3">
-                <CardTitle className="flex items-center gap-2 text-base md:text-xl">
-                  <Star className="w-4 h-4 md:w-5 md:h-5 text-yellow-500" />
-                  <span className="truncate">{t.relatedResources}</span>
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="px-3 pb-3">
-                <div className="grid grid-cols-1 gap-3">
-                  {relatedResources.map((related, index) => {
-                    const relatedTitle = language === "fr" ? related.title_fr : related.title_en;
-                    const RelatedIcon = typeIcons[related.type];
-                    
-                    return (
-                      <motion.div
-                        key={related.id}
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: index * 0.1 }}
-                      >
-                        <Card 
-                          className="border-none shadow-md hover:shadow-lg transition-all cursor-pointer active:scale-98 overflow-hidden"
-                          onClick={() => navigate(`/ResourceDetail?id=${related.id}`)}
-                        >
-                          <CardContent className="p-3">
-                            <div className="flex items-start gap-2">
-                              <div className="w-9 h-9 bg-gradient-to-br from-blue-500 to-purple-500 rounded-lg flex items-center justify-center flex-shrink-0">
-                                <RelatedIcon className="w-4 h-4 text-white" />
-                              </div>
-                              <div className="flex-1 min-w-0">
-                                <p className="font-bold text-xs text-gray-900 line-clamp-2 mb-1">
-                                  {relatedTitle}
-                                </p>
-                                <Badge className="text-xs">{t.types[related.type]}</Badge>
-                              </div>
-                            </div>
-                          </CardContent>
-                        </Card>
-                      </motion.div>
-                    );
-                  })}
-                </div>
-              </CardContent>
-            </Card>
-          )}
-        </motion.div>
+        <ResourcePullQuote>{pullQuote}</ResourcePullQuote>
+
+        <ResourceSourcesFigure
+          image={FIGURE_IMAGE}
+          title={sources.length > 0 ? t.scientificSources : t.readingFacts}
+          rows={figureRows}
+        />
+
+        {resource.effectiveness_rating && (
+          <div className="mt-14 flex items-center gap-7 py-[30px] border-y-2 border-[#2b2724]">
+            <div className="font-serif text-[36px] md:text-[44px] text-[#b4553a] leading-none font-bold">
+              {resource.effectiveness_rating}/5
+            </div>
+            <p className="m-0 text-[15px] md:text-[17px] leading-[1.6]">
+              {t.effectiveness}
+            </p>
+          </div>
+        )}
+
+        <ResourceActions
+          action={action}
+          shareLabel={t.share}
+          onShare={() => {
+            if (navigator.share) {
+              navigator.share({
+                title: title,
+                text: description,
+                url: window.location.href
+              });
+            }
+          }}
+        />
+
+        <ResourceTagList tags={resource.tags || []} title={t.keywords} />
       </div>
+
+      <RelatedResourcesGrid
+        title={t.relatedResources}
+        items={relatedItems}
+        onOpen={(id) => navigate(`/ResourceDetail?id=${id}`)}
+      />
+
     </div>
   );
 }
