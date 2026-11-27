@@ -14,6 +14,12 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { MobileSelect } from "@/components/ui/mobile-select";
 import { Stethoscope, ArrowRight, User } from "lucide-react";
+import {
+  MIN_CONSULTATION_PRICE,
+  MAX_CONSULTATION_PRICE,
+  PRICE_RANGE_LABEL,
+  isPriceInRange
+} from "@/lib/consultationPricing";
 
 const translations = {
   fr: {
@@ -38,6 +44,8 @@ const translations = {
     bioPlaceholder: "Parlez de votre parcours, approche thérapeutique, expérience...",
     price: "Tarif par consultation (FCFA)",
     pricePlaceholder: "Ex: 25000",
+    priceRange: `Fourchette imposée : ${PRICE_RANGE_LABEL} par consultation, tous types confondus.`,
+    priceOutOfRange: `Le tarif doit être compris entre ${PRICE_RANGE_LABEL}.`,
     continue: "Accéder au tableau de bord",
     completing: "Finalisation...",
     required: "Ce champ est requis"
@@ -64,6 +72,8 @@ const translations = {
     bioPlaceholder: "Tell about your background, therapeutic approach, experience...",
     price: "Price per consultation (XOF)",
     pricePlaceholder: "E.g: 25000",
+    priceRange: `Allowed range: ${PRICE_RANGE_LABEL} per consultation, for every type.`,
+    priceOutOfRange: `The price must be between ${PRICE_RANGE_LABEL}.`,
     continue: "Go to dashboard",
     completing: "Completing...",
     required: "This field is required"
@@ -129,7 +139,11 @@ export default function SpecialistProfileSetup({ open, language = "fr", country 
     if (!formData.fullName.trim()) newErrors.fullName = t.required;
     if (!formData.profession) newErrors.profession = t.required;
     if (!formData.specialty.trim()) newErrors.specialty = t.required;
-    if (!formData.price || parseFloat(formData.price) <= 0) newErrors.price = t.required;
+    if (!formData.price || parseFloat(formData.price) <= 0) {
+      newErrors.price = t.required;
+    } else if (!isPriceInRange(formData.price)) {
+      newErrors.price = t.priceOutOfRange;
+    }
     
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -248,11 +262,15 @@ export default function SpecialistProfileSetup({ open, language = "fr", country 
             </Label>
             <Input
               type="number"
+              min={MIN_CONSULTATION_PRICE}
+              max={MAX_CONSULTATION_PRICE}
+              step="500"
               value={formData.price}
               onChange={(e) => setFormData({...formData, price: e.target.value})}
               placeholder={t.pricePlaceholder}
               className={errors.price ? "border-red-500" : ""}
             />
+            <p className="text-xs text-muted-foreground mt-1">{t.priceRange}</p>
             {errors.price && <p className="text-red-500 text-sm mt-1">{errors.price}</p>}
           </div>
         </div>

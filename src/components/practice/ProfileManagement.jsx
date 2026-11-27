@@ -7,6 +7,12 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { isSessionTypeVisible } from "@/lib/sessionTypes";
+import {
+  MIN_CONSULTATION_PRICE,
+  MAX_CONSULTATION_PRICE,
+  PRICE_RANGE_LABEL,
+  isPriceInRange
+} from "@/lib/consultationPricing";
 import CredentialsCard from "@/components/practice/CredentialsCard";
 import { Badge } from "@/components/ui/badge";
 import { 
@@ -52,6 +58,8 @@ const translations = {
       in_person: "Présentiel"
     },
     priceByType: "Prix par type de consultation",
+    priceRange: `Fourchette imposée : ${PRICE_RANGE_LABEL} par consultation, tous types confondus.`,
+    priceOutOfRange: `Le tarif doit être compris entre ${PRICE_RANGE_LABEL}.`,
     fcfa: "FCFA"
   },
   en: {
@@ -81,6 +89,8 @@ const translations = {
       in_person: "In person"
     },
     priceByType: "Price by consultation type",
+    priceRange: `Allowed range: ${PRICE_RANGE_LABEL} per consultation, for every type.`,
+    priceOutOfRange: `The price must be between ${PRICE_RANGE_LABEL}.`,
     fcfa: "XOF"
   }
 };
@@ -116,6 +126,7 @@ export default function ProfileManagement({ therapist, user, language = "fr" }) 
     license_number: ""
   });
   const [saveStatus, setSaveStatus] = useState(null);
+  const [priceError, setPriceError] = useState("");
   const [newSpecialty, setNewSpecialty] = useState("");
   const queryClient = useQueryClient();
   const t = translations[language];
@@ -185,6 +196,17 @@ export default function ProfileManagement({ therapist, user, language = "fr" }) 
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    const activeTypes = Array.isArray(formData.session_types) ? formData.session_types : [];
+    const hasInvalidPrice = activeTypes.some((type) => {
+      const raw = formData.session_prices[type];
+      if (raw === "" || raw === null || raw === undefined) return false;
+      return !isPriceInRange(raw);
+    });
+    if (hasInvalidPrice) {
+      setPriceError(t.priceOutOfRange);
+      return;
+    }
+    setPriceError("");
     updateProfileMutation.mutate(formData);
   };
 
@@ -193,6 +215,7 @@ export default function ProfileManagement({ therapist, user, language = "fr" }) 
   };
 
   const handleSessionPriceChange = (sessionType, value) => {
+    setPriceError("");
     setFormData(prev => ({
       ...prev,
       session_prices: {
@@ -425,8 +448,15 @@ export default function ProfileManagement({ therapist, user, language = "fr" }) 
               <DollarSign className="w-5 h-5 text-green-500" />
               {t.priceByType}
             </CardTitle>
+            <p className="text-sm text-muted-foreground mt-1">{t.priceRange}</p>
           </CardHeader>
           <CardContent>
+            {priceError && (
+              <div className="mb-4 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+                <AlertCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />
+                <span>{priceError}</span>
+              </div>
+            )}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {Object.keys(sessionTypeIcons).filter(isSessionTypeVisible).map(type => {
                 const Icon = sessionTypeIcons[type];
@@ -461,12 +491,18 @@ export default function ProfileManagement({ therapist, user, language = "fr" }) 
                       </Label>
                       <Input
                         type="number"
+                        min={MIN_CONSULTATION_PRICE}
+                        max={MAX_CONSULTATION_PRICE}
+                        step="500"
                         value={formData.session_prices[type]}
                         onChange={(e) => handleSessionPriceChange(type, e.target.value)}
                         placeholder="25000"
                         disabled={!isActive}
                         className="text-lg font-bold"
                       />
+                      {formData.session_prices[type] !== "" && !isPriceInRange(formData.session_prices[type]) && (
+                        <p className="text-xs text-red-600 mt-1">{t.priceOutOfRange}</p>
+                      )}
                     </div>
                   </div>
                 );
