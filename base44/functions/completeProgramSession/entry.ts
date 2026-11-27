@@ -58,6 +58,14 @@ export default async function (req) {
     if (moodBefore) payload.mood_before = moodBefore;
     if (moodAfter) payload.mood_after = moodAfter;
 
+    // Réponses écrites des exercices (bilan personnalisé des parcours)
+    const answers = body.exercise_answers;
+    if (answers && typeof answers === 'object' && !Array.isArray(answers)) {
+      payload.exercise_answers = answers;
+    } else if (existing?.exercise_answers) {
+      payload.exercise_answers = existing.exercise_answers;
+    }
+
     const log = existing
       ? await base44.entities.ProgramSessionLog.update(existing.id, payload)
       : await base44.entities.ProgramSessionLog.create(payload);

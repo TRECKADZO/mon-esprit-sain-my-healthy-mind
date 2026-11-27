@@ -57,7 +57,9 @@ import {
   Flame,
   TrendingUp,
   Zap,
-  Trash2
+  Trash2,
+  Compass,
+  ClipboardList
 } from "lucide-react";
 import {
   Sidebar,
@@ -392,6 +394,20 @@ function LayoutContent({ children, currentPageName }) {
       badge: "OMS",
       showInMobile: true,
       highlight: true
+    },
+    {
+      title: language === "fr" ? "Anxiété — 7 jours" : "Anxiety — 7 days",
+      url: createPageUrl("Anxiety7Days"),
+      icon: Compass,
+      show: isPatient || !user?.profile_type,
+      showInMobile: false
+    },
+    {
+      title: language === "fr" ? "Préparer ma 1re séance" : "Prepare first session",
+      url: createPageUrl("FirstConsultation"),
+      icon: ClipboardList,
+      show: !isSpecialist,
+      showInMobile: false
     },
     {
       title: t.aiAssistant,

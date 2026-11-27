@@ -1,0 +1,85 @@
+{
+  "name": "ConsultationPrep",
+  "type": "object",
+  "properties": {
+    "user_email": {
+      "type": "string",
+      "format": "email",
+      "description": "Utilisateur propri\u00e9taire des notes"
+    },
+    "motivation": {
+      "type": "string",
+      "description": "Pourquoi consulter maintenant"
+    },
+    "main_problems": {
+      "type": "string",
+      "description": "Principaux probl\u00e8mes rencontr\u00e9s"
+    },
+    "duration": {
+      "type": "string",
+      "description": "Depuis quand cela dure"
+    },
+    "desired_change": {
+      "type": "string",
+      "description": "Changement souhait\u00e9"
+    },
+    "questions_to_ask": {
+      "type": "string",
+      "description": "Questions \u00e0 poser au professionnel"
+    },
+    "after_notes": {
+      "type": "string",
+      "description": "Ce que j'ai retenu apr\u00e8s la s\u00e9ance"
+    },
+    "checklist": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Identifiants des \u00e9l\u00e9ments de la checklist \u00ab Je suis pr\u00eat(e) \u00bb"
+    }
+  },
+  "required": [
+    "user_email"
+  ],
+  "rls": {
+    "create": {
+      "data.user_email": "{{user.email}}"
+    },
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "data.user_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "data.user_email": "{{user.email}}"
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "data.user_email": "{{user.email}}"
+        }
+      ]
+    }
+  }
+}

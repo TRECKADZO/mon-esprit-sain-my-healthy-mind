@@ -79,7 +79,7 @@ export default function WHOPrograms() {
   // Séances réellement terminées : une seule ligne comptée par numéro de séance
   const countCompleted = (logs) =>
     new Set(logs.filter(l => l.status === "completed").map(l => l.session_number)).size;
-  const activeEnrollment = enrollments.find(e => e.status === "active");
+  const activeEnrollment = enrollments.find(e => e.status === "active" && PROGRAMS_META[e.program_key]);
   const activeEnrollmentProgram = activeEnrollment ? PROGRAMS_META[activeEnrollment.program_key] : null;
 
   const handleTriageComplete = () => {

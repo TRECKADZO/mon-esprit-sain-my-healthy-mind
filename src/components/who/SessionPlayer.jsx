@@ -3,7 +3,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { base44 } from "@/api/base44Client";
-import { CheckCircle, ArrowRight, ChevronLeft, BookOpen, Wind, Brain, Calendar, Lightbulb, Heart, Mic } from "lucide-react";
+import { CheckCircle, ArrowRight, ChevronLeft, BookOpen, Wind, Brain, Calendar, Lightbulb, Heart, Mic, Headphones, Activity } from "lucide-react";
+import TimedGuide from "@/components/guided/TimedGuide";
 
 const EXERCISE_ICONS = {
   breathing: Wind,
@@ -16,15 +17,20 @@ const EXERCISE_ICONS = {
   grounding: Lightbulb,
   visualization: Lightbulb,
   mindfulness: Heart,
+  timed_guide: Headphones,
+  scale: Activity,
 };
 
-function StepHeader({ step, sessionNumber, totalSessions, language, onBack }) {
+function StepHeader({ step, sessionNumber, totalSessions, language, onBack, unit = "session" }) {
   const labels = language === "fr" ? ["Humeur", "Exercices", "Bilan"] : ["Mood", "Exercises", "Review"];
+  const unitLabel = unit === "jour"
+    ? (language === "fr" ? "Jour" : "Day")
+    : (language === "fr" ? "Séance" : "Session");
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between">
         <p className="text-xs font-semibold uppercase tracking-wide text-purple-600">
-          {language === "fr" ? "Séance" : "Session"} {sessionNumber}/{totalSessions}
+          {unitLabel} {sessionNumber}/{totalSessions}
         </p>
         {onBack && (
           <button
@@ -107,12 +113,18 @@ function BreathingTimer({ duration = 180, language }) {
 
 function ExerciseCard({ exercise, language, onComplete, completed }) {
   const [text, setText] = useState("");
+  const [rating, setRating] = useState(null);
   const [done, setDone] = useState(completed);
   const Icon = EXERCISE_ICONS[exercise.type] || BookOpen;
 
-  const handleComplete = () => {
+  const handleComplete = (answer) => {
+    if (done) return;
+    let payload = answer !== undefined ? answer : text;
+    if (exercise.type === "scale" && rating) {
+      payload = `${rating}/10${text ? ` — ${text}` : ""}`;
+    }
     setDone(true);
-    onComplete(exercise.id, text);
+    onComplete(exercise.id, payload);
   };
 
   return (
@@ -127,7 +139,13 @@ function ExerciseCard({ exercise, language, onComplete, completed }) {
           </div>
         </div>
 
-        {exercise.type === "breathing" ? (
+        {exercise.type === "timed_guide" ? (
+          <TimedGuide
+            steps={exercise.steps || []}
+            language={language}
+            onFinish={() => handleComplete("")}
+          />
+        ) : exercise.type === "breathing" ? (
           <BreathingTimer duration={exercise.duration_seconds || 180} language={language} />
         ) : (
           <div className="space-y-3">
@@ -135,6 +153,31 @@ function ExerciseCard({ exercise, language, onComplete, completed }) {
               <p className="text-sm text-gray-600 leading-relaxed">
                 {exercise[`description_${language}`] || exercise.description_fr}
               </p>
+            )}
+            {exercise.type === "scale" && (
+              <div className="space-y-2">
+                <div className="flex flex-wrap gap-1.5">
+                  {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => (
+                    <button
+                      key={n}
+                      type="button"
+                      disabled={done}
+                      onClick={() => setRating(n)}
+                      aria-pressed={rating === n}
+                      className={`h-9 w-9 rounded-full text-sm font-bold transition-all ${
+                        rating === n
+                          ? "bg-gradient-to-br from-amber-500 to-orange-600 text-white shadow-md scale-105"
+                          : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                      }`}
+                    >
+                      {n}
+                    </button>
+                  ))}
+                </div>
+                {(exercise[`hint_${language}`] || exercise.hint_fr) && (
+                  <p className="text-xs text-gray-400">{exercise[`hint_${language}`] || exercise.hint_fr}</p>
+                )}
+              </div>
             )}
             {(exercise[`prompt_${language}`] || exercise.prompt_fr) && (
               <>
@@ -167,9 +210,10 @@ function ExerciseCard({ exercise, language, onComplete, completed }) {
           </div>
         )}
 
-        {!done && (
+        {!done && exercise.type !== "timed_guide" && (
           <Button
-            onClick={handleComplete}
+            onClick={() => handleComplete()}
+            disabled={exercise.type === "scale" && !rating}
             size="sm"
             className="w-full bg-gradient-to-r from-violet-500 to-purple-600 text-white"
           >
@@ -182,7 +226,7 @@ function ExerciseCard({ exercise, language, onComplete, completed }) {
   );
 }
 
-export default function SessionPlayer({ session, programKey, enrollmentId, language = "fr", totalSessions = 5, onSessionComplete }) {
+export default function SessionPlayer({ session, programKey, enrollmentId, language = "fr", totalSessions = 5, onSessionComplete, unit = "session" }) {
   const lastSave = useRef(null);
   const savingRef = useRef(null);
   const [finished, setFinished] = useState(false);
@@ -223,7 +267,8 @@ export default function SessionPlayer({ session, programKey, enrollmentId, langu
           exercises_completed: completedExercises,
           reflection_text: reflection,
           mood_before: moodBefore,
-          mood_after: moodAfter
+          mood_after: moodAfter,
+          exercise_answers: exerciseData
         });
         if (res?.data?.error) throw new Error(res.data.error);
 
@@ -289,16 +334,26 @@ export default function SessionPlayer({ session, programKey, enrollmentId, langu
   if (phase === "mood_before") {
     return (
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
-        <StepHeader step={1} sessionNumber={session.number} totalSessions={totalSessions} language={language} />
+        <StepHeader step={1} sessionNumber={session.number} totalSessions={totalSessions} language={language} unit={unit} />
         <div className="text-center">
           <h2 className="text-2xl font-bold text-gray-900">{session[`title_${language}`] || session.title_fr}</h2>
           <p className="text-gray-600 mt-2">{session[`objective_${language}`] || session.objective_fr}</p>
         </div>
         <Card className="border-none bg-purple-50">
           <CardContent className="p-5">
-            <p className="text-sm text-gray-700 italic leading-relaxed">
-              {session[`story_${language}`] || session.story_fr || session[`description_${language}`] || session.description_fr}
-            </p>
+            {(session[`lesson_${language}`] || session.lesson_fr)?.length ? (
+              <div className="space-y-2.5">
+                {(session[`lesson_${language}`] || session.lesson_fr).map((paragraph, i) => (
+                  <p key={i} className="text-sm text-gray-700 leading-relaxed">
+                    {paragraph}
+                  </p>
+                ))}
+              </div>
+            ) : (
+              <p className="text-sm text-gray-700 italic leading-relaxed">
+                {session[`story_${language}`] || session.story_fr || session[`description_${language}`] || session.description_fr}
+              </p>
+            )}
           </CardContent>
         </Card>
         <MoodSelector
@@ -326,6 +381,7 @@ export default function SessionPlayer({ session, programKey, enrollmentId, langu
           sessionNumber={session.number}
           totalSessions={totalSessions}
           language={language}
+          unit={unit}
           onBack={() => setPhase("mood_before")}
         />
         <div className="flex items-center justify-between">
@@ -362,18 +418,23 @@ export default function SessionPlayer({ session, programKey, enrollmentId, langu
 
   if (phase === "mood_after" && finished) {
     const improved = moodBefore && moodAfter && moodAfter > moodBefore;
+    const unitWord = unit === "jour"
+      ? (language === "fr" ? "Jour" : "Day")
+      : (language === "fr" ? "Séance" : "Session");
     return (
       <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="space-y-5">
-        <StepHeader step={3} sessionNumber={session.number} totalSessions={totalSessions} language={language} />
+        <StepHeader step={3} sessionNumber={session.number} totalSessions={totalSessions} language={language} unit={unit} />
         <div className="text-center space-y-2 py-2">
           <div className="text-6xl">🎉</div>
           <h3 className="text-2xl font-bold text-gray-900">
-            {language === "fr" ? "Séance complétée !" : "Session completed!"}
+            {unit === "jour"
+              ? (language === "fr" ? "Jour terminé !" : "Day complete!")
+              : (language === "fr" ? "Séance complétée !" : "Session completed!")}
           </h3>
           <p className="text-sm text-gray-500">
             {language === "fr"
-              ? `Séance ${session.number} sur ${totalSessions} enregistrée`
-              : `Session ${session.number} of ${totalSessions} saved`}
+              ? `${unitWord} ${session.number} sur ${totalSessions} enregistré`
+              : `${unitWord} ${session.number} of ${totalSessions} saved`}
           </p>
           {improved && (
             <p className="text-green-600 font-medium text-sm">
@@ -393,8 +454,10 @@ export default function SessionPlayer({ session, programKey, enrollmentId, langu
           className="w-full bg-gradient-to-r from-violet-500 to-purple-600 text-white"
         >
           {session.number < totalSessions
-            ? (language === "fr" ? `Séance suivante (${session.number + 1}/${totalSessions})` : `Next session (${session.number + 1}/${totalSessions})`)
-            : (language === "fr" ? "Voir mes résultats" : "See my results")}
+            ? (language === "fr"
+                ? `${unitWord} suivant (${session.number + 1}/${totalSessions})`
+                : `Next ${unitWord.toLowerCase()} (${session.number + 1}/${totalSessions})`)
+            : (language === "fr" ? "Voir mon bilan" : "See my review")}
           <ArrowRight className="w-4 h-4 ml-2" />
         </Button>
         <Button
@@ -416,6 +479,7 @@ export default function SessionPlayer({ session, programKey, enrollmentId, langu
           sessionNumber={session.number}
           totalSessions={totalSessions}
           language={language}
+          unit={unit}
           onBack={() => setPhase("exercises")}
         />
         <Card className="border-none bg-amber-50">

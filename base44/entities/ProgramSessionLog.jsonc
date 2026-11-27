@@ -32,6 +32,11 @@
       },
       "description": "IDs des exercices compl\u00e9t\u00e9s dans cette session"
     },
+    "exercise_answers": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "R\u00e9ponses \u00e9crites de l'utilisateur, par identifiant d'exercice"
+    },
     "reflection_text": {
       "type": "string",
       "description": "R\u00e9flexion libre apr\u00e8s la session"

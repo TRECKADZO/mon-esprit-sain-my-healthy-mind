@@ -15,6 +15,7 @@ import ProgressTracking from "../components/dashboard/ProgressTracking";
 import EmergencyButton from "../components/dashboard/EmergencyButton";
 import RefreshButton from "../components/common/RefreshButton";
 import ConcernedForLovedOneCard from "../components/dashboard/ConcernedForLovedOneCard";
+import JourneyShortcuts from "../components/dashboard/JourneyShortcuts";
 import GamificationWidget from "../components/gamification/GamificationWidget";
 import BadgeShowcase from "../components/gamification/BadgeShowcase";
 import CurrentPlan from "../components/treatment/CurrentPlan";
@@ -338,6 +339,10 @@ export default function Dashboard() {
 
                   <ScaleIn delay={0.34}>
                     <QuickExercises language={language} />
+                  </ScaleIn>
+
+                  <ScaleIn delay={0.345}>
+                    <JourneyShortcuts user={user} language={language} />
                   </ScaleIn>
 
                   <ScaleIn delay={0.35}>
