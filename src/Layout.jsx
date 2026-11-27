@@ -403,6 +403,13 @@ function LayoutContent({ children, currentPageName }) {
       showInMobile: false
     },
     {
+      title: language === "fr" ? "Pensées négatives — 7 jours" : "Negative thoughts — 7 days",
+      url: createPageUrl("PenseesNegatives7Days"),
+      icon: Brain,
+      show: isPatient || !user?.profile_type,
+      showInMobile: false
+    },
+    {
       title: language === "fr" ? "Préparer ma 1re séance" : "Prepare first session",
       url: createPageUrl("FirstConsultation"),
       icon: ClipboardList,

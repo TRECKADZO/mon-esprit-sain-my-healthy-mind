@@ -318,6 +318,19 @@ export const ANXIETY_JOURNEY = {
   description_en:
     "One theme per day, one short exercise. To understand your anxiety and learn simple tools you can use anywhere, even on a weak connection.",
   total_sessions: 7,
+  tools_exercise_id: "a7_d7_tools",
   color: "from-amber-500 to-orange-600",
+  theme: {
+    page: "from-amber-50 via-orange-50 to-rose-50",
+    hero: "from-amber-500 via-orange-500 to-rose-500",
+    button: "from-amber-500 to-orange-600",
+    bar: "from-amber-400 to-orange-500",
+    soft: "border-amber-100",
+    chip: "bg-amber-100 text-amber-700",
+    text: "text-amber-700",
+    ring: "border-amber-300 bg-amber-50",
+    card: "border-amber-200 bg-amber-50",
+    cardText: "text-amber-900"
+  },
   sessions: [day1, day2, day3, day4, day5, day6, day7]
 };

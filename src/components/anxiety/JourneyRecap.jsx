@@ -33,7 +33,7 @@ const T = {
   }
 };
 
-function DayAnswers({ session, log, language, t }) {
+function DayAnswers({ session, log, language, t, theme }) {
   const answers = log?.exercise_answers || {};
   const rows = (session?.exercises || [])
     .map((ex) => ({ title: ex[`title_${language}`] || ex.title_fr, value: answers[ex.id] }))
@@ -47,7 +47,7 @@ function DayAnswers({ session, log, language, t }) {
     <div className="space-y-3">
       {rows.map((row) => (
         <div key={row.title}>
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-amber-700">{row.title}</p>
+          <p className={`text-[11px] font-semibold uppercase tracking-wide ${theme.text}`}>{row.title}</p>
           <p className="mt-0.5 whitespace-pre-line text-sm leading-relaxed text-gray-700">{row.value}</p>
         </div>
       ))}
@@ -65,14 +65,18 @@ function DayAnswers({ session, log, language, t }) {
 
 export default function JourneyRecap({ program, language, logs = [], onReview, onRestart }) {
   const t = T[language] || T.fr;
+  const theme = program.theme;
   const sorted = [...logs].sort((a, b) => a.session_number - b.session_number);
   const startMood = sorted.find((l) => l.mood_before)?.mood_before;
   const endMood = [...sorted].reverse().find((l) => l.mood_after)?.mood_after;
-  const tools = sorted.find((l) => l.session_number === 7)?.exercise_answers?.a7_d7_tools;
+  const toolsLog = sorted.find((l) => l.session_number === program.total_sessions);
+  const tools = program.tools_exercise_id
+    ? toolsLog?.exercise_answers?.[program.tools_exercise_id]
+    : null;
 
   return (
     <div className="space-y-5">
-      <div className="rounded-3xl bg-gradient-to-br from-amber-500 via-orange-500 to-rose-500 p-6 text-white shadow-lg">
+      <div className={`rounded-3xl bg-gradient-to-br ${theme.hero} p-6 text-white shadow-lg`}>
         <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-white/20">
           <Sparkles className="h-6 w-6" />
         </div>
@@ -92,9 +96,9 @@ export default function JourneyRecap({ program, language, logs = [], onReview, o
                 <p className="text-3xl font-bold text-gray-900">{startMood ?? "–"}</p>
                 <p className="text-[11px] uppercase tracking-wide text-gray-500">{t.moodFrom}</p>
               </div>
-              <div className="h-px flex-1 bg-gradient-to-r from-gray-200 via-amber-300 to-gray-200" />
+              <div className={`h-px flex-1 bg-gradient-to-r ${theme.bar}`} />
               <div className="text-center">
-                <p className="text-3xl font-bold text-amber-700">{endMood ?? "–"}</p>
+                <p className={`text-3xl font-bold ${theme.text}`}>{endMood ?? "–"}</p>
                 <p className="text-[11px] uppercase tracking-wide text-gray-500">{t.moodTo}</p>
               </div>
             </div>
@@ -105,10 +109,10 @@ export default function JourneyRecap({ program, language, logs = [], onReview, o
       </Card>
 
       {tools && (
-        <Card className="border border-amber-200 bg-amber-50 shadow-sm">
+        <Card className={`border ${theme.card} shadow-sm`}>
           <CardContent className="p-5">
-            <p className="mb-2 text-sm font-semibold text-amber-900">{t.tools}</p>
-            <p className="whitespace-pre-line text-sm leading-relaxed text-amber-900/90">{tools}</p>
+            <p className={`mb-2 text-sm font-semibold ${theme.cardText}`}>{t.tools}</p>
+            <p className={`whitespace-pre-line text-sm leading-relaxed ${theme.cardText}`}>{tools}</p>
           </CardContent>
         </Card>
       )}
@@ -136,7 +140,7 @@ export default function JourneyRecap({ program, language, logs = [], onReview, o
                     )}
                   </div>
                 </div>
-                <DayAnswers session={session} log={log} language={language} t={t} />
+                <DayAnswers session={session} log={log} language={language} t={t} theme={theme} />
               </CardContent>
             </Card>
           );
@@ -144,7 +148,7 @@ export default function JourneyRecap({ program, language, logs = [], onReview, o
       </div>
 
       <div className="space-y-3 pt-1">
-        <Button variant="outline" onClick={onReview} className="w-full min-h-[52px] border-gray-300">
+        <Button variant="outline" onClick={onReview} className="min-h-[52px] w-full border-gray-300">
           {t.review}
         </Button>
         <RestartButton language={language} onRestart={onRestart} className="w-full" />

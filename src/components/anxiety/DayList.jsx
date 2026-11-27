@@ -38,13 +38,14 @@ export default function DayList({
   completed = false
 }) {
   const t = T[language] || T.fr;
+  const theme = program.theme;
   const doneCount = completedDays.length;
   const percent = Math.round((doneCount / program.total_sessions) * 100);
 
   return (
     <div className="space-y-5">
       <Card className="border-none bg-white shadow-sm">
-        <CardContent className="p-5 space-y-3">
+        <CardContent className="space-y-3 p-5">
           <div className="flex items-end justify-between">
             <div>
               <p className="text-2xl font-bold text-gray-900">
@@ -53,29 +54,29 @@ export default function DayList({
               </p>
               <p className="text-xs font-medium uppercase tracking-wide text-gray-500">{t.progress}</p>
             </div>
-            <p className="text-sm font-semibold text-amber-700">{percent}%</p>
+            <p className={`text-sm font-semibold ${theme.text}`}>{percent}%</p>
           </div>
           <div className="h-2 w-full overflow-hidden rounded-full bg-gray-100">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-amber-400 to-orange-500 transition-all"
+              className={`h-full rounded-full bg-gradient-to-r ${theme.bar} transition-all`}
               style={{ width: `${percent}%` }}
             />
           </div>
           {!completed && (
             <Button
               onClick={() => onOpenDay(unlockedDay)}
-              className="w-full min-h-[52px] bg-gradient-to-r from-amber-500 to-orange-600 text-white font-semibold"
+              className={`min-h-[52px] w-full bg-gradient-to-r ${theme.button} font-semibold text-white`}
             >
-              <PlayCircle className="w-5 h-5 mr-2" />
+              <PlayCircle className="mr-2 h-5 w-5" />
               {t.resume} {unlockedDay}
             </Button>
           )}
           {completed && (
             <Button
               onClick={onShowRecap}
-              className="w-full min-h-[52px] bg-gradient-to-r from-amber-500 to-orange-600 text-white font-semibold"
+              className={`min-h-[52px] w-full bg-gradient-to-r ${theme.button} font-semibold text-white`}
             >
-              <Trophy className="w-5 h-5 mr-2" />
+              <Trophy className="mr-2 h-5 w-5" />
               {t.recap}
             </Button>
           )}
@@ -99,7 +100,7 @@ export default function DayList({
                 isDone
                   ? "border-green-200 bg-green-50"
                   : isCurrent
-                    ? "border-amber-300 bg-amber-50 shadow-sm"
+                    ? `${theme.ring} shadow-sm`
                     : isOpen
                       ? "border-gray-200 bg-white"
                       : "border-gray-200 bg-gray-50 opacity-60"
@@ -110,7 +111,7 @@ export default function DayList({
                   isDone
                     ? "bg-green-500 text-white"
                     : isCurrent
-                      ? "bg-gradient-to-br from-amber-500 to-orange-600 text-white"
+                      ? `bg-gradient-to-br ${theme.button} text-white`
                       : "bg-gray-200 text-gray-500"
                 }`}
               >
@@ -121,8 +122,7 @@ export default function DayList({
                   {session[`title_${language}`] || session.title_fr}
                 </p>
                 <p className="mt-0.5 text-xs text-gray-500">
-                  {session.duration_min} min ·{" "}
-                  {isDone ? t.done : isOpen ? t.today : t.locked}
+                  {session.duration_min} min · {isDone ? t.done : isOpen ? t.today : t.locked}
                 </p>
               </div>
               {isOpen ? (
@@ -142,7 +142,7 @@ export default function DayList({
           <button
             type="button"
             onClick={onShowRecap}
-            className="w-full rounded-xl border border-amber-300 bg-white px-4 py-3 text-sm font-semibold text-amber-700"
+            className={`w-full rounded-xl border ${theme.ring} bg-white px-4 py-3 text-sm font-semibold ${theme.text}`}
           >
             {t.recap}
           </button>

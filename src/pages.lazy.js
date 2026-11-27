@@ -45,6 +45,7 @@ export const lazyPages = {
   PatientPortal: lazy(() => import("@/pages/PatientPortal")),
   PatientProfileSetup: lazy(() => import("@/pages/PatientProfileSetup")),
   PatientSignup: lazy(() => import("@/pages/PatientSignup")),
+  PenseesNegatives7Days: lazy(() => import("@/pages/PenseesNegatives7Days")),
   Personalization: lazy(() => import("@/pages/Personalization")),
   PracticeManagement: lazy(() => import("@/pages/PracticeManagement")),
   Pricing: lazy(() => import("@/pages/Pricing")),
