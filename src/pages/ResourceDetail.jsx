@@ -17,10 +17,12 @@ import {
   Heart,
   Share2,
   Activity,
-  FileText
+  FileText,
+  Loader2
 } from "lucide-react";
 import { motion } from "framer-motion";
 import { createPageUrl } from "@/utils";
+import { useNavigate, useSearchParams } from "react-router-dom";
 
 const translations = {
   fr: {
@@ -105,8 +107,9 @@ const typeIcons = {
 
 export default function ResourceDetail() {
   const [language, setLanguage] = useState("fr");
-  const urlParams = new URLSearchParams(window.location.search);
-  const resourceId = urlParams.get('id');
+  const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
+  const resourceId = searchParams.get("id");
 
   const { data: settings } = useQuery({
     queryKey: ['userSettings'],
@@ -114,10 +117,18 @@ export default function ResourceDetail() {
     initialData: [],
   });
 
-  const { data: resources } = useQuery({
+  // La ressource est chargée directement par son identifiant : plus de dépendance
+  // à la liste complète (vide ou pas encore chargée au premier affichage).
+  const { data: resource, isLoading: isLoadingResource, isError: isResourceError } = useQuery({
+    queryKey: ['resource', resourceId],
+    queryFn: () => base44.entities.Resource.get(resourceId),
+    enabled: Boolean(resourceId),
+    retry: false,
+  });
+
+  const { data: resources = [] } = useQuery({
     queryKey: ['resources'],
     queryFn: () => base44.entities.Resource.list(),
-    initialData: [],
   });
 
   useEffect(() => {
@@ -127,9 +138,16 @@ export default function ResourceDetail() {
   }, [settings]);
 
   const t = translations[language];
-  const resource = resources.find(r => r.id === resourceId);
 
-  if (!resource) {
+  if (!resourceId || isLoadingResource) {
+    return (
+      <div className="w-full min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50">
+        <Loader2 className="w-8 h-8 animate-spin text-blue-500" />
+      </div>
+    );
+  }
+
+  if (isResourceError || !resource) {
     return (
       <div className="w-full max-w-full overflow-x-hidden min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 p-4 md:p-8 flex items-center justify-center">
         <Card className="border-none shadow-lg max-w-md overflow-hidden">
@@ -137,7 +155,7 @@ export default function ResourceDetail() {
             <BookOpen className="w-12 h-12 md:w-16 md:h-16 text-gray-300 mx-auto mb-3 md:mb-4" />
             <h2 className="text-xl md:text-2xl font-bold text-gray-900 mb-2">{t.resourceNotFound}</h2>
             <Button
-              onClick={() => window.location.href = '/Resources'}
+              onClick={() => navigate('/Resources')}
               className="mt-4 bg-gradient-to-r from-blue-500 to-purple-500 text-white h-10 md:h-auto"
             >
               <ArrowLeft className="w-4 h-4 mr-2" />
@@ -187,7 +205,7 @@ export default function ResourceDetail() {
       <div className="max-w-5xl mx-auto">
         <Button
           variant="ghost"
-          onClick={() => window.location.href = '/Resources'}
+          onClick={() => navigate('/Resources')}
           className="mb-4 h-9 text-xs md:text-sm"
           size="sm"
         >
@@ -314,7 +332,7 @@ export default function ResourceDetail() {
                       >
                         <Card 
                           className="border-none shadow-md hover:shadow-lg transition-all cursor-pointer active:scale-98 overflow-hidden"
-                          onClick={() => window.location.href = `/ResourceDetail?id=${related.id}`}
+                          onClick={() => navigate(`/ResourceDetail?id=${related.id}`)}
                         >
                           <CardContent className="p-3">
                             <div className="flex items-start gap-2">

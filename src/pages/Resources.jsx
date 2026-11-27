@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { createPageUrl } from "@/utils";
+import { useNavigate } from "react-router-dom";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { 
   BookOpen, 
@@ -186,6 +187,7 @@ export default function Resources() {
   const [activeTab, setActiveTab] = useState("recommended");
   const [showContributor, setShowContributor] = useState(false);
   const [user, setUser] = useState(null);
+  const navigate = useNavigate();
 
   const { data: settings } = useQuery({
     queryKey: ['userSettings'],
@@ -248,7 +250,7 @@ export default function Resources() {
 
     return (
       <PressableCard
-        onPress={() => window.location.href = `${createPageUrl("ResourceDetail")}?id=${resource.id}`}
+        onPress={() => navigate(`/ResourceDetail?id=${resource.id}`)}
         className="h-full"
       >
         <Card className="border-none shadow-lg hover:shadow-xl transition-all h-full flex flex-col overflow-hidden card-pressable">

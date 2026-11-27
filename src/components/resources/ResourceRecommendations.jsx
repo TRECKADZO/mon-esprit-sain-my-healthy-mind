@@ -5,6 +5,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { createPageUrl } from "@/utils";
+import { useNavigate } from "react-router-dom";
 import { 
   Sparkles, 
   Brain, 
@@ -58,6 +59,7 @@ const categoryIcons = {
 };
 
 export default function ResourceRecommendations({ language = "fr" }) {
+  const navigate = useNavigate();
   const t = translations[language];
   const [recommendations, setRecommendations] = useState([]);
   const [isAnalyzing, setIsAnalyzing] = useState(true);
@@ -254,7 +256,7 @@ export default function ResourceRecommendations({ language = "fr" }) {
               transition={{ delay: index * 0.1 }}
             >
               <Card className="border-none shadow-md hover:shadow-lg transition-all cursor-pointer h-full"
-                onClick={() => window.location.href = `${createPageUrl("ResourceDetail")}?id=${resource.id}`}
+                onClick={() => navigate(`/ResourceDetail?id=${resource.id}`)}
               >
                 <CardContent className="p-4">
                   <div className="flex items-start gap-3 mb-3">
