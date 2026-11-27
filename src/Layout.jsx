@@ -367,7 +367,7 @@ function LayoutContent({ children, currentPageName }) {
       showInMobile: true
     },
     {
-      title: t.practiceManagement,
+      title: language === 'fr' ? 'Profil et cabinet' : 'Profile & practice',
       url: createPageUrl("PracticeManagement"),
       icon: Settings,
       show: isSpecialist,
@@ -672,7 +672,7 @@ function LayoutContent({ children, currentPageName }) {
     {
       key: "practice",
       label: language === "fr" ? "Mon cabinet" : "My practice",
-      defaultOpen: false,
+      defaultOpen: true,
       items: pickNav(["PracticeManagement", "Agenda", "Collaboration"])
     },
     {

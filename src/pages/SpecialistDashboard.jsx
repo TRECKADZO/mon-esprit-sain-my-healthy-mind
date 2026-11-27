@@ -4,7 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createPageUrl } from "@/utils";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Calendar, MessageSquare, Users, TrendingUp, AlertCircle, Settings, MessageCircle, ArrowLeft, ArrowRight, Stethoscope } from "lucide-react";
+import { Calendar, MessageSquare, Users, TrendingUp, AlertCircle, Settings, MessageCircle, ArrowLeft, ArrowRight, Stethoscope, User } from "lucide-react";
 import UpcomingAppointments from "../components/specialist/UpcomingAppointments";
 import PatientInvitations from "../components/specialist/PatientInvitations";
 import PracticeStats from "../components/specialist/PracticeStats";
@@ -439,8 +439,8 @@ export default function SpecialistDashboard() {
                 onClick={() => window.location.href = '/PracticeManagement'}
                 className="bg-gradient-to-r from-green-500 to-emerald-500 hover:opacity-90 text-white active:scale-95 py-5 md:py-2 text-sm md:text-base"
               >
-                <Settings className="w-4 h-4 md:w-5 md:h-5 mr-2" />
-                Gestion
+                <User className="w-4 h-4 md:w-5 md:h-5 mr-2" />
+                {language === 'fr' ? 'Mon profil' : 'My profile'}
               </Button>
               <div className="col-span-2 md:col-span-1">
                 <PatientInvitationGenerator

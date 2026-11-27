@@ -256,22 +256,22 @@ export default function PracticeManagement() {
               value="profile" 
               className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-500 data-[state=active]:to-purple-500 data-[state=active]:text-white py-3 md:py-2 text-xs md:text-sm"
             >
-              <User className="w-3 h-3 md:w-4 md:h-4 md:mr-2" />
-              <span className="hidden md:inline">{t.profile}</span>
+              <User className="w-4 h-4 mr-1.5 shrink-0" />
+              <span className="text-[11px] md:text-sm">{language === 'fr' ? 'Profil' : 'Profile'}</span>
             </TabsTrigger>
             <TabsTrigger 
               value="appointments" 
               className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-green-500 data-[state=active]:to-emerald-500 data-[state=active]:text-white py-3 md:py-2 text-xs md:text-sm"
             >
-              <Calendar className="w-3 h-3 md:w-4 md:h-4 md:mr-2" />
-              <span className="hidden md:inline">{t.appointments}</span>
+              <Calendar className="w-4 h-4 mr-1.5 shrink-0" />
+              <span className="text-[11px] md:text-sm">{language === 'fr' ? 'RDV' : 'Appts'}</span>
             </TabsTrigger>
             <TabsTrigger 
               value="revenue" 
               className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-purple-500 data-[state=active]:to-pink-500 data-[state=active]:text-white py-3 md:py-2 text-xs md:text-sm"
             >
-              <DollarSign className="w-3 h-3 md:w-4 md:h-4 md:mr-2" />
-              <span className="hidden md:inline">{t.revenue}</span>
+              <DollarSign className="w-4 h-4 mr-1.5 shrink-0" />
+              <span className="text-[11px] md:text-sm">{language === 'fr' ? 'Revenus' : 'Revenue'}</span>
             </TabsTrigger>
           </TabsList>
 
