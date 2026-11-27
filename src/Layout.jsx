@@ -77,6 +77,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import DesktopNav from "@/components/navigation/DesktopNav";
 const ChatBotEnhanced = lazy(() => import("@/components/chatbot/ChatBotEnhanced"));
 
 // Coach IA masqué temporairement (mettre à true pour le réafficher)
@@ -637,6 +638,51 @@ function LayoutContent({ children, currentPageName }) {
     }
   ].filter(item => item.show);
 
+  // Menu ordinateur : entrées regroupées par thème (chaque URL n'apparaît qu'une fois)
+  const navItemByUrl = new Map();
+  navigationItems.forEach((item) => {
+    if (!navItemByUrl.has(item.url)) navItemByUrl.set(item.url, item);
+  });
+  const pickNav = (keys) => keys.map((key) => navItemByUrl.get(createPageUrl(key))).filter(Boolean);
+  const navGroups = [
+    {
+      key: "today",
+      label: language === "fr" ? "Aujourd'hui" : "Today",
+      defaultOpen: true,
+      items: pickNav(["Dashboard", "EmployeeDashboard", "PatientPortal", "SpecialistDashboard", "OrganizationDashboard", "Messages", "Appointments", "Profile"])
+    },
+    {
+      key: "journeys",
+      label: language === "fr" ? "Parcours et outils" : "Journeys & tools",
+      defaultOpen: true,
+      items: pickNav(["Assessments", "WHOPrograms", "Anxiety7Days", "PenseesNegatives7Days", "ComprendrePensees", "ThoughtJournal", "HabitTracker", "ProgressTracking", "MindfulnessExercise", "Goals", "TreatmentPlans", "TherapeuticPathways", "MoodJournal", "MoodInsights", "MoodAnalytics", "FirstConsultation", "Personalization", "Certificates", "LiteSettings"])
+    },
+    {
+      key: "care",
+      label: language === "fr" ? "Soin et accompagnement" : "Care & support",
+      defaultOpen: true,
+      items: pickNav(["Therapy", "Resources", "PanicSOS", "Emergency", "Support"])
+    },
+    {
+      key: "community",
+      label: language === "fr" ? "Communauté" : "Community",
+      defaultOpen: false,
+      items: pickNav(["CommunityHub", "Community"])
+    },
+    {
+      key: "practice",
+      label: language === "fr" ? "Mon cabinet" : "My practice",
+      defaultOpen: false,
+      items: pickNav(["PracticeManagement", "Agenda", "Collaboration"])
+    },
+    {
+      key: "admin",
+      label: language === "fr" ? "Administration" : "Administration",
+      defaultOpen: false,
+      items: pickNav(["AdminAnalytics", "AdminFeedback", "IntegrationsConfig", "SuperAdminMetrics", "SecurityAudit"])
+    }
+  ].filter((group) => group.items.length > 0);
+
   // Fixed bottom nav tabs: Home, Assessments, Spécialistes, Emergency, More
   const fixedTabUrls = [createPageUrl("Dashboard"), createPageUrl("Assessments"), createPageUrl("Therapy"), createPageUrl("Emergency")];
   const fixedTabs = [
@@ -871,101 +917,18 @@ function LayoutContent({ children, currentPageName }) {
         {/* Desktop Sidebar */}
         {showNavigation && (
         <Sidebar className="border-r border-border hidden md:block">
-          <SidebarHeader className="border-b border-border p-4 lg:p-6">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 lg:w-12 lg:h-12 gradient-bg rounded-2xl flex items-center justify-center shadow-lg">
-                <Heart className="w-5 h-5 lg:w-6 lg:h-6 text-white" />
-              </div>
-              <div>
-                <h2 className="font-bold text-base lg:text-lg text-foreground">{t.appTitle}</h2>
-                <p className="text-xs text-muted-foreground">{t.appSubtitle}</p>
-              </div>
-            </div>
-          </SidebarHeader>
-
-          <SidebarContent className="p-2 lg:p-3">
-            <SidebarGroup>
-              <SidebarGroupLabel className="text-xs font-semibold text-muted-foreground uppercase tracking-wider px-3 py-2 mb-1">
-                {t.navigation}
-              </SidebarGroupLabel>
-              <SidebarGroupContent>
-                <SidebarMenu>
-                  {navigationItems.map((item) => (
-                    <SidebarMenuItem key={item.title}>
-                      <SidebarMenuButton
-                        asChild
-                        className={`hover:bg-gradient-to-r hover:from-blue-50 hover:to-teal-50 hover:text-blue-700 transition-all duration-200 rounded-xl mb-1 ${
-                          location.pathname === item.url ? 'bg-gradient-to-r from-blue-50 to-teal-50 text-blue-700 shadow-sm' : ''
-                        }`}
-                      >
-                        <Link to={item.url} className="flex items-center gap-3 px-3 lg:px-4 py-2 lg:py-3">
-                          <div className="relative">
-                            <item.icon className={`w-4 h-4 lg:w-5 lg:h-5 ${item.highlight ? 'text-orange-500' : ''}`} />
-                            {typeof item.badge === 'number' && item.badge > 0 && (
-                                        <span className="absolute -top-2 -right-2 w-4 h-4 lg:w-5 lg:h-5 bg-red-500 text-white text-xs rounded-full flex items-center justify-center">
-                                          {item.badge > 9 ? '9+' : item.badge}
-                                        </span>
-                                      )}
-                                      {item.badge === "NEW" && (
-                                        <span className="absolute -top-2 -right-2 px-1 bg-green-500 text-white text-xs rounded-full">
-                                          NEW
-                                        </span>
-                                      )}
-                                      {item.highlight && (
-                                        <span className="absolute -top-1 -right-1 w-2 h-2 bg-orange-500 rounded-full animate-pulse" />
-                                      )}
-                          </div>
-                          <span className={`font-medium text-sm lg:text-base ${item.highlight ? 'text-orange-600 font-semibold' : ''}`}>{item.title}</span>
-                        </Link>
-                      </SidebarMenuButton>
-                    </SidebarMenuItem>
-                  ))}
-                </SidebarMenu>
-              </SidebarGroupContent>
-            </SidebarGroup>
-          </SidebarContent>
-
-          <SidebarFooter className="border-t border-border p-3 lg:p-4 space-y-2 lg:space-y-3">
-            {!isStandaloneMode && <PWAInstallButton language={language} />}
-            <PushNotificationToggle language={language} />
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={toggleDark}
-              className="w-full justify-start gap-2 text-sm"
-            >
-              {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-              {isDark ? (language === 'fr' ? 'Mode clair' : 'Light mode') : (language === 'fr' ? 'Mode sombre' : 'Dark mode')}
-            </Button>
-            <LiteModeToggle language={language} />
-            <CozyToggle language={language} />
-            <SoundToggle language={language} />
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={toggleLanguage}
-              className="w-full justify-start gap-2 text-sm"
-            >
-              <Globe className="w-4 h-4" />
-              {language === "fr" ? "English" : "Français"}
-            </Button>
-            <Link
-              to="/DeleteAccount"
-              className="w-full inline-flex items-center justify-start gap-2 rounded-md px-3 h-11 md:h-9 text-sm font-medium text-muted-foreground hover:text-red-600 hover:bg-accent transition-colors"
-            >
-              <Trash2 className="w-4 h-4" />
-              {language === "fr" ? "Supprimer mon compte" : "Delete account"}
-            </Link>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={logoutToLanding}
-              className="w-full justify-start gap-2 text-gray-600 hover:text-red-600 text-sm"
-            >
-              <LogOut className="w-4 h-4" />
-              {t.logout}
-            </Button>
-          </SidebarFooter>
+          <DesktopNav
+            appTitle={t.appTitle}
+            appSubtitle={t.appSubtitle}
+            groups={navGroups}
+            currentPath={location.pathname}
+            user={user}
+            language={language}
+            isDark={isDark}
+            toggleDark={toggleDark}
+            toggleLanguage={toggleLanguage}
+            isStandaloneMode={isStandaloneMode}
+          />
         </Sidebar>
         )}
 
