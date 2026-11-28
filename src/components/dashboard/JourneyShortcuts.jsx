@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
 import { createPageUrl } from "@/utils";
-import { Compass, ClipboardList, Brain, ChevronRight } from "lucide-react";
+import { Compass, ClipboardList, Brain, ChevronRight, Sparkles } from "lucide-react";
 
 const T = {
   fr: {
@@ -15,6 +15,10 @@ const T = {
     cbtHint: "7 jours guidés",
     cbtProgress: (day) => `Jour ${day} sur 7`,
     cbtDone: "Parcours terminé",
+    act: "Avancer avec ce que je ressens",
+    actHint: "7 jours guidés",
+    actProgress: (day) => `Jour ${day} sur 7`,
+    actDone: "Parcours terminé",
     prep: "Préparer ma 1re séance",
     prepHint: "Notes et questions",
     prepSaved: "Vos notes sont gardées"
@@ -28,6 +32,10 @@ const T = {
     cbtHint: "7 guided days",
     cbtProgress: (day) => `Day ${day} of 7`,
     cbtDone: "Journey completed",
+    act: "Moving forward with what I feel",
+    actHint: "7 guided days",
+    actProgress: (day) => `Day ${day} of 7`,
+    actDone: "Journey completed",
     prep: "Prepare my first session",
     prepHint: "Notes and questions",
     prepSaved: "Your notes are kept"
@@ -51,6 +59,7 @@ export default function JourneyShortcuts({ user, language }) {
   const t = T[language] || T.fr;
   const { data: enrollment } = useJourneyEnrollment(user, "anxiety_7days");
   const { data: cbtEnrollment } = useJourneyEnrollment(user, "cbt_7days");
+  const { data: actEnrollment } = useJourneyEnrollment(user, "act_7days");
 
   if (user?.profile_type === "specialist") return null;
 
@@ -74,6 +83,13 @@ export default function JourneyShortcuts({ user, language }) {
       title: t.cbt,
       hint: hintFor(cbtEnrollment, t.cbtHint, t.cbtProgress, t.cbtDone),
       tint: "bg-violet-50 text-violet-700"
+    },
+    {
+      to: createPageUrl("Act7Days"),
+      icon: Sparkles,
+      title: t.act,
+      hint: hintFor(actEnrollment, t.actHint, t.actProgress, t.actDone),
+      tint: "bg-emerald-50 text-emerald-700"
     },
     {
       to: createPageUrl("FirstConsultation"),

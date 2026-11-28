@@ -411,6 +411,13 @@ function LayoutContent({ children, currentPageName }) {
       showInMobile: false
     },
     {
+      title: language === "fr" ? "Avancer avec ce que je ressens — 7 jours" : "Moving with what I feel — 7 days",
+      url: createPageUrl("Act7Days"),
+      icon: Compass,
+      show: isPatient || !user?.profile_type,
+      showInMobile: false
+    },
+    {
       title: language === "fr" ? "Préparer ma 1re séance" : "Prepare first session",
       url: createPageUrl("FirstConsultation"),
       icon: ClipboardList,
@@ -655,7 +662,7 @@ function LayoutContent({ children, currentPageName }) {
       key: "journeys",
       label: language === "fr" ? "Parcours et outils" : "Journeys & tools",
       defaultOpen: true,
-      items: pickNav(["Assessments", "WHOPrograms", "Anxiety7Days", "PenseesNegatives7Days", "ComprendrePensees", "ThoughtJournal", "HabitTracker", "ProgressTracking", "MindfulnessExercise", "Goals", "TreatmentPlans", "TherapeuticPathways", "MoodJournal", "MoodInsights", "MoodAnalytics", "FirstConsultation", "Personalization", "Certificates", "LiteSettings"])
+      items: pickNav(["Assessments", "WHOPrograms", "Anxiety7Days", "PenseesNegatives7Days", "Act7Days", "ComprendrePensees", "ThoughtJournal", "HabitTracker", "ProgressTracking", "MindfulnessExercise", "Goals", "TreatmentPlans", "TherapeuticPathways", "MoodJournal", "MoodInsights", "MoodAnalytics", "FirstConsultation", "Personalization", "Certificates", "LiteSettings"])
     },
     {
       key: "care",

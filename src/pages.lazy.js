@@ -9,6 +9,7 @@ export const lazyPages = {
   AIAssistant: lazy(() => import("@/pages/AIAssistant")),
   AcceptEmployeeInvitation: lazy(() => import("@/pages/AcceptEmployeeInvitation")),
   AcceptInvitation: lazy(() => import("@/pages/AcceptInvitation")),
+  Act7Days: lazy(() => import("@/pages/Act7Days")),
   AdminAnalytics: lazy(() => import("@/pages/AdminAnalytics")),
   AdminFeedback: lazy(() => import("@/pages/AdminFeedback")),
   Agenda: lazy(() => import("@/pages/Agenda")),
